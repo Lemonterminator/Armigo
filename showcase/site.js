@@ -1119,6 +1119,7 @@
 
         if (plat.role) card.appendChild(el("p", "sim-role", plat.role));
         if (plat.summary) card.appendChild(el("p", "muted-note", plat.summary));
+        if (plat.versionNote) card.appendChild(el("p", "version-note", plat.versionNote));
 
         const metrics = el("div", "mini-stat-grid");
         asArray(plat.metrics).forEach(function (m) {
