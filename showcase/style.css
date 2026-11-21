@@ -3366,3 +3366,48 @@ code {
   box-shadow: var(--shadow);
   text-align: center;
 }
+
+/* Home overview: 3-number strip + link to the detail page */
+.home-stat-strip {
+  margin-top: 18px;
+}
+
+.home-detail-cta {
+  margin-top: 20px;
+}
+
+/* Engine version footnote on platform cards */
+.version-note {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--line);
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* Detail pages */
+.detail-back {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 24px;
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.detail-back a {
+  color: var(--grey);
+  text-decoration: none;
+}
+
+.detail-back a:hover {
+  color: inherit;
+}
+
+.detail-pager-inner {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}

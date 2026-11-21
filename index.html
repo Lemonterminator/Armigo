@@ -6,10 +6,10 @@
   <meta name="color-scheme" content="dark">
   <title>ARMIGO: Digital Twin for robot arm SO-101</title>
   <meta name="description" content="SO-101 物理可验证数字孪生与 LLM 特权教师框架：面向合成机器人示范生成与视觉运动策略蒸馏的工程展示主页。">
-  <link rel="stylesheet" href="showcase/style.css?v=r17">
-  <script src="showcase/inventory-data.js?v=r19" defer></script>
-  <script src="showcase/site.js?v=r17" defer></script>
-  <script src="showcase/ik-lab.js?v=r18" defer></script>
+  <link rel="stylesheet" href="showcase/style.css?v=r20">
+  <script src="showcase/inventory-data.js?v=r20" defer></script>
+  <script src="showcase/site.js?v=r20" defer></script>
+  <script src="showcase/ik-lab.js?v=r20" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -117,20 +117,6 @@
           </p>
         </article>
 
-        <div class="editorial-split">
-          <article class="panel">
-            <h3>核心问题：真实数据采集太麻烦</h3>
-            <p>
-              在物理 SO-101 硬件上完全依赖人工遥操作采集示范数据节奏慢、人力成本高，面对杂乱布局、缺陷积木与碰撞恢复等长尾边缘工况极难规模化覆盖，且真机采样缺乏确定性的真值状态审计。
-            </p>
-          </article>
-          <article class="panel">
-            <h3>核心范式：LLM 特权教师 + 数据并行蒸馏</h3>
-            <p>
-              将标定对齐的跨引擎数字孪生（MuJoCo / Isaac Sim）与现代 AI Agent 工程框架（MCP / LangGraph / 确定性物理与可见性闸门）结合，使 <strong>LLM-Guided Privileged Teacher</strong> 得以自动合成海量通过验证的成功轨迹，并经由数据并行训练高效蒸馏至视觉运动 <strong>VLA</strong> 策略。
-            </p>
-          </article>
-        </div>
 
         <div class="workflow-panel panel" aria-label="端到端技术闭环">
           <div class="workflow-head">
@@ -157,8 +143,8 @@
                 <span class="e2e-num mono">02</span>
                 <span class="e2e-code mono">DETECT</span>
               </div>
-              <strong>Anomalib 异常打分与定位</strong>
-              <p>Anomaly score / localization</p>
+              <strong>CrossNet 缺陷打分与定位</strong>
+              <p>LoRA two-head cls + seg（早期基线：Anomalib PatchCore）</p>
             </div>
 
             <span class="e2e-arrow" aria-hidden="true">→</span>
@@ -204,209 +190,128 @@
       </div>
     </section>
 
-    <!-- Physics Simulation Showcase -->
+    <!-- Physics Simulation (overview; full detail in sim.html) -->
     <section id="physics-sim" class="section">
       <div class="wrap">
-        <!-- Sub-block A: Dual-Engine Platforms -->
-        <div id="sim-platforms" class="sim-subblock">
-          <div class="sec-head">
-            <p class="eyebrow">01 · 物理仿真</p>
-            <h2 class="sec-title">双引擎平台、盘子凹几何建模与实景渲染对照</h2>
-            <p class="sec-lead">
-              围绕 MuJoCo 4.0.1 与 NVIDIA Isaac Sim 6.2 / PhysX 构建同控双引擎数字孪生底座，从 200mm 分拣碗的凹几何凸分解到同机位视觉/碰撞网格对照逐层验证。
-            </p>
+        <div class="sec-head">
+          <p class="eyebrow">01 · 物理仿真</p>
+          <h2 class="sec-title">双引擎平台、盘子凹几何建模与实景渲染对照</h2>
+          <p class="sec-lead">
+            围绕 MuJoCo 4.0.1 与 NVIDIA Isaac Sim 6.2 / PhysX 构建同控双引擎数字孪生底座，从 200mm 分拣碗的凹几何凸分解到同机位视觉/碰撞网格对照逐层验证。
+          </p>
+        </div>
+        <div class="compare-block panel sim-wipe-panel">
+          <div class="compare-top">
+            <div>
+              <h4 class="subhead">4 组同机位交互分割对比滑块</h4>
+              <p class="compare-caption" id="sim-compare-caption">拖动中央手柄或下方滑杆对比左右渲染图。</p>
+            </div>
+            <div class="tab-pills" id="sim-compare-tabs" role="tablist" aria-label="物理仿真对比组切换"></div>
           </div>
 
-          <div class="sim-platforms-grid" id="sim-platform-cards"></div>
+          <div class="compare-stage sim-compare-stage" id="sim-compare-stage" style="--split: 50%;">
+            <img id="sim-compare-right-img" class="compare-img compare-img-right" src="showcase/media/sim_mujoco_mesh.png" alt="右侧对比渲染">
+            <div class="compare-left-wrap" id="sim-compare-left-wrap">
+              <img id="sim-compare-left-img" class="compare-img compare-img-left" src="showcase/media/sim_mujoco_visual.png" alt="左侧对比渲染">
+            </div>
+            <div class="compare-divider" id="sim-compare-divider" aria-hidden="true">
+              <span class="compare-handle">⇄</span>
+            </div>
+            <span class="compare-badge compare-badge-left" id="sim-compare-left-label">MuJoCo Visual</span>
+            <span class="compare-badge compare-badge-right" id="sim-compare-right-label">MuJoCo Collision Mesh</span>
+          </div>
 
-          <div class="table-wrap sim-table-wrap">
-            <table class="audit-table sim-compare-table">
-              <thead>
-                <tr>
-                  <th>对比维度</th>
-                  <th>MuJoCo 4.0.1</th>
-                  <th>Isaac Sim 6.2 / PhysX</th>
-                </tr>
-              </thead>
-              <tbody id="sim-comparison-tbody"></tbody>
-            </table>
+          <div class="compare-slider-row">
+            <label for="sim-compare-range" class="mono">分割比例</label>
+            <input type="range" id="sim-compare-range" min="0" max="100" value="50" aria-label="物理仿真前后对比分割比例">
+            <span class="mono" id="sim-compare-pct">50%</span>
           </div>
         </div>
 
-        <!-- Sub-block B: Concave Bowl Collision Engineering Story -->
-        <div id="sim-bowl" class="sim-subblock">
-          <div class="sim-subhead">
-            <h3 class="sec-title sim-sub-title">凹几何碰撞演进：200mm 分拣碗如何跨越“实心盖子”陷阱</h3>
-            <p class="sec-lead" id="sim-bowl-lead"></p>
+        <div class="stat-strip home-stat-strip">
+          <div class="stat-tile">
+            <span class="stat-tile-val">0.179 mm</span>
+            <span class="stat-tile-lbl">R6 分拣碗内壁径向偏差</span>
+            <span class="stat-tile-det">解析方盒底 + 336 凸楔壁，G0–G5 闸门全部通过</span>
           </div>
-
-          <div class="sim-story-grid" id="sim-bowl-story-grid"></div>
-          <div class="stat-strip sim-gate-strip" id="sim-bowl-gates" aria-label="R6 碗碰撞体闸门指标"></div>
-          <div class="sim-closeup-grid" id="sim-bowl-closeups"></div>
-        </div>
-
-        <!-- Sub-block C: Scene Render Matrix + 4-Pair Interactive Wipe -->
-        <div id="sim-render-compare" class="sim-subblock">
-          <div class="sim-subhead">
-            <h3 class="sec-title sim-sub-title">同工位双引擎渲染对照（Visual × Collision Mesh）</h3>
-            <p class="sec-lead" id="sim-render-caption"></p>
+          <div class="stat-tile">
+            <span class="stat-tile-val">800 / 48 次 · 0 违规</span>
+            <span class="stat-tile-lbl">静态浸泡 / 对缝撞壁</span>
+            <span class="stat-tile-det">消除“实心盖子”与碗底水平假法线</span>
           </div>
-
-          <div class="sim-matrix-grid" id="sim-render-grid"></div>
-
-          <div class="compare-block panel sim-wipe-panel">
-            <div class="compare-top">
-              <div>
-                <h4 class="subhead">4 组同机位交互分割对比滑块</h4>
-                <p class="compare-caption" id="sim-compare-caption">拖动中央手柄或下方滑杆对比左右渲染图。</p>
-              </div>
-              <div class="tab-pills" id="sim-compare-tabs" role="tablist" aria-label="物理仿真对比组切换"></div>
-            </div>
-
-            <div class="compare-stage sim-compare-stage" id="sim-compare-stage" style="--split: 50%;">
-              <img id="sim-compare-right-img" class="compare-img compare-img-right" src="showcase/media/sim_mujoco_mesh.png" alt="右侧对比渲染">
-              <div class="compare-left-wrap" id="sim-compare-left-wrap">
-                <img id="sim-compare-left-img" class="compare-img compare-img-left" src="showcase/media/sim_mujoco_visual.png" alt="左侧对比渲染">
-              </div>
-              <div class="compare-divider" id="sim-compare-divider" aria-hidden="true">
-                <span class="compare-handle">⇄</span>
-              </div>
-              <span class="compare-badge compare-badge-left" id="sim-compare-left-label">MuJoCo Visual</span>
-              <span class="compare-badge compare-badge-right" id="sim-compare-right-label">MuJoCo Collision Mesh</span>
-            </div>
-
-            <div class="compare-slider-row">
-              <label for="sim-compare-range" class="mono">分割比例</label>
-              <input type="range" id="sim-compare-range" min="0" max="100" value="50" aria-label="物理仿真前后对比分割比例">
-              <span class="mono" id="sim-compare-pct">50%</span>
-            </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val">672.6 env-steps/s</span>
+            <span class="stat-tile-lbl">Isaac 16 环境并行吞吐</span>
+            <span class="stat-tile-det">Replicator 颜色与位姿域随机化渲染</span>
           </div>
         </div>
-
-        <!-- Sub-block D: Curated Simulation Assets -->
-        <div id="sim-assets" class="sim-subblock">
-          <div class="sim-subhead">
-            <h3 class="sec-title sim-sub-title">核心仿真资产精选</h3>
-            <p class="sec-lead">直接挂载仓库内的 Blender 模型工程、双引擎场景定义与传感器配置；点击缩略图可放大核验。</p>
-          </div>
-
-          <div class="inv-grid" id="sim-featured-assets"></div>
-
-          <div class="sim-assets-cta">
-            <a class="cta cta-primary" href="inventory.html#inventory">进入工程盘点台账浏览全部 33 项资产 →</a>
-          </div>
+        <div class="sim-assets-cta home-detail-cta">
+          <a class="cta cta-primary" href="sim.html">完整物理仿真细节：平台对比、凹碗演进、渲染矩阵与资产 →</a>
         </div>
       </div>
     </section>
 
-    <!-- Defect Generation, Detection & Motion Planning -->
+    <!-- Defect Detection (overview; full detail in defect.html) -->
     <section id="defect-detect" class="section">
       <div class="wrap">
-        <!-- Sub-block A: Defect Definition & Synthetic Cross-Var Samples -->
-        <div id="defect-assets" class="sim-subblock">
-          <div class="sec-head">
-            <p class="eyebrow">02 · 缺陷生成与检测</p>
-            <h2 class="sec-title">随机黑叉缺陷生成、LoRA 双头检测与六面环扫</h2>
-            <p class="sec-lead" id="defect-def-lead"></p>
-          </div>
-
-          <div class="defect-rules-grid" id="defect-rules"></div>
-          <div class="sim-closeup-grid defect-samples-grid" id="defect-samples"></div>
-          <div class="panel defect-montage-card" id="defect-montage"></div>
+        <div class="sec-head">
+          <p class="eyebrow">02 · 缺陷生成与检测</p>
+          <h2 class="sec-title">随机黑叉缺陷生成、LoRA 双头检测与六面环扫</h2>
+          <p class="sec-lead" id="defect-def-lead"></p>
         </div>
-
-        <!-- Sub-block B: Anomalib vs CrossNet LoRA Two-Head Model -->
-        <div id="defect-model" class="sim-subblock">
-          <div class="sim-subhead">
-            <h3 class="sec-title sim-sub-title">检测模型演进：从零样本 Anomalib 到 LoRA 双头 CrossNet</h3>
-            <p class="sec-lead" id="defect-model-lead"></p>
+        <div class="panel defect-montage-card" id="defect-montage"></div>
+        <!-- Interactive Top-Down Orbit Kinematics Simulator -->
+        <div class="panel orbit-sim-panel" id="orbit-sim">
+          <div class="compare-top">
+            <div>
+              <h4 class="subhead">交互式俯视环扫运动学仿真（Orbit Kinematics Simulator）</h4>
+              <p class="muted-note">实时观测腕部相机外环椭圆轨迹、57 mm 安装偏置连杆与夹爪旋转轴内环偏心轨迹。</p>
+            </div>
+            <div class="tab-pills" id="orbit-mode-tabs" role="tablist" aria-label="环扫模式切换"></div>
           </div>
 
-          <div class="editorial-split" id="defect-contrast"></div>
-
-          <div class="heads-grid" id="defect-heads"></div>
-
-          <div class="panel defect-arch-panel" id="defect-arch-panel">
-            <div class="panel-head-inline">
-              <div>
-                <h4 class="subhead" id="defect-arch-title">CrossNet 架构</h4>
-                <p class="muted-note" id="defect-arch-caption"></p>
-              </div>
-              <div class="arch-actions">
-                <button type="button" class="small-btn" id="defect-arch-zoom">放大检查</button>
-                <a class="small-btn" id="defect-arch-raw" href="showcase/media/crossnet_architecture.svg" target="_blank" rel="noopener">原图 ↗</a>
+          <div class="orbit-sim-grid">
+            <div class="orbit-canvas-wrap">
+              <svg id="orbit-svg" class="orbit-svg" viewBox="-115 -95 230 190" role="img" aria-label="俯视环扫运动学矢量图"></svg>
+              <div class="orbit-controls-row">
+                <label for="orbit-phi-range" class="mono">方位角 φ</label>
+                <input type="range" id="orbit-phi-range" min="0" max="360" value="35" aria-label="环扫方位角">
+                <span class="mono orbit-phi-val" id="orbit-phi-val">35°</span>
+                <button type="button" class="small-btn" id="orbit-play-btn" aria-pressed="false">自动播放</button>
               </div>
             </div>
-            <div class="svg-arch-stage" id="defect-arch-stage">
-              <img id="defect-arch-img" src="showcase/media/crossnet_architecture.svg" alt="CrossNet LoRA 双头架构图" loading="lazy">
+
+            <div class="orbit-telemetry-wrap">
+              <div class="orbit-legend">
+                <span><i class="legend-dot is-cyan"></i>腕部相机外环轨迹</span>
+                <span><i class="legend-dot is-amber"></i>夹爪旋转轴内环 &amp; 57mm 偏置臂</span>
+                <span><i class="legend-dot is-brick"></i>积木几何边界</span>
+              </div>
+              <div class="mini-stat-grid orbit-metrics" id="orbit-telemetry"></div>
+              <p class="muted-note orbit-mode-note" id="orbit-mode-note"></p>
             </div>
-          </div>
-
-          <div class="charts-grid defect-charts-grid" id="defect-charts"></div>
-
-          <div class="table-wrap">
-            <table class="audit-table">
-              <thead>
-                <tr>
-                  <th>模型方案</th>
-                  <th>评估范围</th>
-                  <th>AUROC</th>
-                  <th>Recall</th>
-                  <th>FPR</th>
-                  <th>工程结论</th>
-                </tr>
-              </thead>
-              <tbody id="defect-bench-tbody"></tbody>
-            </table>
           </div>
         </div>
 
-        <!-- Sub-block C: Motion Planning, Interactive Orbit Simulator & Relocation -->
-        <div id="defect-motion" class="sim-subblock">
-          <div class="sim-subhead">
-            <p class="eyebrow">确定性脚本基线 · Scripted Privileged Teacher &amp; Baseline</p>
-            <h3 class="sec-title sim-sub-title">运动规划与六面环扫：脚本基线、特权教师与底面复检</h3>
-            <p class="sec-lead" id="defect-motion-lead"></p>
+        <div class="stat-strip home-stat-strip">
+          <div class="stat-tile">
+            <span class="stat-tile-val">9.6% → 90.4%</span>
+            <span class="stat-tile-lbl">单帧缺陷召回率</span>
+            <span class="stat-tile-det">PatchCore 俯视基线 → CrossNet LoRA 分割头（384 px，FPR 2.0%）</span>
           </div>
-
-          <div class="sim-story-grid" id="defect-stages"></div>
-
-          <!-- Interactive Top-Down Orbit Kinematics Simulator -->
-          <div class="panel orbit-sim-panel" id="orbit-sim">
-            <div class="compare-top">
-              <div>
-                <h4 class="subhead">交互式俯视环扫运动学仿真（Orbit Kinematics Simulator）</h4>
-                <p class="muted-note">实时观测腕部相机外环椭圆轨迹、57 mm 安装偏置连杆与夹爪旋转轴内环偏心轨迹。</p>
-              </div>
-              <div class="tab-pills" id="orbit-mode-tabs" role="tablist" aria-label="环扫模式切换"></div>
-            </div>
-
-            <div class="orbit-sim-grid">
-              <div class="orbit-canvas-wrap">
-                <svg id="orbit-svg" class="orbit-svg" viewBox="-115 -95 230 190" role="img" aria-label="俯视环扫运动学矢量图"></svg>
-                <div class="orbit-controls-row">
-                  <label for="orbit-phi-range" class="mono">方位角 φ</label>
-                  <input type="range" id="orbit-phi-range" min="0" max="360" value="35" aria-label="环扫方位角">
-                  <span class="mono orbit-phi-val" id="orbit-phi-val">35°</span>
-                  <button type="button" class="small-btn" id="orbit-play-btn" aria-pressed="false">自动播放</button>
-                </div>
-              </div>
-
-              <div class="orbit-telemetry-wrap">
-                <div class="orbit-legend">
-                  <span><i class="legend-dot is-cyan"></i>腕部相机外环轨迹</span>
-                  <span><i class="legend-dot is-amber"></i>夹爪旋转轴内环 &amp; 57mm 偏置臂</span>
-                  <span><i class="legend-dot is-brick"></i>积木几何边界</span>
-                </div>
-                <div class="mini-stat-grid orbit-metrics" id="orbit-telemetry"></div>
-                <p class="muted-note orbit-mode-note" id="orbit-mode-note"></p>
-              </div>
-            </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val">304 / 304</span>
+            <span class="stat-tile-lbl">砖块级多视角融合检出</span>
+            <span class="stat-tile-det">304 缺陷砖 + 84 正常砖，Wilson 95% 下界 0.9875</span>
           </div>
-
-          <div class="sim-matrix-grid defect-motion-grid" id="defect-motion-visuals"></div>
-
-          <div class="stat-strip reloc-strip" id="defect-reloc-stats" aria-label="重定位与底面采样指标"></div>
+          <div class="stat-tile">
+            <span class="stat-tile-val">15/24 → 24/24</span>
+            <span class="stat-tile-lbl">n=24 闭环标注正确率</span>
+            <span class="stat-tile-det">PatchCore 启发式 → CrossNet LoRA（seed 23 MuJoCo）</span>
+          </div>
+        </div>
+        <div class="sim-assets-cta home-detail-cta">
+          <a class="cta cta-primary" href="defect.html">完整缺陷检测细节：缺陷规则、模型对比、架构与运动规划 →</a>
         </div>
       </div>
     </section>
@@ -429,7 +334,7 @@
       </div>
     </section>
 
-    <!-- Stage 1: Scripted Teacher -->
+    <!-- Stage 1: Scripted Teacher (overview; full detail in stage1.html) -->
     <section id="stage1-teacher" class="section">
       <div class="wrap">
         <div class="sec-head">
@@ -438,64 +343,33 @@
           <p class="sec-lead" id="stage1-lead"></p>
         </div>
 
-        <!-- Sub-block A: Privileged Inputs vs Fail-Closed Anti-Leakage Boundary -->
-        <div id="stage1-contract" class="sim-subblock">
-          <div class="contract-grid">
-            <article class="panel contract-card is-cyan">
-              <div class="panel-head-inline">
-                <h3 class="subhead">允许读取的特权 3D 物理状态</h3>
-                <span class="mono tag-pill">隔离项：缺陷与答案</span>
-              </div>
-              <p class="muted-note">阶段 1 脚本教师仅可访问运动学几何与接触传感信号，严禁窥探缺陷标注与目标碗答案。</p>
-              <div class="contract-items" id="stage1-privileged"></div>
-            </article>
-
-            <article class="panel contract-card is-coral">
-              <div class="panel-head-inline">
-                <h3 class="subhead">零泄露硬隔离边界</h3>
-                <span class="mono tag-pill">可见性防作弊守卫</span>
-              </div>
-              <p class="muted-note">对隐藏缺陷字段、异常命名与预置碗位答案实施全链路拦截，一旦越权读取真值即中断规划，杜绝信息作弊。</p>
-              <div class="contract-items" id="stage1-blocked"></div>
-            </article>
-          </div>
-        </div>
-
-        <!-- Sub-block B: Stage 1 Execution DAG -->
-        <div id="stage1-dag" class="sim-subblock">
-          <div class="panel stage1-dag-panel">
-            <div class="panel-head-inline">
-              <div>
-                <h3 class="subhead" id="stage1-dag-title">阶段 1 闭环执行有向无环图</h3>
-                <p class="muted-note" id="stage1-dag-caption"></p>
-              </div>
-              <div class="arch-actions">
-                <button type="button" class="small-btn" id="stage1-dag-zoom">放大查看</button>
-                <a class="small-btn" id="stage1-dag-raw" href="showcase/media/stage1_teacher_dag.svg?v=r9" target="_blank" rel="noopener">原图 ↗</a>
-              </div>
-            </div>
-            <div class="svg-dark-stage" id="stage1-dag-stage">
-              <img id="stage1-dag-img" src="showcase/media/stage1_teacher_dag.svg?v=r9" alt="阶段 1 闭环执行有向无环图" loading="lazy">
-            </div>
-          </div>
-
-          <div class="dag-callouts-grid" id="stage1-dag-callouts"></div>
-        </div>
-
-        <!-- Sub-block B2: Interactive 7-Phase Episode Timeline -->
+        <div id="stage1-case-compare" class="sim-subblock"></div>
         <div id="stage1-timeline" class="sim-subblock"></div>
 
-        <!-- Sub-block C: Gripper Recovery, Before/After Video & 660-Episode Regression -->
-        <div id="stage1-recovery" class="sim-subblock">
-          <div class="panel stage1-recovery-card" id="stage1-gripper-recovery"></div>
-          <div id="stage1-case-compare" class="sim-subblock"></div>
-          <div class="stat-strip stage1-reg-strip" id="stage1-regression-stats" aria-label="660 回合回归实证指标"></div>
-          <p class="workflow-bridge stage1-bridge" id="stage1-bridge"></p>
+        <div class="stat-strip home-stat-strip">
+          <div class="stat-tile">
+            <span class="stat-tile-val">3 / 3 · 中位 6.0 帧</span>
+            <span class="stat-tile-lbl">真值卡滞检出</span>
+            <span class="stat-tile-det">仅用 4 项本体物理信号，不读全局接触表</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val">120 / 120</span>
+            <span class="stat-tile-lbl">随机布局通关</span>
+            <span class="stat-tile-det">23.1 N 顶死案例经开口预收窄降至 0.0 N</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val">0 / 660</span>
+            <span class="stat-tile-lbl">误报与抓取漏报</span>
+            <span class="stat-tile-det">660 回合全量审计</span>
+          </div>
+        </div>
+        <div class="sim-assets-cta home-detail-cta">
+          <a class="cta cta-primary" href="stage1.html">完整阶段 1 细节：特权输入与隔离边界、执行 DAG、卡滞恢复与回归 →</a>
         </div>
       </div>
     </section>
 
-    <!-- Stage 2: Agent Planner -->
+    <!-- Stage 2: Agent Planner (overview; full detail in stage2.html) -->
     <section id="stage2-agent" class="section">
       <div class="wrap">
         <div class="sec-head">
@@ -503,13 +377,6 @@
           <h2 class="sec-title">MCP 工具调用、本地 vLLM 与 LangGraph 显式状态机</h2>
           <p class="sec-lead" id="stage2-lead"></p>
         </div>
-
-        <!-- Sub-block A: 3 Core Pillars -->
-        <div id="stage2-pillars" class="sim-subblock">
-          <div class="stage2-pillars-grid" id="stage2-pillars-grid"></div>
-        </div>
-
-        <!-- Sub-block B: Stage 2 Architecture SVG & Callouts -->
         <div id="stage2-arch" class="sim-subblock">
           <div class="panel stage1-dag-panel">
             <div class="panel-head-inline">
@@ -533,36 +400,7 @@
               </div>
             </div>
           </div>
-
-          <div class="stage2-callouts-grid" id="stage2-arch-callouts"></div>
         </div>
-
-        <!-- Sub-block B2: MCP Tool Categories (Omniscient vs Realistic) -->
-        <div id="stage2-mcp-tools" class="sim-subblock">
-          <div class="panel stage1-dag-panel">
-            <div class="panel-head-inline">
-              <div>
-                <h3 class="subhead" id="stage2-mcp-title">MCP 工具与功能全景：全知模式（仿真真值辅助基线）</h3>
-                <p class="muted-note" id="stage2-mcp-caption"></p>
-              </div>
-              <div class="arch-layer-switch" id="stage2-mcp-tabs" role="tablist" aria-label="感知模式工具切换">
-                <button type="button" class="arch-layer-btn is-active" data-layer="omniscient" role="tab" aria-selected="true">全知模式</button>
-                <button type="button" class="arch-layer-btn" data-layer="realistic" role="tab" aria-selected="false">真实感知模式</button>
-              </div>
-            </div>
-            <div class="svg-dark-stage" id="stage2-mcp-stage">
-              <img id="stage2-mcp-img" src="showcase/media/stage2_mcp_omniscient.svg?v=r13" alt="全知模式 MCP 可用工具与功能全景图" loading="lazy">
-            </div>
-            <div class="arch-stage-footer">
-              <span class="mono arch-layer-hint" id="stage2-mcp-badge">全知模式 · 11 项通用工具 + 1 项场景真值工具</span>
-              <div class="arch-actions">
-                <button type="button" class="small-btn" id="stage2-mcp-zoom">放大查看</button>
-                <a class="small-btn" id="stage2-mcp-raw" href="showcase/media/stage2_mcp_omniscient.svg?v=r13" target="_blank" rel="noopener">原图 ↗</a>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <!-- Sub-block B3: Interactive SO-101 Inverse Kinematics & Min-Jerk Trajectory Lab -->
         <div id="stage2-ik-lab" class="sim-subblock">
           <div class="panel ik-lab-panel">
@@ -615,40 +453,25 @@
           </div>
         </div>
 
-        <!-- Sub-block B4: Eye-to-Hand ArUco Calibration Animation & Solved Extrinsics -->
-        <div id="stage2-handeye" class="sim-subblock">
-          <div class="panel stage2-handeye-panel">
-            <div class="panel-head-inline">
-              <div>
-                <p class="eyebrow">MCP 相机外参自校准工具 · 无需硬件预标定</p>
-                <h3 class="subhead" id="stage2-handeye-title">眼在手外（Eye-to-Hand）二维码手眼标定实景动画</h3>
-                <p class="muted-note" id="stage2-handeye-caption"></p>
-              </div>
-            </div>
-            <div class="stage2-handeye-grid">
-              <div class="stage2-handeye-media">
-                <div class="stage2-handeye-video-wrap" id="stage2-handeye-video-wrap">
-                  <video id="stage2-handeye-video" src="showcase/media/stage2_handeye_calib.mp4?v=r14" poster="showcase/media/stage2_handeye_calib.png?v=r14" autoplay loop muted playsinline preload="metadata"></video>
-                </div>
-                <div class="arch-stage-footer">
-                  <span class="mono arch-layer-hint">960×640 · 24 fps · 结尾自动展示收敛外参</span>
-                  <div class="arch-actions">
-                    <button type="button" class="small-btn" id="stage2-handeye-toggle">暂停动画</button>
-                    <button type="button" class="small-btn" id="stage2-handeye-replay">重播</button>
-                    <button type="button" class="small-btn" id="stage2-handeye-zoom">放大查看</button>
-                  </div>
-                </div>
-              </div>
-              <div class="stage2-handeye-extrinsics" id="stage2-handeye-extrinsics"></div>
-            </div>
+        <div class="stat-strip home-stat-strip">
+          <div class="stat-tile">
+            <span class="stat-tile-val">16 / 16</span>
+            <span class="stat-tile-lbl">单步 MCP 工具通关</span>
+            <span class="stat-tile-det">写实与全知配置均通过，中位 4 次工具动作</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val">0.94 s · 22/22</span>
+            <span class="stat-tile-lbl">本地 vLLM 决策中位耗时</span>
+            <span class="stat-tile-det">Qwen3.8-27B，JSON Schema 全部采纳，0 次回退</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val">12/16 → 14/16</span>
+            <span class="stat-tile-lbl">时间旅行恢复后基准成功</span>
+            <span class="stat-tile-det">回溯至故障前安全快照 + 有界保守变体</span>
           </div>
         </div>
-
-        <!-- Sub-block C: vLLM Context/Latency Charts, KPIs & Bridge -->
-        <div id="stage2-bench" class="sim-subblock">
-          <div class="charts-grid stage2-charts-grid" id="stage2-charts"></div>
-          <div class="stat-strip stage1-reg-strip" id="stage2-kpis" aria-label="阶段 2 智能体核心实测指标"></div>
-          <p class="workflow-bridge stage1-bridge" id="stage2-bridge"></p>
+        <div class="sim-assets-cta home-detail-cta">
+          <a class="cta cta-primary" href="stage2.html">完整阶段 2 细节：三大支柱、MCP 工具全景、手眼标定与 vLLM 基准 →</a>
         </div>
       </div>
     </section>
@@ -658,9 +481,13 @@
       <div class="wrap closing-portal-inner">
         <div>
           <p class="eyebrow">深度工程台账与交互图谱</p>
-          <p class="muted-note">进入完整资产盘点目录、9 条件物理敏感性矩阵或交互式代码知识图谱。</p>
+          <p class="muted-note">各章节完整细节、资产盘点目录、9 条件物理敏感性矩阵与交互式代码知识图谱。</p>
         </div>
         <div class="hero-actions closing-actions">
+          <a class="cta" href="sim.html">物理仿真细节</a>
+          <a class="cta" href="defect.html">缺陷检测细节</a>
+          <a class="cta" href="stage1.html">阶段 1 细节</a>
+          <a class="cta" href="stage2.html">阶段 2 细节</a>
           <a class="cta cta-primary" href="inventory.html#inventory">浏览资产盘点</a>
           <a class="cta" href="inventory.html#physics">物理审计矩阵</a>
           <a class="cta" href="graphify-out/graph.html" target="_blank" rel="noopener">代码知识图谱 ↗</a>

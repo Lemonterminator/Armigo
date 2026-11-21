@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>物理仿真 · ARMIGO Digital Twin</title>
+  <meta name="description" content="SO-101 物理可验证数字孪生与 LLM 特权教师框架：面向合成机器人示范生成与视觉运动策略蒸馏的工程展示主页。">
+  <link rel="stylesheet" href="showcase/style.css?v=r20">
+  <script src="showcase/inventory-data.js?v=r20" defer></script>
+  <script src="showcase/site.js?v=r20" defer></script>
+  <script src="showcase/ik-lab.js?v=r20" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+  <header class="bar" aria-label="主导航">
+    <div class="bar-inner">
+      <a class="home" href="index.html" aria-label="返回主页">
+        <span class="home-dot" aria-hidden="true"></span>
+        <span>Armigo Twin</span>
+      </a>
+
+      <div class="view-tabs" role="navigation" aria-label="视图切换">
+        <a class="view-tab" href="index.html">主页</a>
+        <a class="view-tab" href="inventory.html">工程盘点</a>
+      </div>
+
+      <nav class="pills" aria-label="细节页导航">
+        <a class="pill is-active" href="sim.html" aria-current="page">物理仿真</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="defect.html">缺陷检测</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="stage1.html">阶段1：脚本教师</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="stage2.html">阶段2：智能体</a>
+      </nav>
+
+      <div class="controls" aria-label="显示偏好（占位开关）">
+        <div class="seg" role="group" aria-label="语言切换" data-control="lang">
+          <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <div class="seg" role="group" aria-label="主题切换" data-control="theme">
+          <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">Dark</button>
+          <button type="button" class="seg-btn" data-theme="light" aria-pressed="false">Light</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="detail-main">
+    <div class="wrap detail-back"><a href="index.html#physics-sim">← 返回主页概览</a><span class="mono">完整细节 · 物理仿真</span></div>
+    <section id="physics-sim" class="section">
+      <div class="wrap">
+        <!-- Sub-block A: Dual-Engine Platforms -->
+        <div id="sim-platforms" class="sim-subblock">
+          <div class="sec-head">
+            <p class="eyebrow">01 · 物理仿真</p>
+            <h2 class="sec-title">双引擎平台、盘子凹几何建模与实景渲染对照</h2>
+            <p class="sec-lead">
+              围绕 MuJoCo 4.0.1 与 NVIDIA Isaac Sim 6.2 / PhysX 构建同控双引擎数字孪生底座，从 200mm 分拣碗的凹几何凸分解到同机位视觉/碰撞网格对照逐层验证。
+            </p>
+          </div>
+
+          <div class="sim-platforms-grid" id="sim-platform-cards"></div>
+
+          <div class="table-wrap sim-table-wrap">
+            <table class="audit-table sim-compare-table">
+              <thead>
+                <tr>
+                  <th>对比维度</th>
+                  <th>MuJoCo 4.0.1</th>
+                  <th>Isaac Sim 6.2 / PhysX</th>
+                </tr>
+              </thead>
+              <tbody id="sim-comparison-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sub-block B: Concave Bowl Collision Engineering Story -->
+        <div id="sim-bowl" class="sim-subblock">
+          <div class="sim-subhead">
+            <h3 class="sec-title sim-sub-title">凹几何碰撞演进：200mm 分拣碗如何跨越“实心盖子”陷阱</h3>
+            <p class="sec-lead" id="sim-bowl-lead"></p>
+          </div>
+
+          <div class="sim-story-grid" id="sim-bowl-story-grid"></div>
+          <div class="stat-strip sim-gate-strip" id="sim-bowl-gates" aria-label="R6 碗碰撞体闸门指标"></div>
+          <div class="sim-closeup-grid" id="sim-bowl-closeups"></div>
+        </div>
+
+        <!-- Sub-block C: Scene Render Matrix + 4-Pair Interactive Wipe -->
+        <div id="sim-render-compare" class="sim-subblock">
+          <div class="sim-subhead">
+            <h3 class="sec-title sim-sub-title">同工位双引擎渲染对照（Visual × Collision Mesh）</h3>
+            <p class="sec-lead" id="sim-render-caption"></p>
+          </div>
+
+          <div class="sim-matrix-grid" id="sim-render-grid"></div>
+
+          <div class="compare-block panel sim-wipe-panel">
+            <div class="compare-top">
+              <div>
+                <h4 class="subhead">4 组同机位交互分割对比滑块</h4>
+                <p class="compare-caption" id="sim-compare-caption">拖动中央手柄或下方滑杆对比左右渲染图。</p>
+              </div>
+              <div class="tab-pills" id="sim-compare-tabs" role="tablist" aria-label="物理仿真对比组切换"></div>
+            </div>
+
+            <div class="compare-stage sim-compare-stage" id="sim-compare-stage" style="--split: 50%;">
+              <img id="sim-compare-right-img" class="compare-img compare-img-right" src="showcase/media/sim_mujoco_mesh.png" alt="右侧对比渲染">
+              <div class="compare-left-wrap" id="sim-compare-left-wrap">
+                <img id="sim-compare-left-img" class="compare-img compare-img-left" src="showcase/media/sim_mujoco_visual.png" alt="左侧对比渲染">
+              </div>
+              <div class="compare-divider" id="sim-compare-divider" aria-hidden="true">
+                <span class="compare-handle">⇄</span>
+              </div>
+              <span class="compare-badge compare-badge-left" id="sim-compare-left-label">MuJoCo Visual</span>
+              <span class="compare-badge compare-badge-right" id="sim-compare-right-label">MuJoCo Collision Mesh</span>
+            </div>
+
+            <div class="compare-slider-row">
+              <label for="sim-compare-range" class="mono">分割比例</label>
+              <input type="range" id="sim-compare-range" min="0" max="100" value="50" aria-label="物理仿真前后对比分割比例">
+              <span class="mono" id="sim-compare-pct">50%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-block D: Curated Simulation Assets -->
+        <div id="sim-assets" class="sim-subblock">
+          <div class="sim-subhead">
+            <h3 class="sec-title sim-sub-title">核心仿真资产精选</h3>
+            <p class="sec-lead">直接挂载仓库内的 Blender 模型工程、双引擎场景定义与传感器配置；点击缩略图可放大核验。</p>
+          </div>
+
+          <div class="inv-grid" id="sim-featured-assets"></div>
+
+          <div class="sim-assets-cta">
+            <a class="cta cta-primary" href="inventory.html#inventory">进入工程盘点台账浏览全部 33 项资产 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <nav class="section detail-pager" aria-label="上一页 / 下一页">
+      <div class="wrap detail-pager-inner">
+        <a class="cta" href="index.html">← 主页概览</a>
+        <a class="cta" href="index.html#physics-sim">返回主页概览</a>
+        <a class="cta cta-primary" href="defect.html">缺陷检测 →</a>
+      </div>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>Armigo Twin</strong> · SO-101 物理可验证数字孪生主页
+      </div>
+      <div class="footer-links">
+        <a href="#top">返回顶部 ↑</a>
+        <a href="inventory.html">工程盘点台账</a>
+        <a href="README.md" target="_blank" rel="noopener">README.md</a>
+        <a href="graphify-out/graph.html" target="_blank" rel="noopener">代码知识图谱</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-head">
+        <div>
+          <h3 id="lightbox-title" class="lightbox-title">预览</h3>
+          <p id="lightbox-path" class="lightbox-path mono"></p>
+        </div>
+        <div class="lightbox-head-actions">
+          <a id="lightbox-open-tab" class="small-btn" href="#" target="_blank" rel="noopener" hidden>新标签页打开 ↗</a>
+          <button type="button" class="small-btn" id="lightbox-close" aria-label="关闭预览">关闭 (ESC)</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+      <p class="lightbox-summary" id="lightbox-summary"></p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

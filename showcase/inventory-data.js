@@ -11,13 +11,13 @@ window.ARMIGO_SHOWCASE_DATA = {
     {
       value: "2.30 mm",
       label: "跨引擎 TCP 轨迹 RMSE",
-      detail: "597 帧同控轨迹回放（MuJoCo 3.12.0 vs Isaac OvPhysX），最终 XY 矢差仅 3.20 mm",
+      detail: "597 帧同控轨迹回放（Isaac Lab 联合环境内 MuJoCo 3.12.0 vs OvPhysX），最终 XY 矢差仅 3.20 mm",
       source: "results/verification-physics-v2/AUDIT_REPORT.md"
     },
     {
       value: "6.70×",
       label: "MuJoCo 仿真重构提速",
-      detail: "3 回合仿真墙钟 25.53 s → 3.81 s（双进程 3.21 s），渲染同步提速 2.94×",
+      detail: "3 回合仿真墙钟 25.53 s → 3.81 s（双进程 3.21 s），渲染同步提速 2.94×；测于 Isaac Lab 联合环境（MuJoCo 3.12.0）",
       source: "results/verification-2026-11-17/REPORT.md"
     },
     {
@@ -933,11 +933,13 @@ window.ARMIGO_SHOWCASE_DATA = {
     platforms: [
       {
         id: "mujoco",
-        name: "MuJoCo 4.0.1 / 3.12.0",
+        name: "MuJoCo 4.0.1",
         badge: "高速确定性验证底座",
         role: "CPU 逐位复现 · 660 回合回归 · 策略快速迭代",
         summary:
           "以 MJCF 描述 SO-101 6-DoF 运动学与 R6 凹碗分离碰撞体（140×140×2.5 mm 方盒底 + 336 凸楔壁），在 240 Hz 物理步长下实现同机位逐位可复现，用于大规模矩阵扫描、GripperMonitor 状态机与六面巡检闭环。",
+        versionNote:
+          "版本说明：仓库依赖锁定 MuJoCo 4.0.1，R6 碗碰撞、夹爪卡滞与 660 回合回归均在此版本完成；跨引擎轨迹审计（2.30 mm RMSE）与 6.70× 提速测量运行在 Isaac Lab 3.0 联合解释器中，该环境自带 MuJoCo 3.12.0。",
         metrics: [
           { k: "物理/控制步频", v: "240 Hz / 30 Hz (8–16 子步)" },
           { k: "重构仿真加速", v: "6.70× (25.53 s → 3.81 s)" },
