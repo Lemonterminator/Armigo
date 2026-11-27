@@ -24,7 +24,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
-from digital_twin_armigo.tracking.runs import tracked_run
+from digital_twin_armigo.tracking.hardware import HardwareMonitor
+from digital_twin_armigo.tracking.runs import NullRun, tracked_run
 from digital_twin_armigo.vla.contract import (
 	CONTRACT_VERSION,
 	DEFAULT_HORIZON,
@@ -32,6 +33,7 @@ from digital_twin_armigo.vla.contract import (
 	STUDENT_CAMERAS,
 )
 from digital_twin_armigo.vla.dataset import SegmentChunkDataset, StudentImageAugmentor, vla_collate_fn
+from digital_twin_armigo.vla.grasp_prior import PRIOR_FIELD, xyz_stats
 from digital_twin_armigo.vla.metrics import EvalAccumulator
 from digital_twin_armigo.vla.models import ACTWithEndHead, SmolVLAWithEndHead, load_act_weights_expanding
 
@@ -140,10 +142,14 @@ def build_model(
 	tiny_for_test: bool = False,
 	local_files_only: bool = False,
 	bowl_token: bool = False,
+	grasp_prior: bool = False,
+	prior_xyz_mean=None,
+	prior_xyz_std=None,
+	init_report: dict[str, Any] | None = None,
 ) -> SmolVLAWithEndHead | ACTWithEndHead:
 	if family == "smolvla":
-		if bowl_token:
-			raise ValueError("--bowl-token is ACT only")
+		if bowl_token or grasp_prior:
+			raise ValueError("--bowl-token / --grasp-prior-noise are ACT only")
 		resolved_init = init_from if init_from is not None else ("scratch" if tiny_for_test else "lerobot/smolvla_base")
 		if resolved_init == "scratch":
 			resolved_init = None
@@ -166,18 +172,63 @@ def build_model(
 			camera_shapes=camera_shapes,
 			tiny_for_test=tiny_for_test,
 			bowl_token=bowl_token,
+			grasp_prior=grasp_prior,
+			prior_xyz_mean=prior_xyz_mean,
+			prior_xyz_std=prior_xyz_std,
 		)
 		if init_from not in (None, "none", "scratch"):
 			loaded = ACTWithEndHead.load_checkpoint(init_from, device="cpu")
-			if bowl_token and not loaded.bowl_token:
+			if model.env_dim and not loaded.env_dim:
 				fresh = load_act_weights_expanding(model, loaded.state_dict())
-				print(f"[init] expanded {init_from} with a bowl token; fresh tensors: {fresh}", flush=True)
+				print(f"[init] expanded {init_from} with an env-state token; fresh tensors: {fresh}", flush=True)
+				if init_report is not None:
+					init_report["expanded_from"] = str(init_from)
+					init_report["fresh_tensors"] = fresh
+					init_report["source_model"] = loaded  # popped by run_training for the regression check
 			else:
 				model.load_state_dict(loaded.state_dict(), strict=True)
 			model.set_normalizer(normalizer)
 			model.set_class_weights(class_weights)
 		return model
 	raise ValueError(f"unsupported --family {family!r}")
+
+
+@torch.no_grad()
+def migration_regression(old, new, batch: dict[str, Any], dev: torch.device) -> dict[str, float]:
+	"""Plan §4.4: outputs of the source model vs the token-expanded model on a fixed batch, the new token fed
+	``valid=0`` (all zeros). The extra token changes the attention sequence, so the difference need not be 0."""
+	b = dict(batch)
+	if PRIOR_FIELD in b:
+		b[PRIOR_FIELD] = torch.zeros_like(b[PRIOR_FIELD])
+	old.to(dev)
+	a_old, e_old = old.predict_chunk(b)
+	a_new, e_new = new.predict_chunk(b)
+	old.to("cpu")
+	mask = b["action_mask"].to(dev).bool()
+	diff = (a_old - a_new).abs()[mask]
+	return {
+		"action_abs_diff_mean_rad": float(diff.mean()),
+		"action_abs_diff_max_rad": float(diff.max()),
+		"end_prob_l1_mean": float((e_old - e_new).abs().sum(-1).mean()),
+		"end_argmax_agree": float((e_old.argmax(-1) == e_new.argmax(-1)).float().mean()),
+		"batch": int(mask.shape[0]),
+	}
+
+
+def _val_digest(val_metrics: dict[str, Any]) -> dict[str, float]:
+	"""The handful of validation numbers worth a per-step MLflow curve."""
+	end = val_metrics["end_step"]
+	out = {
+		"val.action_mae_rad": val_metrics["action_mae_rad"],
+		"val.action_rmse_rad": val_metrics["action_rmse_rad"],
+		"val.end_step_f1": end["f1"],
+		"val.end_step_precision": end["precision"],
+		"val.end_step_recall": end["recall"],
+	}
+	for kind, m in (val_metrics.get("per_segment_kind") or {}).items():
+		out[f"val.{kind}.mae_rad"] = m.get("mae_rad")
+		out[f"val.{kind}.end_f1"] = (m.get("end_step") or {}).get("f1")
+	return {k: v for k, v in out.items() if v is not None}
 
 
 def run_training(
@@ -200,6 +251,7 @@ def run_training(
 	save_every: int = 1000,
 	log_every: int = 50,
 	num_workers: int = 4,
+	val_num_workers: int | None = None,
 	seed: int = 42,
 	device: str = "auto",
 	use_amp: bool = True,
@@ -210,6 +262,11 @@ def run_training(
 	bowl_token: bool = False,
 	gpu_augmentor: StudentImageAugmentor | None = None,
 	normalizer_from: Path | None = None,
+	env_token_lr: float | None = None,
+	tracker: NullRun | None = None,
+	mlflow_checkpoints: bool = False,
+	hw_interval_s: float = 10.0,
+	start_step: int = 0,
 ) -> dict[str, Any]:
 	"""Execute the S9 training loop on ``train_ds`` with optional periodic evaluation on ``val_ds``."""
 	_seed_everything(seed)
@@ -237,9 +294,19 @@ def run_training(
 		normalizer = train_ds.fit_normalizer()
 	class_weights = train_ds.end_step_class_weights()
 	normalizer.save_alongside_checkpoint(out_dir)
-	(out_dir / "train_summary.json").write_text(
+	tracker = tracker if tracker is not None else NullRun()
+	prior_entries = train_ds.grasp_prior_entries
+	grasp_prior = prior_entries is not None
+	if val_ds is not None and (val_ds.grasp_prior_entries is not None) != grasp_prior:
+		raise ValueError("train and val datasets must both carry the grasp prior, or neither")
+	prior_mean, prior_std = xyz_stats(prior_entries) if grasp_prior else (None, None)
+	if grasp_prior and env_token_lr is None:
+		env_token_lr = 1e-4  # plan §4.4: the fresh prior projection trains at 1e-4..3e-4, the trunk at 1e-5
+	summary_name = "train_summary.json" if start_step == 0 else f"train_summary.resume-{start_step:06d}.json"
+	(out_dir / summary_name).write_text(
 		json.dumps(
 			{
+				"start_step": start_step,
 				"schema": CONTRACT_VERSION,
 				"family": family,
 				"horizon": horizon,
@@ -251,6 +318,10 @@ def run_training(
 				"end_head_lr": head_lr_val,
 				"weight_decay": wd_val,
 				"bowl_token": bool(bowl_token),
+				"grasp_prior": bool(grasp_prior),
+				"env_token_lr": env_token_lr,
+				"prior_xyz_mean": None if prior_mean is None else prior_mean.tolist(),
+				"prior_xyz_std": None if prior_std is None else prior_std.tolist(),
 				"gpu_augment": gpu_augmentor is not None,
 				"init_from": init_from,
 				"train": train_ds.summary(),
@@ -273,6 +344,10 @@ def run_training(
 		tiny_for_test=tiny_for_test,
 		local_files_only=local_files_only,
 		bowl_token=bowl_token,
+		grasp_prior=grasp_prior,
+		prior_xyz_mean=prior_mean,
+		prior_xyz_std=prior_std,
+		init_report=(init_report := {}),
 	)
 	model.to(dev)
 	# Keep frozen VLM in bfloat16 on CUDA when bf16 AMP is active to reduce VRAM while keeping trainable weights fp32.
@@ -281,14 +356,17 @@ def run_training(
 
 	if family == "act":
 		param_groups = model.get_optim_param_groups(
-			lr_val, weight_decay=wd_val, backbone_lr=backbone_lr, end_head_lr=head_lr_val
+			lr_val, weight_decay=wd_val, backbone_lr=backbone_lr, end_head_lr=head_lr_val, env_token_lr=env_token_lr
 		)
 	else:
 		param_groups = model.get_optim_param_groups(lr_val, weight_decay=wd_val, end_head_lr=head_lr_val)
 	trainable_params = [p for g in param_groups for p in g["params"]]
 	optimizer = torch.optim.AdamW(param_groups, betas=(0.9, 0.95) if family == "smolvla" else (0.9, 0.999))
 	scheduler = torch.optim.lr_scheduler.LambdaLR(
-		optimizer, lr_lambda=lambda s: _cosine_warmup_lambda(s, warmup_steps, steps)
+		# --start-step: continue the same schedule (no new warm-up). The optimizer moments start fresh: checkpoints
+		# hold weights only.
+		optimizer,
+		lr_lambda=lambda s: _cosine_warmup_lambda(s + start_step, warmup_steps, steps),
 	)
 
 	pin_mem = dev.type == "cuda"
@@ -306,32 +384,86 @@ def run_training(
 			val_ds,
 			batch_size=batch_size,
 			shuffle=False,
-			num_workers=num_workers,
+			num_workers=num_workers if val_num_workers is None else val_num_workers,
 			pin_memory=pin_mem,
 			collate_fn=vla_collate_fn,
-			persistent_workers=num_workers > 0,
+			# An explicit --val-num-workers spawns them per evaluation: each worker holds a full dataset copy
+			# (~2 GB on Windows spawn), idle between evaluations, and that RAM is better spent on training workers.
+			persistent_workers=val_num_workers is None and num_workers > 0,
 		)
 		if val_ds is not None
 		else None
 	)
 
+	source_model = init_report.pop("source_model", None)
+	if source_model is not None and val_loader is not None:
+		reg = migration_regression(source_model, model, next(iter(val_loader)), dev)
+		init_report["regression_valid0"] = reg
+		print(f"[init] migration regression (new token valid=0 vs source): {reg}", flush=True)
+		tracker.log_metrics({f"init.{k}": v for k, v in reg.items()})
+	del source_model
+	if init_report:
+		(out_dir / "init_report.json").write_text(json.dumps(init_report, indent=2) + "\n", encoding="utf-8")
+		tracker.log_artifact(out_dir / "init_report.json")
+	tracker.log_artifact(out_dir / summary_name)
+
+	def _save(name: str, extra_meta: dict[str, Any]) -> Path:
+		path = model.save_checkpoint(out_dir / name, extra_meta=extra_meta)
+		if mlflow_checkpoints:
+			tracker.log_artifact(out_dir / name, f"checkpoints/{name}")
+		return path
+
+	hw = HardwareMonitor(out_dir / "hw.jsonl", interval_s=hw_interval_s, tracker=tracker).start()
+	data_wait_s = 0.0
+	eval_s = 0.0
+	if dev.type == "cuda":
+		torch.cuda.reset_peak_memory_stats(dev)
+
 	metrics_path = out_dir / "metrics.jsonl"
-	metrics_file = metrics_path.open("w", encoding="utf-8")
 	best_f1 = -1.0
 	best_mae = float("inf")
 	val_history: list[dict[str, Any]] = []
 	selected: dict[str, Any] | None = None
 	last_val_metrics: dict[str, Any] | None = None
+	if start_step > 0:
+		# Resume: keep the log up to start_step, and the validation history so best/ is only replaced by a better one.
+		kept = [
+			ln
+			for ln in metrics_path.read_text(encoding="utf-8").splitlines()
+			if ln.strip() and json.loads(ln)["step"] <= start_step
+		]
+		metrics_path.write_text("".join(ln + "\n" for ln in kept), encoding="utf-8")
+		for ln in kept:
+			row = json.loads(ln)
+			if row["split"] != "val":
+				continue
+			cand = {
+				"step": row["step"],
+				"end_step_f1": float(row["end_step"]["f1"]),
+				"action_mae_rad": float("inf") if row["action_mae_rad"] is None else float(row["action_mae_rad"]),
+			}
+			val_history.append(cand)
+			best_f1 = max(best_f1, cand["end_step_f1"])
+			best_mae = min(best_mae, cand["action_mae_rad"])
+			if _is_better_selection(cand, selected):
+				selected = {**cand, "s9_gate_pass": cand["end_step_f1"] >= S9_END_STEP_F1_GATE}
+			last_val_metrics = {k: v for k, v in row.items() if k not in ("step", "split")}
+		print(f"[resume] from step {start_step}; validation history {val_history}; selected {selected}", flush=True)
+	metrics_file = metrics_path.open("a" if start_step > 0 else "w", encoding="utf-8")
 	batch_iter = _cycle_batches(train_loader)
 	amp_enabled = dev.type == "cuda" and use_amp
 
 	try:
 		model.train()
 		t0 = time.perf_counter()
-		for step in range(1, steps + 1):
+		for step in range(start_step + 1, steps + 1):
+			hw.step = step
+			t_wait = time.perf_counter()
 			batch = next(batch_iter)
+			data_wait_s += time.perf_counter() - t_wait
 			if gpu_augmentor is not None:  # --gpu-augment: the workers only decode; augment the batch on the device
 				cams = {k: batch[k].to(dev, non_blocking=True) for k in STUDENT_CAMERAS}
+				cams = {k: v.float().div_(255.0) if v.dtype == torch.uint8 else v for k, v in cams.items()}
 				batch.update(gpu_augmentor.augment_batch(cams))
 			optimizer.zero_grad(set_to_none=True)
 			with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
@@ -345,9 +477,28 @@ def run_training(
 			if step == 1 or step % log_every == 0 or step == steps:
 				elapsed = time.perf_counter() - t0
 				cur_lr = optimizer.param_groups[0]["lr"]
-				row = {"step": step, "split": "train", "lr": cur_lr, "elapsed_s": round(elapsed, 3), **loss_dict}
+				row = {
+					"step": step,
+					"split": "train",
+					"lr": cur_lr,
+					"elapsed_s": round(elapsed, 3),
+					"data_wait_s": round(data_wait_s, 3),
+					"eval_s": round(eval_s, 3),
+					**loss_dict,
+				}
 				metrics_file.write(json.dumps(row) + "\n")
 				metrics_file.flush()
+				train_s = max(elapsed - eval_s, 1e-6)
+				tracker.log_metrics(
+					{
+						**{f"train.{k}": v for k, v in loss_dict.items()},
+						"train.lr": cur_lr,
+						"perf.steps_per_s": (step - start_step) / train_s,
+						"perf.samples_per_s": (step - start_step) * batch_size / train_s,
+						"perf.data_wait_frac": data_wait_s / train_s,
+					},
+					step=step,
+				)
 				print(
 					f"[step {step:6d}/{steps}] loss={loss_dict['loss']:.4f} "
 					f"l_act={loss_dict['l_act']:.4f} l_done={loss_dict['l_done']:.4f} lr={cur_lr:.2e}",
@@ -356,7 +507,10 @@ def run_training(
 
 			should_eval = val_loader is not None and (step % eval_every == 0 or step == steps)
 			if should_eval:
+				t_eval = time.perf_counter()
 				val_metrics = evaluate_model(model, val_loader, max_batches=val_max_batches)
+				eval_s += time.perf_counter() - t_eval
+				tracker.log_metrics(_val_digest(val_metrics), step=step)
 				last_val_metrics = val_metrics
 				end_m = val_metrics["end_step"]
 				f1 = float(end_m["f1"])
@@ -377,24 +531,46 @@ def run_training(
 				val_history.append(cand)
 				if _is_better_selection(cand, selected):
 					selected = {**cand, "s9_gate_pass": f1 >= S9_END_STEP_F1_GATE}
-					model.save_checkpoint(
-						out_dir / "best",
-						extra_meta={"step": step, "val": val_metrics, "selection_rule": SELECTION_RULE},
-					)
+					_save("best", {"step": step, "val": val_metrics, "selection_rule": SELECTION_RULE})
+					tracker.set_tags({"best_step": step})
 
 			if save_every > 0 and step % save_every == 0 and step < steps:
-				model.save_checkpoint(out_dir / f"step-{step:06d}", extra_meta={"step": step})
+				_save(f"step-{step:06d}", {"step": step})
 	finally:
 		metrics_file.close()
+		hw.stop()
 
-	last_ckpt = model.save_checkpoint(
-		out_dir / "last",
-		extra_meta={"step": steps, "val": last_val_metrics},
-	)
+	wall_s = time.perf_counter() - t0
+	last_ckpt = _save("last", {"step": steps, "val": last_val_metrics})
+	hardware = {
+		**hw.summary(),
+		"wall_s": round(wall_s, 1),
+		"train_s": round(wall_s - eval_s, 1),
+		"eval_s": round(eval_s, 1),
+		"data_wait_s": round(data_wait_s, 1),
+		"data_wait_frac": round(data_wait_s / max(wall_s - eval_s, 1e-6), 4),
+		"start_step": start_step,
+		"steps_per_s": round((steps - start_step) / max(wall_s - eval_s, 1e-6), 3),
+		"samples_per_s": round((steps - start_step) * batch_size / max(wall_s - eval_s, 1e-6), 1),
+		"batch_size": batch_size,
+		"num_workers": num_workers,
+		"val_num_workers": val_num_workers,
+		"torch_peak_alloc_gib": round(torch.cuda.max_memory_allocated(dev) / 2**30, 2) if dev.type == "cuda" else None,
+		"torch_peak_reserved_gib": round(torch.cuda.max_memory_reserved(dev) / 2**30, 2)
+		if dev.type == "cuda"
+		else None,
+	}
+	hw_name = "hardware_summary.json" if start_step == 0 else f"hardware_summary.resume-{start_step:06d}.json"
+	(out_dir / hw_name).write_text(json.dumps(hardware, indent=2) + "\n", encoding="utf-8")
+	tracker.log_report({k: v for k, v in hardware.items() if k != "static"}, "hw_summary")
+	tracker.set_tags({f"hw.{k}": v for k, v in hardware["static"].items()})
+	tracker.log_artifact(out_dir / hw_name)
+	tracker.log_artifact(out_dir / "hw.jsonl")
 	summary = {
 		"schema": CONTRACT_VERSION,
 		"family": family,
 		"steps": steps,
+		"start_step": start_step,
 		"horizon": horizon,
 		"last_checkpoint": str(last_ckpt),
 		"best_checkpoint": str(out_dir / "best") if (out_dir / "best").exists() else None,
@@ -409,6 +585,7 @@ def run_training(
 		"s9_gate_pass": None if selected is None else bool(selected["s9_gate_pass"]),
 		"last_s9_gate_pass": bool(last_val_metrics["s9_gate_pass"]) if last_val_metrics is not None else None,
 		"final_val_metrics": last_val_metrics,
+		"hardware": hardware,
 	}
 	(out_dir / "final_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 	return summary
@@ -438,15 +615,37 @@ def main(argv: list[str] | None = None) -> int:
 	p.add_argument("--save-every", type=int, default=1000)
 	p.add_argument("--log-every", type=int, default=50)
 	p.add_argument("--num-workers", type=int, default=4)
+	p.add_argument(
+		"--val-num-workers",
+		type=int,
+		default=None,
+		help="Validation DataLoader workers, spawned per evaluation (default: --num-workers, kept alive)",
+	)
 	p.add_argument("--seed", type=int, default=42)
 	p.add_argument("--device", default="auto")
 	p.add_argument("--no-amp", action="store_true", help="Disable CUDA bfloat16 AMP")
 	p.add_argument("--no-augment", action="store_true", help="Disable training-time image augmentations")
 	p.add_argument(
 		"--gpu-augment",
-		action="store_true",
-		help="Augment whole batches on the training device instead of per sample in the DataLoader workers",
+		action=argparse.BooleanOptionalAction,
+		default=True,
+		help="Augment whole batches on the training device (default) instead of per sample in the DataLoader workers; "
+		"per-sample CPU augmentation cost ~110 ms of the ~120 ms per sample and starved the GPU (2026-11-27)",
 	)
+	p.add_argument(
+		"--uint8-images",
+		action=argparse.BooleanOptionalAction,
+		default=True,
+		help="Workers return uint8 frames, converted to float on the device (default; a quarter of the loader bytes). Needs --gpu-augment or --no-augment",
+	)
+	p.add_argument(
+		"--start-step",
+		type=int,
+		default=0,
+		help="Continue a stopped run in --out from this step: --init-from <out>/step-NNNNNN, same --steps; the LR "
+		"schedule resumes, optimizer moments restart",
+	)
+	p.add_argument("--mlflow-run-id", default=None, help="Append to this existing MLflow run (resume)")
 	p.add_argument("--val-max-batches", type=int, default=None)
 	p.add_argument("--local-files-only", action="store_true")
 	p.add_argument(
@@ -465,6 +664,23 @@ def main(argv: list[str] | None = None) -> int:
 		default=None,
 		help="Checkpoint directory whose normalizer.json to reuse instead of fitting one (warm start on narrower data)",
 	)
+	p.add_argument(
+		"--grasp-prior-noise",
+		default=None,
+		help="ACT: feed observation.grasp_prior (meta/grasp_prior.json) as its own token, biased by this preset "
+		"(vla/grasp_prior.py: plan-v2, none). Validation draws the same mixture deterministically",
+	)
+	p.add_argument("--val-prior-seed", type=int, default=20261127, help="Seed of the deterministic validation bias")
+	p.add_argument(
+		"--env-token-lr",
+		type=float,
+		default=None,
+		help="LR of the env-state token projection (default 1e-4 with --grasp-prior-noise, else the base LR)",
+	)
+	p.add_argument(
+		"--mlflow-checkpoints", action="store_true", help="Also log every saved checkpoint directory to MLflow"
+	)
+	p.add_argument("--hw-interval", type=float, default=10.0, help="Hardware sampling interval in seconds")
 	p.add_argument("--tiny-for-test", action="store_true", help="Use tiny in-memory backbone for fast smoke tests")
 	p.add_argument("--mlflow", action="store_true", help="Record this run (params, metrics, data digests) in MLflow")
 	p.add_argument("--mlflow-experiment", default="vla-train")
@@ -473,6 +689,8 @@ def main(argv: list[str] | None = None) -> int:
 	args = p.parse_args(argv)
 
 	horizon = int(args.horizon if args.horizon is not None else DEFAULT_HORIZON[args.family])
+	if args.uint8_images and not (args.gpu_augment or args.no_augment):
+		p.error("--uint8-images needs --gpu-augment or --no-augment (pass --no-uint8-images for CPU augmentation)")
 	total_steps = int(args.smoke_steps if args.smoke_steps is not None else args.steps)
 
 	train_ds = SegmentChunkDataset(
@@ -482,6 +700,9 @@ def main(argv: list[str] | None = None) -> int:
 		takeover_weight=args.takeover_weight,
 		augment=not args.no_augment and not args.gpu_augment,
 		drop_unsupervised=args.drop_unsupervised,
+		grasp_prior_noise=args.grasp_prior_noise,
+		grasp_prior_seed=args.seed,
+		uint8_images=args.uint8_images,
 	)
 	val_ds = (
 		SegmentChunkDataset(
@@ -490,6 +711,10 @@ def main(argv: list[str] | None = None) -> int:
 			horizon=horizon,
 			takeover_weight=1.0,
 			augment=False,
+			grasp_prior_noise=args.grasp_prior_noise,
+			grasp_prior_deterministic=True,
+			grasp_prior_seed=args.val_prior_seed,
+			uint8_images=args.uint8_images,
 		)
 		if args.val_dataset is not None
 		else None
@@ -500,7 +725,12 @@ def main(argv: list[str] | None = None) -> int:
 		args.mlflow_experiment,
 		args.run_name or args.out.name,
 		enabled=args.mlflow,
-		params={k: v for k, v in vars(args).items() if not k.startswith("mlflow")} | {"horizon_resolved": horizon},
+		params=(
+			{k: v for k, v in vars(args).items() if not k.startswith("mlflow")} | {"horizon_resolved": horizon}
+			if args.mlflow_run_id is None
+			else {f"resume{args.start_step}.{k}": v for k, v in vars(args).items() if not k.startswith("mlflow")}
+		),
+		run_id=args.mlflow_run_id,
 		tags={"task": "vla_train", "family": args.family},
 		datasets=datasets,
 	) as run:
@@ -523,6 +753,7 @@ def main(argv: list[str] | None = None) -> int:
 			save_every=args.save_every,
 			log_every=args.log_every,
 			num_workers=args.num_workers,
+			val_num_workers=args.val_num_workers,
 			seed=args.seed,
 			device=args.device,
 			use_amp=not args.no_amp,
@@ -532,12 +763,19 @@ def main(argv: list[str] | None = None) -> int:
 			bowl_token=args.bowl_token,
 			gpu_augmentor=StudentImageAugmentor(seed=args.seed) if args.gpu_augment and not args.no_augment else None,
 			normalizer_from=args.normalizer_from,
+			env_token_lr=args.env_token_lr,
+			tracker=run,
+			mlflow_checkpoints=args.mlflow_checkpoints,
+			hw_interval_s=args.hw_interval,
+			start_step=args.start_step,
 		)
 		run.log_report(summary["final_val_metrics"] or {}, "val")
 		run.log_metrics({"best_end_step_f1": summary["best_end_step_f1"]})
 		run.set_tags({"s9_gate_pass": summary["s9_gate_pass"]})
 		for f in (*args.out.glob("*summary.json"), *args.out.glob("*.jsonl")):
 			run.log_artifact(f)
+		if args.mlflow_checkpoints:
+			run.log_artifact(args.out / "normalizer.json", "checkpoints")
 		if args.register_model:
 			run.log_artifact(Path(summary["best_checkpoint"] or summary["last_checkpoint"]), "model")
 			run.register_model(args.register_model, "model", "candidate")

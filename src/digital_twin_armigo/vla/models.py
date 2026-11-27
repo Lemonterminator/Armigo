@@ -38,6 +38,7 @@ from .contract import (
 	STUDENT_CAMERAS,
 	ActionNormalizer,
 )
+from .grasp_prior import PRIOR_DIM, PRIOR_FIELD
 
 DEFAULT_CAMERA_SHAPES: dict[str, tuple[int, int, int]] = {
 	"observation.images.top_rgb_v2": (3, 416, 512),
@@ -48,6 +49,7 @@ DEFAULT_CAMERA_SHAPES: dict[str, tuple[int, int, int]] = {
 # wrapper moves it to its own encoder token (LeRobot's environment-state input) and zeroes it in the state token
 # (docs/vla/BOWL_CHANNEL_PAIRED_PLAN_2026-11-23.md).
 BOWL_SLICE = slice(31, 34)
+ENV_PROJ_PREFIX = "policy.model.encoder_env_state_input_proj."
 POS_EMBED_KEY = "policy.model.encoder_1d_feature_pos_embed.weight"
 DEFAULT_SMOLVLM_ID = "HuggingFaceTB/SmolVLM2-500M-Video-Instruct"
 DEFAULT_SMOLVLA_BASE_ID = "lerobot/smolvla_base"
@@ -734,9 +736,16 @@ class ACTWithEndHead(_BaseVLAWrapper):
 		end_head_dropout: float = 0.1,
 		tiny_for_test: bool = False,
 		bowl_token: bool = False,
+		grasp_prior: bool = False,
+		prior_xyz_mean: np.ndarray | list[float] | None = None,
+		prior_xyz_std: np.ndarray | list[float] | None = None,
 	) -> None:
 		"""``bowl_token``: feed the target-bowl one-hot (state ``[31:34]``) as its own encoder token instead of inside
-		the state token, which then sees those three slots as zero."""
+		the state token, which then sees those three slots as zero.
+
+		``grasp_prior``: feed ``observation.grasp_prior`` (``vla/grasp_prior.py``) through the same environment-state
+		token; xyz is standardised with ``prior_xyz_mean`` / ``prior_xyz_std`` (training-split statistics, stored as
+		buffers). With both flags the token input is ``[bowl one-hot (3), prior (6)]``."""
 		super().__init__(
 			horizon=horizon,
 			state_dim=STATE_DIM,
@@ -772,15 +781,17 @@ class ACTWithEndHead(_BaseVLAWrapper):
 		self.end_head_dropout = float(end_head_dropout)
 		self.tiny_for_test = bool(tiny_for_test)
 		self.bowl_token = bool(bowl_token)
+		self.grasp_prior = bool(grasp_prior)
+		self.env_dim = (BOWL_SLICE.stop - BOWL_SLICE.start if self.bowl_token else 0) + (
+			PRIOR_DIM if self.grasp_prior else 0
+		)
 
 		input_features = {
 			cam: PolicyFeature(type=FeatureType.VISUAL, shape=self.camera_shapes[cam]) for cam in STUDENT_CAMERAS
 		}
 		input_features[OBS_STATE] = PolicyFeature(type=FeatureType.STATE, shape=(STATE_DIM,))
-		if self.bowl_token:
-			input_features[OBS_ENV_STATE] = PolicyFeature(
-				type=FeatureType.ENV, shape=(BOWL_SLICE.stop - BOWL_SLICE.start,)
-			)
+		if self.env_dim:
+			input_features[OBS_ENV_STATE] = PolicyFeature(type=FeatureType.ENV, shape=(self.env_dim,))
 		output_features = {ACTION: PolicyFeature(type=FeatureType.ACTION, shape=(ACTION_DIM,))}
 
 		cfg = ACTConfig(
@@ -809,6 +820,11 @@ class ACTWithEndHead(_BaseVLAWrapper):
 		img_std = torch.tensor(IMAGENET_STATS["std"], dtype=torch.float32).view(1, 3, 1, 1)
 		self.register_buffer("_imagenet_mean", img_mean)
 		self.register_buffer("_imagenet_std", img_std)
+		if self.grasp_prior:
+			mean = np.zeros(3) if prior_xyz_mean is None else np.asarray(prior_xyz_mean, dtype=np.float64)
+			std = np.ones(3) if prior_xyz_std is None else np.asarray(prior_xyz_std, dtype=np.float64)
+			self.register_buffer("_prior_xyz_mean", torch.tensor(mean, dtype=torch.float32))
+			self.register_buffer("_prior_xyz_std", torch.tensor(std, dtype=torch.float32))
 
 		self.end_head = EndStepHead(
 			in_dim=self.dim_model * 2,
@@ -841,7 +857,8 @@ class ACTWithEndHead(_BaseVLAWrapper):
 
 		imgs = []
 		for cam in STUDENT_CAMERAS:
-			img = batch[cam].to(device=device, dtype=torch.float32)
+			img = batch[cam].to(device=device)
+			img = img.float().div_(255.0) if img.dtype == torch.uint8 else img.to(dtype=torch.float32)
 			if img.ndim == 5:
 				img = img[:, -1]
 			imgs.append((img - mean) / std)
@@ -851,13 +868,24 @@ class ACTWithEndHead(_BaseVLAWrapper):
 			state_norm = state_norm.clone()
 			state_norm[:, BOWL_SLICE] = 0.0
 		act_batch: dict[str, Any] = {OBS_STATE: state_norm, OBS_IMAGES: imgs}
+		env_parts = []
 		if self.bowl_token:
-			act_batch[OBS_ENV_STATE] = state[:, BOWL_SLICE]  # raw one-hot ("", green, pink)
+			env_parts.append(state[:, BOWL_SLICE])  # raw one-hot ("", green, pink)
+		if self.grasp_prior:
+			env_parts.append(self._normalize_prior(batch[PRIOR_FIELD].to(device=device, dtype=torch.float32)))
+		if env_parts:
+			act_batch[OBS_ENV_STATE] = torch.cat(env_parts, dim=-1)
 		if include_action:
 			actions = batch[ACTION].to(device=device, dtype=torch.float32)
 			act_batch[ACTION] = self._normalize_action(actions)
 			act_batch["action_is_pad"] = ~batch["action_mask"].to(device=device, dtype=torch.bool)
 		return act_batch
+
+	def _normalize_prior(self, prior: Tensor) -> Tensor:
+		"""Standardise xyz; ``valid=0`` rows become all zeros (the missing-value convention of contract v2)."""
+		valid = prior[:, 5:6]
+		xyz = (prior[:, :3] - self._prior_xyz_mean) / self._prior_xyz_std
+		return torch.cat([xyz, prior[:, 3:5], valid], dim=-1) * (valid > 0.5).to(prior.dtype)
 
 	def forward(self, batch: Mapping[str, Any]) -> tuple[Tensor, dict[str, float]]:
 		"""Compute masked L1 + kl_weight*KL + lambda_done*L_done and return ``(total_loss, loss_dict)``."""
@@ -947,6 +975,16 @@ class ACTWithEndHead(_BaseVLAWrapper):
 			"end_head_dropout": self.end_head_dropout,
 			"tiny_for_test": self.tiny_for_test,
 			"bowl_token": self.bowl_token,
+			"grasp_prior": self.grasp_prior,
+			**(
+				{
+					"grasp_prior_field": PRIOR_FIELD,
+					"prior_xyz_mean": self._prior_xyz_mean.tolist(),
+					"prior_xyz_std": self._prior_xyz_std.tolist(),
+				}
+				if self.grasp_prior
+				else {}
+			),
 		}
 
 	def get_optim_param_groups(
@@ -956,19 +994,23 @@ class ACTWithEndHead(_BaseVLAWrapper):
 		weight_decay: float = 1e-4,
 		backbone_lr: float | None = None,
 		end_head_lr: float | None = None,
+		env_token_lr: float | None = None,
 	) -> list[dict[str, Any]]:
-		"""Backbone, End-Step Head and the rest of ACT as separate groups.
+		"""Backbone, End-Step Head, the environment-state token projection (``env_token_lr``, e.g. a freshly added
+		grasp-prior token) and the rest of ACT as separate groups.
 
 		The End-Step Head is initialised from scratch, so the ACT default LR (1e-5, tuned for 100k+ steps) leaves it
 		near its initial prior within a 20k-step budget; ``end_head_lr`` lets it train at its own rate."""
 		bb_lr = float(backbone_lr) if backbone_lr is not None else float(lr)
 		head_lr = float(end_head_lr) if end_head_lr is not None else float(lr)
-		rest, bb, head = [], [], []
+		rest, bb, head, env = [], [], [], []
 		for n, p in self.named_parameters():
 			if not p.requires_grad:
 				continue
 			if n.startswith("policy.model.backbone."):
 				bb.append(p)
+			elif env_token_lr is not None and n.startswith(ENV_PROJ_PREFIX):
+				env.append(p)
 			elif n.startswith("end_head."):
 				head.append(p)
 			else:
@@ -978,6 +1020,8 @@ class ACTWithEndHead(_BaseVLAWrapper):
 			groups.append({"params": bb, "lr": bb_lr, "weight_decay": float(weight_decay)})
 		if head:
 			groups.append({"params": head, "lr": head_lr, "weight_decay": float(weight_decay)})
+		if env:
+			groups.append({"params": env, "lr": float(env_token_lr), "weight_decay": float(weight_decay)})
 		return groups
 
 	@classmethod
@@ -1013,6 +1057,9 @@ class ACTWithEndHead(_BaseVLAWrapper):
 			end_head_dropout=float(mc["end_head_dropout"]),
 			tiny_for_test=bool(mc.get("tiny_for_test", False)),
 			bowl_token=bool(mc.get("bowl_token", False)),
+			grasp_prior=bool(mc.get("grasp_prior", False)),
+			prior_xyz_mean=mc.get("prior_xyz_mean"),
+			prior_xyz_std=mc.get("prior_xyz_std"),
 		)
 		sd = load_file(str(src / "model.safetensors"), device="cpu")
 		model.load_state_dict(sd, strict=True)
@@ -1022,13 +1069,14 @@ class ACTWithEndHead(_BaseVLAWrapper):
 
 
 def load_act_weights_expanding(model: ACTWithEndHead, src_state_dict: Mapping[str, Tensor]) -> list[str]:
-	"""Load an ACT state dict without the bowl token into ``model`` (which has it): every shared tensor is copied, the
-	1-d positional embedding keeps its old rows and gets one new row (left at its fresh init), and the new env-state
-	projection stays freshly initialised. Returns the names of the freshly initialised tensors."""
-	if not model.bowl_token:
-		raise ValueError("load_act_weights_expanding needs a model with bowl_token=True")
+	"""Load an ACT state dict without an environment-state token into ``model`` (which has one: bowl and / or grasp
+	prior): every shared tensor is copied, the 1-d positional embedding keeps its old rows and gets one new row (left
+	at its fresh init), and the new env-state projection stays freshly initialised. Buffers the source lacks (the
+	prior statistics) keep the model's values. Returns the names of the freshly initialised tensors."""
+	if not model.env_dim:
+		raise ValueError("load_act_weights_expanding needs a model with bowl_token or grasp_prior")
 	if any("encoder_env_state_input_proj" in k for k in src_state_dict):
-		raise ValueError("source already has a bowl token; load it with load_state_dict(strict=True)")
+		raise ValueError("source already has an env-state token; load it with load_state_dict(strict=True)")
 	own = model.state_dict()
 	fresh = sorted(set(own) - set(src_state_dict))
 	merged = dict(own)
