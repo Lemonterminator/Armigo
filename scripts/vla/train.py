@@ -267,6 +267,7 @@ def run_training(
 	mlflow_checkpoints: bool = False,
 	hw_interval_s: float = 10.0,
 	start_step: int = 0,
+	early_stop_patience: int = 0,
 ) -> dict[str, Any]:
 	"""Execute the S9 training loop on ``train_ds`` with optional periodic evaluation on ``val_ds``."""
 	_seed_everything(seed)
@@ -456,7 +457,11 @@ def run_training(
 	try:
 		model.train()
 		t0 = time.perf_counter()
+		final_step = start_step
+		stopped_early = False
+		evals_without_gain = 0
 		for step in range(start_step + 1, steps + 1):
+			final_step = step
 			hw.step = step
 			t_wait = time.perf_counter()
 			batch = next(batch_iter)
@@ -530,9 +535,21 @@ def run_training(
 				cand = {"step": step, "end_step_f1": f1, "action_mae_rad": mae_f}
 				val_history.append(cand)
 				if _is_better_selection(cand, selected):
+					evals_without_gain = 0
 					selected = {**cand, "s9_gate_pass": f1 >= S9_END_STEP_F1_GATE}
 					_save("best", {"step": step, "val": val_metrics, "selection_rule": SELECTION_RULE})
 					tracker.set_tags({"best_step": step})
+				else:
+					evals_without_gain += 1
+				if early_stop_patience > 0 and evals_without_gain >= early_stop_patience:
+					print(
+						f"[early stop] step {step}: {evals_without_gain} evaluations without a better selection "
+						f"(best {selected})",
+						flush=True,
+					)
+					tracker.set_tags({"early_stopped_at": step})
+					stopped_early = True
+					break
 
 			if save_every > 0 and step % save_every == 0 and step < steps:
 				_save(f"step-{step:06d}", {"step": step})
@@ -541,7 +558,7 @@ def run_training(
 		hw.stop()
 
 	wall_s = time.perf_counter() - t0
-	last_ckpt = _save("last", {"step": steps, "val": last_val_metrics})
+	last_ckpt = _save("last", {"step": final_step, "val": last_val_metrics})
 	hardware = {
 		**hw.summary(),
 		"wall_s": round(wall_s, 1),
@@ -550,8 +567,8 @@ def run_training(
 		"data_wait_s": round(data_wait_s, 1),
 		"data_wait_frac": round(data_wait_s / max(wall_s - eval_s, 1e-6), 4),
 		"start_step": start_step,
-		"steps_per_s": round((steps - start_step) / max(wall_s - eval_s, 1e-6), 3),
-		"samples_per_s": round((steps - start_step) * batch_size / max(wall_s - eval_s, 1e-6), 1),
+		"steps_per_s": round((final_step - start_step) / max(wall_s - eval_s, 1e-6), 3),
+		"samples_per_s": round((final_step - start_step) * batch_size / max(wall_s - eval_s, 1e-6), 1),
 		"batch_size": batch_size,
 		"num_workers": num_workers,
 		"val_num_workers": val_num_workers,
@@ -571,6 +588,9 @@ def run_training(
 		"family": family,
 		"steps": steps,
 		"start_step": start_step,
+		"final_step": final_step,
+		"stopped_early": stopped_early,
+		"early_stop_patience": early_stop_patience,
 		"horizon": horizon,
 		"last_checkpoint": str(last_ckpt),
 		"best_checkpoint": str(out_dir / "best") if (out_dir / "best").exists() else None,
@@ -646,6 +666,12 @@ def main(argv: list[str] | None = None) -> int:
 		"schedule resumes, optimizer moments restart",
 	)
 	p.add_argument("--mlflow-run-id", default=None, help="Append to this existing MLflow run (resume)")
+	p.add_argument(
+		"--early-stop-patience",
+		type=int,
+		default=0,
+		help="Stop after this many consecutive evaluations without a better selection (0: off)",
+	)
 	p.add_argument("--val-max-batches", type=int, default=None)
 	p.add_argument("--local-files-only", action="store_true")
 	p.add_argument(
@@ -768,6 +794,7 @@ def main(argv: list[str] | None = None) -> int:
 			mlflow_checkpoints=args.mlflow_checkpoints,
 			hw_interval_s=args.hw_interval,
 			start_step=args.start_step,
+			early_stop_patience=args.early_stop_patience,
 		)
 		run.log_report(summary["final_val_metrics"] or {}, "val")
 		run.log_metrics({"best_end_step_f1": summary["best_end_step_f1"]})
