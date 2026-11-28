@@ -98,3 +98,19 @@ def test_a_seed_evaluated_twice_is_an_error(tmp_path):
 	_write_arm(tmp_path / "b", "scripted-vote-alarm", {1: "BRICK_LOST"})
 	with pytest.raises(ValueError, match="twice"):
 		g0p.discover([tmp_path / "a", tmp_path / "b"], {})
+
+
+def test_robustness_condition_flags_and_arm_dirs(tmp_path, capsys):
+	argv = ["--out", str(tmp_path), "--dry-run", "--engine", "isaac", "--cameras", "jitter_extrinsic"]
+	argv += ["--friction-scale", "0.7", "--prior-offset-mm", "5", "--limit", "60", "scripted", "r1=F:/x/r1/iter-0060"]
+	assert g0p.main(argv) == 0
+	lines = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("[g0p]")]
+	for ln in lines:
+		assert "--cameras jitter_extrinsic" in ln and "--engine isaac" in ln and "--friction-scale 0.7" in ln
+		assert "--n 60" in ln and "--mass-scale" not in ln  # defaults stay off the command line
+	proto = json.loads((tmp_path / "protocol.json").read_text(encoding="utf-8"))
+	assert proto["n"] == 60 and proto["condition"]["cameras"] == "jitter_extrinsic"
+	cond = proto["condition"]
+	assert g0p.arm_dir_name(None, cond) == "scripted-vote-alarm-isaac-f0.7"  # no prior offset on the scripted arm
+	assert g0p.arm_dir_name(Path("F:/x/r1/iter-0060"), cond) == "act-r1-iter-0060-vote-alarm-r50-fp32-po5-isaac-f0.7"
+	assert g0p.arm_dir_name(Path("F:/x/r1/iter-0060")) == "act-r1-iter-0060-vote-alarm-r50-fp32"
