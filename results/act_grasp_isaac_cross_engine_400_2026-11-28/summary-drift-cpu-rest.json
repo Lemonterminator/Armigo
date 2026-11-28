@@ -1,0 +1,69 @@
+{
+  "scripted-vote-alarm-isaaccpu": {
+    "n": 140,
+    "lifted": 136,
+    "rate": 0.9714285714285714,
+    "lifted_first_attempt": 136,
+    "failures": {
+      "no_clamp": 1,
+      "BRICK_NOT_FOUND": 1,
+      "BRICK_LOST": 1,
+      "None": 1
+    }
+  },
+  "act-clean-lr1e-4-best-vote-alarm-r50-fp32-isaaccpu": {
+    "n": 140,
+    "lifted": 122,
+    "rate": 0.8714285714285714,
+    "lifted_first_attempt": 122,
+    "failures": {
+      "no_clamp": 8,
+      "BRICK_LOST": 8,
+      "BRICK_NOT_FOUND": 1,
+      "SEGMENT_FRAME_BUDGET": 1
+    },
+    "prior_error_xy_mm": {
+      "n": 139,
+      "median": 1.032,
+      "p90": 2.745,
+      "max": 11.818
+    }
+  },
+  "act-r1-iter-0060-vote-alarm-r50-fp32-isaaccpu": {
+    "n": 140,
+    "lifted": 134,
+    "rate": 0.9571428571428572,
+    "lifted_first_attempt": 134,
+    "failures": {
+      "no_clamp": 2,
+      "BRICK_LOST": 1,
+      "None": 1,
+      "BRICK_NOT_FOUND": 1,
+      "SEGMENT_FRAME_BUDGET": 1
+    },
+    "prior_error_xy_mm": {
+      "n": 139,
+      "median": 1.032,
+      "p90": 2.745,
+      "max": 11.818
+    }
+  },
+  "act-r2-iter-0040-vote-alarm-r50-fp32-isaaccpu": {
+    "n": 140,
+    "lifted": 124,
+    "rate": 0.8857142857142857,
+    "lifted_first_attempt": 124,
+    "failures": {
+      "no_clamp": 7,
+      "BRICK_LOST": 7,
+      "BRICK_NOT_FOUND": 1,
+      "SEGMENT_FRAME_BUDGET": 1
+    },
+    "prior_error_xy_mm": {
+      "n": 139,
+      "median": 1.032,
+      "p90": 2.745,
+      "max": 11.818
+    }
+  }
+}
