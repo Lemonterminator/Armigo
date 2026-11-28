@@ -84,6 +84,11 @@ class IsaacBridge:
 			]
 			if headless:
 				cmd.append("--headless")
+			# PhysX device of the server (default its own, cuda:0); ARMIGO_ISAAC_PHYSICS_DEVICE=cpu runs physics on the
+			# CPU, so several servers do not time-slice the GPU for their tiny scenes (rendering stays on the GPU)
+			physics_device = os.environ.get("ARMIGO_ISAAC_PHYSICS_DEVICE")
+			if physics_device:
+				cmd += ["--physics-device", physics_device]
 			env = {**os.environ, "OMNI_KIT_ACCEPT_EULA": "yes", "PYTHONUNBUFFERED": "1"}
 			self._log = open(self.log_path, "wb")  # noqa: SIM115 - kept open for the server's lifetime, closed in close()
 			flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)

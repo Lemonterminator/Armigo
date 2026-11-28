@@ -166,6 +166,7 @@ DEFAULT_CONDITION = {
 	"friction_scale": 1.0,
 	"prior_offset_mm": 0.0,
 	"prior_yaw_offset_deg": 0.0,
+	"isaac_physics": "gpu",
 }
 
 
@@ -183,6 +184,8 @@ def condition_flags(cond: dict) -> list[str]:
 			flags += [flag, f"{float(cond[key]):g}"]
 	if cond["engine"] != "mujoco":
 		flags += ["--engine", str(cond["engine"])]
+		if cond["isaac_physics"] != "gpu":
+			flags += ["--isaac-physics", str(cond["isaac_physics"])]
 	return flags
 
 
@@ -190,7 +193,8 @@ def arm_dir_name(ckpt: Path | None, cond: dict | None = None) -> str:
 	"""The directory eval_act_grasp writes for an arm under ``condition_flags(cond)`` (its own naming rule; the camera
 	mode is not part of it, so each camera condition needs its own ``--out``)."""
 	c = {**DEFAULT_CONDITION, **(cond or {})}
-	engine_tag = ("-isaac" if c["engine"] == "isaac" else "") + (
+	isaac_tag = "-isaaccpu" if c["isaac_physics"] == "cpu" else "-isaac"
+	engine_tag = (isaac_tag if c["engine"] == "isaac" else "") + (
 		(f"-m{c['mass_scale']:g}" if c["mass_scale"] != 1.0 else "")
 		+ (f"-f{c['friction_scale']:g}" if c["friction_scale"] != 1.0 else "")
 	)
@@ -224,6 +228,7 @@ def main(argv: list[str] | None = None) -> int:
 	ap.add_argument("--limit", type=int, default=None, help="only the first N seeds of the set")
 	ap.add_argument("--engine", choices=("mujoco", "isaac"), default="mujoco")
 	ap.add_argument("--cameras", choices=("fixed", "jitter_extrinsic", "drift"), default="drift")
+	ap.add_argument("--isaac-physics", choices=("gpu", "cpu"), default="gpu", help="with --engine isaac")
 	ap.add_argument("--mass-scale", type=float, default=1.0)
 	ap.add_argument("--friction-scale", type=float, default=1.0)
 	ap.add_argument("--prior-offset-mm", type=float, default=0.0, help="ACT arms only")

@@ -114,3 +114,13 @@ def test_robustness_condition_flags_and_arm_dirs(tmp_path, capsys):
 	assert g0p.arm_dir_name(None, cond) == "scripted-vote-alarm-isaac-f0.7"  # no prior offset on the scripted arm
 	assert g0p.arm_dir_name(Path("F:/x/r1/iter-0060"), cond) == "act-r1-iter-0060-vote-alarm-r50-fp32-po5-isaac-f0.7"
 	assert g0p.arm_dir_name(Path("F:/x/r1/iter-0060")) == "act-r1-iter-0060-vote-alarm-r50-fp32"
+
+
+def test_isaac_cpu_physics_is_tagged_and_passed(tmp_path, capsys):
+	argv = ["--out", str(tmp_path), "--dry-run", "--engine", "isaac", "--isaac-physics", "cpu", "scripted"]
+	assert g0p.main(argv) == 0
+	ln = next(x for x in capsys.readouterr().out.splitlines() if x.startswith("[g0p]"))
+	assert "--engine isaac --isaac-physics cpu" in ln
+	cond = json.loads((tmp_path / "protocol.json").read_text(encoding="utf-8"))["condition"]
+	assert g0p.arm_dir_name(None, cond) == "scripted-vote-alarm-isaaccpu"
+	assert g0p.arm_dir_name(Path("F:/x/r1/iter-0060"), cond) == "act-r1-iter-0060-vote-alarm-r50-fp32-isaaccpu"
