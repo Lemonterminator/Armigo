@@ -16,6 +16,7 @@ from ..physics import PhysicsSpec, brick_spec_for_size
 from ..presentation import FACES, face_frame
 from ..sensor_noise import D415NoiseCfg, degrade_depth_height, degrade_rgb
 from ._mj import mujoco
+from .contact_dr import ContactDR, apply_contact_dr
 from .layout import Layout
 from .scene import PROBE_GROUP, SUBSTEPS, face_probe_name, scene_xml, write_marker_textures
 
@@ -87,6 +88,7 @@ class Cell:
 		sensor_noise: D415NoiseCfg | None = None,
 		face_probes: bool = False,
 		extra_xml: tuple[str, str] = ("", ""),
+		contact_dr: ContactDR | None = None,
 	) -> None:
 		write_marker_textures(menagerie, {m[0] for m in layout.markers})
 		# The scene includes so101.xml by relative path, so it is compiled from a file next to it.
@@ -176,6 +178,11 @@ class Cell:
 
 		if physics is not None:
 			self._apply_physics_spec(physics, mass_scale=mass_scale, friction_scale=friction_scale)
+		# Contact / gripper domain randomisation: off unless a ContactDR is given (the cell is then unchanged).
+		self.contact_dr: ContactDR | None = None
+		self.close_rate_rad_per_frame: float | None = None
+		if contact_dr is not None and not contact_dr.is_identity:
+			apply_contact_dr(self, contact_dr)
 
 		# Segmentation lookups indexed by geom id; the extra last entry stays False and takes index -1 (not a geom).
 		self._is_defect = np.zeros(m.ngeom + 1, bool)
@@ -329,6 +336,9 @@ class Cell:
 		return self.data.qpos[self.qadr].copy()
 
 	def step(self, ctrl: np.ndarray) -> None:
+		if self.close_rate_rad_per_frame is not None:  # contact DR: the gripper command may fall only this fast
+			ctrl = np.array(ctrl, dtype=np.float64)
+			ctrl[5] = max(float(ctrl[5]), float(self.data.ctrl[5]) - self.close_rate_rad_per_frame)
 		self.data.ctrl[:6] = ctrl
 		if self.settle_frames <= 0:
 			mujoco.mj_step(self.model, self.data, nstep=SUBSTEPS)

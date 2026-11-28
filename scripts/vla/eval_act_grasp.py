@@ -36,15 +36,25 @@ def make_case(seed: int, split: str = "train", cameras: str = "drift") -> list:
 	return [seed, bool(seed % 2), seed % 6, {"scene": "v3", "split": split, "cameras": cameras, "oracle": "bowls"}]
 
 
-def _cell_factory(engine: str, out: Path, physics: tuple[float, float] = (1.0, 1.0)):
+def _cell_factory(engine: str, out: Path, physics: tuple = (1.0, 1.0)):
 	"""The cell of ``engine``: None (plain MuJoCo) or the Isaac mirror on this process's own bridge server (logs under
-	``out/isaac-logs``); ``physics`` = (mass_scale, friction_scale) perturbs it, the same way on both engines."""
+	``out/isaac-logs``); ``physics`` = (mass_scale, friction_scale[, contact_dr_preset]) perturbs it, the same way on both engines
+	(the contact DR preset, see mujoco_cell/contact_dr.py, is MuJoCo only; default "off")."""
 	base = None
 	if engine == "isaac":
 		from digital_twin_armigo.isaac_bridge.mirror import mirror_cell_factory
 
 		base = mirror_cell_factory(log_dir=out / "isaac-logs" / f"pid{os.getpid()}")
-	mass_scale, friction_scale = physics
+	mass_scale, friction_scale, *rest = physics
+	dr_preset = rest[0] if rest else "off"
+	if dr_preset != "off":
+		if engine != "mujoco":
+			raise ValueError("--contact-dr is a MuJoCo option")
+		from functools import partial
+
+		from digital_twin_armigo.mujoco_cell.contact_dr import PRESETS, ContactDRFactory
+
+		return partial(ContactDRFactory(PRESETS[dr_preset]), mass_scale=mass_scale, friction_scale=friction_scale)
 	if mass_scale == 1.0 and friction_scale == 1.0:
 		return base
 	from functools import partial
@@ -133,6 +143,23 @@ def summarize(rows: list[dict]) -> dict:
 			"p90": errs[min(len(errs) - 1, int(0.9 * len(errs)))],
 			"max": errs[-1],
 		}
+	cen = [r["centering"] for r in rows if (r.get("centering") or {}).get("closed")]
+	if cen:  # jaw-centring at the first closing frame (agent/grasp_probe.py), truth, mm
+		offs = sorted(c["offset_mm"] for c in cen)
+		out["centering_offset_mm"] = {
+			"n": len(offs),
+			"median": offs[len(offs) // 2],
+			"p90": offs[min(len(offs) - 1, int(0.9 * len(offs)))],
+			"max": offs[-1],
+			"frac_gt3": sum(o > 3 for o in offs) / len(offs),
+			"frac_gt5": sum(o > 5 for o in offs) / len(offs),
+		}
+		for key in ("eff_offset_mm", "across_mm"):
+			vals = sorted(abs(c[key]) for c in cen if key in c)
+			if vals:
+				out[f"centering_{key}"] = {"median": vals[len(vals) // 2], "p90": vals[min(len(vals) - 1, int(0.9 * len(vals)))], "frac_gt3": sum(v > 3 for v in vals) / len(vals), "frac_gt5": sum(v > 5 for v in vals) / len(vals)}
+		peaks = sorted(c["pre_close_peak_n"] for c in (r["centering"] for r in rows if r.get("centering")))
+		out["pre_close_peak_n"] = {"median": peaks[len(peaks) // 2], "p90": peaks[min(len(peaks) - 1, int(0.9 * len(peaks)))]}
 	return out
 
 
@@ -173,6 +200,13 @@ def main(argv: list[str] | None = None) -> int:
 		default="gpu",
 		help=f"Isaac PhysX device: gpu (default) or cpu (~9x faster per trial; arms tagged -isaaccpu); workers capped at "
 		f"{MAX_ISAAC_WORKERS}",
+	)
+	ap.add_argument(
+		"--contact-dr",
+		choices=("off", "wide", "hard"),
+		default="off",
+		help="MuJoCo contact / gripper domain randomisation preset (mujoco_cell/contact_dr.py); sampled per layout; "
+		"off (default) leaves the cell unchanged",
 	)
 	ap.add_argument("--mass-scale", type=float, default=1.0, help="brick mass perturbation (both arms, both engines)")
 	ap.add_argument(
@@ -227,8 +261,10 @@ def main(argv: list[str] | None = None) -> int:
 		if a.isaac_physics == "cpu":  # the bridge servers the workers spawn inherit it
 			os.environ["ARMIGO_ISAAC_PHYSICS_DEVICE"] = "cpu"
 	engine_tag = ("-isaaccpu" if a.isaac_physics == "cpu" else "-isaac") if a.engine == "isaac" else ""
-	physics = (a.mass_scale, a.friction_scale)
-	engine_tag += (f"-m{a.mass_scale:g}" if a.mass_scale != 1.0 else "") + (
+	physics = (a.mass_scale, a.friction_scale, a.contact_dr)
+	if a.contact_dr != "off" and a.engine != "mujoco":
+		ap.error("--contact-dr is a MuJoCo option")
+	engine_tag += (f"-dr{a.contact_dr}" if a.contact_dr != "off" else "") + (f"-m{a.mass_scale:g}" if a.mass_scale != 1.0 else "") + (
 		f"-f{a.friction_scale:g}" if a.friction_scale != 1.0 else ""
 	)
 	prior_offset = (a.prior_offset_mm, a.prior_yaw_offset_deg)

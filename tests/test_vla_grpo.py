@@ -458,3 +458,34 @@ def test_delta_mu_in_rad_scales_the_projected_move_and_summaries_are_rms_and_p95
 	x = np.arange(1, 101, dtype=float) * np.where(np.arange(100) % 2, -1, 1)
 	assert grpo.summarize_abs(x)["p95"] == pytest.approx(np.percentile(np.arange(1, 101), 95))
 	assert grpo.summarize_abs(np.zeros(0)) == {"rms": 0.0, "p95": 0.0}
+
+
+# --- r3: jaw-centring shaping -------------------------------------------------------------------------------------
+
+
+def _cen(offset_mm: float, closed: bool = True) -> dict:
+	return {"closed": closed, "offset_mm": offset_mm}
+
+
+def test_center_penalty_off_by_default_and_deadband():
+	off = grpo.RewardConfig()
+	assert grpo.episode_reward({"lifted": True, "centering": _cen(9.0)}, off)[0] == 1.0
+	cfg = grpo.RewardConfig(center_coef=0.3)
+	assert grpo.episode_reward({"lifted": True, "centering": _cen(1.5)}, cfg)[0] == 1.0  # inside the deadband
+	assert grpo.episode_reward({"lifted": True, "centering": _cen(5.0)}, cfg)[0] == pytest.approx(1.0 - 0.3 * 0.5)
+	assert grpo.episode_reward({"lifted": True, "centering": _cen(20.0)}, cfg)[0] == pytest.approx(0.7)  # clipped
+	assert grpo.episode_reward({"lifted": True}, cfg)[0] == 1.0  # no probe
+	assert grpo.episode_reward({"lifted": True, "centering": _cen(9.0, closed=False)}, cfg)[0] == 1.0
+	assert grpo.episode_reward({"lifted": False, "centering": _cen(9.0)}, cfg)[0] == 0.0  # failures: no extra term
+
+
+def test_shaped_groups_informative_only_when_enabled_and_all_lifted():
+	all_lifted = [1.0] * 4
+	spread = [1.0, 0.85, 0.7, 1.0]
+	assert not grpo.is_informative(all_lifted, rewards=spread)  # off: r1 / r2 behaviour
+	assert grpo.is_informative(all_lifted, rewards=spread, shaped_min_std=0.05)
+	assert not grpo.is_informative(all_lifted, rewards=[1.0] * 4, shaped_min_std=0.05)  # no spread
+	assert not grpo.is_informative([0.0] * 4, rewards=[0.0, -0.1, 0.0, 0.0], shaped_min_std=0.05)  # all-fail stays out
+	eps = [grpo.EpisodeRecord(i, 0, r, lifted=True) for i, r in enumerate(spread)]
+	assert grpo.plan_batch(eps).groups_informative == 0
+	assert grpo.plan_batch(eps, shaped_min_std=0.05).groups_informative == 1

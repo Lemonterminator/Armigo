@@ -164,6 +164,7 @@ DEFAULT_CONDITION = {
 	"cameras": "drift",
 	"mass_scale": 1.0,
 	"friction_scale": 1.0,
+	"contact_dr": "off",
 	"prior_offset_mm": 0.0,
 	"prior_yaw_offset_deg": 0.0,
 	"isaac_physics": "gpu",
@@ -182,6 +183,8 @@ def condition_flags(cond: dict) -> list[str]:
 	):
 		if float(cond[key]) != DEFAULT_CONDITION[key]:
 			flags += [flag, f"{float(cond[key]):g}"]
+	if cond["contact_dr"] != "off":
+		flags += ["--contact-dr", str(cond["contact_dr"])]
 	if cond["engine"] != "mujoco":
 		flags += ["--engine", str(cond["engine"])]
 		if cond["isaac_physics"] != "gpu":
@@ -194,7 +197,7 @@ def arm_dir_name(ckpt: Path | None, cond: dict | None = None) -> str:
 	mode is not part of it, so each camera condition needs its own ``--out``)."""
 	c = {**DEFAULT_CONDITION, **(cond or {})}
 	isaac_tag = "-isaaccpu" if c["isaac_physics"] == "cpu" else "-isaac"
-	engine_tag = (isaac_tag if c["engine"] == "isaac" else "") + (
+	engine_tag = (isaac_tag if c["engine"] == "isaac" else "") + (f"-dr{c['contact_dr']}" if c["contact_dr"] != "off" else "") + (
 		(f"-m{c['mass_scale']:g}" if c["mass_scale"] != 1.0 else "")
 		+ (f"-f{c['friction_scale']:g}" if c["friction_scale"] != 1.0 else "")
 	)
@@ -231,6 +234,7 @@ def main(argv: list[str] | None = None) -> int:
 	ap.add_argument("--isaac-physics", choices=("gpu", "cpu"), default="gpu", help="with --engine isaac")
 	ap.add_argument("--mass-scale", type=float, default=1.0)
 	ap.add_argument("--friction-scale", type=float, default=1.0)
+	ap.add_argument("--contact-dr", choices=("off", "wide", "hard"), default="off", help="MuJoCo only")
 	ap.add_argument("--prior-offset-mm", type=float, default=0.0, help="ACT arms only")
 	ap.add_argument("--prior-yaw-offset-deg", type=float, default=0.0, help="ACT arms only")
 	a = ap.parse_args(argv)
