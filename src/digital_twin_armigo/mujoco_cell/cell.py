@@ -109,6 +109,10 @@ class Cell:
 			path.unlink(missing_ok=True)
 		self.layout = layout
 		self.physics = physics
+		# Physical perturbation of this cell (brick mass; friction of every contact surface): read by engines that
+		# mirror the cell (isaac_bridge.scene_payload) so both apply the same perturbation.
+		self.mass_scale = float(mass_scale)
+		self.friction_scale = float(friction_scale)
 		self.assisted_grasp = assisted_grasp
 		self.sensor_noise = sensor_noise
 		self.data = mujoco.MjData(self.model)

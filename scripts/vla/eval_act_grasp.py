@@ -33,17 +33,26 @@ def make_case(seed: int, split: str = "train", cameras: str = "drift") -> list:
 	return [seed, bool(seed % 2), seed % 6, {"scene": "v3", "split": split, "cameras": cameras, "oracle": "bowls"}]
 
 
-def _cell_factory(engine: str, out: Path):
-	"""None (MuJoCo) or the Isaac mirror on this process's own bridge server (logs under ``out/isaac-logs``)."""
-	if engine == "mujoco":
-		return None
-	from digital_twin_armigo.isaac_bridge.mirror import mirror_cell_factory
+def _cell_factory(engine: str, out: Path, physics: tuple[float, float] = (1.0, 1.0)):
+	"""The cell of ``engine``: None (plain MuJoCo) or the Isaac mirror on this process's own bridge server (logs under
+	``out/isaac-logs``); ``physics`` = (mass_scale, friction_scale) perturbs it, the same way on both engines."""
+	base = None
+	if engine == "isaac":
+		from digital_twin_armigo.isaac_bridge.mirror import mirror_cell_factory
 
-	return mirror_cell_factory(log_dir=out / "isaac-logs" / f"pid{os.getpid()}")
+		base = mirror_cell_factory(log_dir=out / "isaac-logs" / f"pid{os.getpid()}")
+	mass_scale, friction_scale = physics
+	if mass_scale == 1.0 and friction_scale == 1.0:
+		return base
+	from functools import partial
+
+	from digital_twin_armigo.mujoco_cell import Cell
+
+	return partial(base or Cell, mass_scale=mass_scale, friction_scale=friction_scale)
 
 
 def _scripted(args: tuple) -> dict:
-	seed, case_args, out, overrides, ring, localise, vlm_url, drift_alarm, engine = args
+	seed, case_args, out, overrides, ring, localise, vlm_url, drift_alarm, engine, physics = args
 	if engine == "mujoco":
 		os.environ["CUDA_VISIBLE_DEVICES"] = ""  # CPU arm; the Isaac server (a child process) needs the GPU
 	from digital_twin_armigo.agent.act_grasp import grasp_trial
@@ -62,7 +71,7 @@ def _scripted(args: tuple) -> dict:
 			localise=localise,
 			perception_llm=llm,
 			drift_alarm=drift_alarm,
-			cell_factory=_cell_factory(engine, out),
+			cell_factory=_cell_factory(engine, out, physics),
 		)
 	except Exception as e:  # noqa: BLE001 - a crashed trial is a reported failure
 		return {"case": make_case(seed, *case_args), "lifted": False, "error": f"crash:{type(e).__name__}:{e}"}
@@ -72,7 +81,8 @@ def _student(args: tuple) -> dict:
 	from digital_twin_armigo.agent.act_grasp import CloseBeforeDoneGuard, grasp_trial
 	from digital_twin_armigo.vla.client_policy import ChunkClientPolicy, RemoteChunkPredictor
 
-	seed, case_args, out, url, policy_kw, guard, ring, localise, vlm_url, drift_alarm, prior_source, engine = args
+	(seed, case_args, out, url, policy_kw, guard, ring, localise, vlm_url, drift_alarm, prior_source, engine, physics,
+	 prior_offset) = args  # fmt: skip
 	llm = None
 	if vlm_url:
 		from digital_twin_armigo.agent.llm import OpenAICompatLLM
@@ -92,7 +102,9 @@ def _student(args: tuple) -> dict:
 				perception_llm=llm,
 				drift_alarm=drift_alarm,
 				prior_source=prior_source,
-				cell_factory=_cell_factory(engine, out),
+				cell_factory=_cell_factory(engine, out, physics),
+				prior_offset_mm=prior_offset[0],
+				prior_yaw_offset_deg=prior_offset[1],
 			)
 			r["done_overrides"] = getattr(policy, "overrides", 0)
 			return r
@@ -153,6 +165,19 @@ def main(argv: list[str] | None = None) -> int:
 		help=f"physics + rendering: MuJoCo, or Isaac PhysX + RTX through the bridge (one server per sim process, "
 		f"--workers / --student-workers capped at {MAX_ISAAC_WORKERS})",
 	)
+	ap.add_argument("--mass-scale", type=float, default=1.0, help="brick mass perturbation (both arms, both engines)")
+	ap.add_argument(
+		"--friction-scale",
+		type=float,
+		default=1.0,
+		help="friction perturbation of every contact surface: pads, table, plates, brick (both arms, both engines)",
+	)
+	ap.add_argument(
+		"--prior-offset-mm", type=float, default=0.0, help="student arm: add this xy offset to a valid grasp prior"
+	)
+	ap.add_argument(
+		"--prior-yaw-offset-deg", type=float, default=0.0, help="student arm: add this yaw offset to a valid prior"
+	)
 	ap.add_argument("--skip-scripted", action="store_true")
 	ap.add_argument("--replan-interval", type=int, default=None)
 	ap.add_argument("--temporal-ensemble", type=float, default=None)
@@ -190,6 +215,14 @@ def main(argv: list[str] | None = None) -> int:
 	if a.engine == "isaac":
 		workers, student_workers = min(workers, MAX_ISAAC_WORKERS), min(student_workers, MAX_ISAAC_WORKERS)
 	engine_tag = "-isaac" if a.engine == "isaac" else ""
+	physics = (a.mass_scale, a.friction_scale)
+	engine_tag += (f"-m{a.mass_scale:g}" if a.mass_scale != 1.0 else "") + (
+		f"-f{a.friction_scale:g}" if a.friction_scale != 1.0 else ""
+	)
+	prior_offset = (a.prior_offset_mm, a.prior_yaw_offset_deg)
+	prior_tag = (f"-po{a.prior_offset_mm:g}" if a.prior_offset_mm else "") + (
+		f"-pyaw{a.prior_yaw_offset_deg:g}" if a.prior_yaw_offset_deg else ""
+	)
 	if a.drift_alarm and a.localise != "vote":
 		ap.error("--drift-alarm requires --localise vote")
 	case_args = (a.split, a.cameras)
@@ -215,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
 				pool.map(
 					_scripted,
 					[
-						(s, case_args, out, overrides, a.ring, a.localise, vlm_url, a.drift_alarm, a.engine)
+						(s, case_args, out, overrides, a.ring, a.localise, vlm_url, a.drift_alarm, a.engine, physics)
 						for s in seeds
 					],
 				)
@@ -234,12 +267,15 @@ def main(argv: list[str] | None = None) -> int:
 			+ (f"-te{a.temporal_ensemble:g}" if a.temporal_ensemble is not None else "")
 			+ (f"-prior-{a.prior_source}" if a.prior_source != "perceived" else "")
 			+ (f"-{a.precision}" if a.precision != "bf16" else "")
+			+ prior_tag
 			+ engine_tag
 		)
 		out = a.out / name
 		out.mkdir(parents=True, exist_ok=True)
 		policy_kw = {"replan_interval": a.replan_interval, "temporal_ensemble": a.temporal_ensemble}
-		opts = (policy_kw, a.guard, a.ring, a.localise, vlm_url, a.drift_alarm, a.prior_source, a.engine)
+		opts = (
+			policy_kw, a.guard, a.ring, a.localise, vlm_url, a.drift_alarm, a.prior_source, a.engine, physics, prior_offset
+		)  # fmt: skip
 		with (
 			managed_policy_server(ckpt=a.ckpt, precision=a.precision) as url,
 			ProcessPoolExecutor(student_workers) as pool,

@@ -316,6 +316,8 @@ def scene_payload(layout, cell) -> dict:
 	from digital_twin_armigo.physics import brick_spec_for_size, load_physics_spec
 
 	spec = cell.physics or load_physics_spec()
+	mass_scale = float(getattr(cell, "mass_scale", 1.0))
+	friction_scale = float(getattr(cell, "friction_scale", 1.0))
 	bspec = brick_spec_for_size(layout.brick_size, spec)
 	if bspec.name not in spec.bricks:
 		raise NotImplementedError(f"no Isaac brick asset for size {layout.brick_size}")
@@ -345,7 +347,7 @@ def scene_payload(layout, cell) -> dict:
 		"brick": {
 			"size_key": bspec.name,
 			"size_m": [float(v) for v in layout.brick_size],
-			"mass_kg": float(bspec.mass_kg),
+			"mass_kg": float(bspec.mass_kg * mass_scale),
 			"pos": [float(layout.brick_xy[0]), float(layout.brick_xy[1]), float(layout.brick_size[2] / 2.0 + 0.0005)],
 			"quat_xyzw": [0.0, 0.0, math.sin(yaw / 2.0), math.cos(yaw / 2.0)],
 			"rgb": [float(c) for c in layout.brick_rgb],
@@ -362,6 +364,9 @@ def scene_payload(layout, cell) -> dict:
 		"q_init": np.asarray(INITIAL_Q, dtype=np.float64),
 		"physics": asdict(spec),
 		"ignored": {"markers": len(layout.markers), "distractors": len(layout.distractors)},
+		# the cell's friction perturbation, as MuJoCo applies it: every contact surface (pads, table, plates, brick);
+		# absent when 1 so an unperturbed payload (and its scene signature) is unchanged
+		**({"friction_scale": friction_scale} if friction_scale != 1.0 else {}),
 	}
 
 
