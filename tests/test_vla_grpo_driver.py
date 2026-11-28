@@ -422,3 +422,26 @@ def test_restore_hash_on_a_real_physics_state_when_mujoco_is_available():
 	t.cell.data.qvel[0] = 1.0
 	mujoco.mj_step(model, t.cell.data)
 	assert drv.twin_state_hashes(t)["physics"] != h0["physics"]
+
+
+def test_final_test_seeds_are_reserved_and_never_drawn():
+	from digital_twin_armigo.vla import eval_seeds as es
+
+	assert es.FINAL_TEST_SEEDS == range(8100001, 8100401)
+	assert all(drv._reserved(s) for s in (8100001, 8100400, 8199999))
+	assert not drv._reserved(8100000) and not drv._reserved(8200001)
+	for a, b in [(a, b) for i, a in enumerate(es.RESERVED_RANGES) for b in es.RESERVED_RANGES[i + 1 :]]:
+		assert not set(a) & set(b)  # disjoint blocks
+	with pytest.raises(ValueError, match="final-test"):
+		drv.SeedSource(8100001, 0.0, random.Random(0))
+	src = drv.SeedSource(8099999, 0.0, random.Random(0))
+	src.begin_batch()
+	drawn = [src.draw() for _ in range(3)]
+	assert drawn == [8099999, 8100000, es.FINAL_TEST_RANGE.stop]  # jumps over the whole final-test block
+	# nor can a pool entry bring a final-test seed back
+	src.pool.extend([8100050, 8100123])
+	src.pool_frac, src.rng = 1.0, random.Random(1)
+	src.begin_batch()
+	assert not any(s in es.FINAL_TEST_RANGE for s in (src.draw() for _ in range(10)))
+	src.remember(8100077, [1.0, 0.0], 2)
+	assert 8100077 not in src.pool
