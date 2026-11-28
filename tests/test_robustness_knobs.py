@@ -68,3 +68,37 @@ def test_prior_offset_is_seeded_and_has_the_requested_size():
 	twin.prior_offset_seed = 5100123
 	p3, _ = twin._offset_prior(pos, yaw)
 	assert not np.allclose(p3, p1)
+
+
+def test_isaac_payload_builds_v3_clutter_and_extra_bowls():
+	pytest.importorskip("mujoco")
+	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.isaac_bridge.client import scene_payload
+	from digital_twin_armigo.mujoco_cell import Cell
+	from digital_twin_armigo.physics import load_physics_spec
+
+	spec = load_physics_spec()
+	lay = next(
+		lay
+		for s in range(5100001, 5100201)
+		for lay in (sample_case(s, bool(s % 2), s % 6, {"scene": "v3", "split": "train", "cameras": "drift"}),)
+		if lay.clutter and lay.extra_bowls
+	)
+	cell = Cell(lay, SO101_MJCF_DIR, physics=spec, render_enabled=False, mass_scale=1.2)
+	try:
+		p = scene_payload(lay, cell)
+	finally:
+		cell.close()
+	assert len(p["clutter"]) == len(lay.clutter) and len(p["extra_bowls"]) == len(lay.extra_bowls)
+	c0, (x, y, yaw, r, g, b) = p["clutter"][0], lay.clutter[0]
+	assert c0["pos"][:2] == [x, y] and c0["rgb"] == [r, g, b]
+	assert c0["mass_kg"] == pytest.approx(1.2 * spec.bricks["2x2"].mass_kg)
+	assert c0["quat_xyzw"][2] == pytest.approx(math.sin(yaw / 2))
+	_name, ex, ey, ergb = lay.extra_bowls[0]
+	assert p["extra_bowls"][0]["xy"] == [ex, ey] and p["extra_bowls"][0]["rgb"] == [float(v) for v in ergb]
+	plain = _v3()  # no clutter, no extra bowl: the keys are absent (payload signature unchanged)
+	cell = Cell(plain, SO101_MJCF_DIR, physics=spec, render_enabled=False)
+	try:
+		assert "clutter" not in scene_payload(plain, cell) and "extra_bowls" not in scene_payload(plain, cell)
+	finally:
+		cell.close()

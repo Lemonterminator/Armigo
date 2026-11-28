@@ -300,6 +300,31 @@ def _bowls_payload(layout, radius: float) -> dict:
 	return out
 
 
+def _extra_bowls_payload(layout, radius: float) -> list[dict]:
+	return [
+		{"xy": [float(x), float(y)], "radius": float(radius), "rgb": [float(c) for c in rgb], "colour": str(name)}
+		for name, x, y, rgb in layout.extra_bowls
+	]
+
+
+def _clutter_payload(layout, spec, mass_scale: float) -> list[dict]:
+	"""Clutter bricks as ``scene._clutter_brick`` places them dynamically: 2x2, centred 4 mm above the table."""
+	import math
+
+	from digital_twin_armigo.constants import DUPLO_2X2
+
+	mass = float(spec.bricks["2x2"].mass_kg * mass_scale)
+	return [
+		{
+			"pos": [float(x), float(y), DUPLO_2X2[2] / 2.0 + 0.004],
+			"quat_xyzw": [0.0, 0.0, math.sin(yaw / 2.0), math.cos(yaw / 2.0)],
+			"rgb": [float(r), float(g), float(b)],
+			"mass_kg": mass,
+		}
+		for x, y, yaw, r, g, b in layout.clutter
+	]
+
+
 def scene_payload(layout, cell) -> dict:
 	"""The :meth:`IsaacBridge.reset` dict of a ``twin_mujoco`` layout (``sample_case`` output) and its MuJoCo ``Cell``.
 
@@ -308,7 +333,7 @@ def scene_payload(layout, cell) -> dict:
 	cameras (``top`` / ``front`` world pose + intrinsics read from the cell's model, ``wrist_cam`` mount in the
 	``camera_mount`` body frame including ``layout.wrist_cam_offset`` + intrinsics), the initial joint configuration
 	and the :class:`~digital_twin_armigo.physics.PhysicsSpec`. Markers, distractors (visual only) are not reproduced in
-	Isaac; clutter is not supported.
+	Isaac. v3 extra bowls and clutter bricks are built (clutter dynamic in Isaac, static in the MuJoCo mirror).
 	"""
 	import math
 
@@ -321,8 +346,6 @@ def scene_payload(layout, cell) -> dict:
 	bspec = brick_spec_for_size(layout.brick_size, spec)
 	if bspec.name not in spec.bricks:
 		raise NotImplementedError(f"no Isaac brick asset for size {layout.brick_size}")
-	if layout.clutter:
-		raise NotImplementedError("clutter bricks are not supported by the Isaac bridge")
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
 
 	m = cell.model
@@ -364,6 +387,11 @@ def scene_payload(layout, cell) -> dict:
 		"q_init": np.asarray(INITIAL_Q, dtype=np.float64),
 		"physics": asdict(spec),
 		"ignored": {"markers": len(layout.markers), "distractors": len(layout.distractors)},
+		# v3: extra bowls (centre, display colour) and dynamic clutter bricks in the bowls (2x2, as MuJoCo's dynamic
+		# clutter: resting on the bowl floor, the cell's mass perturbation applied). Absent when empty, so older
+		# payloads are unchanged. Isaac simulates the clutter; the MuJoCo mirror keeps it static (not mirrored back).
+		**({"extra_bowls": _extra_bowls_payload(layout, BOWL_R)} if layout.extra_bowls else {}),
+		**({"clutter": _clutter_payload(layout, spec, mass_scale)} if layout.clutter else {}),
 		# the cell's friction perturbation, as MuJoCo applies it: every contact surface (pads, table, plates, brick);
 		# absent when 1 so an unperturbed payload (and its scene signature) is unchanged
 		**({"friction_scale": friction_scale} if friction_scale != 1.0 else {}),

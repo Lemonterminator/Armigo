@@ -266,7 +266,39 @@ def build_scene_cfg(p: dict, spec) -> InteractiveSceneCfg:
 			spawn=None,
 		)
 
-	return BridgeSceneCfg(num_envs=1, env_spacing=2.0)
+	cfg = BridgeSceneCfg(num_envs=1, env_spacing=2.0)
+	# v3 scenes: extra plates (static, like the two main ones) and dynamic clutter bricks in the bowls
+	extra_paths = []
+	for i, eb in enumerate(p.get("extra_bowls", [])):
+		setattr(
+			cfg,
+			f"extra_plate_{i}",
+			RigidObjectCfg(
+				prim_path=f"{{ENV_REGEX_NS}}/ExtraPlate_{i}",
+				spawn=sim_utils.UsdFileCfg(usd_path=str(USD_ASSETS / "props" / "green_plate.usda")),
+				init_state=RigidObjectCfg.InitialStateCfg(pos=(float(eb["xy"][0]), float(eb["xy"][1]), 0.0)),
+			),
+		)
+		extra_paths.append(f"{{ENV_REGEX_NS}}/ExtraPlate_{i}")
+	for i, c in enumerate(p.get("clutter", [])):
+		setattr(
+			cfg,
+			f"clutter_{i}",
+			RigidObjectCfg(
+				prim_path=f"{{ENV_REGEX_NS}}/Clutter_{i}",
+				spawn=sim_utils.UsdFileCfg(
+					usd_path=str(USD_ASSETS / "props" / "clutter_brick.usda"),
+					mass_props=sim_utils.MassPropertiesCfg(mass=float(c["mass_kg"])),
+				),
+				init_state=RigidObjectCfg.InitialStateCfg(
+					pos=tuple(float(v) for v in c["pos"]), rot=tuple(float(v) for v in c["quat_xyzw"])
+				),
+			),
+		)
+		extra_paths.append(f"{{ENV_REGEX_NS}}/Clutter_{i}")
+	# contacts of the arm with these count as unintended, as with the table, brick and main plates
+	cfg.contact_arm_table.filter_prim_paths_expr = [*cfg.contact_arm_table.filter_prim_paths_expr, *extra_paths]
+	return cfg
 
 
 def srgb_to_linear(c: float) -> float:
@@ -318,12 +350,17 @@ def _author_stage(stage, p: dict) -> None:
 		log(f"friction x{scale:g} on {len(scaled)} physics materials: {scaled}")
 	# bowl colours of a v3 palette scene: the payload's sRGB display colour, linearised for the plate shader (the
 	# green / pink plate assets were authored the same way); legacy payloads keep the assets' own colours
-	for slot, plate in (("green", "GreenPlate"), ("pink", "PinkPlate")):
-		rgb = p["bowls"][slot].get("rgb")
+	plates = [
+		(p["bowls"][slot].get("rgb"), f"{env}/{plate}")
+		for slot, plate in (("green", "GreenPlate"), ("pink", "PinkPlate"))
+	]
+	plates += [(eb["rgb"], f"{env}/ExtraPlate_{i}") for i, eb in enumerate(p.get("extra_bowls", []))]
+	for rgb, prim in plates:
 		if rgb is not None:
-			_plate_shader(stage, f"{env}/{plate}").GetInput("diffuseColor").Set(
-				Gf.Vec3f(*(srgb_to_linear(float(c)) for c in rgb))
-			)
+			_plate_shader(stage, prim).GetInput("diffuseColor").Set(Gf.Vec3f(*(srgb_to_linear(float(c)) for c in rgb)))
+	# clutter brick colours: raw, as the target brick's
+	for i, c in enumerate(p.get("clutter", [])):
+		_plate_shader(stage, f"{env}/Clutter_{i}").GetInput("diffuseColor").Set(Gf.Vec3f(*(float(v) for v in c["rgb"])))
 	# defect: visible boxes on a defective brick, hidden ones (kept for the record geometry check) otherwise
 	d = p["defect"]
 	mat = UsdShade.Material.Define(stage, f"{brick_prim}/Looks/defect_ink")
@@ -447,6 +484,9 @@ class Bridge:
 		b = p["brick"]
 		state = torch.tensor([[*b["pos"], *b["quat_xyzw"], 0, 0, 0, 0, 0, 0]], device=self.device, dtype=torch.float32)
 		self.brick.write_root_state_to_sim(state)
+		for i, c in enumerate(p.get("clutter", [])):  # an in-place reset puts the clutter back too
+			cs = torch.tensor([[*c["pos"], *c["quat_xyzw"], 0, 0, 0, 0, 0, 0]], device=self.device, dtype=torch.float32)
+			self.scene[f"clutter_{i}"].write_root_state_to_sim(cs)
 		self.scene.write_data_to_sim()
 		self.last_ctrl = self.q_init.copy()
 
