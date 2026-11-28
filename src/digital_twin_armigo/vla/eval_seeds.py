@@ -1,0 +1,35 @@
+"""Reserved case-seed ranges of the grasp-ACT evaluations. Training (GRPO, DAgger, demo collection) must never draw a
+seed from any range here; :func:`reserved_range` is the one check.
+
+- ``G0_SEEDS`` (5100001-5100200): the G0 development set. Used for checkpoint comparisons all through the 2026-11 round.
+- ``DET_EVAL_RANGE`` (7100001-7200000): the GRPO deterministic held-out check. Its first 200 seeds were also used to
+  pick r1/r2 checkpoints, so they are a second development set now, not a clean test.
+- ``FINAL_TEST_RANGE`` (8100001-8200000): the final test block, frozen 2026-11-28 before any run touched it.
+  ``FINAL_TEST_SEEDS`` (its first 400) is the final test set: evaluate a model there once its choice is made, never to
+  choose between models.
+"""
+
+from __future__ import annotations
+
+G0_SEEDS = range(5100001, 5100201)
+DET_EVAL_RANGE = range(7100001, 7200001)
+FINAL_TEST_RANGE = range(8100001, 8200001)
+FINAL_TEST_SEEDS = range(FINAL_TEST_RANGE.start, FINAL_TEST_RANGE.start + 400)
+
+RESERVED_RANGES: tuple[range, ...] = (G0_SEEDS, DET_EVAL_RANGE, FINAL_TEST_RANGE)
+
+# Named seed sets of the frozen G0 protocol (scripts/vla/eval_g0_protocol.py).
+SEED_SETS: dict[str, range] = {
+	"g0": G0_SEEDS,
+	"det200": range(DET_EVAL_RANGE.start, DET_EVAL_RANGE.start + 200),
+	"final": FINAL_TEST_SEEDS,
+}
+
+
+def reserved_range(seed: int) -> range | None:
+	"""The reserved range that contains ``seed``, or None when training may use it."""
+	return next((r for r in RESERVED_RANGES if seed in r), None)
+
+
+def is_reserved(seed: int) -> bool:
+	return reserved_range(seed) is not None

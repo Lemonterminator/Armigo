@@ -62,9 +62,11 @@ for _p in (ROOT / "src", ROOT / "scripts" / "vla"):
 		sys.path.insert(0, str(_p))
 
 from digital_twin_armigo.vla import grpo
+from digital_twin_armigo.vla.eval_seeds import DET_EVAL_RANGE, FINAL_TEST_RANGE, reserved_range
+from digital_twin_armigo.vla.eval_seeds import G0_SEEDS as EVAL_SEEDS
 
-EVAL_SEEDS = range(5100001, 5100201)  # G0 eval: never train on these
-DET_EVAL_RANGE = range(7100001, 7200001)  # reserved for the deterministic held-out check: never trained on
+# EVAL_SEEDS (G0, 5100001-5100200), DET_EVAL_RANGE (7100001-7200000) and FINAL_TEST_RANGE (8100001-8200000) are
+# reserved in vla/eval_seeds.py: SeedSource never draws them.
 MAX_SIM_WORKERS = 16  # NVIDIA GL context limit for MuJoCo renderers, machine-wide
 DEFAULT_CKPT = Path("C:/scratch/reverse-act/ablate/clean-lr1e-4/best")
 SCRATCH = Path("F:/scratch/grpo")
@@ -80,7 +82,7 @@ def det_eval_seeds(n: int) -> range:
 
 
 def _reserved(seed: int) -> bool:
-	return seed in EVAL_SEEDS or seed in DET_EVAL_RANGE
+	return reserved_range(seed) is not None
 
 
 class InfraFailure(RuntimeError):
@@ -289,6 +291,10 @@ class SeedSource:
 			raise ValueError(
 				f"seed0={seed0} is in the deterministic-eval range {DET_EVAL_RANGE[0]}..{DET_EVAL_RANGE[-1]}"
 			)
+		if seed0 in FINAL_TEST_RANGE:
+			raise ValueError(
+				f"seed0={seed0} is in the final-test range {FINAL_TEST_RANGE[0]}..{FINAL_TEST_RANGE[-1]}"
+			)
 		self.last_from_pool = False  # whether the most recent draw() was a pool revisit (not a fresh seed)
 		self.next_fresh, self.pool_frac, self.rng, self.fail_cap = seed0, pool_frac, rng, fail_cap
 		self.pool: collections.deque[int] = collections.deque(maxlen=pool_cap)
@@ -308,7 +314,8 @@ class SeedSource:
 		else:
 			seed = self.next_fresh
 			while _reserved(seed) or seed in self._batch:
-				seed = DET_EVAL_RANGE.stop if seed in DET_EVAL_RANGE else seed + 1
+				block = reserved_range(seed)
+				seed = block.stop if block is not None else seed + 1
 			self.next_fresh = seed + 1
 		if _reserved(seed):  # unreachable: guards the logic above against a future edit
 			raise RuntimeError(f"training seed {seed} reached the G0 / deterministic eval seeds")
