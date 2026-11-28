@@ -19,6 +19,7 @@ from typing import Any
 
 import numpy as np
 
+from .grasp_probe import CenteringProbe
 from .student_rollout import ExpertTracer, StudentTwin
 
 LIFTED_M = 0.03  # brick centre this far above its resting height counts as lifted
@@ -285,7 +286,7 @@ def _run_prefix(twin) -> tuple[float, str | None]:
 
 
 def _outcome(
-	twin, trace, case, *, student: bool, z0: float, frames0: int, error, events_from: int = 0
+	twin, trace, case, *, student: bool, z0: float, frames0: int, error, events_from: int = 0, probe=None
 ) -> dict[str, Any]:
 	"""The ``grasp_trial`` result on simulator truth. ``events_from``: index of the first trace event of the grasp
 	phase (a ``grasp_prior`` event before it belongs to an earlier rollout of a shared prefix)."""
@@ -324,6 +325,7 @@ def _outcome(
 			**{k: prior.get(k) for k in ("source", "valid", "error_xy_mm", "error_z_mm", "error_yaw_deg")},
 			**{k: prior[k] for k in ("offset_mm", "yaw_offset_deg") if k in prior},
 		},
+		"centering": None if probe is None else probe.summary(),
 		"verdict": "SUCCESS" if lifted else "FAILED",
 		"student_eligible": False,
 		"rewinds": 0,
@@ -373,9 +375,11 @@ def grasp_trial(
 	)
 	z0, error = _run_prefix(twin)
 	frames0 = twin.ep.n_frames
+	probe = CenteringProbe() if twin.engine == "mujoco" else None  # reads the MuJoCo cell's data directly
+	twin.on_frame = probe
 	if not error:
 		error = twin._grasp()
-	result = _outcome(twin, trace, case, student=policy is not None, z0=z0, frames0=frames0, error=error)
+	result = _outcome(twin, trace, case, student=policy is not None, z0=z0, frames0=frames0, error=error, probe=probe)
 	result["engine"] = twin.engine
 	trace.finish(result, {"engine": twin.engine, "sensing": sensing, "case": list(case), "student": policy is not None})
 	return result
@@ -434,6 +438,8 @@ class GraspPrefix:
 		self.twin, self.trace = _build_twin(case, out, policy=None, hybrid=True, **trial_kw)
 		self.z0, self.error = _run_prefix(self.twin)
 		self.frames0 = self.twin.ep.n_frames
+		self.probe = CenteringProbe()
+		self.twin.on_frame = self.probe
 		self._snap = None
 		if not self.error:
 			self._take_snapshot()
@@ -486,9 +492,18 @@ class GraspPrefix:
 		self.restore()
 		twin.segment_policy = policy
 		n_events = len(trace.events)
+		self.probe.reset()
 		error = twin._grasp()
 		return _outcome(
-			twin, trace, self.case, student=True, z0=self.z0, frames0=self.frames0, error=error, events_from=n_events
+			twin,
+			trace,
+			self.case,
+			student=True,
+			z0=self.z0,
+			frames0=self.frames0,
+			error=error,
+			events_from=n_events,
+			probe=self.probe,
 		)
 
 	def close(self, result: dict[str, Any] | None = None) -> None:
