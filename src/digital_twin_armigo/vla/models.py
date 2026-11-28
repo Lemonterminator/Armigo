@@ -100,6 +100,9 @@ class _BaseVLAWrapper(nn.Module):
 	"""Shared normalizer buffers, end-step loss weighting, and checkpoint save/load helpers."""
 
 	family: str = ""
+	# Inference precision of ``predict_chunk`` on CUDA: bf16 autocast (default, the G0 eval numerics) or fp32 (what the
+	# GRPO learner trains and samples with). Set by the policy server (``--precision``).
+	eval_precision: str = "bf16"
 
 	def __init__(
 		self,
@@ -206,6 +209,10 @@ class _BaseVLAWrapper(nn.Module):
 			"bowl_vocab": list(BOWL_VOCAB),
 			"model_config": self._checkpoint_meta(),
 		}
+		# The input contract the model was trained under (``vla/contract.py``: v2 / v3). Without it the policy server
+		# falls back to v2, which sets the bowl one-hot's empty class for a v3-trained model.
+		if getattr(self, "input_contract", None) is not None:
+			meta["input_contract"] = str(self.input_contract)
 		if extra_meta:
 			meta["extra"] = dict(extra_meta)
 		(out / "vla_config.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
@@ -642,7 +649,7 @@ class SmolVLAWithEndHead(_BaseVLAWrapper):
 			if noise is not None:
 				noise = pad_vector(noise.to(device=device, dtype=torch.float32), self.policy.config.max_action_dim)
 
-			use_cuda_bf16 = device.type == "cuda"
+			use_cuda_bf16 = device.type == "cuda" and self.eval_precision == "bf16"
 			with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_cuda_bf16):
 				actions_norm = self.policy.model.sample_actions(
 					images, img_masks, lang_tokens, lang_masks, state, noise=noise
@@ -946,7 +953,7 @@ class ACTWithEndHead(_BaseVLAWrapper):
 			device = self.action_mean.device
 			act_batch = self._prepare_act_batch(batch, include_action=False)
 			self._captured_encoder_out = None
-			use_cuda_bf16 = device.type == "cuda"
+			use_cuda_bf16 = device.type == "cuda" and self.eval_precision == "bf16"
 			with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_cuda_bf16):
 				actions_hat, _ = self.policy.model(act_batch)
 			actions_rad = self._unnormalize_action(actions_hat)
@@ -1063,6 +1070,7 @@ class ACTWithEndHead(_BaseVLAWrapper):
 		)
 		sd = load_file(str(src / "model.safetensors"), device="cpu")
 		model.load_state_dict(sd, strict=True)
+		model.input_contract = meta.get("input_contract")
 		model.to(device)
 		model.eval()
 		return model

@@ -967,6 +967,12 @@ class SegmentChunkDataset(_BaseDataset):
 				images[cam] = torch.from_numpy(arr) if self.return_torch else arr
 		return self._maybe_uint8(images)
 
+	def input_contract_versions(self) -> set[str]:
+		"""Student input contract version(s) the samples are encoded under (one per episode unless forced)."""
+		if self._forced_contract is not None:
+			return {self._forced_contract.version}
+		return {resolve_student_input_contract(scene=ep.scene, bowls=ep.bowl).version for ep in self._episodes}
+
 	def _maybe_uint8(self, images: dict[str, Any]) -> dict[str, Any]:
 		if not self.uint8_images:
 			return images

@@ -54,7 +54,13 @@ def _rest_z(layout, q: np.ndarray) -> float:
 def main(argv: list[str] | None = None) -> int:
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 	ap.add_argument("--dataset", type=Path, required=True, help="exported LeRobot dataset (has meta/source.json)")
-	ap.add_argument("--episodes-dir", type=Path, required=True, help="reverse-demo episodes (ep_<seed>/...)")
+	ap.add_argument(
+		"--episodes-dir",
+		type=Path,
+		nargs="+",
+		required=True,
+		help="reverse-demo episode roots (ep_<seed>/... or ep_<seed>-<tag>/...); a merged dataset may need several",
+	)
 	args = ap.parse_args(argv)
 
 	from digital_twin_armigo.agent.twin_mujoco import sample_case
@@ -64,8 +70,11 @@ def main(argv: list[str] | None = None) -> int:
 	rows = []
 	for ep in source["episodes"]:
 		name = str(ep["source"])
-		seed = int(name.removeprefix("ep_"))
-		ep_doc = json.loads((args.episodes_dir / name / "episode.json").read_text(encoding="utf-8"))
+		seed = int(name.removeprefix("ep_").split("-")[0])  # DAgger episodes are ep_<seed>-<tag>
+		ep_dir = next((d / name for d in args.episodes_dir if (d / name / "episode.json").exists()), None)
+		if ep_dir is None:
+			raise FileNotFoundError(f"{name}: not under any --episodes-dir")
+		ep_doc = json.loads((ep_dir / "episode.json").read_text(encoding="utf-8"))
 		if ep_doc["provenance"].get("source") != "reverse_grasp_demos":
 			raise ValueError(f"{name}: not a reverse demo ({ep_doc['provenance'].get('source')!r})")
 		layout = sample_case(seed, bool(seed % 2), seed % 6, V3_OPTS)
@@ -74,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
 		if any(abs(a - b) > 1e-6 for a, b in zip(size, rg["brick_size"], strict=True)):
 			raise ValueError(f"{name}: rebuilt brick size {size} != recorded {rg['brick_size']}")
 		if size not in z_by_size:
-			q = np.load(args.episodes_dir / name / "branch-0" / "actions.npz")["state_f64"][0]
+			q = np.load(ep_dir / "branch-0" / "actions.npz")["state_f64"][0]
 			z_by_size[size] = _rest_z(layout, q)
 		rows.append(
 			{

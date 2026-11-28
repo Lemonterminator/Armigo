@@ -434,8 +434,16 @@ def managed_policy_server(
 	device: str = "auto",
 	allow_download: bool = False,
 	startup_timeout_s: float = 120.0,
+	module: str = "digital_twin_armigo.vla.server",
+	extra_args: Sequence[str] = (),
+	precision: str | None = None,
+	log_dir: Path | None = None,
 ) -> Iterator[str]:
-	"""Yield a live policy server URL, spawning ``vla/server.py`` when ``--ckpt`` is given."""
+	"""Yield a live policy server URL, spawning ``vla/server.py`` when ``--ckpt`` is given. ``module`` / ``extra_args``
+	run another server with the same flags (the GRPO learner, ``vla/grpo_server.py``).
+
+	``precision`` (``bf16`` | ``fp32``) is forwarded as ``--precision`` to ``vla/server.py`` (None: its default, bf16).
+	``log_dir``: where the server's ready file and ``server.log`` go (default: a temporary directory, i.e. on C:)."""
 	if bool(ckpt is not None) == bool(server_url is not None):
 		raise ValueError("specify exactly one of --ckpt or --server-url")
 	if server_url is not None:
@@ -446,14 +454,21 @@ def managed_policy_server(
 	if not lerobot_python.exists():
 		raise FileNotFoundError(f"CUDA/LeRobot Python executable not found: {lerobot_python}")
 
-	with tempfile.TemporaryDirectory(prefix="armigo-vla-server-", ignore_cleanup_errors=True) as tmp_dir:
+	if log_dir is not None:
+		Path(log_dir).mkdir(parents=True, exist_ok=True)
+	with (
+		contextlib.nullcontext(str(log_dir))
+		if log_dir is not None
+		else tempfile.TemporaryDirectory(prefix="armigo-vla-server-", ignore_cleanup_errors=True)
+	) as tmp_dir:
 		ready_file = Path(tmp_dir) / "ready.json"
 		log_file = Path(tmp_dir) / "server.log"
+		ready_file.unlink(missing_ok=True)  # a stale file from an earlier run in a reused log_dir must not signal ready
 		env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
 		cmd = [
 			str(lerobot_python),
 			"-m",
-			"digital_twin_armigo.vla.server",
+			module,
 			"--ckpt",
 			str(ckpt),
 			"--host",
@@ -468,6 +483,9 @@ def managed_policy_server(
 		]
 		if allow_download:
 			cmd.append("--allow-download")
+		if precision is not None:
+			cmd += ["--precision", precision]
+		cmd += [str(a) for a in extra_args]
 
 		with open(log_file, "wb") as log_handle:
 			proc = subprocess.Popen(cmd, env=env, stdout=log_handle, stderr=subprocess.STDOUT)

@@ -76,8 +76,15 @@ class CloseBeforeDoneGuard:
 				self._extra += 1
 		return step
 
+	def set_grasp_prior(self, prior) -> None:
+		if hasattr(self.inner, "set_grasp_prior"):
+			self.inner.set_grasp_prior(prior)
+
 	def close(self) -> None:
 		self.inner.close()
+
+
+PRIOR_SOURCES = ("perceived", "truth", "none")
 
 
 class HybridTwin(StudentTwin, ExpertTracer):
@@ -87,6 +94,48 @@ class HybridTwin(StudentTwin, ExpertTracer):
 	and ``place`` keep the scripted grasp, and switch it on for the ``act_grasp`` tool only."""
 
 	student_grasp = True
+	# Grasp prior handed to a policy that takes one (vla/grasp_prior.py): ``perceived`` the controller's brick
+	# estimate (the deployable input), ``truth`` the simulator's pose (upper bound), ``none`` valid=0.
+	prior_source = "perceived"
+
+	def _grasp_prior(self):
+		from ..vla.grasp_prior import encode_prior
+
+		rot = self.cell.data.xmat[self.cell.brick_body].reshape(3, 3)
+		true_pos, true_yaw = np.asarray(self.cell.brick_pos(), dtype=np.float64), math.atan2(rot[1, 0], rot[0, 0])
+		true_size = tuple(self.layout.brick_size)
+		if self.prior_source == "truth":
+			pos, yaw, size = true_pos, true_yaw, true_size
+		elif self.prior_source == "perceived" and self.brick_est is not None:
+			pos, yaw, size = self.brick_est.pos, float(self.brick_est.yaw), tuple(self.brick_est.size)
+		else:
+			return encode_prior([0, 0, 0], 0.0, True, valid=False), {"source": self.prior_source, "valid": False}
+		square = bool(size[0] == size[1])
+		period = math.pi / 2 if square else math.pi
+		dyaw = (yaw - true_yaw + period / 2) % period - period / 2
+		info = {
+			"source": self.prior_source,
+			"valid": True,
+			"position_m": np.round(np.asarray(pos, dtype=np.float64), 5).tolist(),
+			"yaw_deg": round(math.degrees(yaw), 3),
+			"square": square,
+			"error_xy_mm": round(float(np.linalg.norm(np.asarray(pos)[:2] - true_pos[:2]) * 1000), 3),
+			"error_z_mm": round(float((np.asarray(pos)[2] - true_pos[2]) * 1000), 3),
+			"error_yaw_deg": round(math.degrees(dyaw), 3),
+		}
+		return encode_prior(pos, yaw, square, valid=True), info
+
+	def _student_grasp_and_lift(self, segs):
+		setter = getattr(self.segment_policy, "set_grasp_prior", None)
+		if setter is None:
+			return super()._student_grasp_and_lift(segs)
+		vec, info = self._grasp_prior()
+		self.event("grasp_prior", **info)
+		setter(vec)
+		try:
+			return super()._student_grasp_and_lift(segs)
+		finally:
+			setter(None)
 
 	def _execute(self, generator):
 		form, value = self._motion(generator)
@@ -129,11 +178,12 @@ class HybridTwin(StudentTwin, ExpertTracer):
 		return np.asarray(c["target"], dtype=np.float64).copy(), float(c["roll"]), float(c["open_g"])
 
 
-def grasp_trial(
+def _build_twin(
 	case,
 	out: Path,
 	*,
 	policy=None,
+	hybrid: bool,
 	sensing: str = "realistic",
 	clamp_wait: bool = True,
 	clamp_wait_empty_rad: float | None = 0.03,
@@ -143,16 +193,16 @@ def grasp_trial(
 	localise: str = "top",
 	perception_llm=None,
 	drift_alarm: bool = False,
-) -> dict[str, Any]:
-	"""``prepare`` then the first grasp and lift of ``case``; the scripted expert when ``policy`` is None, else the
-	hybrid (student grasp). Returns the outcome on truth: ``lifted`` (brick up and between both jaws)."""
-	from .twin_graph import RECALIBRATE
+	prior_source: str = "perceived",
+):
+	"""``(twin, trace)`` of ``case``: the scripted expert (``hybrid=False``) or the hybrid student twin, whose policy
+	may be None here and set later (``twin.segment_policy``)."""
 	from .twin_mujoco import sample_case
 	from .twin_record import EpisodeTrace
 
 	trace = EpisodeTrace(out, video=video)
 	layout = sample_case(*case)
-	if policy is None:
+	if not hybrid:
 		twin = ExpertTracer(
 			layout,
 			None,
@@ -177,10 +227,21 @@ def grasp_trial(
 			perception_llm=perception_llm,
 			drift_alarm=drift_alarm,
 		)
+		if prior_source not in PRIOR_SOURCES:
+			raise ValueError(f"prior_source must be one of {PRIOR_SOURCES}, got {prior_source!r}")
+		twin.prior_source = prior_source
 	if expert_overrides:  # e.g. {"descend_close_ratio": 1.3}: a planner variant for the scripted (and hybrid) arm
 		from dataclasses import replace
 
 		twin.expert.p = replace(twin.expert.p, **expert_overrides)
+	return twin, trace
+
+
+def _run_prefix(twin) -> tuple[float, str | None]:
+	"""Everything before the grasp: ``prepare`` -> ``localise_brick`` (-> ``recalibrate`` -> ``localise_brick``).
+	Returns the brick's resting height (before any motion) and the failure code, if any."""
+	from .twin_graph import RECALIBRATE
+
 	z0 = float(twin.cell.brick_pos()[2])
 	error = twin.prepare()
 	if not error and twin.can_localise():  # the graph's localize node (vote, wrist confirmation, ring, pin)
@@ -192,18 +253,25 @@ def grasp_trial(
 			if not error:
 				twin.enter("localize")
 				error = twin.localise_brick()
-	frames0 = twin.ep.n_frames
-	if not error:
-		error = twin._grasp()
-	ring = next((e for e in reversed(trace.events) if e.get("kind") == "ring_localised"), None)
-	loc = next((e for e in reversed(trace.events) if e.get("kind") == "brick_localised"), None)
+	return z0, error
+
+
+def _outcome(
+	twin, trace, case, *, student: bool, z0: float, frames0: int, error, events_from: int = 0
+) -> dict[str, Any]:
+	"""The ``grasp_trial`` result on simulator truth. ``events_from``: index of the first trace event of the grasp
+	phase (a ``grasp_prior`` event before it belongs to an earlier rollout of a shared prefix)."""
+	events = trace.events
+	ring = next((e for e in reversed(events) if e.get("kind") == "ring_localised"), None)
+	loc = next((e for e in reversed(events) if e.get("kind") == "brick_localised"), None)
+	prior = next((e for e in events[events_from:] if e.get("kind") == "grasp_prior"), None)
 	tel = twin.ep.telemetry()
 	f = tel["pinch_normal"][-1] if len(tel["pinch_normal"]) else np.zeros(2)
 	dz = float(twin.cell.brick_pos()[2] - z0)
 	lifted = bool(dz > LIFTED_M and min(f) > twin.expert.p.lost_force_n)
-	result = {
+	return {
 		"case": list(case),
-		"student": policy is not None,
+		"student": student,
 		"lifted": lifted,
 		"error": error,
 		"aborted": twin.expert.aborted,
@@ -222,9 +290,170 @@ def grasp_trial(
 			k: ring.get(k)
 			for k in ("poses", "fixes", "accepted", "innovation_xy_mm", "error_xy_mm_before", "error_xy_mm")
 		},
+		"grasp_prior": None
+		if prior is None
+		else {k: prior.get(k) for k in ("source", "valid", "error_xy_mm", "error_z_mm", "error_yaw_deg")},
 		"verdict": "SUCCESS" if lifted else "FAILED",
 		"student_eligible": False,
 		"rewinds": 0,
 	}
+
+
+def grasp_trial(
+	case,
+	out: Path,
+	*,
+	policy=None,
+	sensing: str = "realistic",
+	clamp_wait: bool = True,
+	clamp_wait_empty_rad: float | None = 0.03,
+	video: bool = False,
+	expert_overrides: dict[str, Any] | None = None,
+	ring_localise: bool = False,
+	localise: str = "top",
+	perception_llm=None,
+	drift_alarm: bool = False,
+	prior_source: str = "perceived",
+) -> dict[str, Any]:
+	"""``prepare`` then the first grasp and lift of ``case``; the scripted expert when ``policy`` is None, else the
+	hybrid (student grasp). Returns the outcome on truth: ``lifted`` (brick up and between both jaws)."""
+	twin, trace = _build_twin(
+		case,
+		out,
+		policy=policy,
+		hybrid=policy is not None,
+		sensing=sensing,
+		clamp_wait=clamp_wait,
+		clamp_wait_empty_rad=clamp_wait_empty_rad,
+		video=video,
+		expert_overrides=expert_overrides,
+		ring_localise=ring_localise,
+		localise=localise,
+		perception_llm=perception_llm,
+		drift_alarm=drift_alarm,
+		prior_source=prior_source,
+	)
+	z0, error = _run_prefix(twin)
+	frames0 = twin.ep.n_frames
+	if not error:
+		error = twin._grasp()
+	result = _outcome(twin, trace, case, student=policy is not None, z0=z0, frames0=frames0, error=error)
 	trace.finish(result, {"engine": "mujoco", "sensing": sensing, "case": list(case), "student": policy is not None})
 	return result
+
+
+# --------------------------------------------------------------------------------------------------------------
+# Prefix sharing: run the perception prefix of a case once, then start any number of grasps from it
+# --------------------------------------------------------------------------------------------------------------
+
+_IMMUTABLE = (type(None), bool, int, float, str, bytes)
+
+
+def _plain_attrs(twin) -> dict[str, Any]:
+	"""Python-level attributes of ``twin`` that are plain values (scalars, tuples of them, ndarrays), copied. These are
+	the loose counters and flags the twin keeps outside the checkpoint (``_first_grasp_done``, ``_rest_view``, ...);
+	containers that other objects alias (``bowls``) and every object (cell, trace, RNGs) are left to ``resume_state``."""
+	out: dict[str, Any] = {}
+	for k, v in vars(twin).items():
+		if isinstance(v, _IMMUTABLE) or (isinstance(v, tuple) and all(isinstance(x, _IMMUTABLE) for x in v)):
+			out[k] = v
+		elif isinstance(v, np.ndarray):
+			out[k] = v.copy()
+	return out
+
+
+_TRACE_LISTS = (
+	"rows",
+	"exact",
+	"_gripper_cmd",
+	"_effort_frac",
+	"_is_blind",
+	"_is_takeover",
+	"_supervise_action",
+	"noisy",
+	"contacts",
+)
+
+
+class GraspPrefix:
+	"""One case's pre-grasp perception (``prepare`` -> ``localise_brick`` (-> ``recalibrate``)) run once on a hybrid
+	student twin, with an in-memory snapshot of everything the grasp depends on. :meth:`rollout` restores the snapshot
+	and runs ``twin._grasp()`` with the given policy: each rollout starts from exactly the state the prefix ended in,
+	so a group of rollouts differs only by what the policy does.
+
+	The snapshot is the twin's own skill-boundary checkpoint (``_save``: physics ``mj_getState``, command filter,
+	expert state, brick belief, calibration, bowls, depth RNGs, segment rows ...) applied with ``resume_state`` (the
+	machinery of ``twin_resume``), plus the loose scalar attributes (:func:`_plain_attrs`), the telemetry history and
+	the trace lengths. Nothing is deep-copied: no renderer or GL context is touched.
+
+	``error`` is the prefix failure (e.g. ``BRICK_NOT_FOUND``): every rollout then returns that same failure without
+	touching the policy."""
+
+	def __init__(self, case, out: Path, **trial_kw: Any) -> None:
+		self.case = case
+		self.trial_kw = trial_kw
+		self.twin, self.trace = _build_twin(case, out, policy=None, hybrid=True, **trial_kw)
+		self.z0, self.error = _run_prefix(self.twin)
+		self.frames0 = self.twin.ep.n_frames
+		self._snap = None
+		if not self.error:
+			self._take_snapshot()
+
+	def _take_snapshot(self) -> None:
+		twin, trace = self.twin, self.trace
+		twin._save([])
+		ep = twin.ep
+		self._snap = {
+			"checkpoint": twin.checkpoints[-1],
+			"checkpoints": list(twin.checkpoints),
+			"history": {
+				**{f"tel_{k}": list(v) for k, v in ep._logs.items()},
+				"jaw_env_force": list(ep.jaw_env_force),
+				"phases": list(twin.phases),
+				"targets": list(twin.targets),
+			},
+			"baseline_depth": None if not twin.realistic else np.array(twin._baseline_depth, dtype=np.float64),
+			"plain": _plain_attrs(twin),
+			"trace_len": {k: len(getattr(trace, k)) for k in _TRACE_LISTS},
+			"n_events": len(trace.events),
+			"branches": [dict(b) for b in trace.branches],
+			"trace_branch": trace.branch,
+		}
+
+	def restore(self) -> None:
+		"""Put the twin back at the end of the prefix (physics, filter, expert, sensing state, telemetry, trace)."""
+		snap, twin, trace = self._snap, self.twin, self.trace
+		ck = snap["checkpoint"]
+		for k, v in snap["plain"].items():
+			setattr(twin, k, v.copy() if isinstance(v, np.ndarray) else v)
+		twin.resume_state(ck, list(snap["checkpoints"]), snap["history"], snap["baseline_depth"])
+		twin.branch = twin.rewinds = ck.branch
+		twin.retries = ck.retries
+		twin.total_frames = ck.frame
+		for k, n in snap["trace_len"].items():
+			del getattr(trace, k)[n:]
+		del trace.events[snap["n_events"] :]
+		trace.branches = [dict(b) for b in snap["branches"]]
+		trace.branch = snap["trace_branch"]
+		trace._jaw_env_peak = 0.0
+		trace.segment = -1
+
+	def rollout(self, policy) -> dict[str, Any]:
+		"""One grasp attempt from the shared prefix with ``policy`` (a fresh one per rollout: its client state is the
+		rollout's own). Returns the ``grasp_trial`` result."""
+		twin, trace = self.twin, self.trace
+		if self.error:
+			return _outcome(twin, trace, self.case, student=True, z0=self.z0, frames0=self.frames0, error=self.error)
+		self.restore()
+		twin.segment_policy = policy
+		n_events = len(trace.events)
+		error = twin._grasp()
+		return _outcome(
+			twin, trace, self.case, student=True, z0=self.z0, frames0=self.frames0, error=error, events_from=n_events
+		)
+
+	def close(self, result: dict[str, Any] | None = None) -> None:
+		"""Finish the trace (the last rollout's ``result``, if given)."""
+		self.trace.finish(
+			result or {}, {"engine": "mujoco", "sensing": self.trial_kw.get("sensing", "realistic"), "student": True}
+		)

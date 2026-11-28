@@ -227,3 +227,46 @@ def test_uint8_images_match_float_path():
 	torch.testing.assert_close(m.predict_chunk(b8)[0], m.predict_chunk(b32)[0])
 	with pytest.raises(ValueError):
 		SegmentChunkDataset(episodes_data=eps, horizon=8, uint8_images=True, augment=True)
+
+
+@needs_torch
+def test_checkpoint_records_the_input_contract_and_the_server_serves_it():
+	"""A v3-trained ACT must be served under v3: without the contract in vla_config.json the server fell back to v2
+	and set the bowl one-hot's empty class (observation.state[31]), shifting every grasp ~2 cm short (G0, 2026-11-27)."""
+	from digital_twin_armigo.vla.models import ACTWithEndHead
+	from digital_twin_armigo.vla.server import LocalChunkPredictor, _infer_checkpoint_contract
+
+	m = _model(True)
+	with tempfile.TemporaryDirectory() as td:
+		m.save_checkpoint(Path(td) / "legacy")
+		assert _infer_checkpoint_contract(Path(td) / "legacy").version == "v2"  # the legacy default, now warned
+		m.input_contract = "v3"
+		m.save_checkpoint(Path(td) / "ck")
+		assert _infer_checkpoint_contract(Path(td) / "ck").version == "v3"
+		back = ACTWithEndHead.load_checkpoint(Path(td) / "ck")
+		assert back.input_contract == "v3"
+		served = LocalChunkPredictor.from_checkpoint(Path(td) / "ck", device="cpu")
+		assert served.zero_bowl is True and served.input_contract.version == "v3"
+
+
+@needs_torch
+def test_training_contract_refuses_mixed_data_and_a_mismatched_init(tmp_path):
+	import json as _json
+
+	spec = importlib.util.spec_from_file_location("vla_train", ROOT / "scripts/vla/train.py")
+	train = importlib.util.module_from_spec(spec)
+	spec.loader.exec_module(train)
+
+	class _DS:
+		def __init__(self, v):
+			self.v = v
+
+		def input_contract_versions(self):
+			return set(self.v)
+
+	assert train._training_contract(_DS({"v3"}), _DS({"v3"}), None) == "v3"
+	with pytest.raises(ValueError, match="mixes"):
+		train._training_contract(_DS({"v3"}), _DS({"v2"}), None)
+	(tmp_path / "vla_config.json").write_text(_json.dumps({"input_contract": "v2"}), encoding="utf-8")
+	with pytest.raises(ValueError, match="trained under input contract v2"):
+		train._training_contract(_DS({"v3"}), None, str(tmp_path))

@@ -79,6 +79,14 @@ PRIOR_NOISE_PRESETS: dict[str, PriorNoise] = {
 			NoiseComponent(0.05, ("rayleigh", 0.0), invalid=True),
 		),
 	),
+	# Ablation: the exact pose, plus plan-v2's 5 % withheld so a valid=0 control stays in distribution.
+	"clean": PriorNoise(
+		"clean",
+		(
+			NoiseComponent(0.95, ("rayleigh", 0.0)),
+			NoiseComponent(0.05, ("rayleigh", 0.0), invalid=True),
+		),
+	),
 }
 
 

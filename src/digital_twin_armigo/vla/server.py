@@ -36,6 +36,7 @@ from .contract import (
 	encode_student_state,
 	resolve_student_input_contract,
 )
+from .grasp_prior import PRIOR_DIM, PRIOR_FIELD
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
@@ -149,8 +150,12 @@ def validate_predict_payload(
 	zero_bowl: bool | None = None,
 	*,
 	input_contract: StudentInputContract | Mapping[str, Any] | str | None = None,
+	uint8_images: bool = False,
 ) -> dict[str, Any]:
 	"""Validate a ``/predict`` payload, enforce D1/R1 leakage guards, and convert to model inputs.
+
+	``uint8_images``: keep the decoded images as contiguous uint8 CHW (the model divides by 255 on the GPU) instead of
+	float32 in [0, 1]: a quarter of the bytes, for the GRPO learner that stores them.
 
 	When ``zero_bowl`` / ``input_contract`` are explicitly passed (e.g. from the serving predictor or checkpoint
 	metadata), they take precedence over any payload hint. When neither is forced, ``payload.get("input_contract")``
@@ -186,6 +191,9 @@ def validate_predict_payload(
 		exp_shape = shapes.get(cam_name)
 		if exp_shape is not None and img_hwc.shape != tuple(exp_shape):
 			raise ValueError(f"{cam_name} shape {img_hwc.shape} != expected {tuple(exp_shape)}")
+		if uint8_images:
+			images_chw[cam_key] = np.ascontiguousarray(np.transpose(img_hwc, (2, 0, 1)))
+			continue
 		chw = np.transpose(img_hwc, (2, 0, 1)).astype(np.float32) / 255.0
 		images_chw[cam_key] = np.ascontiguousarray(chw, dtype=np.float32)
 
@@ -209,9 +217,17 @@ def validate_predict_payload(
 		input_contract=contract,
 	)
 
+	# Optional controller-perceived grasp prior (vla/grasp_prior.py), raw [x, y, z, sin, cos, valid].
+	grasp_prior = None
+	if payload.get("grasp_prior") is not None:
+		grasp_prior = np.asarray(payload["grasp_prior"], dtype=np.float32).reshape(-1)
+		if grasp_prior.shape != (PRIOR_DIM,) or not np.isfinite(grasp_prior).all():
+			raise ValueError(f"grasp_prior must be {PRIOR_DIM} finite values, got {payload['grasp_prior']!r}")
+
 	return {
 		"images": images_chw,
 		"state": state_vec,
+		"grasp_prior": grasp_prior,
 		"task": str(task["instruction"]),
 		"raw_task": dict(task),
 		"segment_frame": segment_frame,
@@ -294,6 +310,9 @@ def _infer_checkpoint_contract(ckpt_dir: str | Path, model: Any = None) -> Stude
 				return found
 	if model is not None:
 		return _infer_model_contract(model)
+	# Legacy default. A v3-trained checkpoint without its contract would be served with the wrong bowl encoding
+	# (observation.state[31] = 1), so say so; training writes ``input_contract`` into vla_config.json.
+	print(f"[server] {src}: no input contract in the checkpoint metadata; serving v2 (legacy default)", file=sys.stderr)
 	return STUDENT_INPUT_CONTRACT_V2
 
 
@@ -333,6 +352,7 @@ class LocalChunkPredictor:
 			else (inferred_shapes if inferred_shapes is not None else dict(CAMERA_INPUT_SHAPES))
 		)
 		self._is_chunk_model = hasattr(model_or_fn, "predict_chunk") and callable(model_or_fn.predict_chunk)
+		self.grasp_prior = bool(getattr(model_or_fn, "grasp_prior", False))
 		self._is_torch_model = self._is_chunk_model and type(model_or_fn).__module__.startswith(
 			"digital_twin_armigo.vla.models"
 		)
@@ -350,13 +370,21 @@ class LocalChunkPredictor:
 		local_files_only: bool = True,
 		zero_bowl: bool | None = None,
 		input_contract: StudentInputContract | Mapping[str, Any] | str | None = None,
+		precision: str = "bf16",
 	) -> LocalChunkPredictor:
 		import torch
+
+		if precision not in ("bf16", "fp32"):
+			raise ValueError(f"precision must be bf16 or fp32, got {precision!r}")
 
 		from .models import load_vla_checkpoint
 
 		resolved = ("cuda" if torch.cuda.is_available() else "cpu") if device == "auto" else str(device)
 		model = load_vla_checkpoint(ckpt_dir, device=resolved, local_files_only=local_files_only)
+		model.eval_precision = precision
+		if precision == "fp32" and resolved.startswith("cuda"):  # fp32 means fp32: no TF32 matmul / convolution
+			torch.backends.cuda.matmul.allow_tf32 = False
+			torch.backends.cudnn.allow_tf32 = False
 		if input_contract is not None or zero_bowl is not None:
 			contract = resolve_student_input_contract(input_contract=input_contract, zero_bowl=zero_bowl)
 		else:
@@ -381,7 +409,15 @@ class LocalChunkPredictor:
 			"cameras": list(STUDENT_CAMERA_NAMES),
 			"zero_bowl": self.zero_bowl,
 			"input_contract": self.input_contract.to_dict(),
+			"grasp_prior": self.grasp_prior,
+			"precision": getattr(self._target, "eval_precision", None),
 		}
+
+	@staticmethod
+	def _prior_of(prepared: Mapping[str, Any]) -> np.ndarray:
+		if prepared["grasp_prior"] is None:
+			raise ValueError("this checkpoint takes observation.grasp_prior: the payload has none")
+		return prepared["grasp_prior"]
 
 	def predict(self, payload: Mapping[str, Any]) -> dict[str, Any]:
 		prepared = validate_predict_payload(
@@ -401,12 +437,16 @@ class LocalChunkPredictor:
 					}
 					batch["observation.state"] = torch.from_numpy(prepared["state"]).unsqueeze(0)
 					batch["task"] = [prepared["task"]]
+					if self.grasp_prior:
+						batch[PRIOR_FIELD] = torch.from_numpy(self._prior_of(prepared)).unsqueeze(0)
 				else:
 					batch = {cam_key: arr[None, ...] for cam_key, arr in prepared["images"].items()}
 					batch["observation.state"] = prepared["state"][None, ...]
 					batch["task"] = [prepared["task"]]
 					batch["segment_frame"] = prepared["segment_frame"]
 					batch["raw_task"] = prepared["raw_task"]
+					if self.grasp_prior:
+						batch[PRIOR_FIELD] = self._prior_of(prepared)[None, ...]
 				actions_raw, probs_raw = self._target.predict_chunk(batch)
 				actions = _to_numpy(actions_raw).astype(np.float64)
 				probs = _to_numpy(probs_raw).astype(np.float64)
@@ -594,6 +634,12 @@ def build_parser() -> argparse.ArgumentParser:
 		default=None,
 		help="Explicit student input contract version (overrides checkpoint inference)",
 	)
+	p.add_argument(
+		"--precision",
+		choices=("bf16", "fp32"),
+		default="bf16",
+		help="CUDA inference precision: bf16 autocast (default) or fp32 (the GRPO learner's numerics)",
+	)
 	p.add_argument("--quiet", action="store_true", help="Suppress per-request HTTP logging")
 	return p
 
@@ -614,6 +660,7 @@ def main(argv: list[str] | None = None) -> int:
 		local_files_only=not args.allow_download,
 		zero_bowl=zero_bowl,
 		input_contract=input_contract,
+		precision=args.precision,
 	)
 	server = VLAPolicyServer(
 		predictor,
