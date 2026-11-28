@@ -97,6 +97,20 @@ class HybridTwin(StudentTwin, ExpertTracer):
 	# Grasp prior handed to a policy that takes one (vla/grasp_prior.py): ``perceived`` the controller's brick
 	# estimate (the deployable input), ``truth`` the simulator's pose (upper bound), ``none`` valid=0.
 	prior_source = "perceived"
+	# Robustness probe: a fixed offset added to a valid prior (xy, in a direction drawn from ``prior_offset_seed``) and
+	# a yaw offset of random sign. 0: the prior as perceived.
+	prior_offset_mm = 0.0
+	prior_yaw_offset_deg = 0.0
+	prior_offset_seed = 0
+
+	def _offset_prior(self, pos, yaw: float):
+		if not (self.prior_offset_mm or self.prior_yaw_offset_deg):
+			return pos, yaw
+		rng = np.random.default_rng(self.prior_offset_seed)
+		ang, sign = float(rng.uniform(0.0, 2.0 * math.pi)), (1.0 if rng.random() < 0.5 else -1.0)
+		d = self.prior_offset_mm / 1000.0
+		pos = np.asarray(pos, dtype=np.float64) + np.array([d * math.cos(ang), d * math.sin(ang), 0.0])
+		return pos, float(yaw) + sign * math.radians(self.prior_yaw_offset_deg)
 
 	def _grasp_prior(self):
 		from ..vla.grasp_prior import encode_prior
@@ -110,12 +124,18 @@ class HybridTwin(StudentTwin, ExpertTracer):
 			pos, yaw, size = self.brick_est.pos, float(self.brick_est.yaw), tuple(self.brick_est.size)
 		else:
 			return encode_prior([0, 0, 0], 0.0, True, valid=False), {"source": self.prior_source, "valid": False}
+		pos, yaw = self._offset_prior(pos, yaw)
 		square = bool(size[0] == size[1])
 		period = math.pi / 2 if square else math.pi
 		dyaw = (yaw - true_yaw + period / 2) % period - period / 2
 		info = {
 			"source": self.prior_source,
 			"valid": True,
+			**(
+				{"offset_mm": self.prior_offset_mm, "yaw_offset_deg": self.prior_yaw_offset_deg}
+				if self.prior_offset_mm or self.prior_yaw_offset_deg
+				else {}
+			),
 			"position_m": np.round(np.asarray(pos, dtype=np.float64), 5).tolist(),
 			"yaw_deg": round(math.degrees(yaw), 3),
 			"square": square,
@@ -195,6 +215,8 @@ def _build_twin(
 	drift_alarm: bool = False,
 	prior_source: str = "perceived",
 	cell_factory=None,
+	prior_offset_mm: float = 0.0,
+	prior_yaw_offset_deg: float = 0.0,
 ):
 	"""``(twin, trace)`` of ``case``: the scripted expert (``hybrid=False``) or the hybrid student twin, whose policy
 	may be None here and set later (``twin.segment_policy``). ``cell_factory``: the physics engine's cell (None:
@@ -234,6 +256,8 @@ def _build_twin(
 		if prior_source not in PRIOR_SOURCES:
 			raise ValueError(f"prior_source must be one of {PRIOR_SOURCES}, got {prior_source!r}")
 		twin.prior_source = prior_source
+		twin.prior_offset_mm, twin.prior_yaw_offset_deg = float(prior_offset_mm), float(prior_yaw_offset_deg)
+		twin.prior_offset_seed = int(case[0])  # the same offset direction for every arm on a seed
 	if expert_overrides:  # e.g. {"descend_close_ratio": 1.3}: a planner variant for the scripted (and hybrid) arm
 		from dataclasses import replace
 
@@ -296,7 +320,10 @@ def _outcome(
 		},
 		"grasp_prior": None
 		if prior is None
-		else {k: prior.get(k) for k in ("source", "valid", "error_xy_mm", "error_z_mm", "error_yaw_deg")},
+		else {
+			**{k: prior.get(k) for k in ("source", "valid", "error_xy_mm", "error_z_mm", "error_yaw_deg")},
+			**{k: prior[k] for k in ("offset_mm", "yaw_offset_deg") if k in prior},
+		},
 		"verdict": "SUCCESS" if lifted else "FAILED",
 		"student_eligible": False,
 		"rewinds": 0,
@@ -319,6 +346,8 @@ def grasp_trial(
 	drift_alarm: bool = False,
 	prior_source: str = "perceived",
 	cell_factory=None,
+	prior_offset_mm: float = 0.0,
+	prior_yaw_offset_deg: float = 0.0,
 ) -> dict[str, Any]:
 	"""``prepare`` then the first grasp and lift of ``case``; the scripted expert when ``policy`` is None, else the
 	hybrid (student grasp). Returns the outcome on truth: ``lifted`` (brick up and between both jaws).
@@ -339,6 +368,8 @@ def grasp_trial(
 		drift_alarm=drift_alarm,
 		prior_source=prior_source,
 		cell_factory=cell_factory,
+		prior_offset_mm=prior_offset_mm,
+		prior_yaw_offset_deg=prior_yaw_offset_deg,
 	)
 	z0, error = _run_prefix(twin)
 	frames0 = twin.ep.n_frames

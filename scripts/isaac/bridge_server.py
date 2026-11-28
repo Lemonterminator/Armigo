@@ -301,6 +301,21 @@ def _author_stage(stage, p: dict) -> None:
 	if shader is None:
 		raise BridgeError("brick material not found")
 	shader.GetInput("diffuseColor").Set(Gf.Vec3f(*(float(c) for c in p["brick"]["rgb"])))
+	# friction perturbation (payload ``friction_scale``): every physics material on the stage, i.e. the robot's pads,
+	# the table, the plates and the brick, as the MuJoCo cell scales all contact surfaces
+	scale = float(p.get("friction_scale", 1.0))
+	if scale != 1.0:
+		from pxr import UsdPhysics
+
+		scaled = []
+		for prim in stage.Traverse():
+			if prim.HasAPI(UsdPhysics.MaterialAPI):
+				mat_api = UsdPhysics.MaterialAPI(prim)
+				for attr in (mat_api.GetStaticFrictionAttr(), mat_api.GetDynamicFrictionAttr()):
+					if attr and attr.HasAuthoredValue():
+						attr.Set(float(attr.Get()) * scale)
+				scaled.append(str(prim.GetPath()))
+		log(f"friction x{scale:g} on {len(scaled)} physics materials: {scaled}")
 	# bowl colours of a v3 palette scene: the payload's sRGB display colour, linearised for the plate shader (the
 	# green / pink plate assets were authored the same way); legacy payloads keep the assets' own colours
 	for slot, plate in (("green", "GreenPlate"), ("pink", "PinkPlate")):
