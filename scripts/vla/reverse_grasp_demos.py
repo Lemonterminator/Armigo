@@ -15,6 +15,12 @@ Per v3 train case (cameras ``drift``):
    the visible brick yaw and the wrist roll only), instead of the planner's clearance score. Both choices are
    logged so label uniqueness can be compared.
 
+``--start student --start-file F`` (DAgger): one episode per entry ``{"seed", "tag", "q"}`` of ``F``, starting from
+the arm state ``q`` a student policy reached in its own grasp attempt on that layout (``scripts/vla/dagger_grasp_starts.py``).
+The expert plans from there exactly as from a near start (up to the hover pose, down to the pre-grasp, descend, close,
+lift); the episode is ``ep_<seed>-<tag>``. When that path collides (a student that closes right at the brick), it first
+backs off: jaws open, straight up ``BACKOFF_DZ_M`` along a Cartesian line, then the same plan from there.
+
 Output (never the official data roots): ``<out>/episodes/ep_<seed>/branch-0/actions.npz`` (twin_record columns:
 state, action, gripper_cmd, phase, segment, state_f64, action_f64), ``wrist.mkv`` / ``top_rgb.mkv`` (ffv1, one
 frame per row), ``meta.json``; ``<out>/results.jsonl`` one line per case. ``--no-video`` skips rendering.
@@ -228,6 +234,32 @@ def near_start(rng: np.random.Generator, case: Case, ex, cand: dict) -> tuple[np
 	return q, {"offset_mm": 1000 * r, "dyaw_deg": math.degrees(dyaw), "z_m": z}
 
 
+# Back-off for student starts at the brick: the joint-space move from the hover pose sweeps the jaws through it.
+BACKOFF_DZ_M = 0.04
+BACKOFF_S = 0.5
+BACKOFF_CHECK_FROM_M = 0.01  # the first cm of the lift may graze the brick (the jaws start open around it)
+BACKOFF_LIFT_CLEAR_M = 0.0005  # after that the fingers slide up parallel to the brick faces: no penetration is enough
+BACKOFF_IK_TOL_M = 0.003
+
+
+def backoff_lift(case: Case, ex, q_home: np.ndarray) -> list[np.ndarray] | None:
+	"""Waypoints (excluding ``q_home``) of a straight-up gripper move of ``BACKOFF_DZ_M`` at the start's wrist roll;
+	``None`` when the IK cannot follow the line."""
+	from digital_twin_armigo.constants import FPS
+	from digital_twin_armigo.mujoco_cell.physics_expert import _min_jerk
+
+	p0 = ex.kin.site_pose(q_home)[0]
+	q = q_home.copy()
+	out = []
+	for s in _min_jerk(max(2, round(BACKOFF_S * FPS) + 1))[1:]:
+		tgt = p0 + np.array([0.0, 0.0, s * BACKOFF_DZ_M])
+		q = ex._ik(tgt, q, float(q_home[4]))
+		if np.linalg.norm(ex.kin.site_pose(q)[0] - tgt) > BACKOFF_IK_TOL_M:
+			return None
+		out.append(q.copy())
+	return out
+
+
 def run_case(*args, **kwargs) -> dict:
 	"""One case (see :func:`_run_case`); releases its renderer afterwards (pool workers run many cases)."""
 	try:
@@ -245,20 +277,28 @@ def _run_case(
 	backlash_deg: float,
 	roll_mode: str,
 	start: str = "mix",
+	q_start: list[float] | None = None,
+	tag: str | None = None,
+	all_cameras: bool = False,
 ) -> dict:
 	from digital_twin_armigo.constants import FPS
 	from digital_twin_armigo.physics import NonIdealityCfg, load_physics_spec
 
 	t0 = time.perf_counter()
-	rec: dict = {"seed": seed}
+	rec: dict = {"seed": seed, **({"tag": tag} if tag is not None else {})}
 	try:
 		case = Case(seed, video)
 	except Exception as e:  # noqa: BLE001 - a case that cannot be built is a reported failure
 		return {**rec, "ok": False, "reason": f"case_build:{type(e).__name__}"}
 	p = case.p
-	rng = np.random.default_rng([seed, 0xAC7])
+	rng = np.random.default_rng([seed, 0xAC7] + ([int.from_bytes(tag.encode()[:8], "little")] if tag else []))
 	mode = start if start != "mix" else ("ready" if rng.uniform() < 0.5 else "near")
-	q_home = sample_home(rng, case) if mode == "tucked" else sample_ready(rng, case)
+	if mode == "student":
+		if q_start is None:
+			raise ValueError("--start student needs a start pose per case")
+		q_home = np.array([*np.clip(np.asarray(q_start[:5], dtype=np.float64), case.lo[:5], case.hi[:5]), p.open_g])
+	else:
+		q_home = sample_home(rng, case) if mode == "tucked" else sample_ready(rng, case)
 	ep = case.episode(q_home)
 	ex = case.expert(ep)
 	all_cands = ex.grasp_candidates()
@@ -304,8 +344,26 @@ def _run_case(
 		q_home, near = near_start(rng, case, ex, cand)
 		rec.update(near=near, home_roll=float(q_home[4]))
 	back = min_jerk_path(q_pre, q_hov, p.descend_s, FPS)
-	back += min_jerk_path(q_hov, q_home, move_secs(q_hov, q_home, 0.6 if mode == "near" else 1.2, 1.2), FPS)
+	back += min_jerk_path(
+		q_hov, q_home, move_secs(q_hov, q_home, 0.6 if mode in ("near", "student") else 1.2, 1.2), FPS
+	)
 	clear = case.path_clearance(ex, back[::3])
+	if clear < 0.002 and mode == "student":
+		lift = backoff_lift(case, ex, q_home)
+		rec["backoff"] = {"direct_clearance_m": clear, "ik_ok": lift is not None}
+		if lift is not None:
+			q_up = lift[-1]
+			top = min_jerk_path(q_pre, q_hov, p.descend_s, FPS)
+			top += min_jerk_path(q_hov, q_up, move_secs(q_hov, q_up, 0.6, 1.2), FPS)
+			z_home = float(ex.kin.site_pose(q_home)[0][2])
+			risen = [q for q in lift if float(ex.kin.site_pose(q)[0][2]) - z_home >= BACKOFF_CHECK_FROM_M]
+			clear_top = case.path_clearance(ex, [*top[::3], q_up])
+			clear_lift = case.path_clearance(ex, risen[::2]) if risen else 0.05
+			rec["backoff"].update(clearance_m=clear_top, lift_clearance_m=clear_lift)
+			if clear_top >= 0.002 and clear_lift >= BACKOFF_LIFT_CLEAR_M:
+				back = [*top, *lift[::-1][1:], q_home]  # pre-grasp -> hover -> up -> down to the start
+				clear = clear_top
+				rec["backoff"]["used"] = True
 	rec["path_clearance_m"] = clear
 	if clear < 0.002:
 		return {**rec, "ok": False, "reason": "path_collision", "secs": time.perf_counter() - t0}
@@ -320,10 +378,10 @@ def _run_case(
 		encoder_ticks=4096,
 	)
 	roll_param = float(cand["roll"]) + math.radians(rng.normal(0.0, ROLL_PARAM_NOISE_DEG))
-	path = out / "episodes" / f"ep_{seed}"
+	path = out / "episodes" / (f"ep_{seed}-{tag}" if tag else f"ep_{seed}")
 	ep = case.episode(q_home, cfg)
 	z0 = float(case.cell.brick_pos()[2])
-	trace, actions = record_episode(case, ep, plan, path, video, roll_param)
+	trace, actions = record_episode(case, ep, plan, path, video, roll_param, all_cameras)
 	ok, why = clamped_and_lifted(ep, z0, p)
 	tel = ep.telemetry()
 	pre_i = 6 + len(fwd) - 1
@@ -340,7 +398,10 @@ def _run_case(
 	return rec
 
 
-def record_episode(case: Case, ep, plan: list, path: Path, video: bool, roll_param: float):
+STUDENT_VIDEO_CAMERAS = ("wrist", "top_rgb", "top_depth")  # what --student-cameras-only exports read
+
+
+def record_episode(case: Case, ep, plan: list, path: Path, video: bool, roll_param: float, all_cameras: bool = False):
 	"""Execute ``plan`` and record it as an ``armigo-agent-episode/v1`` trace (agent/twin_record.EpisodeTrace) with
 	a ``grasp`` segment (instruction roll ``roll_param``) and a ``lift`` segment, as the expert tracer writes them.
 	Returns (trace, commanded targets)."""
@@ -353,7 +414,9 @@ def record_episode(case: Case, ep, plan: list, path: Path, video: bool, roll_par
 	if path.exists():
 		shutil.rmtree(path)
 	path.parent.mkdir(parents=True, exist_ok=True)
-	trace = EpisodeTrace(path, video=video)
+	# The front camera and the composited replay are never exported for the student: skipping them halves the bytes
+	# written per episode (unless --all-cameras).
+	trace = EpisodeTrace(path, video=video, cameras=None if all_cameras else STUDENT_VIDEO_CAMERAS, replay=all_cameras)
 	v3 = getattr(case.layout, "_scene_v3", None)
 	variant = int(getattr(v3, "variant", 0) or 0)
 	trace.start(case.cell)
@@ -497,8 +560,17 @@ def main(argv: list[str] | None = None) -> int:
 	ap.add_argument("--latency", type=int, default=2, help="command latency (frames)")
 	ap.add_argument("--backlash-deg", type=float, default=0.5)
 	ap.add_argument("--roll", choices=("canonical", "planner"), default="canonical")
-	ap.add_argument("--start", choices=("mix", "ready", "near", "tucked"), default="mix")
+	ap.add_argument("--start", choices=("mix", "ready", "near", "tucked", "student"), default="mix")
+	ap.add_argument(
+		"--start-file",
+		type=Path,
+		default=None,
+		help="--start student: JSON list of {seed, tag, q} (arm states a student reached; one episode each)",
+	)
 	ap.add_argument("--no-video", action="store_true")
+	ap.add_argument(
+		"--all-cameras", action="store_true", help="Also write front.mkv and replay.mp4 (not used by student exports)"
+	)
 	ap.add_argument("--uniqueness", action="store_true", help="only the label-spread test (no physics replay)")
 	a = ap.parse_args(argv)
 	a.out.mkdir(parents=True, exist_ok=True)
@@ -518,20 +590,32 @@ def main(argv: list[str] | None = None) -> int:
 		print(json.dumps(summ, indent=2))
 		return 0
 	args = (a.out, not a.no_video, a.latency, a.backlash_deg, a.roll, a.start)
+	if (a.start == "student") != (a.start_file is not None):
+		ap.error("--start student and --start-file go together")
+	# jobs: (seed, q_start, tag); a key per job for resume
+	if a.start_file is not None:
+		jobs = [(int(e["seed"]), e["q"], str(e["tag"])) for e in json.loads(a.start_file.read_text(encoding="utf-8"))]
+	else:
+		jobs = [(s, None, None) for s in seeds]
 	res_path = a.out / "results.jsonl"
 	done = {}
 	if res_path.exists():  # resume: keep finished cases
 		for line in res_path.read_text(encoding="utf-8").splitlines():
 			r = json.loads(line)
-			done[r["seed"]] = r
+			done[(r["seed"], r.get("tag"))] = r
 	recs = list(done.values())
-	seeds = [s for s in seeds if s not in done]
+	jobs = [j for j in jobs if (j[0], j[2]) not in done]
 	with res_path.open("a", encoding="utf-8") as fh:
 		if a.workers <= 1:
-			it = (run_case(s, *args) for s in seeds)
+			it = (run_case(s, *args, q_start=q, tag=t, all_cameras=a.all_cameras) for s, q, t in jobs)
 		else:
 			pool = ProcessPoolExecutor(a.workers)
-			it = (f.result() for f in as_completed([pool.submit(run_case, s, *args) for s in seeds]))
+			it = (
+				f.result()
+				for f in as_completed(
+					[pool.submit(run_case, s, *args, q_start=q, tag=t, all_cameras=a.all_cameras) for s, q, t in jobs]
+				)
+			)
 		for r in it:
 			recs.append(r)
 			fh.write(json.dumps(r) + "\n")
