@@ -51,13 +51,25 @@ def test_legacy_locate_bowls_unchanged():
 		assert est.rim_points == exp["rim_points"]
 
 
-def test_isaac_bands_for_existing_and_new_colours():
-	isaac_existing = pc.bands_for({"green": PALETTE["green"].rgb, "pink": PALETTE["pink"].rgb}, engine="isaac")
-	assert isaac_existing["green"] == pc.BOWL_HSV["green"]
-	assert isaac_existing["pink"] == pc.BOWL_HSV_BY_ENGINE["isaac"]["pink"]
-	for colour in ("blue", "yellow", "orange", "purple", "white", "black"):
-		with pytest.raises(NotImplementedError):
-			pc.bands_for({"green": PALETTE[colour].rgb}, engine="isaac")
+def test_isaac_bands_for_every_palette_colour_and_its_jitter():
+	import numpy as np
+
+	from digital_twin_armigo.mujoco_cell.palette import jitter_rgb
+
+	assert set(pc.ISAAC_BOWL_BANDS) == set(PALETTE)
+	rng = np.random.default_rng(0)
+	for colour in PALETTE:
+		assert pc.bands_for({"green": PALETTE[colour].rgb}, engine="isaac")["green"] == pc.ISAAC_BOWL_BANDS[colour]
+		for _ in range(50):  # a jittered v3 slot colour maps back to its palette colour
+			got = pc.bands_for({"pink": jitter_rgb(colour, rng)}, engine="isaac")["pink"]
+			assert got == pc.ISAAC_BOWL_BANDS[colour], colour
+	# chromatic hue windows are disjoint (orange / yellow share held-out test scenes)
+	hues = {c: set(range(b[0], b[1] + 1)) for c, b in pc.ISAAC_BOWL_BANDS.items() if b[0] >= 0}
+	for a, ha in hues.items():
+		for b, hb in hues.items():
+			assert a == b or not ha & hb, (a, b)
+	with pytest.raises(NotImplementedError):  # cyan: no palette colour within the tolerance
+		pc.bands_for({"green": (0.1, 0.8, 0.8)}, engine="isaac")
 
 
 COLOUR_SEEDS = [

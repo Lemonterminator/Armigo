@@ -285,6 +285,21 @@ def _defect_payload(layout) -> dict:
 	return out
 
 
+def _bowls_payload(layout, radius: float) -> dict:
+	"""The two bowl slots: centre, radius and, for a v3 palette scene (``layout.bowl_rgb``), the display colour
+	(sRGB, as MuJoCo renders it; the bridge server linearises it for the plate shader). Legacy layouts carry no colour:
+	the plate assets keep their own green and pink."""
+	out = {}
+	rgb_by_slot = getattr(layout, "bowl_rgb", None) or {}
+	for slot in ("green", "pink"):
+		xy = getattr(layout, slot)
+		entry = {"xy": [float(xy[0]), float(xy[1])], "radius": float(radius)}
+		if slot in rgb_by_slot:
+			entry["rgb"] = [float(c) for c in rgb_by_slot[slot]]
+		out[slot] = entry
+	return out
+
+
 def scene_payload(layout, cell) -> dict:
 	"""The :meth:`IsaacBridge.reset` dict of a ``twin_mujoco`` layout (``sample_case`` output) and its MuJoCo ``Cell``.
 
@@ -335,10 +350,7 @@ def scene_payload(layout, cell) -> dict:
 			"quat_xyzw": [0.0, 0.0, math.sin(yaw / 2.0), math.cos(yaw / 2.0)],
 			"rgb": [float(c) for c in layout.brick_rgb],
 		},
-		"bowls": {
-			"green": {"xy": [float(layout.green[0]), float(layout.green[1])], "radius": float(BOWL_R)},
-			"pink": {"xy": [float(layout.pink[0]), float(layout.pink[1])], "radius": float(BOWL_R)},
-		},
+		"bowls": _bowls_payload(layout, BOWL_R),
 		"table": (
 			{"rgb": [float(c) for c in layout.table_rgb], "texture": "plain"}
 			if getattr(layout, "table_texture", None) is not None

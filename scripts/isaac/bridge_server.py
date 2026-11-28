@@ -269,6 +269,21 @@ def build_scene_cfg(p: dict, spec) -> InteractiveSceneCfg:
 	return BridgeSceneCfg(num_envs=1, env_spacing=2.0)
 
 
+def srgb_to_linear(c: float) -> float:
+	"""sRGB display value in [0, 1] to linear (IEC 61966-2-1)."""
+	return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _plate_shader(stage, plate_prim: str):
+	from pxr import UsdShade
+
+	for prim in stage.Traverse():
+		path = str(prim.GetPath())
+		if path.startswith(plate_prim + "/Looks/") and path.endswith("/Shader"):
+			return UsdShade.Shader(prim)
+	raise BridgeError(f"plate material not found under {plate_prim}")
+
+
 def _author_stage(stage, p: dict) -> None:
 	"""Edits of the spawned scene that Isaac Lab configs cannot express: brick colour, the defect boxes, the actual
 	wrist camera mount and intrinsics."""
@@ -286,6 +301,14 @@ def _author_stage(stage, p: dict) -> None:
 	if shader is None:
 		raise BridgeError("brick material not found")
 	shader.GetInput("diffuseColor").Set(Gf.Vec3f(*(float(c) for c in p["brick"]["rgb"])))
+	# bowl colours of a v3 palette scene: the payload's sRGB display colour, linearised for the plate shader (the
+	# green / pink plate assets were authored the same way); legacy payloads keep the assets' own colours
+	for slot, plate in (("green", "GreenPlate"), ("pink", "PinkPlate")):
+		rgb = p["bowls"][slot].get("rgb")
+		if rgb is not None:
+			_plate_shader(stage, f"{env}/{plate}").GetInput("diffuseColor").Set(
+				Gf.Vec3f(*(srgb_to_linear(float(c)) for c in rgb))
+			)
 	# defect: visible boxes on a defective brick, hidden ones (kept for the record geometry check) otherwise
 	d = p["defect"]
 	mat = UsdShade.Material.Define(stage, f"{brick_prim}/Looks/defect_ink")

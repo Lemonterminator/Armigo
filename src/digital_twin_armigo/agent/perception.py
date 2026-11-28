@@ -63,6 +63,23 @@ BOWL_HSV = {"green": (45, 85, 70, 30), "pink": (150, 178, 40, 90)}
 # Engine-specific colour bands, calibrated on development renders only (plan 2026-11-24, section 四): the Isaac RTX
 # scene renders the pink bowl pastel (saturation ~20 against ~106 in MuJoCo), the green bowl passes unchanged.
 BOWL_HSV_BY_ENGINE: dict[str, dict[str, tuple[int, int, int, int]]] = {"isaac": {"pink": (150, 178, 12, 90)}}
+# Isaac RTX bands of the v3 palette (v3 Task 3b), per palette colour: scripts/isaac/calibrate_bowl_bands.py on 120 v3
+# cases (seeds 4300001-4300080 train, 4400001-4400040 test; light 0.6-1.0; plates painted with the layout colour,
+# linearised). Each keeps >= 99.9 % of its colour's plate pixels (white, black 99.6 %) and < 0.05 % of any other
+# colour's or of the table's (white matches the table, as in MuJoCo: its height band separates them). V floors are
+# relaxed far below the measured ones (219-227: RTX renders the plates bright) to survive arm shadows; orange and
+# yellow, a held-out pair that shares test scenes, are split at H 25 (orange <= 23, yellow >= 29 measured).
+ISAAC_BOWL_BANDS: dict[str, tuple[int, int, int, int]] = {
+	"green": (58, 72, 48, 60),
+	"pink": (157, 171, 19, 60),
+	"blue": (92, 106, 79, 60),
+	"yellow": (26, 37, 79, 60),
+	"orange": (8, 24, 90, 60),
+	"purple": (137, 151, 50, 60),
+	"white": (-1, -1, 20, 160),
+	"black": (-2, -2, 255, 110),
+}
+ISAAC_PALETTE_HUE_TOL_DEG = 20.0  # a slot colour this far from every palette hue has no calibrated Isaac band
 BOWL_MIN_PIXELS = 3000
 # Neutral (white/black) bowls match by brightness only. Round-0 clutter renders (seeds 4100101-4100130): white bowl walls
 # reach V 160-245 under the sampled lights (V >= 200 kept as little as 845 px), and often only the lit rim ring
@@ -378,6 +395,22 @@ def _circular_hue_deg_dist(a_deg: float, b_deg: float) -> float:
 	return min(d, 360.0 - d)
 
 
+def _isaac_palette_colour(slot: str, hue_deg: float, s: float, v: float) -> str:
+	"""The palette colour (``ISAAC_BOWL_BANDS`` key) a v3 slot colour was jittered from."""
+	from ..mujoco_cell.palette import PALETTE
+
+	if s < 0.15 and v > 0.70:
+		return "white"
+	if v < 0.25:
+		return "black"
+	dist, name = min(
+		(_circular_hue_deg_dist(hue_deg, c.hue_deg), n) for n, c in PALETTE.items() if c.hue_deg is not None
+	)
+	if dist > ISAAC_PALETTE_HUE_TOL_DEG or name not in ISAAC_BOWL_BANDS:
+		raise NotImplementedError(f"no calibrated Isaac HSV band for slot {slot!r} (hue {hue_deg:.0f} deg)")
+	return name
+
+
 def bands_for(
 	rgb_by_slot: Mapping[str, Sequence[float]], *, engine: str = "mujoco"
 ) -> dict[str, tuple[int, int, int, int]]:
@@ -396,12 +429,7 @@ def bands_for(
 		h_turn, s, v = colorsys.rgb_to_hsv(r, g, b)
 		hue_deg = h_turn * 360.0
 		if engine == "isaac":
-			if s >= 0.15 and v >= 0.25 and _circular_hue_deg_dist(hue_deg, 127.5) <= 10.0:
-				out[slot] = BOWL_HSV["green"]
-			elif s >= 0.15 and v >= 0.25 and _circular_hue_deg_dist(hue_deg, 334.5) <= 10.0:
-				out[slot] = BOWL_HSV_BY_ENGINE["isaac"]["pink"]
-			else:
-				raise NotImplementedError(f"Isaac HSV band not calibrated for slot {slot!r}; see Task 3b")
+			out[slot] = ISAAC_BOWL_BANDS[_isaac_palette_colour(slot, hue_deg, s, v)]
 		elif s < 0.15 and v > 0.70:
 			out[slot] = (-1, -1, 40, WHITE_V_MIN)
 		elif v < 0.25:
