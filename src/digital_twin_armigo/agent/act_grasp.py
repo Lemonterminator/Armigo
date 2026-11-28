@@ -194,9 +194,11 @@ def _build_twin(
 	perception_llm=None,
 	drift_alarm: bool = False,
 	prior_source: str = "perceived",
+	cell_factory=None,
 ):
 	"""``(twin, trace)`` of ``case``: the scripted expert (``hybrid=False``) or the hybrid student twin, whose policy
-	may be None here and set later (``twin.segment_policy``)."""
+	may be None here and set later (``twin.segment_policy``). ``cell_factory``: the physics engine's cell (None:
+	MuJoCo; ``isaac_bridge.mirror.mirror_cell_factory()``: Isaac PhysX + RTX through the bridge)."""
 	from .twin_mujoco import sample_case
 	from .twin_record import EpisodeTrace
 
@@ -212,6 +214,7 @@ def _build_twin(
 			localise=localise,
 			perception_llm=perception_llm,
 			drift_alarm=drift_alarm,
+			cell_factory=cell_factory,
 		)
 	else:
 		twin = HybridTwin(
@@ -226,6 +229,7 @@ def _build_twin(
 			localise=localise,
 			perception_llm=perception_llm,
 			drift_alarm=drift_alarm,
+			cell_factory=cell_factory,
 		)
 		if prior_source not in PRIOR_SOURCES:
 			raise ValueError(f"prior_source must be one of {PRIOR_SOURCES}, got {prior_source!r}")
@@ -314,9 +318,11 @@ def grasp_trial(
 	perception_llm=None,
 	drift_alarm: bool = False,
 	prior_source: str = "perceived",
+	cell_factory=None,
 ) -> dict[str, Any]:
 	"""``prepare`` then the first grasp and lift of ``case``; the scripted expert when ``policy`` is None, else the
-	hybrid (student grasp). Returns the outcome on truth: ``lifted`` (brick up and between both jaws)."""
+	hybrid (student grasp). Returns the outcome on truth: ``lifted`` (brick up and between both jaws).
+	``cell_factory`` selects the physics engine (see :func:`_build_twin`)."""
 	twin, trace = _build_twin(
 		case,
 		out,
@@ -332,13 +338,15 @@ def grasp_trial(
 		perception_llm=perception_llm,
 		drift_alarm=drift_alarm,
 		prior_source=prior_source,
+		cell_factory=cell_factory,
 	)
 	z0, error = _run_prefix(twin)
 	frames0 = twin.ep.n_frames
 	if not error:
 		error = twin._grasp()
 	result = _outcome(twin, trace, case, student=policy is not None, z0=z0, frames0=frames0, error=error)
-	trace.finish(result, {"engine": "mujoco", "sensing": sensing, "case": list(case), "student": policy is not None})
+	result["engine"] = twin.engine
+	trace.finish(result, {"engine": twin.engine, "sensing": sensing, "case": list(case), "student": policy is not None})
 	return result
 
 
