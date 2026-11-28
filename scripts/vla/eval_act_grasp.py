@@ -24,6 +24,7 @@ if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
 
+MAX_ISAAC_WORKERS = 3  # one Isaac server per sim process: ~6-9 GB of VRAM each on the 32 GB card
 DEFAULT_STUDENT_WORKERS = 4  # the student arm shares one policy server and the GPU: historically capped at 4
 MAX_STUDENT_WORKERS = 12
 
@@ -32,11 +33,21 @@ def make_case(seed: int, split: str = "train", cameras: str = "drift") -> list:
 	return [seed, bool(seed % 2), seed % 6, {"scene": "v3", "split": split, "cameras": cameras, "oracle": "bowls"}]
 
 
+def _cell_factory(engine: str, out: Path):
+	"""None (MuJoCo) or the Isaac mirror on this process's own bridge server (logs under ``out/isaac-logs``)."""
+	if engine == "mujoco":
+		return None
+	from digital_twin_armigo.isaac_bridge.mirror import mirror_cell_factory
+
+	return mirror_cell_factory(log_dir=out / "isaac-logs" / f"pid{os.getpid()}")
+
+
 def _scripted(args: tuple) -> dict:
-	os.environ["CUDA_VISIBLE_DEVICES"] = ""
+	seed, case_args, out, overrides, ring, localise, vlm_url, drift_alarm, engine = args
+	if engine == "mujoco":
+		os.environ["CUDA_VISIBLE_DEVICES"] = ""  # CPU arm; the Isaac server (a child process) needs the GPU
 	from digital_twin_armigo.agent.act_grasp import grasp_trial
 
-	seed, case_args, out, overrides, ring, localise, vlm_url, drift_alarm = args
 	llm = None
 	if vlm_url:
 		from digital_twin_armigo.agent.llm import OpenAICompatLLM
@@ -51,6 +62,7 @@ def _scripted(args: tuple) -> dict:
 			localise=localise,
 			perception_llm=llm,
 			drift_alarm=drift_alarm,
+			cell_factory=_cell_factory(engine, out),
 		)
 	except Exception as e:  # noqa: BLE001 - a crashed trial is a reported failure
 		return {"case": make_case(seed, *case_args), "lifted": False, "error": f"crash:{type(e).__name__}:{e}"}
@@ -60,7 +72,7 @@ def _student(args: tuple) -> dict:
 	from digital_twin_armigo.agent.act_grasp import CloseBeforeDoneGuard, grasp_trial
 	from digital_twin_armigo.vla.client_policy import ChunkClientPolicy, RemoteChunkPredictor
 
-	seed, case_args, out, url, policy_kw, guard, ring, localise, vlm_url, drift_alarm, prior_source = args
+	seed, case_args, out, url, policy_kw, guard, ring, localise, vlm_url, drift_alarm, prior_source, engine = args
 	llm = None
 	if vlm_url:
 		from digital_twin_armigo.agent.llm import OpenAICompatLLM
@@ -80,6 +92,7 @@ def _student(args: tuple) -> dict:
 				perception_llm=llm,
 				drift_alarm=drift_alarm,
 				prior_source=prior_source,
+				cell_factory=_cell_factory(engine, out),
 			)
 			r["done_overrides"] = getattr(policy, "overrides", 0)
 			return r
@@ -133,6 +146,13 @@ def main(argv: list[str] | None = None) -> int:
 		default=None,
 		help=f"sim processes of the student arm (default min(--workers, {DEFAULT_STUDENT_WORKERS}); up to {MAX_STUDENT_WORKERS})",
 	)
+	ap.add_argument(
+		"--engine",
+		choices=("mujoco", "isaac"),
+		default="mujoco",
+		help=f"physics + rendering: MuJoCo, or Isaac PhysX + RTX through the bridge (one server per sim process, "
+		f"--workers / --student-workers capped at {MAX_ISAAC_WORKERS})",
+	)
 	ap.add_argument("--skip-scripted", action="store_true")
 	ap.add_argument("--replan-interval", type=int, default=None)
 	ap.add_argument("--temporal-ensemble", type=float, default=None)
@@ -166,6 +186,10 @@ def main(argv: list[str] | None = None) -> int:
 	if a.student_workers is not None and not 1 <= a.student_workers <= MAX_STUDENT_WORKERS:
 		ap.error(f"--student-workers must be 1..{MAX_STUDENT_WORKERS}")
 	student_workers = a.student_workers or min(a.workers, DEFAULT_STUDENT_WORKERS)
+	workers = a.workers
+	if a.engine == "isaac":
+		workers, student_workers = min(workers, MAX_ISAAC_WORKERS), min(student_workers, MAX_ISAAC_WORKERS)
+	engine_tag = "-isaac" if a.engine == "isaac" else ""
 	if a.drift_alarm and a.localise != "vote":
 		ap.error("--drift-alarm requires --localise vote")
 	case_args = (a.split, a.cameras)
@@ -182,14 +206,18 @@ def main(argv: list[str] | None = None) -> int:
 			+ (f"-close{a.descend_close_ratio:g}" if overrides else "")
 			+ ring_tag
 			+ ("-alarm" if a.drift_alarm else "")
+			+ engine_tag
 		)
 		out = a.out / name
 		out.mkdir(parents=True, exist_ok=True)
-		with ProcessPoolExecutor(a.workers) as pool:
+		with ProcessPoolExecutor(workers) as pool:
 			rows = list(
 				pool.map(
 					_scripted,
-					[(s, case_args, out, overrides, a.ring, a.localise, vlm_url, a.drift_alarm) for s in seeds],
+					[
+						(s, case_args, out, overrides, a.ring, a.localise, vlm_url, a.drift_alarm, a.engine)
+						for s in seeds
+					],
 				)
 			)
 		arms.append((name, rows))
@@ -206,11 +234,12 @@ def main(argv: list[str] | None = None) -> int:
 			+ (f"-te{a.temporal_ensemble:g}" if a.temporal_ensemble is not None else "")
 			+ (f"-prior-{a.prior_source}" if a.prior_source != "perceived" else "")
 			+ (f"-{a.precision}" if a.precision != "bf16" else "")
+			+ engine_tag
 		)
 		out = a.out / name
 		out.mkdir(parents=True, exist_ok=True)
 		policy_kw = {"replan_interval": a.replan_interval, "temporal_ensemble": a.temporal_ensemble}
-		opts = (policy_kw, a.guard, a.ring, a.localise, vlm_url, a.drift_alarm, a.prior_source)
+		opts = (policy_kw, a.guard, a.ring, a.localise, vlm_url, a.drift_alarm, a.prior_source, a.engine)
 		with (
 			managed_policy_server(ckpt=a.ckpt, precision=a.precision) as url,
 			ProcessPoolExecutor(student_workers) as pool,
