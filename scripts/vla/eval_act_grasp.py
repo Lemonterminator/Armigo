@@ -24,6 +24,10 @@ if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
 
+DEFAULT_STUDENT_WORKERS = 4  # the student arm shares one policy server and the GPU: historically capped at 4
+MAX_STUDENT_WORKERS = 12
+
+
 def make_case(seed: int, split: str = "train", cameras: str = "drift") -> list:
 	return [seed, bool(seed % 2), seed % 6, {"scene": "v3", "split": split, "cameras": cameras, "oracle": "bowls"}]
 
@@ -56,13 +60,27 @@ def _student(args: tuple) -> dict:
 	from digital_twin_armigo.agent.act_grasp import CloseBeforeDoneGuard, grasp_trial
 	from digital_twin_armigo.vla.client_policy import ChunkClientPolicy, RemoteChunkPredictor
 
-	seed, case_args, out, url, policy_kw, guard, ring = args
+	seed, case_args, out, url, policy_kw, guard, ring, localise, vlm_url, drift_alarm, prior_source = args
+	llm = None
+	if vlm_url:
+		from digital_twin_armigo.agent.llm import OpenAICompatLLM
+
+		llm = OpenAICompatLLM(vlm_url, max_tokens=32, timeout_s=60, retries=1)
 	with RemoteChunkPredictor(url, timeout_s=30.0) as predictor:
 		policy = ChunkClientPolicy(predictor, **policy_kw)
 		if guard:
 			policy = CloseBeforeDoneGuard(policy)
 		try:
-			r = grasp_trial(make_case(seed, *case_args), out / f"case-{seed}", policy=policy, ring_localise=ring)
+			r = grasp_trial(
+				make_case(seed, *case_args),
+				out / f"case-{seed}",
+				policy=policy,
+				ring_localise=ring,
+				localise=localise,
+				perception_llm=llm,
+				drift_alarm=drift_alarm,
+				prior_source=prior_source,
+			)
 			r["done_overrides"] = getattr(policy, "overrides", 0)
 			return r
 		except Exception as e:  # noqa: BLE001
@@ -76,7 +94,18 @@ def summarize(rows: list[dict]) -> dict:
 	ok = sum(r["lifted"] for r in rows)
 	first = sum(r["lifted"] and not r.get("grasp_retries") for r in rows)
 	fails = Counter(str(r.get("aborted") or r.get("error")) for r in rows if not r["lifted"])
-	return {"n": n, "lifted": ok, "rate": ok / n if n else None, "lifted_first_attempt": first, "failures": dict(fails)}
+	out = {"n": n, "lifted": ok, "rate": ok / n if n else None, "lifted_first_attempt": first, "failures": dict(fails)}
+	errs = sorted(
+		r["grasp_prior"]["error_xy_mm"] for r in rows if (r.get("grasp_prior") or {}).get("error_xy_mm") is not None
+	)
+	if errs:
+		out["prior_error_xy_mm"] = {
+			"n": len(errs),
+			"median": errs[len(errs) // 2],
+			"p90": errs[min(len(errs) - 1, int(0.9 * len(errs)))],
+			"max": errs[-1],
+		}
+	return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -92,6 +121,18 @@ def main(argv: list[str] | None = None) -> int:
 	)
 	ap.add_argument("--workers", type=int, default=8)
 	ap.add_argument("--ckpt", type=Path, default=None, help="student checkpoint: adds the ACT arm")
+	ap.add_argument(
+		"--precision",
+		choices=("bf16", "fp32"),
+		default="bf16",
+		help="student server inference precision: bf16 autocast (default, G0 numerics) or fp32 (the GRPO learner's)",
+	)
+	ap.add_argument(
+		"--student-workers",
+		type=int,
+		default=None,
+		help=f"sim processes of the student arm (default min(--workers, {DEFAULT_STUDENT_WORKERS}); up to {MAX_STUDENT_WORKERS})",
+	)
 	ap.add_argument("--skip-scripted", action="store_true")
 	ap.add_argument("--replan-interval", type=int, default=None)
 	ap.add_argument("--temporal-ensemble", type=float, default=None)
@@ -113,11 +154,20 @@ def main(argv: list[str] | None = None) -> int:
 	)
 	ap.add_argument("--vlm-url", default=None, help="OpenAI-compatible VLM for --localise vote (none: shape rule only)")
 	ap.add_argument(
-		"--drift-alarm", action="store_true", help="recalibrate once on drift during scripted vote localisation"
+		"--drift-alarm", action="store_true", help="recalibrate once on drift during vote localisation (both arms)"
+	)
+	ap.add_argument(
+		"--prior-source",
+		choices=("perceived", "truth", "none"),
+		default="perceived",
+		help="grasp prior for a checkpoint that takes one: the controller's estimate, simulator truth, or none",
 	)
 	a = ap.parse_args(argv)
-	if a.drift_alarm and (a.localise != "vote" or a.skip_scripted):
-		ap.error("--drift-alarm requires the scripted arm with --localise vote")
+	if a.student_workers is not None and not 1 <= a.student_workers <= MAX_STUDENT_WORKERS:
+		ap.error(f"--student-workers must be 1..{MAX_STUDENT_WORKERS}")
+	student_workers = a.student_workers or min(a.workers, DEFAULT_STUDENT_WORKERS)
+	if a.drift_alarm and a.localise != "vote":
+		ap.error("--drift-alarm requires --localise vote")
 	case_args = (a.split, a.cameras)
 	ring_tag = ("-ring" if a.ring else "") + ("-vote" if a.localise == "vote" else "")
 	vlm_url = a.vlm_url if a.localise == "vote" else None
@@ -147,11 +197,25 @@ def main(argv: list[str] | None = None) -> int:
 		sys.path.insert(0, str(ROOT / "scripts" / "vla"))
 		from eval_closed_loop import managed_policy_server
 
-		out = a.out / f"act-{a.ckpt.parent.name}-{a.ckpt.name}{'-guard' if a.guard else ''}{ring_tag}"
+		name = (
+			f"act-{a.ckpt.parent.name}-{a.ckpt.name}"
+			+ ("-guard" if a.guard else "")
+			+ ring_tag
+			+ ("-alarm" if a.drift_alarm else "")
+			+ (f"-r{a.replan_interval}" if a.replan_interval else "")
+			+ (f"-te{a.temporal_ensemble:g}" if a.temporal_ensemble is not None else "")
+			+ (f"-prior-{a.prior_source}" if a.prior_source != "perceived" else "")
+			+ (f"-{a.precision}" if a.precision != "bf16" else "")
+		)
+		out = a.out / name
 		out.mkdir(parents=True, exist_ok=True)
 		policy_kw = {"replan_interval": a.replan_interval, "temporal_ensemble": a.temporal_ensemble}
-		with managed_policy_server(ckpt=a.ckpt) as url, ProcessPoolExecutor(min(a.workers, 4)) as pool:
-			rows = list(pool.map(_student, [(s, case_args, out, url, policy_kw, a.guard, a.ring) for s in seeds]))
+		opts = (policy_kw, a.guard, a.ring, a.localise, vlm_url, a.drift_alarm, a.prior_source)
+		with (
+			managed_policy_server(ckpt=a.ckpt, precision=a.precision) as url,
+			ProcessPoolExecutor(student_workers) as pool,
+		):
+			rows = list(pool.map(_student, [(s, case_args, out, url, *opts) for s in seeds]))
 		arms.append((out.name, rows))
 	for name, rows in arms:
 		with (a.out / name / "results.jsonl").open("w", encoding="utf-8") as fh:

@@ -9,6 +9,7 @@ Usage (from repo root in E:\\il\\lerobot-cuda):
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import math
 import sys
@@ -193,6 +194,70 @@ def build_model(
 	raise ValueError(f"unsupported --family {family!r}")
 
 
+def _training_contract(train_ds: Any, val_ds: Any, init_from: str | None) -> str:
+	"""The one input contract version (v2 / v3) of the training and validation data; refuses mixed data and an
+	``--init-from`` checkpoint trained under another contract."""
+	versions = set(train_ds.input_contract_versions())
+	if val_ds is not None:
+		versions |= set(val_ds.input_contract_versions())
+	if len(versions) != 1:
+		raise ValueError(f"training data mixes input contracts {sorted(versions)}")
+	(version,) = versions
+	cfg = Path(init_from) / "vla_config.json" if init_from not in (None, "none", "scratch") else None
+	if cfg is not None and cfg.is_file():
+		prev = json.loads(cfg.read_text(encoding="utf-8")).get("input_contract")
+		if prev is not None and prev != version:
+			raise ValueError(f"--init-from {init_from} was trained under input contract {prev}, the data is {version}")
+	return version
+
+
+class _Phases:
+	"""Per-step phase timer for the --profile-steps window: a ``record_function`` range plus a CUDA-synchronized wall
+	time per phase (synchronizing serializes the step, so the window's step rate is a little below the normal one)."""
+
+	def __init__(self, active: bool, dev: Any, acc: dict[str, float]) -> None:
+		self.active, self.dev, self.acc = active, dev, acc
+
+	@contextlib.contextmanager
+	def __call__(self, name: str):
+		if not self.active:
+			yield
+			return
+		sync = self.dev.type == "cuda"
+		if sync:
+			torch.cuda.synchronize()
+		t = time.perf_counter()
+		with torch.profiler.record_function(f"phase/{name}"):
+			yield
+		if sync:
+			torch.cuda.synchronize()
+		self.acc[name] = self.acc.get(name, 0.0) + time.perf_counter() - t
+
+
+def _write_profile(prof: Any, phase_s: dict[str, float], n_steps: int, batch_size: int, out_dir: Path, tracker) -> None:
+	"""``profile/ops_cuda.txt`` / ``ops_cpu.txt`` (top operators), ``trace.json`` (chrome://tracing, Perfetto) and
+	``phases.json`` (ms per step by phase); the tables and phases are logged to MLflow under ``profile/``."""
+	pdir = out_dir / "profile"
+	pdir.mkdir(parents=True, exist_ok=True)
+	ka = prof.key_averages()
+	(pdir / "ops_cuda.txt").write_text(ka.table(sort_by="self_cuda_time_total", row_limit=40), encoding="utf-8")
+	(pdir / "ops_cpu.txt").write_text(ka.table(sort_by="self_cpu_time_total", row_limit=40), encoding="utf-8")
+	prof.export_chrome_trace(str(pdir / "trace.json"))
+	total = sum(phase_s.values())
+	phases = {
+		"steps": n_steps,
+		"batch_size": batch_size,
+		"ms_per_step": {k: round(1000 * v / n_steps, 2) for k, v in phase_s.items()},
+		"share": {k: round(v / total, 3) for k, v in phase_s.items()} if total else {},
+		"synced_steps_per_s": round(n_steps / total, 3) if total else None,
+	}
+	(pdir / "phases.json").write_text(json.dumps(phases, indent=2), encoding="utf-8")
+	print(f"[profile] {json.dumps(phases)}", flush=True)
+	tracker.log_metrics({f"profile.ms_per_step.{k}": v for k, v in phases["ms_per_step"].items()})
+	for name in ("ops_cuda.txt", "ops_cpu.txt", "phases.json"):  # the trace (~10 MB per step) stays local
+		tracker.log_artifact(pdir / name, "profile")
+
+
 @torch.no_grad()
 def migration_regression(old, new, batch: dict[str, Any], dev: torch.device) -> dict[str, float]:
 	"""Plan §4.4: outputs of the source model vs the token-expanded model on a fixed batch, the new token fed
@@ -268,6 +333,7 @@ def run_training(
 	hw_interval_s: float = 10.0,
 	start_step: int = 0,
 	early_stop_patience: int = 0,
+	profile_steps: int = 0,
 ) -> dict[str, Any]:
 	"""Execute the S9 training loop on ``train_ds`` with optional periodic evaluation on ``val_ds``."""
 	_seed_everything(seed)
@@ -334,6 +400,7 @@ def run_training(
 		encoding="utf-8",
 	)
 
+	contract = _training_contract(train_ds, val_ds, init_from)
 	model = build_model(
 		family=family,
 		horizon=horizon,
@@ -350,6 +417,7 @@ def run_training(
 		prior_xyz_std=prior_std,
 		init_report=(init_report := {}),
 	)
+	model.input_contract = contract  # written into every checkpoint's vla_config.json (the server reads it)
 	model.to(dev)
 	# Keep frozen VLM in bfloat16 on CUDA when bf16 AMP is active to reduce VRAM while keeping trainable weights fp32.
 	if family == "smolvla" and dev.type == "cuda" and use_amp and model.train_expert_only:
@@ -460,24 +528,46 @@ def run_training(
 		final_step = start_step
 		stopped_early = False
 		evals_without_gain = 0
+		# --profile-steps: a torch.profiler window after a warm-up, with synchronized per-phase wall times.
+		prof_first = start_step + 30 if profile_steps > 0 else -1
+		prof_last = prof_first + profile_steps - 1
+		prof = None
+		phase_s: dict[str, float] = {}
 		for step in range(start_step + 1, steps + 1):
 			final_step = step
 			hw.step = step
+			if step == prof_first:
+				prof = torch.profiler.profile(
+					activities=[torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA],
+					profile_memory=True,
+				)
+				prof.__enter__()
+			phase = _Phases(prof is not None, dev, phase_s)
 			t_wait = time.perf_counter()
-			batch = next(batch_iter)
+			with phase("data_wait"):
+				batch = next(batch_iter)
 			data_wait_s += time.perf_counter() - t_wait
 			if gpu_augmentor is not None:  # --gpu-augment: the workers only decode; augment the batch on the device
-				cams = {k: batch[k].to(dev, non_blocking=True) for k in STUDENT_CAMERAS}
-				cams = {k: v.float().div_(255.0) if v.dtype == torch.uint8 else v for k, v in cams.items()}
-				batch.update(gpu_augmentor.augment_batch(cams))
+				with phase("h2d_augment"):
+					cams = {k: batch[k].to(dev, non_blocking=True) for k in STUDENT_CAMERAS}
+					cams = {k: v.float().div_(255.0) if v.dtype == torch.uint8 else v for k, v in cams.items()}
+					batch.update(gpu_augmentor.augment_batch(cams))
 			optimizer.zero_grad(set_to_none=True)
-			with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+			with phase("forward"), torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
 				loss, loss_dict = model(batch)
-			loss.backward()
-			if grad_clip > 0:
-				torch.nn.utils.clip_grad_norm_(trainable_params, max_norm=grad_clip)
-			optimizer.step()
-			scheduler.step()
+			with phase("backward"):
+				loss.backward()
+			with phase("optimizer"):
+				if grad_clip > 0:
+					torch.nn.utils.clip_grad_norm_(trainable_params, max_norm=grad_clip)
+				optimizer.step()
+				scheduler.step()
+			if prof is not None and step == prof_last:
+				if dev.type == "cuda":
+					torch.cuda.synchronize()
+				prof.__exit__(None, None, None)
+				_write_profile(prof, phase_s, profile_steps, batch_size, out_dir, tracker)
+				prof = None
 
 			if step == 1 or step % log_every == 0 or step == steps:
 				elapsed = time.perf_counter() - t0
@@ -672,6 +762,13 @@ def main(argv: list[str] | None = None) -> int:
 		default=0,
 		help="Stop after this many consecutive evaluations without a better selection (0: off)",
 	)
+	p.add_argument(
+		"--profile-steps",
+		type=int,
+		default=0,
+		help="Profile this many steps (torch.profiler + per-phase synchronized timing) after a 30-step warm-up; "
+		"writes <out>/profile/ (0: off)",
+	)
 	p.add_argument("--val-max-batches", type=int, default=None)
 	p.add_argument("--local-files-only", action="store_true")
 	p.add_argument(
@@ -795,6 +892,7 @@ def main(argv: list[str] | None = None) -> int:
 			hw_interval_s=args.hw_interval,
 			start_step=args.start_step,
 			early_stop_patience=args.early_stop_patience,
+			profile_steps=args.profile_steps,
 		)
 		run.log_report(summary["final_val_metrics"] or {}, "val")
 		run.log_metrics({"best_end_step_f1": summary["best_end_step_f1"]})
