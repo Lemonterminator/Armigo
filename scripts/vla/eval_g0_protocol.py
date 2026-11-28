@@ -157,11 +157,49 @@ def parse_arm(spec: str) -> tuple[str, Path | None]:
 	return name, Path(ckpt)
 
 
-def arm_dir_name(ckpt: Path | None) -> str:
-	"""The directory eval_act_grasp writes for an arm under PROTOCOL_FLAGS (its own naming rule)."""
+# Robustness axes on top of the fixed protocol (defaults: the G0 protocol itself). ``cameras``: fixed, jitter_extrinsic
+# (recal: moved, then calibrated) or drift (calibrated, then moved; the G0 condition).
+DEFAULT_CONDITION = {
+	"engine": "mujoco",
+	"cameras": "drift",
+	"mass_scale": 1.0,
+	"friction_scale": 1.0,
+	"prior_offset_mm": 0.0,
+	"prior_yaw_offset_deg": 0.0,
+}
+
+
+def condition_flags(cond: dict) -> list[str]:
+	"""PROTOCOL_FLAGS with the condition's camera mode, plus its engine / perturbation flags when not default."""
+	flags = list(PROTOCOL_FLAGS)
+	flags[flags.index("--cameras") + 1] = str(cond["cameras"])
+	for key, flag in (
+		("mass_scale", "--mass-scale"),
+		("friction_scale", "--friction-scale"),
+		("prior_offset_mm", "--prior-offset-mm"),
+		("prior_yaw_offset_deg", "--prior-yaw-offset-deg"),
+	):
+		if float(cond[key]) != DEFAULT_CONDITION[key]:
+			flags += [flag, f"{float(cond[key]):g}"]
+	if cond["engine"] != "mujoco":
+		flags += ["--engine", str(cond["engine"])]
+	return flags
+
+
+def arm_dir_name(ckpt: Path | None, cond: dict | None = None) -> str:
+	"""The directory eval_act_grasp writes for an arm under ``condition_flags(cond)`` (its own naming rule; the camera
+	mode is not part of it, so each camera condition needs its own ``--out``)."""
+	c = {**DEFAULT_CONDITION, **(cond or {})}
+	engine_tag = ("-isaac" if c["engine"] == "isaac" else "") + (
+		(f"-m{c['mass_scale']:g}" if c["mass_scale"] != 1.0 else "")
+		+ (f"-f{c['friction_scale']:g}" if c["friction_scale"] != 1.0 else "")
+	)
 	if ckpt is None:
-		return "scripted-vote-alarm"
-	return f"act-{ckpt.parent.name}-{ckpt.name}-vote-alarm-r50-fp32"
+		return "scripted-vote-alarm" + engine_tag
+	prior_tag = (f"-po{c['prior_offset_mm']:g}" if c["prior_offset_mm"] else "") + (
+		f"-pyaw{c['prior_yaw_offset_deg']:g}" if c["prior_yaw_offset_deg"] else ""
+	)
+	return f"act-{ckpt.parent.name}-{ckpt.name}-vote-alarm-r50-fp32" + prior_tag + engine_tag
 
 
 def git_commit() -> str | None:
@@ -183,7 +221,15 @@ def main(argv: list[str] | None = None) -> int:
 	ap.add_argument("--analyze-only", type=Path, nargs="+", default=None, help="existing eval dirs: tables only")
 	ap.add_argument("--alias", action="append", default=[], help="DIRNAME=ARM: rename an arm directory in the tables")
 	ap.add_argument("--dry-run", action="store_true", help="print the eval commands, run nothing")
+	ap.add_argument("--limit", type=int, default=None, help="only the first N seeds of the set")
+	ap.add_argument("--engine", choices=("mujoco", "isaac"), default="mujoco")
+	ap.add_argument("--cameras", choices=("fixed", "jitter_extrinsic", "drift"), default="drift")
+	ap.add_argument("--mass-scale", type=float, default=1.0)
+	ap.add_argument("--friction-scale", type=float, default=1.0)
+	ap.add_argument("--prior-offset-mm", type=float, default=0.0, help="ACT arms only")
+	ap.add_argument("--prior-yaw-offset-deg", type=float, default=0.0, help="ACT arms only")
 	a = ap.parse_args(argv)
+	cond = {k: getattr(a, k) for k in DEFAULT_CONDITION}
 	alias = dict(s.split("=", 1) for s in a.alias)
 	if a.analyze_only is not None:
 		arms = discover(a.analyze_only, alias)
@@ -199,10 +245,12 @@ def main(argv: list[str] | None = None) -> int:
 	names = [n for n, _ in a.arms]
 	if len(set(names)) != len(names):
 		ap.error("arm names must be unique")
-	dirs = [arm_dir_name(c) for _, c in a.arms]
+	dirs = [arm_dir_name(c, cond) for _, c in a.arms]
 	if len(set(dirs)) != len(dirs):
 		ap.error("two arms would write the same eval directory (same checkpoint dir/name)")
 	seeds = SEED_SETS[a.seeds]
+	if a.limit is not None:
+		seeds = seeds[: a.limit]
 	a.out.mkdir(parents=True, exist_ok=True)
 	(a.out / "protocol.json").write_text(
 		json.dumps(
@@ -210,7 +258,8 @@ def main(argv: list[str] | None = None) -> int:
 				"seeds": a.seeds,
 				"seed0": seeds.start,
 				"n": len(seeds),
-				"flags": list(PROTOCOL_FLAGS),
+				"flags": condition_flags(cond),
+				"condition": cond,
 				"arms": {n: (None if c is None else str(c)) for n, c in a.arms},
 				"git_commit": git_commit(),
 			},
@@ -220,7 +269,7 @@ def main(argv: list[str] | None = None) -> int:
 	)
 	for name, ckpt in a.arms:
 		cmd = [sys.executable, str(EVAL), "--out", str(a.out), "--seed0", str(seeds.start), "--n", str(len(seeds))]
-		cmd += list(PROTOCOL_FLAGS)
+		cmd += condition_flags(cond)
 		cmd += ["--ckpt", str(ckpt), "--skip-scripted"] if ckpt is not None else []
 		print(f"[g0p] {name}: {' '.join(cmd)}", flush=True)
 		if not a.dry_run:
