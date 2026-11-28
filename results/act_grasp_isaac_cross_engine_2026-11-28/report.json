@@ -1,0 +1,686 @@
+{
+  "seeds": [
+    5100001,
+    5100060
+  ],
+  "n": 60,
+  "isaac": {
+    "paired_vs_script": {
+      "reference": "script",
+      "arms": {
+        "script": {
+          "n": 60,
+          "lifted": 59,
+          "failures": {
+            "BRICK_NOT_FOUND": 1
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 0,
+          "losses_vs_ref": 0,
+          "mcnemar_p": 1.0,
+          "win_seeds": [],
+          "loss_seeds": []
+        },
+        "B": {
+          "n": 60,
+          "lifted": 48,
+          "failures": {
+            "BRICK_LOST": 3,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 8
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 0,
+          "losses_vs_ref": 11,
+          "mcnemar_p": 0.0009765625,
+          "win_seeds": [],
+          "loss_seeds": [
+            5100008,
+            5100011,
+            5100014,
+            5100017,
+            5100022,
+            5100041,
+            5100047,
+            5100048,
+            5100056,
+            5100057,
+            5100059
+          ]
+        },
+        "r1_it60": {
+          "n": 60,
+          "lifted": 53,
+          "failures": {
+            "BRICK_LOST": 4,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 2
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 0,
+          "losses_vs_ref": 6,
+          "mcnemar_p": 0.03125,
+          "win_seeds": [],
+          "loss_seeds": [
+            5100008,
+            5100047,
+            5100048,
+            5100050,
+            5100057,
+            5100059
+          ]
+        },
+        "r2_it40": {
+          "n": 60,
+          "lifted": 53,
+          "failures": {
+            "BRICK_LOST": 3,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 3
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 0,
+          "losses_vs_ref": 6,
+          "mcnemar_p": 0.03125,
+          "win_seeds": [],
+          "loss_seeds": [
+            5100008,
+            5100011,
+            5100047,
+            5100048,
+            5100057,
+            5100059
+          ]
+        }
+      }
+    },
+    "paired_vs_B": {
+      "reference": "B",
+      "arms": {
+        "script": {
+          "n": 60,
+          "lifted": 59,
+          "failures": {
+            "BRICK_NOT_FOUND": 1
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 11,
+          "losses_vs_ref": 0,
+          "mcnemar_p": 0.0009765625,
+          "win_seeds": [
+            5100008,
+            5100011,
+            5100014,
+            5100017,
+            5100022,
+            5100041,
+            5100047,
+            5100048,
+            5100056,
+            5100057,
+            5100059
+          ],
+          "loss_seeds": []
+        },
+        "B": {
+          "n": 60,
+          "lifted": 48,
+          "failures": {
+            "BRICK_LOST": 3,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 8
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 0,
+          "losses_vs_ref": 0,
+          "mcnemar_p": 1.0,
+          "win_seeds": [],
+          "loss_seeds": []
+        },
+        "r1_it60": {
+          "n": 60,
+          "lifted": 53,
+          "failures": {
+            "BRICK_LOST": 4,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 2
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 6,
+          "losses_vs_ref": 1,
+          "mcnemar_p": 0.125,
+          "win_seeds": [
+            5100011,
+            5100014,
+            5100017,
+            5100022,
+            5100041,
+            5100056
+          ],
+          "loss_seeds": [
+            5100050
+          ]
+        },
+        "r2_it40": {
+          "n": 60,
+          "lifted": 53,
+          "failures": {
+            "BRICK_LOST": 3,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 3
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 5,
+          "losses_vs_ref": 0,
+          "mcnemar_p": 0.0625,
+          "win_seeds": [
+            5100014,
+            5100017,
+            5100022,
+            5100041,
+            5100056
+          ],
+          "loss_seeds": []
+        }
+      }
+    },
+    "paired_vs_r1_it60": {
+      "reference": "r1_it60",
+      "arms": {
+        "script": {
+          "n": 60,
+          "lifted": 59,
+          "failures": {
+            "BRICK_NOT_FOUND": 1
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 6,
+          "losses_vs_ref": 0,
+          "mcnemar_p": 0.03125,
+          "win_seeds": [
+            5100008,
+            5100047,
+            5100048,
+            5100050,
+            5100057,
+            5100059
+          ],
+          "loss_seeds": []
+        },
+        "B": {
+          "n": 60,
+          "lifted": 48,
+          "failures": {
+            "BRICK_LOST": 3,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 8
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 1,
+          "losses_vs_ref": 6,
+          "mcnemar_p": 0.125,
+          "win_seeds": [
+            5100050
+          ],
+          "loss_seeds": [
+            5100011,
+            5100014,
+            5100017,
+            5100022,
+            5100041,
+            5100056
+          ]
+        },
+        "r1_it60": {
+          "n": 60,
+          "lifted": 53,
+          "failures": {
+            "BRICK_LOST": 4,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 2
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 0,
+          "losses_vs_ref": 0,
+          "mcnemar_p": 1.0,
+          "win_seeds": [],
+          "loss_seeds": []
+        },
+        "r2_it40": {
+          "n": 60,
+          "lifted": 53,
+          "failures": {
+            "BRICK_LOST": 3,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 3
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 1,
+          "losses_vs_ref": 1,
+          "mcnemar_p": 1.0,
+          "win_seeds": [
+            5100050
+          ],
+          "loss_seeds": [
+            5100011
+          ]
+        }
+      }
+    }
+  },
+  "mujoco": {
+    "paired_vs_script": {
+      "reference": "script",
+      "arms": {
+        "script": {
+          "n": 60,
+          "lifted": 59,
+          "failures": {
+            "BRICK_NOT_FOUND": 1
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 0,
+          "losses_vs_ref": 0,
+          "mcnemar_p": 1.0,
+          "win_seeds": [],
+          "loss_seeds": []
+        },
+        "B": {
+          "n": 60,
+          "lifted": 55,
+          "failures": {
+            "BRICK_LOST": 1,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 3
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 0,
+          "losses_vs_ref": 4,
+          "mcnemar_p": 0.125,
+          "win_seeds": [],
+          "loss_seeds": [
+            5100008,
+            5100011,
+            5100048,
+            5100057
+          ]
+        },
+        "r1_it60": {
+          "n": 60,
+          "lifted": 56,
+          "failures": {
+            "BRICK_LOST": 1,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 2
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 0,
+          "losses_vs_ref": 3,
+          "mcnemar_p": 0.25,
+          "win_seeds": [],
+          "loss_seeds": [
+            5100008,
+            5100051,
+            5100057
+          ]
+        },
+        "r2_it40": {
+          "n": 60,
+          "lifted": 57,
+          "failures": {
+            "BRICK_LOST": 1,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 1
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 0,
+          "losses_vs_ref": 2,
+          "mcnemar_p": 0.5,
+          "win_seeds": [],
+          "loss_seeds": [
+            5100008,
+            5100057
+          ]
+        }
+      }
+    },
+    "paired_vs_B": {
+      "reference": "B",
+      "arms": {
+        "script": {
+          "n": 60,
+          "lifted": 59,
+          "failures": {
+            "BRICK_NOT_FOUND": 1
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 4,
+          "losses_vs_ref": 0,
+          "mcnemar_p": 0.125,
+          "win_seeds": [
+            5100008,
+            5100011,
+            5100048,
+            5100057
+          ],
+          "loss_seeds": []
+        },
+        "B": {
+          "n": 60,
+          "lifted": 55,
+          "failures": {
+            "BRICK_LOST": 1,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 3
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 0,
+          "losses_vs_ref": 0,
+          "mcnemar_p": 1.0,
+          "win_seeds": [],
+          "loss_seeds": []
+        },
+        "r1_it60": {
+          "n": 60,
+          "lifted": 56,
+          "failures": {
+            "BRICK_LOST": 1,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 2
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 2,
+          "losses_vs_ref": 1,
+          "mcnemar_p": 1.0,
+          "win_seeds": [
+            5100011,
+            5100048
+          ],
+          "loss_seeds": [
+            5100051
+          ]
+        },
+        "r2_it40": {
+          "n": 60,
+          "lifted": 57,
+          "failures": {
+            "BRICK_LOST": 1,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 1
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 2,
+          "losses_vs_ref": 0,
+          "mcnemar_p": 0.5,
+          "win_seeds": [
+            5100011,
+            5100048
+          ],
+          "loss_seeds": []
+        }
+      }
+    },
+    "paired_vs_r1_it60": {
+      "reference": "r1_it60",
+      "arms": {
+        "script": {
+          "n": 60,
+          "lifted": 59,
+          "failures": {
+            "BRICK_NOT_FOUND": 1
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 3,
+          "losses_vs_ref": 0,
+          "mcnemar_p": 0.25,
+          "win_seeds": [
+            5100008,
+            5100051,
+            5100057
+          ],
+          "loss_seeds": []
+        },
+        "B": {
+          "n": 60,
+          "lifted": 55,
+          "failures": {
+            "BRICK_LOST": 1,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 3
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 1,
+          "losses_vs_ref": 2,
+          "mcnemar_p": 1.0,
+          "win_seeds": [
+            5100051
+          ],
+          "loss_seeds": [
+            5100011,
+            5100048
+          ]
+        },
+        "r1_it60": {
+          "n": 60,
+          "lifted": 56,
+          "failures": {
+            "BRICK_LOST": 1,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 2
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 0,
+          "losses_vs_ref": 0,
+          "mcnemar_p": 1.0,
+          "win_seeds": [],
+          "loss_seeds": []
+        },
+        "r2_it40": {
+          "n": 60,
+          "lifted": 57,
+          "failures": {
+            "BRICK_LOST": 1,
+            "BRICK_NOT_FOUND": 1,
+            "no_clamp": 1
+          },
+          "paired_n": 60,
+          "wins_vs_ref": 1,
+          "losses_vs_ref": 0,
+          "mcnemar_p": 1.0,
+          "win_seeds": [
+            5100051
+          ],
+          "loss_seeds": []
+        }
+      }
+    }
+  },
+  "cross_engine": {
+    "script": {
+      "mujoco_lifted": 59,
+      "isaac_lifted": 59,
+      "isaac_only_lifted": [],
+      "mujoco_only_lifted": [],
+      "mcnemar_p": 1.0,
+      "isaac_failures": {
+        "BRICK_NOT_FOUND": 1
+      },
+      "mujoco_failures": {
+        "BRICK_NOT_FOUND": 1
+      },
+      "prior_error_xy_mm": {
+        "isaac": null,
+        "mujoco": null
+      },
+      "localise_error_xy_mm": {
+        "isaac": {
+          "n": 59,
+          "median": 0.65,
+          "p90": 1.882,
+          "max": 12.509
+        },
+        "mujoco": {
+          "n": 59,
+          "median": 0.527,
+          "p90": 1.609,
+          "max": 12.495
+        }
+      }
+    },
+    "B": {
+      "mujoco_lifted": 55,
+      "isaac_lifted": 48,
+      "isaac_only_lifted": [],
+      "mujoco_only_lifted": [
+        5100014,
+        5100017,
+        5100022,
+        5100041,
+        5100047,
+        5100056,
+        5100059
+      ],
+      "mcnemar_p": 0.015625,
+      "isaac_failures": {
+        "BRICK_LOST": 3,
+        "BRICK_NOT_FOUND": 1,
+        "no_clamp": 8
+      },
+      "mujoco_failures": {
+        "BRICK_LOST": 1,
+        "BRICK_NOT_FOUND": 1,
+        "no_clamp": 3
+      },
+      "prior_error_xy_mm": {
+        "isaac": {
+          "n": 59,
+          "median": 0.786,
+          "p90": 2.144,
+          "max": 5.455
+        },
+        "mujoco": {
+          "n": 59,
+          "median": 0.624,
+          "p90": 2.492,
+          "max": 5.876
+        }
+      },
+      "localise_error_xy_mm": {
+        "isaac": {
+          "n": 59,
+          "median": 0.65,
+          "p90": 1.882,
+          "max": 12.509
+        },
+        "mujoco": {
+          "n": 59,
+          "median": 0.527,
+          "p90": 1.609,
+          "max": 12.495
+        }
+      }
+    },
+    "r1_it60": {
+      "mujoco_lifted": 56,
+      "isaac_lifted": 53,
+      "isaac_only_lifted": [
+        5100051
+      ],
+      "mujoco_only_lifted": [
+        5100047,
+        5100048,
+        5100050,
+        5100059
+      ],
+      "mcnemar_p": 0.375,
+      "isaac_failures": {
+        "BRICK_LOST": 4,
+        "BRICK_NOT_FOUND": 1,
+        "no_clamp": 2
+      },
+      "mujoco_failures": {
+        "BRICK_LOST": 1,
+        "BRICK_NOT_FOUND": 1,
+        "no_clamp": 2
+      },
+      "prior_error_xy_mm": {
+        "isaac": {
+          "n": 59,
+          "median": 0.786,
+          "p90": 2.144,
+          "max": 5.455
+        },
+        "mujoco": {
+          "n": 59,
+          "median": 0.624,
+          "p90": 2.492,
+          "max": 5.876
+        }
+      },
+      "localise_error_xy_mm": {
+        "isaac": {
+          "n": 59,
+          "median": 0.65,
+          "p90": 1.882,
+          "max": 12.509
+        },
+        "mujoco": {
+          "n": 59,
+          "median": 0.527,
+          "p90": 1.609,
+          "max": 12.495
+        }
+      }
+    },
+    "r2_it40": {
+      "mujoco_lifted": 57,
+      "isaac_lifted": 53,
+      "isaac_only_lifted": [],
+      "mujoco_only_lifted": [
+        5100011,
+        5100047,
+        5100048,
+        5100059
+      ],
+      "mcnemar_p": 0.125,
+      "isaac_failures": {
+        "BRICK_LOST": 3,
+        "BRICK_NOT_FOUND": 1,
+        "no_clamp": 3
+      },
+      "mujoco_failures": {
+        "BRICK_LOST": 1,
+        "BRICK_NOT_FOUND": 1,
+        "no_clamp": 1
+      },
+      "prior_error_xy_mm": {
+        "isaac": {
+          "n": 59,
+          "median": 0.786,
+          "p90": 2.144,
+          "max": 5.455
+        },
+        "mujoco": {
+          "n": 59,
+          "median": 0.624,
+          "p90": 2.492,
+          "max": 5.876
+        }
+      },
+      "localise_error_xy_mm": {
+        "isaac": {
+          "n": 59,
+          "median": 0.65,
+          "p90": 1.882,
+          "max": 12.509
+        },
+        "mujoco": {
+          "n": 59,
+          "median": 0.527,
+          "p90": 1.609,
+          "max": 12.495
+        }
+      }
+    }
+  }
+}
