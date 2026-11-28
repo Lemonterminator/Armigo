@@ -33,6 +33,11 @@ parser.add_argument("--authkey-hex", required=True)
 parser.add_argument("--headless", action="store_true", help="always headless; accepted for symmetry with the client")
 parser.add_argument("--log-dir", type=Path, default=None)
 parser.add_argument("--flush-updates", type=int, default=3, help="render-only app updates before a kept capture")
+parser.add_argument(
+	"--physics-device",
+	default="cuda:0",
+	help="PhysX device: cuda:0 (GPU pipeline, default) or cpu (one small env: no GPU time-slicing between servers)",
+)
 add_launcher_args(parser)
 args_cli, _ = parser.parse_known_args()
 args_cli.enable_cameras = True
@@ -866,7 +871,8 @@ def serve(bridge: Bridge, port: int, authkey: bytes) -> None:
 def main() -> None:
 	if args_cli.log_dir is not None:
 		args_cli.log_dir.mkdir(parents=True, exist_ok=True)
-	sim_cfg = sim_utils.SimulationCfg(dt=1.0 / PHYSICS_HZ, render_interval=SUBSTEPS, device="cuda:0")
+	sim_cfg = sim_utils.SimulationCfg(dt=1.0 / PHYSICS_HZ, render_interval=SUBSTEPS, device=args_cli.physics_device)
+	log(f"physics device {args_cli.physics_device}")
 	global BridgeCapture
 	with launch_simulation(sim_cfg, args_cli):
 		BridgeCapture = _make_capture_class()

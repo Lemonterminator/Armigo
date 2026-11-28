@@ -24,7 +24,10 @@ if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
 
-MAX_ISAAC_WORKERS = 3  # one Isaac server per sim process: ~6-9 GB of VRAM each on the 32 GB card
+# One Isaac server per sim process. GPU PhysX: the servers time-slice the GPU, so 3 already saturate it (4 servers:
+# 248 ms per control frame against 54 ms for one alone). CPU PhysX: ~10 ms per frame and the GPU only renders; the
+# servers take ~6-7 GB of RAM each, so RAM caps them (scripts/isaac/profile_grasp_trial.py, profile REPORT.md).
+MAX_ISAAC_WORKERS = {"gpu": 3, "cpu": 6}
 DEFAULT_STUDENT_WORKERS = 4  # the student arm shares one policy server and the GPU: historically capped at 4
 MAX_STUDENT_WORKERS = 12
 
@@ -162,8 +165,14 @@ def main(argv: list[str] | None = None) -> int:
 		"--engine",
 		choices=("mujoco", "isaac"),
 		default="mujoco",
-		help=f"physics + rendering: MuJoCo, or Isaac PhysX + RTX through the bridge (one server per sim process, "
-		f"--workers / --student-workers capped at {MAX_ISAAC_WORKERS})",
+		help="physics + rendering: MuJoCo, or Isaac PhysX + RTX through the bridge (one server per sim process)",
+	)
+	ap.add_argument(
+		"--isaac-physics",
+		choices=("gpu", "cpu"),
+		default="gpu",
+		help=f"Isaac PhysX device: gpu (default) or cpu (~9x faster per trial; arms tagged -isaaccpu); workers capped at "
+		f"{MAX_ISAAC_WORKERS}",
 	)
 	ap.add_argument("--mass-scale", type=float, default=1.0, help="brick mass perturbation (both arms, both engines)")
 	ap.add_argument(
@@ -213,8 +222,11 @@ def main(argv: list[str] | None = None) -> int:
 	student_workers = a.student_workers or min(a.workers, DEFAULT_STUDENT_WORKERS)
 	workers = a.workers
 	if a.engine == "isaac":
-		workers, student_workers = min(workers, MAX_ISAAC_WORKERS), min(student_workers, MAX_ISAAC_WORKERS)
-	engine_tag = "-isaac" if a.engine == "isaac" else ""
+		cap = MAX_ISAAC_WORKERS[a.isaac_physics]
+		workers, student_workers = min(workers, cap), min(student_workers, cap)
+		if a.isaac_physics == "cpu":  # the bridge servers the workers spawn inherit it
+			os.environ["ARMIGO_ISAAC_PHYSICS_DEVICE"] = "cpu"
+	engine_tag = ("-isaaccpu" if a.isaac_physics == "cpu" else "-isaac") if a.engine == "isaac" else ""
 	physics = (a.mass_scale, a.friction_scale)
 	engine_tag += (f"-m{a.mass_scale:g}" if a.mass_scale != 1.0 else "") + (
 		f"-f{a.friction_scale:g}" if a.friction_scale != 1.0 else ""
