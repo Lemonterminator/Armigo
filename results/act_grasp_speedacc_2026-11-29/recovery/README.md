@@ -35,7 +35,7 @@ the move to rest and the 8-view ring re-localisation, not by the grasp. No ACT p
 
 ## Conclusion
 
-- About 70 % of the scripted first-grasp failures under bias / shift (111 of 159 detected) knock the brick onto its
+- About 74 % of the scripted first-grasp failures under bias / shift (111 of 151 detected) knock the brick onto its
   side; neither retry recovers a tipped brick (10-12 %). On a flat brick both retries rescue ~90 %.
 - The retry gives back only 22-29 of the ~80 failures per condition: recovery cannot close the gap to a better first
   grasp (dev confirm: r1 194/200 bias, 193/200 shift vs open 165 / 162). The value of ACT is in not failing first.
