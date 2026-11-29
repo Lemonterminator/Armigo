@@ -17,6 +17,8 @@ G0_SEEDS = range(5100001, 5100201)
 # 9720001-9729999, which is not reserved.
 SPEEDACC_DIAG_RANGE = range(9700001, 9710000)
 SPEEDACC_CONFIRM_RANGE = range(9710001, 9720000)
+# Recovery pairing (scripted first grasp fails -> scripted vs ACT retry from the same post-failure state).
+SPEEDACC_RECOVERY_RANGE = range(9730001, 9740000)
 DET_EVAL_RANGE = range(7100001, 7200001)
 FINAL_TEST_RANGE = range(8100001, 8200001)
 FINAL_TEST_SEEDS = range(FINAL_TEST_RANGE.start, FINAL_TEST_RANGE.start + 400)
@@ -27,6 +29,7 @@ RESERVED_RANGES: tuple[range, ...] = (
 	FINAL_TEST_RANGE,
 	SPEEDACC_DIAG_RANGE,
 	SPEEDACC_CONFIRM_RANGE,
+	SPEEDACC_RECOVERY_RANGE,
 )
 
 # Named seed sets of the frozen G0 protocol (scripts/vla/eval_g0_protocol.py).
