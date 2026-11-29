@@ -32,7 +32,8 @@ for p in (ROOT / "src", ROOT / "scripts" / "vla"):
 	if str(p) not in sys.path:
 		sys.path.insert(0, str(p))
 
-ARMS = ("open", "w2s", "w2a", "live", "frozen")
+ARMS = ("open", "w2s", "w2a", "live", "frozen", "frozen_approach")
+ACT_ARMS = ("live", "frozen", "frozen_approach")  # frozen_approach: blind approach only (see HybridTwin.freeze_wrist)
 NEAR_HEIGHT_M = 0.05  # gripper frame below this over the perceived brick top: --near-replan applies
 
 
@@ -147,8 +148,10 @@ def _trial(args: tuple) -> dict:
 			twin.perceive_bias = plan
 		if policy is not None:
 			policy.twin = twin
-			if arm == "frozen":
-				twin.freeze_wrist = "perturb" if cond == "shift" else "grasp"
+			if arm in ("frozen", "frozen_approach"):
+				twin.freeze_wrist = ("perturb" if cond == "shift" else "grasp") + (
+					"_approach" if arm != "frozen" else ""
+				)
 
 	kw["setup"] = setup
 	try:
@@ -207,11 +210,11 @@ def main(argv: list[str] | None = None) -> int:
 	)
 	tag = f"-nr{a.near_replan}" if a.near_replan else ""
 	script_arms = [x for x in arms if x in ("open", "w2s", "w2a")]
-	act_arms = [x for x in arms if x in ("live", "frozen")]
+	act_arms = [x for x in arms if x in ACT_ARMS]
 
 	def run(arm, url, workers):
 		for cond in conds:
-			out = a.out / cond / (arm + (tag if arm in ("live", "frozen") else ""))
+			out = a.out / cond / (arm + (tag if arm in ACT_ARMS else ""))
 			if (out / "results.jsonl").exists():
 				print(f"[m2a] skip {cond}/{out.name} (done)", flush=True)
 				continue
