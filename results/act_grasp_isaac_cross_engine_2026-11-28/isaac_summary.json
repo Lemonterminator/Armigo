@@ -1,0 +1,62 @@
+{
+  "scripted-vote-alarm-isaaccpu": {
+    "n": 60,
+    "lifted": 59,
+    "rate": 0.9833333333333333,
+    "lifted_first_attempt": 59,
+    "failures": {
+      "BRICK_NOT_FOUND": 1
+    }
+  },
+  "act-clean-lr1e-4-best-vote-alarm-r50-fp32-isaaccpu": {
+    "n": 60,
+    "lifted": 48,
+    "rate": 0.8,
+    "lifted_first_attempt": 48,
+    "failures": {
+      "BRICK_LOST": 3,
+      "no_clamp": 8,
+      "BRICK_NOT_FOUND": 1
+    },
+    "prior_error_xy_mm": {
+      "n": 59,
+      "median": 0.786,
+      "p90": 2.732,
+      "max": 5.455
+    }
+  },
+  "act-r1-iter-0060-vote-alarm-r50-fp32-isaaccpu": {
+    "n": 60,
+    "lifted": 53,
+    "rate": 0.8833333333333333,
+    "lifted_first_attempt": 53,
+    "failures": {
+      "BRICK_LOST": 4,
+      "BRICK_NOT_FOUND": 1,
+      "no_clamp": 2
+    },
+    "prior_error_xy_mm": {
+      "n": 59,
+      "median": 0.786,
+      "p90": 2.732,
+      "max": 5.455
+    }
+  },
+  "act-r2-iter-0040-vote-alarm-r50-fp32-isaaccpu": {
+    "n": 60,
+    "lifted": 53,
+    "rate": 0.8833333333333333,
+    "lifted_first_attempt": 53,
+    "failures": {
+      "BRICK_LOST": 3,
+      "no_clamp": 3,
+      "BRICK_NOT_FOUND": 1
+    },
+    "prior_error_xy_mm": {
+      "n": 59,
+      "median": 0.786,
+      "p90": 2.732,
+      "max": 5.455
+    }
+  }
+}

@@ -187,6 +187,10 @@ class RemoteChunkPredictor:
 			"task": {k: task.get(k) for k in POLICY_FIELDS},
 			"segment_frame": int(payload["segment_frame"]),
 		}
+		if payload.get("grasp_prior") is not None:
+			wire_payload["grasp_prior"] = np.asarray(payload["grasp_prior"], dtype=np.float32).reshape(-1).tolist()
+		if payload.get("episode_id") is not None:  # GRPO learner: sample this prediction and keep it for the update
+			wire_payload["episode_id"] = int(payload["episode_id"])
 		for cam_name in STUDENT_CAMERA_NAMES:
 			wire_payload[cam_name] = encode_image(
 				np.asarray(payload[cam_name], dtype=np.uint8), encoding=self._image_encoding
@@ -301,6 +305,22 @@ class ChunkClientPolicy:
 		self._pending_base_frame: int = 0
 
 		self.stats = ClientPolicyStats()
+		# Controller-perceived grasp prior sent with every request while set (vla/grasp_prior.py; the twin sets it
+		# for its grasp and clears it after). None: not sent.
+		self.grasp_prior: np.ndarray | None = None
+		# GRPO bookkeeping: predictions that carry a ``prediction_id`` (the learner's sampled chunks) and how many
+		# steps of each were actually executed: ``prediction_id -> [first_step, n_steps]``. A prediction that was
+		# prefetched and discarded, or superseded before its first step ran, never appears here.
+		self._chunk_pid: int | None = None  # the id of the chunk now in ``_chunk_actions``
+		self._applied: dict[int, list[int]] = {}
+
+	def applied_predictions(self) -> list[tuple[int, int, int]]:
+		"""``(prediction_id, first_step, n_steps)`` of every executed prediction, in execution order."""
+		with self._lock:
+			return [(pid, first, n) for pid, (first, n) in self._applied.items()]
+
+	def set_grasp_prior(self, prior: Any | None) -> None:
+		self.grasp_prior = None if prior is None else np.asarray(prior, dtype=np.float32).reshape(-1).copy()
 
 	@property
 	def planned_stop_step(self) -> int | None:
@@ -329,6 +349,7 @@ class ChunkClientPolicy:
 			self._next_expected_frame = 0
 			self._planned_stop_step = None
 			self._te_chunks = []
+			self._chunk_pid = None
 			if self._pending_future is not None:
 				if self._pending_future.done():
 					self.stats.stale_discarded += 1
@@ -361,6 +382,7 @@ class ChunkClientPolicy:
 			"gripper_cmd": float(getattr(obs, "gripper_cmd", 0.0)),
 			"task": clean_task,
 			"segment_frame": int(obs.segment_frame),
+			**({"grasp_prior": self.grasp_prior} if self.grasp_prior is not None else {}),
 		}
 
 	def _apply_prediction_locked(
@@ -402,6 +424,7 @@ class ChunkClientPolicy:
 		if current_frame < base_frame + horizon:
 			self._chunk_actions = actions
 			self._chunk_anchor_frame = base_frame
+			self._chunk_pid = result.get("prediction_id")
 			if self.temporal_ensemble is not None:
 				self._te_chunks.append((base_frame, actions))
 			self._next_expected_frame = max(self._next_expected_frame, current_frame)
@@ -575,6 +598,8 @@ class ChunkClientPolicy:
 					f"[{self._chunk_anchor_frame}, {self._chunk_anchor_frame + len(self._chunk_actions)})"
 				)
 			target = np.asarray(self._chunk_actions[idx], dtype=np.float64).copy()
+			if self._chunk_pid is not None:
+				self._applied.setdefault(int(self._chunk_pid), [idx, 0])[1] += 1
 			if self.temporal_ensemble is not None:
 				# Drop chunks that no longer reach this frame (frames only move forward within a segment).
 				self._te_chunks = [(a, c) for a, c in self._te_chunks if seg_frame - a < len(c)]

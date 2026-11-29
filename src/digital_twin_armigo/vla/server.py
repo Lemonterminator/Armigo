@@ -29,9 +29,14 @@ from .contract import (
 	STATE_DIM,
 	STUDENT_CAMERA_NAMES,
 	STUDENT_CAMERAS,
+	STUDENT_INPUT_CONTRACT_V2,
+	STUDENT_INPUT_CONTRACT_V3,
+	StudentInputContract,
 	assert_no_planner_diagnostics,
-	encode_state_from_task,
+	encode_student_state,
+	resolve_student_input_contract,
 )
+from .grasp_prior import PRIOR_DIM, PRIOR_FIELD
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
@@ -142,8 +147,20 @@ def decode_image(value: Any) -> np.ndarray:
 def validate_predict_payload(
 	payload: Mapping[str, Any],
 	expected_shapes: Mapping[str, tuple[int, int, int]] | None = None,
+	zero_bowl: bool | None = None,
+	*,
+	input_contract: StudentInputContract | Mapping[str, Any] | str | None = None,
+	uint8_images: bool = False,
 ) -> dict[str, Any]:
-	"""Validate a ``/predict`` payload, enforce D1/R1 leakage guards, and convert to model inputs."""
+	"""Validate a ``/predict`` payload, enforce D1/R1 leakage guards, and convert to model inputs.
+
+	``uint8_images``: keep the decoded images as contiguous uint8 CHW (the model divides by 255 on the GPU) instead of
+	float32 in [0, 1]: a quarter of the bytes, for the GRPO learner that stores them.
+
+	When ``zero_bowl`` / ``input_contract`` are explicitly passed (e.g. from the serving predictor or checkpoint
+	metadata), they take precedence over any payload hint. When neither is forced, ``payload.get("input_contract")``
+	and ``payload.get("scene") == "v3"`` are consulted before defaulting to legacy v2 (``zero_bowl=False``).
+	"""
 	if not isinstance(payload, Mapping):
 		raise TypeError("predict payload must be a mapping")
 
@@ -174,24 +191,48 @@ def validate_predict_payload(
 		exp_shape = shapes.get(cam_name)
 		if exp_shape is not None and img_hwc.shape != tuple(exp_shape):
 			raise ValueError(f"{cam_name} shape {img_hwc.shape} != expected {tuple(exp_shape)}")
+		if uint8_images:
+			images_chw[cam_key] = np.ascontiguousarray(np.transpose(img_hwc, (2, 0, 1)))
+			continue
 		chw = np.transpose(img_hwc, (2, 0, 1)).astype(np.float32) / 255.0
 		images_chw[cam_key] = np.ascontiguousarray(chw, dtype=np.float32)
 
-	state_vec = encode_state_from_task(
+	if input_contract is not None or zero_bowl is not None:
+		contract = resolve_student_input_contract(input_contract=input_contract, zero_bowl=zero_bowl)
+	else:
+		payload_ic = payload.get("input_contract")
+		payload_scene = payload.get("scene")
+		contract = resolve_student_input_contract(
+			scene=str(payload_scene) if payload_scene is not None else None,
+			input_contract=payload_ic,
+		)
+
+	state_vec = encode_student_state(
 		q_t=payload["q_t"],
 		q_prev=payload["q_prev"],
 		prev_action=payload["prev_action"],
 		gripper_cmd=payload["gripper_cmd"],
 		task=task,
 		segment_frame=segment_frame,
+		input_contract=contract,
 	)
+
+	# Optional controller-perceived grasp prior (vla/grasp_prior.py), raw [x, y, z, sin, cos, valid].
+	grasp_prior = None
+	if payload.get("grasp_prior") is not None:
+		grasp_prior = np.asarray(payload["grasp_prior"], dtype=np.float32).reshape(-1)
+		if grasp_prior.shape != (PRIOR_DIM,) or not np.isfinite(grasp_prior).all():
+			raise ValueError(f"grasp_prior must be {PRIOR_DIM} finite values, got {payload['grasp_prior']!r}")
 
 	return {
 		"images": images_chw,
 		"state": state_vec,
+		"grasp_prior": grasp_prior,
 		"task": str(task["instruction"]),
 		"raw_task": dict(task),
 		"segment_frame": segment_frame,
+		"zero_bowl": contract.zero_bowl,
+		"input_contract": contract.to_dict(),
 	}
 
 
@@ -222,6 +263,59 @@ def _shapes_from_model(model: Any) -> dict[str, tuple[int, int, int]] | None:
 	return out if len(out) == len(STUDENT_CAMERA_NAMES) else None
 
 
+def _contract_from_mapping(data: Mapping[str, Any]) -> StudentInputContract | None:
+	if "input_contract" in data and data["input_contract"] is not None:
+		return resolve_student_input_contract(input_contract=data["input_contract"])
+	if "version" in data and data["version"] in ("v2", "v3"):
+		return StudentInputContract.from_dict(data)
+	if "zero_bowl" in data and data["zero_bowl"] is not None:
+		return StudentInputContract.from_zero_bowl(bool(data["zero_bowl"]))
+	if data.get("scene") == "v3":
+		return STUDENT_INPUT_CONTRACT_V3
+	for sub_key in ("model_config", "extra"):
+		sub = data.get(sub_key)
+		if isinstance(sub, Mapping):
+			found = _contract_from_mapping(sub)
+			if found is not None:
+				return found
+	return None
+
+
+def _infer_model_contract(model: Any) -> StudentInputContract:
+	ic = getattr(model, "input_contract", None)
+	if ic is not None:
+		return resolve_student_input_contract(input_contract=ic)
+	zb = getattr(model, "zero_bowl", None)
+	if zb is not None:
+		return StudentInputContract.from_zero_bowl(bool(zb))
+	if getattr(model, "scene", None) == "v3":
+		return STUDENT_INPUT_CONTRACT_V3
+	return STUDENT_INPUT_CONTRACT_V2
+
+
+def _infer_checkpoint_contract(ckpt_dir: str | Path, model: Any = None) -> StudentInputContract:
+	"""Infer the checkpoint's :class:`StudentInputContract` from metadata files or model attributes."""
+	src = Path(ckpt_dir)
+	for fname in ("contract.json", "vla_config.json", "config.json"):
+		f = src / fname
+		if not f.is_file():
+			continue
+		try:
+			raw = json.loads(f.read_text(encoding="utf-8"))
+		except (OSError, ValueError):
+			continue
+		if isinstance(raw, Mapping):
+			found = _contract_from_mapping(raw)
+			if found is not None:
+				return found
+	if model is not None:
+		return _infer_model_contract(model)
+	# Legacy default. A v3-trained checkpoint without its contract would be served with the wrong bowl encoding
+	# (observation.state[31] = 1), so say so; training writes ``input_contract`` into vla_config.json.
+	print(f"[server] {src}: no input contract in the checkpoint metadata; serving v2 (legacy default)", file=sys.stderr)
+	return STUDENT_INPUT_CONTRACT_V2
+
+
 class LocalChunkPredictor:
 	"""In-process ``ChunkPredictor`` wrapping a VLA model (``predict_chunk``) or callable.
 
@@ -237,6 +331,8 @@ class LocalChunkPredictor:
 		horizon: int | None = None,
 		device: str = "cpu",
 		expected_shapes: Mapping[str, tuple[int, int, int]] | None = None,
+		zero_bowl: bool | None = None,
+		input_contract: StudentInputContract | Mapping[str, Any] | str | None = None,
 	) -> None:
 		self._target = model_or_fn
 		self._lock = threading.Lock()
@@ -244,6 +340,11 @@ class LocalChunkPredictor:
 		raw_h = horizon if horizon is not None else getattr(model_or_fn, "horizon", None)
 		self.horizon: int | None = int(raw_h) if raw_h is not None else None
 		self.device = str(device)
+		if input_contract is not None or zero_bowl is not None:
+			self.input_contract = resolve_student_input_contract(input_contract=input_contract, zero_bowl=zero_bowl)
+		else:
+			self.input_contract = _infer_model_contract(model_or_fn)
+		self.zero_bowl: bool = self.input_contract.zero_bowl
 		inferred_shapes = _shapes_from_model(model_or_fn)
 		self.expected_shapes: dict[str, tuple[int, int, int]] = (
 			{k: tuple(v) for k, v in expected_shapes.items()}
@@ -251,6 +352,7 @@ class LocalChunkPredictor:
 			else (inferred_shapes if inferred_shapes is not None else dict(CAMERA_INPUT_SHAPES))
 		)
 		self._is_chunk_model = hasattr(model_or_fn, "predict_chunk") and callable(model_or_fn.predict_chunk)
+		self.grasp_prior = bool(getattr(model_or_fn, "grasp_prior", False))
 		self._is_torch_model = self._is_chunk_model and type(model_or_fn).__module__.startswith(
 			"digital_twin_armigo.vla.models"
 		)
@@ -266,18 +368,33 @@ class LocalChunkPredictor:
 		*,
 		device: str = "auto",
 		local_files_only: bool = True,
+		zero_bowl: bool | None = None,
+		input_contract: StudentInputContract | Mapping[str, Any] | str | None = None,
+		precision: str = "bf16",
 	) -> LocalChunkPredictor:
 		import torch
+
+		if precision not in ("bf16", "fp32"):
+			raise ValueError(f"precision must be bf16 or fp32, got {precision!r}")
 
 		from .models import load_vla_checkpoint
 
 		resolved = ("cuda" if torch.cuda.is_available() else "cpu") if device == "auto" else str(device)
 		model = load_vla_checkpoint(ckpt_dir, device=resolved, local_files_only=local_files_only)
+		model.eval_precision = precision
+		if precision == "fp32" and resolved.startswith("cuda"):  # fp32 means fp32: no TF32 matmul / convolution
+			torch.backends.cuda.matmul.allow_tf32 = False
+			torch.backends.cudnn.allow_tf32 = False
+		if input_contract is not None or zero_bowl is not None:
+			contract = resolve_student_input_contract(input_contract=input_contract, zero_bowl=zero_bowl)
+		else:
+			contract = _infer_checkpoint_contract(ckpt_dir, model)
 		return cls(
 			model,
 			family=getattr(model, "family", "unknown"),
 			horizon=int(model.horizon),
 			device=resolved,
+			input_contract=contract,
 		)
 
 	def health(self) -> dict[str, Any]:
@@ -290,10 +407,25 @@ class LocalChunkPredictor:
 			"action_dim": ACTION_DIM,
 			"device": self.device,
 			"cameras": list(STUDENT_CAMERA_NAMES),
+			"zero_bowl": self.zero_bowl,
+			"input_contract": self.input_contract.to_dict(),
+			"grasp_prior": self.grasp_prior,
+			"precision": getattr(self._target, "eval_precision", None),
 		}
 
+	@staticmethod
+	def _prior_of(prepared: Mapping[str, Any]) -> np.ndarray:
+		if prepared["grasp_prior"] is None:
+			raise ValueError("this checkpoint takes observation.grasp_prior: the payload has none")
+		return prepared["grasp_prior"]
+
 	def predict(self, payload: Mapping[str, Any]) -> dict[str, Any]:
-		prepared = validate_predict_payload(payload, expected_shapes=self.expected_shapes)
+		prepared = validate_predict_payload(
+			payload,
+			expected_shapes=self.expected_shapes,
+			zero_bowl=self.zero_bowl,
+			input_contract=self.input_contract,
+		)
 		t0 = time.perf_counter()
 		with self._lock:
 			if self._is_chunk_model:
@@ -305,12 +437,16 @@ class LocalChunkPredictor:
 					}
 					batch["observation.state"] = torch.from_numpy(prepared["state"]).unsqueeze(0)
 					batch["task"] = [prepared["task"]]
+					if self.grasp_prior:
+						batch[PRIOR_FIELD] = torch.from_numpy(self._prior_of(prepared)).unsqueeze(0)
 				else:
 					batch = {cam_key: arr[None, ...] for cam_key, arr in prepared["images"].items()}
 					batch["observation.state"] = prepared["state"][None, ...]
 					batch["task"] = [prepared["task"]]
 					batch["segment_frame"] = prepared["segment_frame"]
 					batch["raw_task"] = prepared["raw_task"]
+					if self.grasp_prior:
+						batch[PRIOR_FIELD] = self._prior_of(prepared)[None, ...]
 				actions_raw, probs_raw = self._target.predict_chunk(batch)
 				actions = _to_numpy(actions_raw).astype(np.float64)
 				probs = _to_numpy(probs_raw).astype(np.float64)
@@ -481,16 +617,50 @@ def build_parser() -> argparse.ArgumentParser:
 	p.add_argument("--device", default="auto", help="auto | cpu | cuda[:idx]")
 	p.add_argument("--allow-download", action="store_true", help="Allow HF downloads if weights are not cached")
 	p.add_argument("--ready-file", type=Path, default=None, help="Optional JSON file written once bound and ready")
+	p.add_argument(
+		"--v3",
+		action="store_true",
+		help="Serve under the v3 student input contract (zero_bowl=True)",
+	)
+	p.add_argument(
+		"--zero-bowl",
+		action=argparse.BooleanOptionalAction,
+		default=None,
+		help="Override bowl one-hot zeroing in observation.state[31:34] (default: infer from checkpoint)",
+	)
+	p.add_argument(
+		"--input-contract",
+		choices=("v2", "v3"),
+		default=None,
+		help="Explicit student input contract version (overrides checkpoint inference)",
+	)
+	p.add_argument(
+		"--precision",
+		choices=("bf16", "fp32"),
+		default="bf16",
+		help="CUDA inference precision: bf16 autocast (default) or fp32 (the GRPO learner's numerics)",
+	)
 	p.add_argument("--quiet", action="store_true", help="Suppress per-request HTTP logging")
 	return p
 
 
 def main(argv: list[str] | None = None) -> int:
 	args = build_parser().parse_args(argv)
+	zero_bowl = args.zero_bowl
+	input_contract = args.input_contract
+	if args.v3:
+		if zero_bowl is False or input_contract == "v2":
+			raise ValueError("--v3 conflicts with --no-zero-bowl / --input-contract v2")
+		zero_bowl = True
+		if input_contract is None:
+			input_contract = "v3"
 	predictor = LocalChunkPredictor.from_checkpoint(
 		args.ckpt,
 		device=args.device,
 		local_files_only=not args.allow_download,
+		zero_bowl=zero_bowl,
+		input_contract=input_contract,
+		precision=args.precision,
 	)
 	server = VLAPolicyServer(
 		predictor,
