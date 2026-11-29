@@ -76,6 +76,10 @@ class IsaacMirrorCell(Cell):
 			np.asarray(state.get("jaw_normal", np.zeros(2)), dtype=np.float64),
 		)
 
+	def set_brick_pose(self, pos, quat_xyzw) -> None:
+		"""Teleport the brick in Isaac (at rest) and mirror the new state."""
+		self._apply(self.bridge.set_brick(pos, quat_xyzw))
+
 	def step(self, ctrl: np.ndarray) -> None:
 		self.step_with_telemetry(ctrl)
 

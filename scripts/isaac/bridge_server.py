@@ -696,6 +696,21 @@ class Bridge:
 		self._stale_render = True
 		return self.read_state()
 
+	def set_brick(self, pos, quat_xyzw) -> dict:
+		"""Teleport the brick to ``pos`` / ``quat_xyzw`` (world, the state's convention) at rest; physics time does not
+		advance (the M2a descent-shift perturbation)."""
+		self._need_scene()
+		brick = self.brick
+		state = brick.data.root_state_w.torch.clone()
+		state[0, 0:3] = torch.as_tensor(np.asarray(pos, dtype=np.float32), device=state.device)
+		state[0, 3:7] = torch.as_tensor(np.asarray(quat_xyzw, dtype=np.float32), device=state.device)
+		state[0, 7:13] = 0.0
+		brick.write_root_state_to_sim(state)
+		self.scene.write_data_to_sim()
+		self.scene.update(0.0)
+		self._stale_render = True
+		return self.read_state()
+
 	# -- cameras -------------------------------------------------------------------------------------------------
 	def render(self, camera: str, depth: bool, flush: int | None = None) -> dict:
 		self._need_scene()
@@ -881,6 +896,8 @@ def serve(bridge: Bridge, port: int, authkey: bytes) -> None:
 				result = bridge.checkpoint()
 			elif cmd == "restore":
 				result = bridge.restore(msg["token"])
+			elif cmd == "set_brick":
+				result = bridge.set_brick(msg["pos"], msg["quat_xyzw"])
 			elif cmd == "save_replay":
 				result = bridge.save_replay(msg["directory"])
 			elif cmd == "stats":
