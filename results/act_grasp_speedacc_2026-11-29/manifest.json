@@ -1,0 +1,21 @@
+{
+  "experiment": "ACT grasp speed / accuracy (docs/vla/ACT_GRASP_SPEED_ACCURACY_EXPERIMENT_2026-11-29.md)",
+  "written": "2026-11-29, before any run on the new blocks",
+  "isolation": "by layout: every perturbation direction, repeat and engine of a layout stays in the layout's block",
+  "blocks": {
+    "old_dev_g0": {"seeds": [5100001, 5100200], "use": "M0 paired runs (development, used before)"},
+    "old_dev_det200": {"seeds": [7100001, 7100200], "use": "development (used before to pick r1/r2)"},
+    "m2a_diag": {"seeds": [9700001, 9700060], "range_reserved": [9700001, 9709999], "use": "M2a frozen-r1 five-arm diagnosis"},
+    "dev_confirm": {"seeds": [9710001, 9710200], "range_reserved": [9710001, 9719999], "use": "Gate 1/2 development confirmation"},
+    "train": {"seeds": [9720001, 9729999], "use": "M1 / M2b training layouts (unreserved)"},
+    "final": {"seeds": [8100001, 8100400], "use": "M3 sealed test: opened only after model, script, perturbation and analysis are frozen"}
+  },
+  "used_elsewhere_checked": {
+    "demos": "3000001+ (reverse_grasp_demos TRAIN_SEED0)",
+    "grpo": "6100001-6100780 (r1, r3), 6300001-6300721 (r2)",
+    "loop_rounds": "3600001-3600048, 4100201-4100596",
+    "dr_validation": "9500001-9500100",
+    "tests": "6200003"
+  },
+  "registered_in": "src/digital_twin_armigo/vla/eval_seeds.py (SPEEDACC_DIAG_RANGE, SPEEDACC_CONFIRM_RANGE)"
+}
