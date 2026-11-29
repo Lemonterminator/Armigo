@@ -1,0 +1,98 @@
+{
+ "lifted_400": {
+  "r3": 370,
+  "script": 383,
+  "B": 337,
+  "r1": 374,
+  "r2": 360
+ },
+ "per_set": {
+  "g0": {
+   "r3": 186,
+   "script": 195,
+   "B": 170,
+   "r1": 187,
+   "r2": 177
+  },
+  "det200": {
+   "r3": 184,
+   "script": 188,
+   "B": 167,
+   "r1": 187,
+   "r2": 183
+  }
+ },
+ "paired": {
+  "r3_vs_r1": {
+   "a_only": 2,
+   "b_only": 6,
+   "p": 0.2890625
+  },
+  "r3_vs_script": {
+   "a_only": 9,
+   "b_only": 22,
+   "p": 0.029449373483657837
+  },
+  "r1_vs_script": {
+   "a_only": 9,
+   "b_only": 18,
+   "p": 0.12207812070846558
+  },
+  "r3_vs_r2": {
+   "a_only": 18,
+   "b_only": 8,
+   "p": 0.07551869750022888
+  },
+  "r3_vs_B": {
+   "a_only": 36,
+   "b_only": 3,
+   "p": 3.608874976634979e-08
+  }
+ },
+ "failure_types": {
+  "r3": {
+   "BRICK_LOST": 13,
+   "BRICK_NOT_FOUND": 4,
+   "no_clamp": 12,
+   "SEGMENT_FRAME_BUDGET": 1
+  },
+  "script": {
+   "BRICK_NOT_FOUND": 4,
+   "no_clamp": 6,
+   "BRICK_LOST": 4,
+   "unknown": 3
+  },
+  "B": {
+   "BRICK_LOST": 20,
+   "no_clamp": 37,
+   "BRICK_NOT_FOUND": 4,
+   "SEGMENT_FRAME_BUDGET": 1,
+   "unknown": 1
+  },
+  "r1": {
+   "BRICK_LOST": 12,
+   "BRICK_NOT_FOUND": 4,
+   "no_clamp": 8,
+   "unknown": 1,
+   "SEGMENT_FRAME_BUDGET": 1
+  },
+  "r2": {
+   "BRICK_LOST": 19,
+   "no_clamp": 16,
+   "BRICK_NOT_FOUND": 4,
+   "SEGMENT_FRAME_BUDGET": 1
+  }
+ },
+ "r3_only_seeds": [
+  5100050,
+  5100125
+ ],
+ "r1_only_seeds": [
+  5100108,
+  5100158,
+  5100199,
+  7100042,
+  7100046,
+  7100072
+ ]
+}

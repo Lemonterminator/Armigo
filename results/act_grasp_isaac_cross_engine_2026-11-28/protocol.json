@@ -1,0 +1,44 @@
+{
+  "seeds": "g0",
+  "seed0": 5100001,
+  "n": 60,
+  "flags": [
+    "--split",
+    "train",
+    "--cameras",
+    "drift",
+    "--localise",
+    "vote",
+    "--drift-alarm",
+    "--replan-interval",
+    "50",
+    "--prior-source",
+    "perceived",
+    "--precision",
+    "fp32",
+    "--workers",
+    "12",
+    "--student-workers",
+    "12",
+    "--engine",
+    "isaac",
+    "--isaac-physics",
+    "cpu"
+  ],
+  "condition": {
+    "engine": "isaac",
+    "cameras": "drift",
+    "mass_scale": 1.0,
+    "friction_scale": 1.0,
+    "prior_offset_mm": 0.0,
+    "prior_yaw_offset_deg": 0.0,
+    "isaac_physics": "cpu"
+  },
+  "arms": {
+    "scripted": null,
+    "B": "C:\\scratch\\reverse-act\\ablate\\clean-lr1e-4\\best",
+    "r1": "F:\\scratch\\grpo\\r1\\iter-0060",
+    "r2": "F:\\scratch\\grpo\\r2\\iter-0040"
+  },
+  "git_commit": "7496902e23114a3b5b9cd1c8fba855eff258971a"
+}
