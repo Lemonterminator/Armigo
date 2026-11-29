@@ -401,10 +401,20 @@ def _run_case(
 STUDENT_VIDEO_CAMERAS = ("wrist", "top_rgb", "top_depth")  # what --student-cameras-only exports read
 
 
-def record_episode(case: Case, ep, plan: list, path: Path, video: bool, roll_param: float, all_cameras: bool = False):
+def record_episode(
+	case: Case,
+	ep,
+	plan: list,
+	path: Path,
+	video: bool,
+	roll_param: float,
+	all_cameras: bool = False,
+	hook=None,
+):
 	"""Execute ``plan`` and record it as an ``armigo-agent-episode/v1`` trace (agent/twin_record.EpisodeTrace) with
 	a ``grasp`` segment (instruction roll ``roll_param``) and a ``lift`` segment, as the expert tracer writes them.
-	Returns (trace, commanded targets)."""
+	``hook(i, plan, trace)`` (optional) runs after row ``i`` is executed; a list it returns replaces the rows after
+	``i`` (M2b corrective demos). Returns (trace, commanded targets)."""
 	import shutil
 
 	from digital_twin_armigo.agent.student_rollout import roll_deg
@@ -452,7 +462,11 @@ def record_episode(case: Case, ep, plan: list, path: Path, video: bool, roll_par
 		)
 
 	actions, sid, start = [], -1, 0
-	for i, (q, seg, phase) in enumerate(plan):
+	plan = list(plan)
+	i = -1
+	while i + 1 < len(plan):
+		i += 1
+		q, seg, phase = plan[i]
 		want = 0 if seg < 2 else 1
 		if want != sid:
 			if sid >= 0:
@@ -467,6 +481,8 @@ def record_episode(case: Case, ep, plan: list, path: Path, video: bool, roll_par
 		ep.step(target)
 		trace.step(case.cell, segs[sid].kind)
 		actions.append(target)
+		if hook is not None and (rest := hook(i, plan, trace)) is not None:
+			plan[i + 1 :] = rest
 	end(sid, len(plan), start)
 	trace.segment = -1
 	return trace, actions
