@@ -42,6 +42,7 @@ PROFILES = ("omniscient", "realistic")
 # Generous fixed budgets: the agent decides how to use them.
 STEP_POLICY = Policy(max_bottom_views=3, max_wrist_views=3, max_rewinds=2)
 MAX_SESSIONS = 4
+ACT_REPLAN_INTERVAL = 50  # the G0 evaluation's ``--replan-interval`` (scripts/vla/eval_g0_protocol.py)
 # Simulator truth written into events for scoring only (attribution, precursors). Never part of a tool result.
 TRUTH_DIAGNOSTIC_KEYS = frozenset(
 	{
@@ -167,11 +168,22 @@ class StepSession:
 		else:
 			from .act_grasp import HybridTwin
 
+			# The G0 evaluation contract (scripts/vla/eval_g0_protocol.py): vote localisation with the drift alarm
+			# before the ACT grasp, so act_grasp starts from the state eval_act_grasp's grasp starts from.
 			self.backend = HybridTwin(
-				sample_case(*case), scorer, self.trace, act_policy, clamp_wait=True, clamp_wait_empty_rad=0.03, **kw
+				sample_case(*case),
+				scorer,
+				self.trace,
+				act_policy,
+				clamp_wait=True,
+				clamp_wait_empty_rad=0.03,
+				localise="vote",
+				drift_alarm=True,
+				**kw,
 			)
 			self.backend.student_grasp = False
 		self.act_policy = act_policy
+		self._localised = False  # act_grasp has run the localize node
 		self.views: list[dict] = []
 		self.failures: list[dict] = []
 		self.pending: dict | None = None  # the failure waiting for recover()
@@ -350,6 +362,13 @@ class StepSession:
 			raise ValueError("this server has no ACT grasp policy (start it with --act-server-url)")
 		if self.placed or self.backend.held is not None:
 			raise ValueError("the brick is already held or placed")
+		if not self._localised and self.backend.can_localise():  # the G0 contract's localize node, once
+			from .act_grasp import run_localize
+
+			self._localised = True
+			self._run("localize", lambda: run_localize(self.backend))
+			if self.pending is not None:
+				return {"error": self.pending.get("code"), "held": False}
 		self.backend.student_grasp = True
 		try:
 			error = self._run("present_bottom", self.backend._grasp)
@@ -587,7 +606,10 @@ class StepService:
 		if self.act_server_url:
 			from ..vla.client_policy import ChunkClientPolicy, RemoteChunkPredictor
 
-			act_policy = ChunkClientPolicy(RemoteChunkPredictor(self.act_server_url, timeout_s=30.0))
+			# replan 50: the G0 evaluation's student flags (eval_g0_protocol.PROTOCOL_FLAGS)
+			act_policy = ChunkClientPolicy(
+				RemoteChunkPredictor(self.act_server_url, timeout_s=30.0), replan_interval=ACT_REPLAN_INTERVAL
+			)
 		session = StepSession(
 			self.cases[case_id],
 			self.profile,

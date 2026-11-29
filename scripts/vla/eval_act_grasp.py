@@ -65,7 +65,7 @@ def _cell_factory(engine: str, out: Path, physics: tuple = (1.0, 1.0)):
 
 
 def _scripted(args: tuple) -> dict:
-	seed, case_args, out, overrides, ring, localise, vlm_url, drift_alarm, engine, physics = args
+	seed, case_args, out, overrides, ring, localise, vlm_url, drift_alarm, engine, physics, executor = args
 	if engine == "mujoco":
 		os.environ["CUDA_VISIBLE_DEVICES"] = ""  # CPU arm; the Isaac server (a child process) needs the GPU
 	from digital_twin_armigo.agent.act_grasp import grasp_trial
@@ -85,6 +85,7 @@ def _scripted(args: tuple) -> dict:
 			perception_llm=llm,
 			drift_alarm=drift_alarm,
 			cell_factory=_cell_factory(engine, out, physics),
+			executor=executor,
 		)
 	except Exception as e:  # noqa: BLE001 - a crashed trial is a reported failure
 		return {"case": make_case(seed, *case_args), "lifted": False, "error": f"crash:{type(e).__name__}:{e}"}
@@ -95,7 +96,7 @@ def _student(args: tuple) -> dict:
 	from digital_twin_armigo.vla.client_policy import ChunkClientPolicy, RemoteChunkPredictor
 
 	(seed, case_args, out, url, policy_kw, guard, ring, localise, vlm_url, drift_alarm, prior_source, engine, physics,
-	 prior_offset) = args  # fmt: skip
+	 prior_offset, executor) = args  # fmt: skip
 	llm = None
 	if vlm_url:
 		from digital_twin_armigo.agent.llm import OpenAICompatLLM
@@ -118,6 +119,7 @@ def _student(args: tuple) -> dict:
 				cell_factory=_cell_factory(engine, out, physics),
 				prior_offset_mm=prior_offset[0],
 				prior_yaw_offset_deg=prior_offset[1],
+				executor=executor,
 			)
 			r["done_overrides"] = getattr(policy, "overrides", 0)
 			return r
@@ -160,6 +162,17 @@ def summarize(rows: list[dict]) -> dict:
 				out[f"centering_{key}"] = {"median": vals[len(vals) // 2], "p90": vals[min(len(vals) - 1, int(0.9 * len(vals)))], "frac_gt3": sum(v > 3 for v in vals) / len(vals), "frac_gt5": sum(v > 5 for v in vals) / len(vals)}
 		peaks = sorted(c["pre_close_peak_n"] for c in (r["centering"] for r in rows if r.get("centering")))
 		out["pre_close_peak_n"] = {"median": peaks[len(peaks) // 2], "p90": peaks[min(len(peaks) - 1, int(0.9 * len(peaks)))]}
+	hand = [r.get("handoff") or {} for r in rows]
+	if any(hand):  # first stable hand-off (agent/handoff.py), frames from the grasp-segment start
+		ok = sorted(h["handoff"] for h in hand if h.get("stable_handoff"))
+		out["handoff"] = {
+			"version": next(h["version"] for h in hand if h),
+			"stable": len(ok),
+			"within_150": sum(f <= 150 for f in ok),
+			"false_held": sum(bool(h.get("false_held")) for h in hand),
+			"median": ok[len(ok) // 2] if ok else None,
+			"p95": ok[min(len(ok) - 1, int(0.95 * len(ok)))] if ok else None,
+		}
 	return out
 
 
@@ -226,6 +239,20 @@ def main(argv: list[str] | None = None) -> int:
 	ap.add_argument(
 		"--prior-yaw-offset-deg", type=float, default=0.0, help="student arm: add this yaw offset to a valid prior"
 	)
+	ap.add_argument(
+		"--executor",
+		choices=("legacy", "public"),
+		default="legacy",
+		help="segment executor (agent/handoff.py): legacy (policy end head + clamp wait) or public (event cuts, hand-off "
+		"budget, policy-fault recovery); arms tagged -pub",
+	)
+	ap.add_argument(
+		"--approach-scale",
+		type=float,
+		default=1.0,
+		help="scripted arm: scale the free-space approach durations (hover move, descent to pre-grasp) by this; the "
+		"near-contact final descent, servo, close, clamp and lift are unchanged; arm tagged -as<scale>",
+	)
 	ap.add_argument("--skip-scripted", action="store_true")
 	ap.add_argument("--replan-interval", type=int, default=None)
 	ap.add_argument("--temporal-ensemble", type=float, default=None)
@@ -286,14 +313,22 @@ def main(argv: list[str] | None = None) -> int:
 	summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else {}
 	arms: list[tuple[str, list[dict]]] = []
 	if not a.skip_scripted:
-		overrides = {"descend_close_ratio": a.descend_close_ratio} if a.descend_close_ratio else None
+		overrides = {"descend_close_ratio": a.descend_close_ratio} if a.descend_close_ratio else {}
+		if a.approach_scale != 1.0:
+			from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams
+
+			overrides["hover_move_s"] = ExpertParams.hover_move_s * a.approach_scale
+			overrides["descend_s"] = ExpertParams.descend_s * a.approach_scale
 		name = (
 			"scripted"
-			+ (f"-close{a.descend_close_ratio:g}" if overrides else "")
+			+ (f"-close{a.descend_close_ratio:g}" if a.descend_close_ratio else "")
+			+ (f"-as{a.approach_scale:g}" if a.approach_scale != 1.0 else "")
 			+ ring_tag
 			+ ("-alarm" if a.drift_alarm else "")
+			+ ("-pub" if a.executor == "public" else "")
 			+ engine_tag
 		)
+		overrides = overrides or None
 		out = a.out / name
 		out.mkdir(parents=True, exist_ok=True)
 		with ProcessPoolExecutor(workers) as pool:
@@ -301,7 +336,8 @@ def main(argv: list[str] | None = None) -> int:
 				pool.map(
 					_scripted,
 					[
-						(s, case_args, out, overrides, a.ring, a.localise, vlm_url, a.drift_alarm, a.engine, physics)
+						(s, case_args, out, overrides, a.ring, a.localise, vlm_url, a.drift_alarm, a.engine, physics,
+						 a.executor)
 						for s in seeds
 					],
 				)
@@ -321,13 +357,15 @@ def main(argv: list[str] | None = None) -> int:
 			+ (f"-prior-{a.prior_source}" if a.prior_source != "perceived" else "")
 			+ (f"-{a.precision}" if a.precision != "bf16" else "")
 			+ prior_tag
+			+ ("-pub" if a.executor == "public" else "")
 			+ engine_tag
 		)
 		out = a.out / name
 		out.mkdir(parents=True, exist_ok=True)
 		policy_kw = {"replan_interval": a.replan_interval, "temporal_ensemble": a.temporal_ensemble}
 		opts = (
-			policy_kw, a.guard, a.ring, a.localise, vlm_url, a.drift_alarm, a.prior_source, a.engine, physics, prior_offset
+			policy_kw, a.guard, a.ring, a.localise, vlm_url, a.drift_alarm, a.prior_source, a.engine, physics, prior_offset,
+			a.executor,
 		)  # fmt: skip
 		with (
 			managed_policy_server(ckpt=a.ckpt, precision=a.precision) as url,
