@@ -1,0 +1,291 @@
+{
+ "bias": {
+  "bcshift": {
+   "n": 60,
+   "stable": 57,
+   "median": 145.0,
+   "p95": 186.0,
+   "failures": {
+    "BRICK_LOST": 1,
+    "no_clamp": 2
+   },
+   "vs_ref": {
+    "wins": 1,
+    "losses": 3,
+    "p": 0.625,
+    "win_seeds": [
+     9700006
+    ],
+    "loss_seeds": [
+     9700007,
+     9700020,
+     9700052
+    ]
+   },
+   "vs_static": {
+    "wins": 3,
+    "losses": 1,
+    "p": 0.625,
+    "win_seeds": [
+     9700002,
+     9700006,
+     9700018
+    ],
+    "loss_seeds": [
+     9700020
+    ]
+   }
+  },
+  "bcstatic": {
+   "n": 60,
+   "stable": 55,
+   "median": 145.0,
+   "p95": 184.0,
+   "failures": {
+    "BRICK_LOST": 1,
+    "no_clamp": 4
+   },
+   "vs_ref": {
+    "wins": 1,
+    "losses": 5,
+    "p": 0.21875,
+    "win_seeds": [
+     9700006
+    ],
+    "loss_seeds": [
+     9700007,
+     9700015,
+     9700020,
+     9700029,
+     9700052
+    ]
+   },
+   "vs_static": {
+    "wins": 3,
+    "losses": 2,
+    "p": 1.0,
+    "win_seeds": [
+     9700002,
+     9700006,
+     9700034
+    ],
+    "loss_seeds": [
+     9700020,
+     9700029
+    ]
+   }
+  },
+  "r1": {
+   "n": 60,
+   "stable": 59,
+   "median": 144.0,
+   "p95": 180.0,
+   "failures": {
+    "BRICK_LOST": 1
+   },
+   "vs_static": {
+    "wins": 2,
+    "losses": 0,
+    "p": 0.5,
+    "win_seeds": [
+     9700002,
+     9700007
+    ],
+    "loss_seeds": []
+   }
+  }
+ },
+ "shift": {
+  "bcshift": {
+   "n": 60,
+   "stable": 51,
+   "median": 145.0,
+   "p95": 175.0,
+   "failures": {
+    "BRICK_LOST": 4,
+    "no_clamp": 5
+   },
+   "vs_ref": {
+    "wins": 0,
+    "losses": 5,
+    "p": 0.0625,
+    "win_seeds": [],
+    "loss_seeds": [
+     9700013,
+     9700017,
+     9700037,
+     9700038,
+     9700051
+    ]
+   },
+   "vs_static": {
+    "wins": 1,
+    "losses": 5,
+    "p": 0.21875,
+    "win_seeds": [
+     9700018
+    ],
+    "loss_seeds": [
+     9700013,
+     9700017,
+     9700037,
+     9700038,
+     9700051
+    ]
+   }
+  },
+  "bcstatic": {
+   "n": 60,
+   "stable": 46,
+   "median": 144.0,
+   "p95": 165.0,
+   "failures": {
+    "BRICK_LOST": 4,
+    "no_clamp": 10
+   },
+   "vs_ref": {
+    "wins": 0,
+    "losses": 10,
+    "p": 0.001953125,
+    "win_seeds": [],
+    "loss_seeds": [
+     9700001,
+     9700010,
+     9700012,
+     9700013,
+     9700017,
+     9700036,
+     9700037,
+     9700038,
+     9700049,
+     9700060
+    ]
+   },
+   "vs_static": {
+    "wins": 2,
+    "losses": 10,
+    "p": 0.03857421875,
+    "win_seeds": [
+     9700015,
+     9700034
+    ],
+    "loss_seeds": [
+     9700001,
+     9700010,
+     9700012,
+     9700013,
+     9700017,
+     9700036,
+     9700037,
+     9700038,
+     9700049,
+     9700060
+    ]
+   }
+  },
+  "r1": {
+   "n": 60,
+   "stable": 56,
+   "median": 145.0,
+   "p95": 173.0,
+   "failures": {
+    "BRICK_LOST": 3,
+    "no_clamp": 1
+   },
+   "vs_static": {
+    "wins": 0,
+    "losses": 1,
+    "p": 1.0,
+    "win_seeds": [],
+    "loss_seeds": [
+     9700052
+    ]
+   }
+  }
+ },
+ "static": {
+  "bcshift": {
+   "n": 60,
+   "stable": 55,
+   "median": 145.0,
+   "p95": 175.0,
+   "failures": {
+    "BRICK_LOST": 3,
+    "no_clamp": 2
+   },
+   "vs_ref": {
+    "wins": 0,
+    "losses": 2,
+    "p": 0.5,
+    "win_seeds": [],
+    "loss_seeds": [
+     9700018,
+     9700052
+    ]
+   }
+  },
+  "bcstatic": {
+   "n": 60,
+   "stable": 54,
+   "median": 144.0,
+   "p95": 174.0,
+   "failures": {
+    "BRICK_LOST": 3,
+    "no_clamp": 3
+   },
+   "vs_ref": {
+    "wins": 0,
+    "losses": 3,
+    "p": 0.25,
+    "win_seeds": [],
+    "loss_seeds": [
+     9700015,
+     9700034,
+     9700052
+    ]
+   }
+  },
+  "r1": {
+   "n": 60,
+   "stable": 57,
+   "median": 144.0,
+   "p95": 173.0,
+   "failures": {
+    "BRICK_LOST": 1,
+    "no_clamp": 2
+   }
+  }
+ },
+ "_shift_moments": {
+  "bcshift": {
+   "n": 60,
+   "fired": 60,
+   "new_info_used": 60,
+   "act_before_contact": 55,
+   "age_at_act_median": 3.0,
+   "visible": 60,
+   "tcp_along_shift_median_mm": 1.27,
+   "brick_pushed_median_mm": 0.0
+  },
+  "bcstatic": {
+   "n": 60,
+   "fired": 60,
+   "new_info_used": 60,
+   "act_before_contact": 56,
+   "age_at_act_median": 4.0,
+   "visible": 59,
+   "tcp_along_shift_median_mm": 1.3450000000000002,
+   "brick_pushed_median_mm": 0.0
+  },
+  "r1": {
+   "n": 60,
+   "fired": 60,
+   "new_info_used": 60,
+   "act_before_contact": 60,
+   "age_at_act_median": 5.0,
+   "visible": 60,
+   "tcp_along_shift_median_mm": 1.105,
+   "brick_pushed_median_mm": 0.0
+  }
+ }
+}
