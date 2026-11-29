@@ -209,6 +209,8 @@ class HybridTwin(_Timed, StudentTwin, ExpertTracer):
 	executor = "legacy"
 	# M2a frozen-wrist arm: None (live images), "grasp" (the wrist image of the grasp's first query, kept for the whole
 	# grasp + lift) or "perturb" (live until a perturbation hook calls _freeze_wrist_now: the last image before it).
+	# "grasp_approach" / "perturb_approach": the same, but live again from the first executed close command, so only the
+	# approach (where a correction would happen) is blind, not the closing and lift.
 	freeze_wrist = None
 	_frozen_wrist = None
 
@@ -217,14 +219,17 @@ class HybridTwin(_Timed, StudentTwin, ExpertTracer):
 		if self.freeze_wrist is None:
 			return imgs
 		seg = self._open_segment
-		if self._frozen_wrist is None and self.freeze_wrist == "grasp" and seg is not None and seg["kind"] == "grasp":
+		mode = str(self.freeze_wrist)
+		if self._frozen_wrist is None and mode.startswith("grasp") and seg is not None and seg["kind"] == "grasp":
 			self._frozen_wrist = np.array(imgs["wrist"], copy=True)
+		if mode.endswith("_approach") and self.clock is not None and self.clock.close_cmd is not None:
+			return imgs  # approach-only freeze: live again once a close command has been executed
 		if self._frozen_wrist is not None and seg is not None and seg["kind"] in ("grasp", "lift"):
 			return {**imgs, "wrist": self._frozen_wrist}
 		return imgs
 
 	def _freeze_wrist_now(self) -> None:
-		if self.freeze_wrist == "perturb" and self._frozen_wrist is None:
+		if str(self.freeze_wrist).startswith("perturb") and self._frozen_wrist is None:
 			self._frozen_wrist = np.array(StudentTwin._images(self)["wrist"], copy=True)
 
 	def _event_cut(self, seg, clamp_run):

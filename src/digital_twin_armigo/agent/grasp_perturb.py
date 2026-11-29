@@ -111,7 +111,7 @@ class DescentShift:
 		self.fired_frame = int(twin.ep.n_frames)
 		self._wait = SETTLE_FRAMES
 		self.record = {
-			"frame": self.fired_frame,
+			"fire_frame": self.fired_frame,
 			"tcp_above_top_m": round(tcp_z - top, 4),
 			"planned_mm": np.round(self.plan.offset_m * 1000, 3).tolist(),
 			"pos_before": np.round(pos, 5).tolist(),
