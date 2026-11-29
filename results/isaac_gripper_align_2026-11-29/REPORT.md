@@ -104,8 +104,10 @@ How to read it:
   material (pads, brick, table, plates), as the MuJoCo cell has soft contacts everywhere; per-material tuning was not
   tried. (5) The supply voltage of the real arm is unknown, so the real force range is a bracket (12–38 N upper bound).
 
-Follow-up if wanted: the 400-seed, 4-arm run with the switch on (roughly 8–10 h on 6 workers, CPU PhysX, going by the 1 min per scripted trial and 19 min per 60-seed r1 batch) to turn the 60-seed
-indication into the same table as the 2026-11-28 report.
+Update 2026-11-29: the scripted and r1 arms were re-run on the full 400 seeds with compliant contact: see `REPORT400.md` (script 383 -> 395 = MuJoCo, r1 374 -> 380; B and r2 not run).
+
+Original follow-up note (the 400-seed, 4-arm run with the switch on (roughly 8–10 h on 6 workers, CPU PhysX, going by the 1 min per scripted trial and 19 min per 60-seed r1 batch) to turn the 60-seed
+indication into the same table as the 2026-11-28 report).
 
 ## Sources
 
