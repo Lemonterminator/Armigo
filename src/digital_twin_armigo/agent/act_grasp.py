@@ -98,6 +98,33 @@ class _Timed:
 	behaviour is unchanged."""
 
 	clock: GraspClock | None = None
+	# M2a shared perception bias (agent/grasp_perturb.PerturbPlan, condition "bias"): applied once to the brick
+	# estimate of the first perception after the clock is armed (the grasp's own top-view perception).
+	perceive_bias = None
+	_bias_done = False
+
+	def _perceive(self, est=None, source=None):
+		error = super()._perceive(est, source)
+		plan = self.perceive_bias
+		if error or plan is None or self.clock is None or self._bias_done or self.brick_est is None:
+			return error
+		from dataclasses import replace
+
+		self._bias_done = True
+		before = self.brick_est
+		pos = np.asarray(before.pos, dtype=np.float64).copy()
+		pos[:2] += plan.offset_m
+		self.brick_est = replace(before, pos=pos, yaw=float(before.yaw) + math.radians(plan.yaw_deg))
+		true_xy = np.asarray(self.cell.brick_pos(), dtype=np.float64)[:2]
+		self.event(
+			"perceive_bias",
+			planned_mm=np.round(plan.offset_m * 1000, 3).tolist(),
+			yaw_deg=plan.yaw_deg,
+			# truth diagnostics only: the estimate's error before and after the bias
+			error_xy_mm_before=round(float(np.linalg.norm(np.asarray(before.pos)[:2] - true_xy) * 1000), 3),
+			error_xy_mm=round(float(np.linalg.norm(pos[:2] - true_xy) * 1000), 3),
+		)
+		return error
 
 	def _observe(self):
 		obs = super()._observe()
@@ -180,6 +207,25 @@ class HybridTwin(_Timed, StudentTwin, ExpertTracer):
 	# ``grip_frames`` frames, cuts the lift at the first stable hand-off, enforces the hand-off budget, and recovers
 	# from policy faults (POLICY_FAULTS) by the actual grip state.
 	executor = "legacy"
+	# M2a frozen-wrist arm: None (live images), "grasp" (the wrist image of the grasp's first query, kept for the whole
+	# grasp + lift) or "perturb" (live until a perturbation hook calls _freeze_wrist_now: the last image before it).
+	freeze_wrist = None
+	_frozen_wrist = None
+
+	def _images(self):
+		imgs = super()._images()
+		if self.freeze_wrist is None:
+			return imgs
+		seg = self._open_segment
+		if self._frozen_wrist is None and self.freeze_wrist == "grasp" and seg is not None and seg["kind"] == "grasp":
+			self._frozen_wrist = np.array(imgs["wrist"], copy=True)
+		if self._frozen_wrist is not None and seg is not None and seg["kind"] in ("grasp", "lift"):
+			return {**imgs, "wrist": self._frozen_wrist}
+		return imgs
+
+	def _freeze_wrist_now(self) -> None:
+		if self.freeze_wrist == "perturb" and self._frozen_wrist is None:
+			self._frozen_wrist = np.array(StudentTwin._images(self)["wrist"], copy=True)
 
 	def _event_cut(self, seg, clamp_run):
 		clock = self.clock
@@ -240,7 +286,9 @@ class HybridTwin(_Timed, StudentTwin, ExpertTracer):
 			try:
 				roll = float(ex.last[4])
 
-				q_up = ex._ik(np.asarray(self.cell.tcp_pos(), dtype=np.float64) + np.array([0.0, 0.0, 0.05]), ex.last, roll)
+				q_up = ex._ik(
+					np.asarray(self.cell.tcp_pos(), dtype=np.float64) + np.array([0.0, 0.0, 0.05]), ex.last, roll
+				)
 				q_up[5] = ex.p.open_g
 
 				def _go_ready():  # open, rise straight up, back to ready (labelled as a return_ready segment)
@@ -333,6 +381,7 @@ def _build_twin(
 	prior_offset_mm: float = 0.0,
 	prior_yaw_offset_deg: float = 0.0,
 	executor: str = "legacy",
+	motion: str = "open",
 ):
 	"""``(twin, trace)`` of ``case``: the scripted expert (``hybrid=False``) or the hybrid student twin, whose policy
 	may be None here and set later (``twin.segment_policy``). ``cell_factory``: the physics engine's cell (None:
@@ -350,6 +399,7 @@ def _build_twin(
 			None,
 			trace,
 			sensing=sensing,
+			motion=motion,
 			ring_localise=ring_localise,
 			localise=localise,
 			perception_llm=perception_llm,
@@ -502,6 +552,8 @@ def grasp_trial(
 	executor: str = "legacy",
 	handoff: HandoffParams = DEFAULT_HANDOFF,
 	perturb=None,
+	motion: str = "open",
+	setup=None,
 ) -> dict[str, Any]:
 	"""``prepare`` then the first grasp and lift of ``case``; the scripted expert when ``policy`` is None, else the
 	hybrid (student grasp). Returns the outcome on truth: ``lifted`` (brick up and between both jaws, the legacy
@@ -510,7 +562,9 @@ def grasp_trial(
 	``cell_factory`` selects the physics engine (see :func:`_build_twin`). ``executor``: ``legacy`` or ``public``
 	(event-cut segments, hand-off budget, policy-fault recovery; ACT arm only, the scripted grasp already lifts on
 	``clamp_still_frames`` grip frames). ``perturb``: a frame hook installed after the prefix (agent/perturbations.py
-	style ``hook(twin, obs, phase)``)."""
+	style ``hook(twin, obs, phase)``). ``motion``: the scripted arm's wrist-checked descent (agent/grasp_loop.VARIANTS:
+	``open``, ``w2s``, ``w2a``, ...). ``setup``: called with the twin after the prefix, before the grasp (M2a: bias,
+	frozen wrist, logging)."""
 	twin, trace = _build_twin(
 		case,
 		out,
@@ -530,6 +584,7 @@ def grasp_trial(
 		prior_offset_mm=prior_offset_mm,
 		prior_yaw_offset_deg=prior_yaw_offset_deg,
 		executor=executor,
+		motion=motion,
 	)
 	z0, error = _run_prefix(twin)
 	frames0 = twin.ep.n_frames
@@ -540,6 +595,8 @@ def grasp_trial(
 	twin.clock = clock
 	if perturb is not None:
 		twin.perturb = perturb
+	if setup is not None:
+		setup(twin)
 	if not error:
 		error = twin._grasp()
 	result = _outcome(twin, trace, case, student=policy is not None, z0=z0, frames0=frames0, error=error, probe=probe)

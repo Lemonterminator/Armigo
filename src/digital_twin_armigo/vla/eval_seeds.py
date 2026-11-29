@@ -12,17 +12,29 @@ seed from any range here; :func:`reserved_range` is the one check.
 from __future__ import annotations
 
 G0_SEEDS = range(5100001, 5100201)
+# ACT grasp speed / accuracy experiment (2026-11-29, results/act_grasp_speedacc_2026-11-29/manifest.json): fresh
+# diagnostic layouts (M2a) and the development confirmation set (Gate 2). Training layouts of that experiment come from
+# 9720001-9729999, which is not reserved.
+SPEEDACC_DIAG_RANGE = range(9700001, 9710000)
+SPEEDACC_CONFIRM_RANGE = range(9710001, 9720000)
 DET_EVAL_RANGE = range(7100001, 7200001)
 FINAL_TEST_RANGE = range(8100001, 8200001)
 FINAL_TEST_SEEDS = range(FINAL_TEST_RANGE.start, FINAL_TEST_RANGE.start + 400)
 
-RESERVED_RANGES: tuple[range, ...] = (G0_SEEDS, DET_EVAL_RANGE, FINAL_TEST_RANGE)
+RESERVED_RANGES: tuple[range, ...] = (
+	G0_SEEDS,
+	DET_EVAL_RANGE,
+	FINAL_TEST_RANGE,
+	SPEEDACC_DIAG_RANGE,
+	SPEEDACC_CONFIRM_RANGE,
+)
 
 # Named seed sets of the frozen G0 protocol (scripts/vla/eval_g0_protocol.py).
 SEED_SETS: dict[str, range] = {
 	"g0": G0_SEEDS,
 	"det200": range(DET_EVAL_RANGE.start, DET_EVAL_RANGE.start + 200),
 	"final": FINAL_TEST_SEEDS,
+	"m2a60": range(SPEEDACC_DIAG_RANGE.start, SPEEDACC_DIAG_RANGE.start + 60),
 }
 
 
