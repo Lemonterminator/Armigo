@@ -41,6 +41,45 @@ def _overrides() -> dict:
 	return {"hover_move_s": ExpertParams.hover_move_s * OPEN_SCALE, "descend_s": ExpertParams.descend_s * OPEN_SCALE}
 
 
+BRIDGE_START_TIMEOUT_S = 420.0
+
+
+def _ensure_bridge(log_dir: Path) -> None:
+	"""Start this worker's Isaac server under a watchdog (infrastructure only, no effect on a trial): a server that
+	reports ready but never answers the handshake (seen 3 of 6 workers on the first sealed attempt) is killed and a
+	new one started, up to three tries."""
+	import threading
+
+	import psutil
+
+	from digital_twin_armigo.isaac_bridge import mirror
+
+	if "default" in mirror._BRIDGES:
+		return
+	for attempt in range(3):
+		holder: dict = {}
+
+		def make(attempt=attempt, holder=holder):
+			try:
+				holder["bridge"] = mirror.IsaacBridge(headless=True, log_dir=log_dir / f"try{attempt}")
+			except Exception as e:  # noqa: BLE001
+				holder["error"] = e
+
+		t = threading.Thread(target=make, daemon=True)
+		t.start()
+		t.join(BRIDGE_START_TIMEOUT_S)
+		if "bridge" in holder:
+			mirror._BRIDGES["default"] = holder["bridge"]
+			return
+		for child in psutil.Process().children(recursive=True):  # the hung server (and its kit children)
+			try:
+				child.kill()
+			except psutil.Error:
+				pass
+		t.join(60)
+	raise RuntimeError("Isaac bridge did not start in three tries")
+
+
 def _trial(args: tuple) -> dict:
 	seed, cond, arm, out, url, engine = args
 	if engine == "mujoco":
@@ -60,6 +99,8 @@ def _trial(args: tuple) -> dict:
 	policy = None
 	twin = trace = None
 	try:
+		if engine == "isaac":
+			_ensure_bridge(out / "bridge-logs" / f"pid{os.getpid()}")
 		if arm == "candidate":
 			from digital_twin_armigo.vla.client_policy import ChunkClientPolicy, RemoteChunkPredictor
 
@@ -194,6 +235,17 @@ def main(argv: list[str] | None = None) -> int:
 						fh.flush()
 						if len(rows) % 50 == 0:
 							print(f"[m3] {a.engine} {cond}/{arm} {len(rows)}/{len(seeds)}", flush=True)
+				bad = [i for i, r in enumerate(rows) if r.get("crash")]
+				if bad:  # infrastructure failures: one linked rerun, the original crash kept in the row
+					with ProcessPoolExecutor(min(workers, len(bad))) as pool:
+						again = list(pool.map(_trial, [(rows[i]["seed"], cond, arm, a.out, url, a.engine) for i in bad]))
+					for i, r in zip(bad, again, strict=True):
+						r["rerun_of_crash"] = rows[i]["crash"]
+						rows[i] = r
+					with part.open("w", encoding="utf-8") as fh:
+						for r in rows:
+							fh.write(json.dumps(r, default=str) + "
+")
 				part.replace(res)
 				first = sum(bool((r.get("first") or {}).get("stable")) for r in rows)
 				overall = sum(bool(r.get("overall")) for r in rows)
