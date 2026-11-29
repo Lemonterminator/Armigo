@@ -95,6 +95,7 @@ def _run_case(rgd, seed, sign, out, video, latency, backlash_deg, shift) -> dict
 	except Exception as e:  # noqa: BLE001
 		return {**rec, "ok": False, "reason": f"case_build:{type(e).__name__}"}
 	p = case.p
+	rec["brick_size"] = [float(v) for v in case.layout.brick_size]  # build_grasp_prior_sidecar checks it
 	rng = np.random.default_rng([seed, 0xAC7, 0x2B])  # same start for both directions and for the control
 	q_home = rgd.sample_ready(rng, case)
 	ep = case.episode(q_home)
