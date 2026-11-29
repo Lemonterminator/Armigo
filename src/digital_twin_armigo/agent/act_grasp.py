@@ -327,7 +327,28 @@ def _outcome(
 		"verdict": "SUCCESS" if lifted else "FAILED",
 		"student_eligible": False,
 		"rewinds": 0,
+		"grip_force": _grip_force_summary(tel, frames0),
 	}
+
+
+def _grip_force_summary(tel: dict[str, np.ndarray], frames0: int) -> dict[str, float | None]:
+	"""Peak and holding jaw forces (N) and gripper servo torque of the grasp phase (frames from ``frames0``); additive
+	telemetry that changes no outcome. ``jaw_peak_n``: largest per-frame jaw force (either jaw); ``pinch_peak_n``:
+	largest per-substep pinch normal; ``hold_median_n``: median over frames with both jaws loaded (> 1 N) of the weaker
+	jaw's force; ``torque_max_nm``: largest gripper servo torque."""
+	try:
+		jf = np.asarray(tel["jaw_forces"], dtype=np.float64)[frames0:]
+		pn = np.asarray(tel["pinch_normal"], dtype=np.float64)[frames0:]
+		tq = np.abs(np.asarray(tel["actuator_torques"], dtype=np.float64)[frames0:, 5])
+		both = jf.min(axis=1) > 1.0
+		return {
+			"jaw_peak_n": float(jf.max()) if jf.size else None,
+			"pinch_peak_n": float(pn.max()) if pn.size else None,
+			"hold_median_n": float(np.median(jf.min(axis=1)[both])) if both.any() else None,
+			"torque_max_nm": float(tq.max()) if tq.size else None,
+		}
+	except (KeyError, ValueError, IndexError):
+		return {"jaw_peak_n": None, "pinch_peak_n": None, "hold_median_n": None, "torque_max_nm": None}
 
 
 def grasp_trial(
