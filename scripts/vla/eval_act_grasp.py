@@ -141,6 +141,11 @@ def main(argv: list[str] | None = None) -> int:
 	ap.add_argument("--out", type=Path, required=True)
 	ap.add_argument("--seed0", type=int, default=3001201)
 	ap.add_argument("--n", type=int, default=60)
+	ap.add_argument(
+		"--seeds",
+		default=None,
+		help="comma-separated explicit seeds (overrides --seed0/--n), e.g. the seeds that failed in an earlier run",
+	)
 	ap.add_argument("--split", default="train")
 	ap.add_argument(
 		"--cameras",
@@ -240,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
 	case_args = (a.split, a.cameras)
 	ring_tag = ("-ring" if a.ring else "") + ("-vote" if a.localise == "vote" else "")
 	vlm_url = a.vlm_url if a.localise == "vote" else None
-	seeds = list(range(a.seed0, a.seed0 + a.n))
+	seeds = [int(x) for x in a.seeds.split(",")] if a.seeds else list(range(a.seed0, a.seed0 + a.n))
 	summary_path = a.out / "summary.json"
 	summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else {}
 	arms: list[tuple[str, list[dict]]] = []

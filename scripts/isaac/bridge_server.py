@@ -11,6 +11,7 @@ from the ``scene`` dict of ``IsaacBridge.reset`` instead of command-line options
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import gc
 import hashlib
 import importlib.util
@@ -93,6 +94,19 @@ def log(*parts) -> None:
 	print(time.strftime("%H:%M:%S"), *parts, flush=True)
 
 
+def _align_overrides() -> dict:
+	"""Opt-in real-hardware alignment of the gripper drive and PhysX contact (default: none, unchanged behaviour).
+
+	``ARMIGO_ISAAC_ALIGN`` is a JSON object, e.g.
+	``{"gripper": {"effort_limit": 0.55, "stiffness": 30, "damping": 2.5, "armature": 0.015, "velocity_limit": 5.45},
+	"contact": {"stiffness": 3e4, "damping": 300}}``. ``gripper`` replaces fields of ``PhysicsSpec.gripper_actuator``
+	for the Isaac robot only; ``contact`` gives every physics material PhysX compliant (spring-damper) contact.
+	Unset or empty leaves the scene bit-identical to the pre-alignment bridge.
+	"""
+	raw = os.environ.get("ARMIGO_ISAAC_ALIGN", "").strip()
+	return json.loads(raw) if raw else {}
+
+
 def _quat_from_rot(rot: np.ndarray) -> tuple[float, ...]:
 	return tuple(float(v) for v in Rotation.from_matrix(rot).as_quat())
 
@@ -112,6 +126,10 @@ def build_scene_cfg(p: dict, spec) -> InteractiveSceneCfg:
 	brick = p["brick"]
 	brick_usd = USD_ASSETS / "props" / f"duplo_{brick['size_key']}_orange.usda"
 	arm_act, grip_act = spec.arm_actuator, spec.gripper_actuator
+	align = _align_overrides()
+	if align.get("gripper"):
+		grip_act = dataclasses.replace(grip_act, **{k: float(v) for k, v in align["gripper"].items()})
+		log("ARMIGO_ISAAC_ALIGN gripper actuator:", grip_act)
 	green, pink = p["bowls"]["green"]["xy"], p["bowls"]["pink"]["xy"]
 	cams = p["cameras"]
 	top, front, wrist = cams["top"], cams["front"], cams["wrist_cam"]
@@ -353,6 +371,20 @@ def _author_stage(stage, p: dict) -> None:
 						attr.Set(float(attr.Get()) * scale)
 				scaled.append(str(prim.GetPath()))
 		log(f"friction x{scale:g} on {len(scaled)} physics materials: {scaled}")
+	# opt-in PhysX compliant contact (ARMIGO_ISAAC_ALIGN "contact"): spring-damper contact on every physics material
+	contact = _align_overrides().get("contact")
+	if contact:
+		from pxr import Sdf, UsdPhysics
+
+		done = []
+		for prim in stage.Traverse():
+			if prim.HasAPI(UsdPhysics.MaterialAPI):
+				prim.AddAppliedSchema("PhysxMaterialAPI")
+				for name, key in (("compliantContactStiffness", "stiffness"), ("compliantContactDamping", "damping")):
+					if key in contact:
+						prim.CreateAttribute(f"physxMaterial:{name}", Sdf.ValueTypeNames.Float).Set(float(contact[key]))
+				done.append(str(prim.GetPath()))
+		log(f"ARMIGO_ISAAC_ALIGN compliant contact {contact} on {len(done)} physics materials: {done}")
 	# bowl colours of a v3 palette scene: the payload's sRGB display colour, linearised for the plate shader (the
 	# green / pink plate assets were authored the same way); legacy payloads keep the assets' own colours
 	plates = [
