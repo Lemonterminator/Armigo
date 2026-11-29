@@ -387,6 +387,7 @@ def _build_twin(
 	prior_yaw_offset_deg: float = 0.0,
 	executor: str = "legacy",
 	motion: str = "open",
+	segmenter: str = "lab",
 ):
 	"""``(twin, trace)`` of ``case``: the scripted expert (``hybrid=False``) or the hybrid student twin, whose policy
 	may be None here and set later (``twin.segment_policy``). ``cell_factory``: the physics engine's cell (None:
@@ -405,6 +406,7 @@ def _build_twin(
 			trace,
 			sensing=sensing,
 			motion=motion,
+			segmenter=segmenter,
 			ring_localise=ring_localise,
 			localise=localise,
 			perception_llm=perception_llm,
@@ -559,6 +561,7 @@ def grasp_trial(
 	perturb=None,
 	motion: str = "open",
 	setup=None,
+	segmenter: str = "lab",
 ) -> dict[str, Any]:
 	"""``prepare`` then the first grasp and lift of ``case``; the scripted expert when ``policy`` is None, else the
 	hybrid (student grasp). Returns the outcome on truth: ``lifted`` (brick up and between both jaws, the legacy
@@ -590,6 +593,7 @@ def grasp_trial(
 		prior_yaw_offset_deg=prior_yaw_offset_deg,
 		executor=executor,
 		motion=motion,
+		segmenter=segmenter,
 	)
 	z0, error = _run_prefix(twin)
 	frames0 = twin.ep.n_frames

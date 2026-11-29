@@ -129,6 +129,7 @@ def _trial(args: tuple) -> dict:
 	kw: dict = {"localise": "vote", "drift_alarm": True, "executor": cfg["executor"], "perturb": tracker}
 	if arm in ("open", "w2s", "w2a"):
 		kw["motion"] = "open" if arm == "open" else arm
+		kw["segmenter"] = cfg["wrist_segmenter"]  # the wrist checks' segmenter (w2s / w2a; open never looks)
 		if arm == "open" and cfg["open_scale"] != 1.0:
 			s = cfg["open_scale"]
 			kw["expert_overrides"] = {
@@ -193,6 +194,12 @@ def main(argv: list[str] | None = None) -> int:
 	ap.add_argument("--executor", choices=("legacy", "public"), default="public")
 	ap.add_argument("--open-scale", type=float, default=1.0, help="open arm: free-space approach scale (from M0)")
 	ap.add_argument("--near-replan", type=int, default=None, help="ACT arms: replan interval near the table")
+	ap.add_argument(
+		"--wrist-segmenter",
+		choices=("lab", "silhouette", "unet"),
+		default="silhouette",
+		help="w2s / w2a wrist-check segmenter: silhouette (the localisation ring's; lab fails on v3 bricks: BAD_FOOTPRINT)",
+	)
 	ap.add_argument("--workers", type=int, default=8)
 	ap.add_argument("--student-workers", type=int, default=8)
 	a = ap.parse_args(argv)
@@ -202,7 +209,12 @@ def main(argv: list[str] | None = None) -> int:
 	if any(s in r for s in seeds for r in (G0_SEEDS, DET_EVAL_RANGE, FINAL_TEST_RANGE)):
 		ap.error("M2a uses fresh layouts (results/act_grasp_speedacc_2026-11-29/manifest.json), not G0/det/final")
 	arms, conds = a.arms.split(","), a.conditions.split(",")
-	cfg = {"executor": a.executor, "open_scale": a.open_scale, "near_replan": a.near_replan}
+	cfg = {
+		"executor": a.executor,
+		"open_scale": a.open_scale,
+		"near_replan": a.near_replan,
+		"wrist_segmenter": a.wrist_segmenter,
+	}
 	a.out.mkdir(parents=True, exist_ok=True)
 	(a.out / "protocol.json").write_text(
 		json.dumps({"seeds": seeds, "arms": arms, "conditions": conds, "ckpt": str(a.ckpt), **cfg}, indent=1),
