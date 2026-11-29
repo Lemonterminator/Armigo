@@ -184,6 +184,13 @@ class IsaacBridge:
 		"""Return to a :meth:`checkpoint`; returns the state."""
 		return self._call("restore", token=str(token))
 
+	def set_brick(self, pos, quat_xyzw) -> dict:
+		"""Teleport the brick (world position, xyzw quaternion) at rest; returns the state."""
+		pos, quat = np.asarray(pos, dtype=np.float64), np.asarray(quat_xyzw, dtype=np.float64)
+		if pos.shape != (3,) or quat.shape != (4,) or not (np.isfinite(pos).all() and np.isfinite(quat).all()):
+			raise ValueError("set_brick needs a finite 3-vector and quaternion")
+		return self._call("set_brick", pos=pos, quat_xyzw=quat / np.linalg.norm(quat))
+
 	def save_replay(self, directory: str | Path) -> None:
 		"""Write ``<directory>/replay/scene.json`` and ``<directory>/replay/motion.npz`` (the MotionCapture contract plus
 		``branch`` / ``frame`` / ``sim_time`` arrays, one row per control frame)."""

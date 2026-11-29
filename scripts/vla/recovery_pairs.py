@@ -70,7 +70,7 @@ def _tilt_deg(cell) -> float:
 	return round(float(np.degrees(np.arccos(np.clip(abs(rot[2, 2]), -1.0, 1.0)))), 2)
 
 
-def _recover(twin, arm: str, bias_mode: str, policy, plan) -> dict:
+def _recover(twin, arm: str, bias_mode: str, policy, plan, expert_overrides: dict | None = None) -> dict:
 	"""Let go, ready, re-localise, one grasp (``arm``) from the current (post-failure) state."""
 	from digital_twin_armigo.agent.act_grasp import _verify_hold, run_localize
 	from digital_twin_armigo.agent.handoff import DEFAULT_HANDOFF, GraspClock
@@ -78,7 +78,12 @@ def _recover(twin, arm: str, bias_mode: str, policy, plan) -> dict:
 	frame0 = int(twin.ep.n_frames)
 	twin.clock = None
 	ex0 = twin.expert
-	ex = twin._make_expert(ex0.p, ex0.rp)
+	params = ex0.p
+	if expert_overrides:  # the retry's scripted grasp parameters (scripts/vla/final_m3.py: open 0.80x for every arm)
+		from dataclasses import replace
+
+		params = replace(params, **expert_overrides)
+	ex = twin._make_expert(params, ex0.rp)
 	ex.last = twin.cell.joints().copy()
 	twin.expert = ex
 	twin._contact.reset()
