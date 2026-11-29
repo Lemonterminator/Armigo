@@ -30,7 +30,7 @@
 
 **度量**（`agent/grasp_probe.py`，真值，只读）：在夹爪指令首次低于 0.3 rad（开始闭合）的那一帧，记录 TCP 到砖中心的水平偏移，分解为沿开口轴（定爪→动爪）和垂直开口轴，另记砖被推走的距离、闭合前 / 后的最大爪砖接触力。写进每个 `grasp_trial` 结果的 `centering` 字段，`eval_act_grasp` 汇总出中位数、p90、>3 mm、>5 mm 比例。
 
-**奖励**（`vla/grpo.py::RewardConfig`）：`reward = lifted − center_coef × clip((offset − 2 mm) / (8 mm − 2 mm), 0, 1)`，只作用于举起的 episode（失败仍是 0，所以对中奖励不会让"不夹"比"夹起来"更好；`center_coef < 1`）。r3 取 `center_coef = 0.3`：偏 8 mm 以上的举起比对中的举起少 0.3。
+**奖励**（`vla/grpo.py::RewardConfig`）：`reward = lifted − center_coef × clip((eff_offset − 2 mm) / (8 mm − 2 mm), 0, 1)`，其中 `eff_offset = hypot(垂直轴偏移, max(|沿轴偏移| − 6 mm, 0))`。DR 验证时发现总偏移不能区分各组（r1 总偏移最大、沿轴 5.7 mm，却是 Isaac 上最稳的），沿开口轴的偏移基本无害，所以只惩罚垂直轴偏移和沿轴超过 6 mm 的部分，只作用于举起的 episode（失败仍是 0，所以对中奖励不会让"不夹"比"夹起来"更好；`center_coef < 1`）。r3 取 `center_coef = 0.3`：偏 8 mm 以上的举起比对中的举起少 0.3。
 
 **组过滤**：r1 / r2 里全成功的组被丢弃（二值奖励无信号）。r3 加 `shaped_min_std = 0.05`：全部举起、但奖励（对中）在组内有差别的组也算有信息。全失败的组仍然丢弃。
 
@@ -40,7 +40,7 @@
 
 - 起点和 r1 / r2 相同：B（`C:/scratch/reverse-act/ablate/clean-lr1e-4/best`），这样 r3 对 r1 的差别只来自 DR + 对中奖励，而不是多训了几步。
 - 超参照搬 r1（lr 1e-6，主干 2e-7，1 epoch，固定 β=0.02，σ=0.03，每次 8 个有信息的组，G=8，16 个 worker，种子从 6100001 起）。
-- 新增：`--contact-dr wide --center-coef 0.3 --shaped-min-std 0.05`。确定性检查（`det_eval`）同时看名义物理，和 `hard` 物理各一份。
+- 新增：`--contact-dr wide --center-coef 0.3 --shaped-min-std 0.05`。确定性检查（`det_eval`，每 10 次迭代，det200 前 64 个种子）只看名义物理。
 - **选 checkpoint 的规则事先定死**：先小规模跑通（2–3 次迭代），再跑 60 次迭代，**取最后一个**（iter-60，与 r1 的推荐点同样的迭代数）。不用 400 种子或 Isaac 结果挑选；训练日志里的 `det_success` 只用于确认训练没有发散。
 
 ## 5. 验证与评测计划
@@ -50,3 +50,9 @@
 3. **r3 的 MuJoCo 400 种子评测**（G0 协议，5100001–200 + 7100001–200）：和 r1、r2、B、脚本做逐种子配对 McNemar；另测 `wide` 物理下 r1 和 r3 的差。
 4. **Isaac 400 种子留出**（`--engine isaac --isaac-physics cpu`，≤6 workers，约 360 trial/h，400 trial ≈ 1.1 h）：只评测一次 r3，与 r1 的 374 做配对。
 5. 种子集说明：g0 / det200 已经是开发集（r1 / r2 的 checkpoint 就是在它们上挑的），所以在上面 r1 / r2 的数字带有选择偏差（对 r3 的比较偏保守）；`final`（8100001–8100400）保留给最终冻结后的单次测试，本轮没有动它。
+
+## 6. 结果（2026-11-29，详见 `results/act_grasp_r3_2026-11-29/README.md`）
+
+- r3（iter-60，事先定好取最后一个）：MuJoCo 400 种子 382（r1 383，r2 379，B 365，脚本 395），Isaac 刚性接触 370（r1 374，r2 360，B 337，脚本 383）。r3 对 r1 在两个引擎上都没有显著差别（MuJoCo 1:2，Isaac 2:6）。
+- 对中误差没有明显收窄（垂直轴 `eff_offset` 中位 / p90：r3 2.5 / 6.9 mm，r1 3.1 / 7.3 mm，脚本 0.4 / 1.8 mm）；DR 在 MuJoCo 里只复现了退化的方向（B 最差），幅度远小于 Isaac。
+- 结论：这版 r3（宽范围接触 DR + coef 0.3 的对中奖励，60 次迭代）没有改善 Isaac 上的鲁棒性。没试的方向：更强的对中奖励、更长训练、监督式的对中修正、腕相机闭环。
