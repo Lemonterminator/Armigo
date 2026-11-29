@@ -238,14 +238,15 @@ def main(argv: list[str] | None = None) -> int:
 				bad = [i for i, r in enumerate(rows) if r.get("crash")]
 				if bad:  # infrastructure failures: one linked rerun, the original crash kept in the row
 					with ProcessPoolExecutor(min(workers, len(bad))) as pool:
-						again = list(pool.map(_trial, [(rows[i]["seed"], cond, arm, a.out, url, a.engine) for i in bad]))
+						again = list(
+							pool.map(_trial, [(rows[i]["seed"], cond, arm, a.out, url, a.engine) for i in bad])
+						)
 					for i, r in zip(bad, again, strict=True):
 						r["rerun_of_crash"] = rows[i]["crash"]
 						rows[i] = r
 					with part.open("w", encoding="utf-8") as fh:
 						for r in rows:
-							fh.write(json.dumps(r, default=str) + "
-")
+							fh.write(json.dumps(r, default=str) + "\n")
 				part.replace(res)
 				first = sum(bool((r.get("first") or {}).get("stable")) for r in rows)
 				overall = sum(bool(r.get("overall")) for r in rows)
