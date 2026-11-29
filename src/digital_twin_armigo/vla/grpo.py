@@ -106,6 +106,9 @@ class LearnerConfig:
 	weight_decay: float = 0.0
 	grad_clip: float = 1.0
 	min_group_std: float = 1e-6  # a group is informative when the std of its `lifted` outcomes exceeds this
+	# r3: a group whose `lifted` outcomes do not vary is still informative when its shaped rewards vary by more than
+	# this (an all-lifted group with a spread of jaw-centring errors). 0 = off (r1 / r2 behaviour).
+	shaped_min_std: float = 0.0
 	adv_std_floor: float = 0.1  # advantage = (r - mean) / max(std, floor)
 	batch_window_ms: float = 0.0  # micro-batching: how long to wait for more concurrent /predict requests
 	max_batch: int = 8
@@ -219,10 +222,28 @@ class RewardConfig:
 	max_retries_counted: int = 2
 	lost_penalty: float = 0.0  # the brick dropped (BRICK_LOST)
 	collision_penalty: float = 0.0  # a collision abort / error (any code containing "collision")
+	# r3 centring shaping: a lifted episode loses ``center_coef * clip((offset - deadband) / (full - deadband), 0, 1)``,
+	# ``offset`` = effective horizontal TCP -> brick-centre offset (mm) at the first closing frame (agent/grasp_probe.py).
+	# The scripted grasp is within 2 mm; ACT's 3-10 mm is what PhysX's rigid contacts punish. 0 = off.
+	center_coef: float = 0.0
+	center_deadband_mm: float = 2.0
+	center_full_mm: float = 8.0
 	# Failures that are not the policy's doing: perception (BRICK_NOT_FOUND) and infrastructure (``infra:`` codes the
 	# driver gives learner / HTTP errors). The episode is dropped from its group. Any other crash is a failure (0).
 	invalid_errors: tuple[str, ...] = ("BRICK_NOT_FOUND",)
 	invalid_prefixes: tuple[str, ...] = ("infra:",)
+
+
+def center_penalty(result: dict[str, Any], cfg: RewardConfig) -> float:
+	"""``cfg.center_coef`` times the normalised centring error of ``result['centering']`` (0 when off, when the
+	probe is missing or when the gripper never closed)."""
+	cen = result.get("centering") or {}
+	if cfg.center_coef <= 0.0 or not cen.get("closed"):
+		return 0.0
+	span = max(cfg.center_full_mm - cfg.center_deadband_mm, 1e-6)
+	# eff_offset_mm: across-axis offset + the along-axis part beyond 6 mm (agent/grasp_probe.py); older results: the total
+	x = (float(cen.get("eff_offset_mm", cen["offset_mm"])) - cfg.center_deadband_mm) / span
+	return cfg.center_coef * min(max(x, 0.0), 1.0)
 
 
 def episode_reward(result: dict[str, Any], cfg: RewardConfig = RewardConfig()) -> tuple[float, dict[str, float], bool]:
@@ -236,6 +257,7 @@ def episode_reward(result: dict[str, Any], cfg: RewardConfig = RewardConfig()) -
 		"retry": -cfg.retry_penalty * retries,
 		"lost": -cfg.lost_penalty if (not lifted and "BRICK_LOST" in code) else 0.0,
 		"collision": -cfg.collision_penalty if (not lifted and "collision" in code) else 0.0,
+		"center": -center_penalty(result, cfg) if lifted else 0.0,
 	}
 	return float(sum(terms.values())), terms, valid
 
@@ -266,11 +288,25 @@ def group_advantages(rewards: Sequence[float], std_floor: float = 0.1) -> np.nda
 	return (r - r.mean()) / max(float(r.std()), std_floor)
 
 
-def is_informative(outcomes: Sequence[float], min_std: float = 1e-6, min_size: int = 2) -> bool:
+def is_informative(
+	outcomes: Sequence[float],
+	min_std: float = 1e-6,
+	min_size: int = 2,
+	rewards: Sequence[float] | None = None,
+	shaped_min_std: float = 0.0,
+) -> bool:
 	"""A group whose ``lifted`` outcomes do not vary has no signal. Callers pass the outcomes (1/0), not the shaped
-	reward: a shaping gap alone must not make an all-fail group count as informative."""
+	reward: a shaping gap alone must not make an all-fail group count as informative. The one exception (r3,
+	``shaped_min_std`` > 0 and ``rewards`` given): an all-lifted group is informative when its rewards (lifted minus the
+	centring penalty) spread by more than ``shaped_min_std``."""
 	r = np.asarray(outcomes, dtype=np.float64)
-	return len(r) >= min_size and float(r.std()) > min_std
+	if len(r) < min_size:
+		return False
+	if float(r.std()) > min_std:
+		return True
+	if shaped_min_std > 0.0 and rewards is not None and bool(np.all(r > 0.5)):
+		return float(np.asarray(rewards, dtype=np.float64).std()) > shaped_min_std
+	return False
 
 
 @dataclass
@@ -307,7 +343,13 @@ class BatchPlan:
 		}
 
 
-def plan_batch(episodes: Iterable[EpisodeRecord], *, min_std: float = 1e-6, adv_std_floor: float = 0.1) -> BatchPlan:
+def plan_batch(
+	episodes: Iterable[EpisodeRecord],
+	*,
+	min_std: float = 1e-6,
+	adv_std_floor: float = 0.1,
+	shaped_min_std: float = 0.0,
+) -> BatchPlan:
 	"""Group the finished episodes by ``group_id``, drop invalid episodes and groups whose ``lifted`` outcomes do not
 	vary, and give every remaining episode its group-relative advantage (std floored at ``adv_std_floor``)."""
 	by_group: dict[int, list[EpisodeRecord]] = defaultdict(list)
@@ -323,7 +365,7 @@ def plan_batch(episodes: Iterable[EpisodeRecord], *, min_std: float = 1e-6, adv_
 		rewards = [e.reward for e in eps]
 		if len(eps) < 2:
 			plan.groups_too_small += 1
-		elif not is_informative([float(e.lifted) for e in eps], min_std):
+		elif not is_informative([float(e.lifted) for e in eps], min_std, rewards=rewards, shaped_min_std=shaped_min_std):
 			plan.groups_zero_variance += 1
 		else:
 			plan.groups_informative += 1

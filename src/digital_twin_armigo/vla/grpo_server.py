@@ -381,7 +381,12 @@ class GRPOLearner:
 	def update(self, iteration: int, extra_metrics: Mapping[str, float] | None = None) -> dict[str, Any]:
 		cfg, T = self.cfg, Timers()
 		t_start = time.perf_counter()
-		plan = grpo.plan_batch(self.episodes, min_std=cfg.min_group_std, adv_std_floor=cfg.adv_std_floor)
+		plan = grpo.plan_batch(
+			self.episodes,
+			min_std=cfg.min_group_std,
+			adv_std_floor=cfg.adv_std_floor,
+			shaped_min_std=cfg.shaped_min_std,
+		)
 		stats: dict[str, Any] = {"iteration": iteration, **plan.stats()}
 		by_id = {e.episode_id: e for e in self.episodes}
 		rows: list[tuple[grpo.Decision, float, np.ndarray]] = []

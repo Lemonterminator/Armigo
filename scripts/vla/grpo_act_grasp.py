@@ -160,7 +160,9 @@ def install_restore_check(
 	return checks
 
 
-_SLIM_KEYS = ("lifted", "error", "aborted", "grasp_retries", "grasp_frames", "brick_dz_m", "grasp_prior", "infra")
+_SLIM_KEYS = (
+	"lifted", "error", "aborted", "grasp_retries", "grasp_frames", "brick_dz_m", "grasp_prior", "infra", "centering",
+)  # fmt: skip
 
 
 def _run_task(task: dict[str, Any]) -> list[dict[str, Any]]:
@@ -175,6 +177,10 @@ def _run_task(task: dict[str, Any]) -> list[dict[str, Any]]:
 	seed, eids, share = task["seed"], task["episode_ids"], task["share"]
 	case = make_case(seed, "train", "drift")
 	kw = {"localise": "vote", "drift_alarm": True, "prior_source": "perceived"}
+	if task.get("contact_dr", "off") != "off":  # r3: per-seed contact / gripper randomisation (same for the whole group)
+		from digital_twin_armigo.mujoco_cell.contact_dr import PRESETS, ContactDRFactory
+
+		kw["cell_factory"] = ContactDRFactory(PRESETS[task["contact_dr"]])
 	root = Path(task["scratch"]) / f"grp-{task['group_id']}-{eids[0]}"
 	timers = None
 	if task.get("worker_timers"):
@@ -400,6 +406,7 @@ def collect_batch(
 			"url": url, "group_id": gid, "seed": seed, "scratch": str(scratch), "share": share,
 			"replan_interval": args.replan_interval, "keep_dirs": args.keep_episode_dirs,
 			"worker_timers": args.worker_timers, "check_restore": bool(getattr(args, "check_restore", False)),
+			"contact_dr": getattr(args, "contact_dr", "off"),
 		}  # fmt: skip
 		for part in parts:
 			inflight[pool.submit(run_task, {**base, "episode_ids": part})] = gid
@@ -442,7 +449,9 @@ def collect_batch(
 					rows.append(row)
 					episodes_log.write(json.dumps({k: v for k, v in row.items() if k != "applied"}, default=str) + "\n")
 					if g.pending == 0:
-						g.informative = grpo.is_informative(g.lifted)
+						g.informative = grpo.is_informative(
+							g.lifted, rewards=g.rewards, shaped_min_std=getattr(args, "shaped_min_std", 0.0)
+						)
 						informative += g.informative
 						done_groups += 1
 						seeds.remember(g.seed, g.lifted, len(g.lifted))
@@ -521,7 +530,7 @@ def run_det_eval(
 		task = {
 			"url": url, "group_id": s, "seed": s, "scratch": str(scratch), "share": False, "episode_ids": [s],
 			"replan_interval": args.replan_interval, "keep_dirs": False, "worker_timers": False,
-			"deterministic": True,
+			"deterministic": True, "contact_dr": getattr(args, "det_eval_contact_dr", "off"),
 		}  # fmt: skip
 		futs[pool.submit(run_task, task)] = s
 	rows = []
@@ -605,6 +614,17 @@ def build_parser() -> argparse.ArgumentParser:
 		"--retry-penalty", type=float, default=rw.retry_penalty, help="shaping (default 0: reward = lifted)"
 	)
 	ap.add_argument("--lost-penalty", type=float, default=rw.lost_penalty, help="shaping (default 0)")
+	ap.add_argument(
+		"--center-coef", type=float, default=rw.center_coef, help="r3: penalty on a lifted episode's close centring error"
+	)
+	ap.add_argument("--center-deadband-mm", type=float, default=rw.center_deadband_mm)
+	ap.add_argument("--center-full-mm", type=float, default=rw.center_full_mm, help="error at which the penalty is full")
+	ap.add_argument(
+		"--contact-dr", choices=("off", "wide", "hard"), default="off", help="r3: contact / gripper DR of the rollouts"
+	)
+	ap.add_argument(
+		"--det-eval-contact-dr", choices=("off", "wide", "hard"), default="off", help="DR of the deterministic check"
+	)
 	ap.add_argument("--collision-penalty", type=float, default=rw.collision_penalty, help="shaping (default 0)")
 	for f in dataclasses.fields(grpo.LearnerConfig):  # learner knobs, forwarded as-is
 		if f.name == "noise_length":
@@ -667,7 +687,12 @@ def main(argv: list[str] | None = None) -> int:
 		json.dumps({"driver." + k: str(v) for k, v in vars(args).items()}, indent=2), encoding="utf-8"
 	)
 	reward_cfg = grpo.RewardConfig(
-		retry_penalty=args.retry_penalty, lost_penalty=args.lost_penalty, collision_penalty=args.collision_penalty
+		retry_penalty=args.retry_penalty,
+		lost_penalty=args.lost_penalty,
+		collision_penalty=args.collision_penalty,
+		center_coef=args.center_coef,
+		center_deadband_mm=args.center_deadband_mm,
+		center_full_mm=args.center_full_mm,
 	)
 	seeds = SeedSource(args.seed0, args.pool_frac, random.Random(args.seed0), fail_cap=args.pool_fail_cap)
 	counters: dict[str, Any] = {"group": 0, "episode": 0}
