@@ -50,7 +50,9 @@ def moments(r: dict) -> dict | None:
 	if r.get("chunks") is not None:  # ACT: the first query after the shift (images rendered at that frame)
 		q = next((c for c in r["chunks"] if c["frame"] >= fire), None)
 		if q is not None:
-			seen = act = q["frame"]  # sync client: the chunk's first action runs at the query frame
+			seen = q["frame"]
+			# sync client: the chunk's first action runs at the query frame; a frozen arm queries a stale image
+			act = None if arm.startswith("frozen") else seen
 			vis = (q.get("wrist") or {}).get("in_view")
 		else:
 			vis = None
@@ -103,6 +105,8 @@ def main(argv: list[str] | None = None) -> int:
 	for f in sorted(a.root.glob("*/*/results.jsonl")):
 		cond, arm = f.parent.parent.name, f.parent.name
 		rows = [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
+		for r in rows:
+			r["arm"] = arm  # the directory name: keeps the -nr10 runs apart
 		data.setdefault(cond, {})[arm] = {int(r["case"][0]): r for r in rows}
 	a.out.mkdir(parents=True, exist_ok=True)
 	summary: dict = {}
