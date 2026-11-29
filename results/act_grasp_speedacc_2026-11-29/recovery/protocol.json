@@ -1,0 +1,1 @@
+{"seeds": [9730001, 9730400, 400], "conditions": "static,bias,shift", "ckpt": "F:\\scratch\\grpo\\r1\\iter-0060", "open_scale": 0.8, "check": false}
