@@ -20,6 +20,7 @@ from typing import Any
 import numpy as np
 
 from .grasp_probe import CenteringProbe
+from .handoff import DEFAULT_HANDOFF, GraspClock, HandoffParams
 from .student_rollout import ExpertTracer, StudentTwin
 
 LIFTED_M = 0.03  # brick centre this far above its resting height counts as lifted
@@ -86,9 +87,37 @@ class CloseBeforeDoneGuard:
 
 
 PRIOR_SOURCES = ("perceived", "truth", "none")
+EXECUTORS = ("legacy", "public")
+# Policy faults the public executor recovers from (an HTTP timeout or refused connection, a malformed / non-finite
+# action chunk, a client in a bad state): everything else still propagates.
+POLICY_FAULTS = (TimeoutError, OSError, ValueError, RuntimeError)
 
 
-class HybridTwin(StudentTwin, ExpertTracer):
+class _Timed:
+	"""Feeds a :class:`~.handoff.GraspClock` (``self.clock``, None: off) with every observation and executed command;
+	behaviour is unchanged."""
+
+	clock: GraspClock | None = None
+
+	def _observe(self):
+		obs = super()._observe()
+		if self.clock is not None:
+			pinch = self.ep.last("pinch_normal") if self.ep.n_frames else np.zeros(2)
+			self.clock.observe(self.ep.n_frames, obs, pinch, float(self.cell.brick_pos()[2]))
+		return obs
+
+	def _apply_target(self, obs, target, phase, **kw):
+		if self.clock is not None:
+			seg = getattr(self, "_open_segment", None)
+			self.clock.command(self.ep.n_frames, target, phase, None if seg is None else seg["kind"])
+		return super()._apply_target(obs, target, phase, **kw)
+
+
+class TimedExpert(_Timed, ExpertTracer):
+	"""The scripted expert (:class:`~.student_rollout.ExpertTracer`) with the grasp clock."""
+
+
+class HybridTwin(_Timed, StudentTwin, ExpertTracer):
 	"""Expert everywhere, the student policy for ``grasp_and_lift`` (grasp + lift segments) only.
 
 	``student_grasp`` switches the student on (default) or off: the step tools leave it off so ``present_bottom``
@@ -146,17 +175,102 @@ class HybridTwin(StudentTwin, ExpertTracer):
 		}
 		return encode_prior(pos, yaw, square, valid=True), info
 
+	# Segment executor: ``legacy`` ends grasp / lift segments on the policy's end head (with the clamp wait); ``public``
+	# (agent/handoff.py) cuts the grasp once a close command has been executed and the grip evidence holds for
+	# ``grip_frames`` frames, cuts the lift at the first stable hand-off, enforces the hand-off budget, and recovers
+	# from policy faults (POLICY_FAULTS) by the actual grip state.
+	executor = "legacy"
+
+	def _event_cut(self, seg, clamp_run):
+		clock = self.clock
+		if self.executor != "public" or clock is None or seg.kind not in ("grasp", "lift"):
+			return None
+		if clock.over_budget(self.ep.n_frames):
+			return "handoff_timeout", "HANDOFF_TIMEOUT"
+		if seg.kind == "grasp" and clock.grasp_cut_ready:  # grip evidence counted from the first close command only
+			return "event_cut", None
+		if seg.kind == "lift" and clock.handoff_frame is not None:
+			return "handoff", None
+		return None
+
+	def _grip_state(self) -> str:
+		"""``held`` / ``empty`` / ``unknown`` from deployable signals only: the realistic jaw-contact estimate (gripper
+		held open above its command) and the gripper's distance to its command."""
+		obs = self._observe()
+		est = np.asarray(obs["jaw_normal"], dtype=np.float64)
+		gap = float(obs["q"][5]) - float(obs["gripper_cmd"])
+		if est.min() >= self.expert.p.clamp_force_n:
+			return "held"
+		if float(obs["gripper_cmd"]) >= self.expert.p.open_g - 0.05 or gap < 0.03:
+			return "empty"  # jaws open (never closed) or closed on nothing
+		return "unknown"
+
+	def _policy_fault(self, exc: BaseException) -> str | None:
+		"""After a policy fault inside the student grasp: check the actual grip. Empty-handed: back off and run the
+		scripted grasp from a fresh perception (one retry). Holding: continue as held with the scripted lift.
+		Undecidable: stop (controlled exit)."""
+		ex = self.expert
+		if self._open_segment is not None:
+			self._segment_end("policy_fault")
+		state = self._grip_state()
+		self.event("policy_fault", error=f"{type(exc).__name__}: {exc}"[:300], grip_state=state)
+		self.policy_faults = getattr(self, "policy_faults", 0) + 1
+		if state == "held":
+			q = ex.last.copy()
+			grasp = type("G", (), {"target": np.asarray(self.cell.tcp_pos(), dtype=np.float64), "roll": float(q[4]),
+								   "corr": np.zeros(3)})()  # fmt: skip
+			if self.realistic:
+				self._grip_from_brick = np.linalg.inv(self._grip_pose()) @ self._table_belief_tf()
+			saved = self.student_grasp
+			self.student_grasp = False
+
+			def grasp_and_lift():  # the name maps the frames to the lift segment (student_rollout._PARTS)
+				q_lift = yield from ex._lift(grasp)
+				self.held = (q_lift, grasp.roll)
+
+			try:
+				error = ExpertTracer._execute(self, grasp_and_lift())
+			finally:
+				self.student_grasp = saved
+			return error or ("BRICK_LOST" if ex.lost else None)
+		if state == "empty":
+			ex.aborted = None
+			saved = self.student_grasp
+			self.student_grasp = False
+			try:
+				roll = float(ex.last[4])
+
+				q_up = ex._ik(np.asarray(self.cell.tcp_pos(), dtype=np.float64) + np.array([0.0, 0.0, 0.05]), ex.last, roll)
+				q_up[5] = ex.p.open_g
+
+				def _go_ready():  # open, rise straight up, back to ready (labelled as a return_ready segment)
+					yield from ex._move(q_up, ex.p.descend_s, "grasp")
+					yield from ex._go_ready()
+
+				if error := ExpertTracer._execute(self, _go_ready()):
+					return error
+				self.event("policy_fault_regrasp")
+				return self._grasp()  # scripted (student_grasp off): fresh perception, then the expert's grasp
+			finally:
+				self.student_grasp = saved
+		ex.aborted = "policy_fault_unknown_grip"
+		return None
+
 	def _student_grasp_and_lift(self, segs):
 		setter = getattr(self.segment_policy, "set_grasp_prior", None)
-		if setter is None:
-			return super()._student_grasp_and_lift(segs)
-		vec, info = self._grasp_prior()
-		self.event("grasp_prior", **info)
-		setter(vec)
+		if setter is not None:
+			vec, info = self._grasp_prior()
+			self.event("grasp_prior", **info)
+			setter(vec)
 		try:
 			return super()._student_grasp_and_lift(segs)
+		except POLICY_FAULTS as exc:
+			if self.executor != "public":
+				raise
+			return self._policy_fault(exc)
 		finally:
-			setter(None)
+			if setter is not None:
+				setter(None)
 
 	def _execute(self, generator):
 		form, value = self._motion(generator)
@@ -218,6 +332,7 @@ def _build_twin(
 	cell_factory=None,
 	prior_offset_mm: float = 0.0,
 	prior_yaw_offset_deg: float = 0.0,
+	executor: str = "legacy",
 ):
 	"""``(twin, trace)`` of ``case``: the scripted expert (``hybrid=False``) or the hybrid student twin, whose policy
 	may be None here and set later (``twin.segment_policy``). ``cell_factory``: the physics engine's cell (None:
@@ -227,8 +342,10 @@ def _build_twin(
 
 	trace = EpisodeTrace(out, video=video)
 	layout = sample_case(*case)
+	if executor not in EXECUTORS:
+		raise ValueError(f"executor must be one of {EXECUTORS}, got {executor!r}")
 	if not hybrid:
-		twin = ExpertTracer(
+		twin = TimedExpert(
 			layout,
 			None,
 			trace,
@@ -259,6 +376,7 @@ def _build_twin(
 		twin.prior_source = prior_source
 		twin.prior_offset_mm, twin.prior_yaw_offset_deg = float(prior_offset_mm), float(prior_yaw_offset_deg)
 		twin.prior_offset_seed = int(case[0])  # the same offset direction for every arm on a seed
+		twin.executor = executor
 	if expert_overrides:  # e.g. {"descend_close_ratio": 1.3}: a planner variant for the scripted (and hybrid) arm
 		from dataclasses import replace
 
@@ -269,20 +387,30 @@ def _build_twin(
 def _run_prefix(twin) -> tuple[float, str | None]:
 	"""Everything before the grasp: ``prepare`` -> ``localise_brick`` (-> ``recalibrate`` -> ``localise_brick``).
 	Returns the brick's resting height (before any motion) and the failure code, if any."""
-	from .twin_graph import RECALIBRATE
-
 	z0 = float(twin.cell.brick_pos()[2])
 	error = twin.prepare()
-	if not error and twin.can_localise():  # the graph's localize node (vote, wrist confirmation, ring, pin)
-		twin.enter("localize")
-		error = twin.localise_brick()
-		if error == RECALIBRATE:
-			twin.enter("recalibrate")
-			error = twin.recalibrate()
-			if not error:
-				twin.enter("localize")
-				error = twin.localise_brick()
+	if not error:
+		error = run_localize(twin)
 	return z0, error
+
+
+def run_localize(twin) -> str | None:
+	"""The graph's ``localize`` node when the twin runs one (``localise="vote"``: vote, wrist confirmation, ring, pin),
+	with the drift alarm's single ``recalibrate`` -> ``localize`` retry. None (or no node to run), or a failure code.
+	Shared by the evaluation prefix and the Step-MCP ``act_grasp`` tool, so both start the grasp from the same state."""
+	from .twin_graph import RECALIBRATE
+
+	if not twin.can_localise():
+		return None
+	twin.enter("localize")
+	error = twin.localise_brick()
+	if error == RECALIBRATE:
+		twin.enter("recalibrate")
+		error = twin.recalibrate()
+		if not error:
+			twin.enter("localize")
+			error = twin.localise_brick()
+	return error
 
 
 def _outcome(
@@ -371,10 +499,18 @@ def grasp_trial(
 	cell_factory=None,
 	prior_offset_mm: float = 0.0,
 	prior_yaw_offset_deg: float = 0.0,
+	executor: str = "legacy",
+	handoff: HandoffParams = DEFAULT_HANDOFF,
+	perturb=None,
 ) -> dict[str, Any]:
 	"""``prepare`` then the first grasp and lift of ``case``; the scripted expert when ``policy`` is None, else the
-	hybrid (student grasp). Returns the outcome on truth: ``lifted`` (brick up and between both jaws).
-	``cell_factory`` selects the physics engine (see :func:`_build_twin`)."""
+	hybrid (student grasp). Returns the outcome on truth: ``lifted`` (brick up and between both jaws, the legacy
+	criterion at the end of the lift), and ``handoff`` (agent/handoff.py: event frames and the first stable hand-off;
+	after the lift the arm holds its last command until the stable window or ``handoff.verify_frames``).
+	``cell_factory`` selects the physics engine (see :func:`_build_twin`). ``executor``: ``legacy`` or ``public``
+	(event-cut segments, hand-off budget, policy-fault recovery; ACT arm only, the scripted grasp already lifts on
+	``clamp_still_frames`` grip frames). ``perturb``: a frame hook installed after the prefix (agent/perturbations.py
+	style ``hook(twin, obs, phase)``)."""
 	twin, trace = _build_twin(
 		case,
 		out,
@@ -393,17 +529,43 @@ def grasp_trial(
 		cell_factory=cell_factory,
 		prior_offset_mm=prior_offset_mm,
 		prior_yaw_offset_deg=prior_yaw_offset_deg,
+		executor=executor,
 	)
 	z0, error = _run_prefix(twin)
 	frames0 = twin.ep.n_frames
 	probe = CenteringProbe() if twin.engine == "mujoco" else None  # reads the MuJoCo cell's data directly
 	twin.on_frame = probe
+	clock = GraspClock(handoff)
+	clock.reset(z0=z0)
+	twin.clock = clock
+	if perturb is not None:
+		twin.perturb = perturb
 	if not error:
 		error = twin._grasp()
 	result = _outcome(twin, trace, case, student=policy is not None, z0=z0, frames0=frames0, error=error, probe=probe)
+	if not error and twin.held is not None and not twin.expert.lost:
+		_verify_hold(twin, clock)
+	result["handoff"] = clock.summary(twin.segments, student=policy is not None)
+	result["executor"] = executor
+	result["policy_faults"] = int(getattr(twin, "policy_faults", 0))
+	twin.clock = None
 	result["engine"] = twin.engine
 	trace.finish(result, {"engine": twin.engine, "sensing": sensing, "case": list(case), "student": policy is not None})
 	return result
+
+
+def _verify_hold(twin, clock: GraspClock) -> None:
+	"""Hold the last command after the lift until the clock's stable hand-off window completes, the hand-off budget
+	runs out or ``verify_frames`` frames pass (no segment: a controller-side wait, timed like any other frame)."""
+	hold = twin.expert.last.copy()
+	for _ in range(clock.p.verify_frames):
+		if clock.handoff_frame is not None or clock.over_budget(twin.ep.n_frames):
+			return
+		obs = twin._observe()
+		if clock.handoff_frame is not None:
+			return
+		if twin._apply_target(obs, hold, "lift"):
+			return
 
 
 # --------------------------------------------------------------------------------------------------------------

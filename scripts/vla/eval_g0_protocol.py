@@ -168,6 +168,8 @@ DEFAULT_CONDITION = {
 	"prior_offset_mm": 0.0,
 	"prior_yaw_offset_deg": 0.0,
 	"isaac_physics": "gpu",
+	"executor": "legacy",
+	"approach_scale": 1.0,
 }
 
 
@@ -185,6 +187,10 @@ def condition_flags(cond: dict) -> list[str]:
 			flags += [flag, f"{float(cond[key]):g}"]
 	if cond["contact_dr"] != "off":
 		flags += ["--contact-dr", str(cond["contact_dr"])]
+	if cond["executor"] != "legacy":
+		flags += ["--executor", str(cond["executor"])]
+	if float(cond["approach_scale"]) != 1.0:
+		flags += ["--approach-scale", f"{float(cond['approach_scale']):g}"]
 	if cond["engine"] != "mujoco":
 		flags += ["--engine", str(cond["engine"])]
 		if cond["isaac_physics"] != "gpu":
@@ -201,12 +207,14 @@ def arm_dir_name(ckpt: Path | None, cond: dict | None = None) -> str:
 		(f"-m{c['mass_scale']:g}" if c["mass_scale"] != 1.0 else "")
 		+ (f"-f{c['friction_scale']:g}" if c["friction_scale"] != 1.0 else "")
 	)
+	pub = "-pub" if c["executor"] == "public" else ""
 	if ckpt is None:
-		return "scripted-vote-alarm" + engine_tag
+		scale = f"-as{c['approach_scale']:g}" if c["approach_scale"] != 1.0 else ""
+		return "scripted" + scale + "-vote-alarm" + pub + engine_tag
 	prior_tag = (f"-po{c['prior_offset_mm']:g}" if c["prior_offset_mm"] else "") + (
 		f"-pyaw{c['prior_yaw_offset_deg']:g}" if c["prior_yaw_offset_deg"] else ""
 	)
-	return f"act-{ckpt.parent.name}-{ckpt.name}-vote-alarm-r50-fp32" + prior_tag + engine_tag
+	return f"act-{ckpt.parent.name}-{ckpt.name}-vote-alarm-r50-fp32" + prior_tag + pub + engine_tag
 
 
 def git_commit() -> str | None:
@@ -237,6 +245,8 @@ def main(argv: list[str] | None = None) -> int:
 	ap.add_argument("--contact-dr", choices=("off", "wide", "hard"), default="off", help="MuJoCo only")
 	ap.add_argument("--prior-offset-mm", type=float, default=0.0, help="ACT arms only")
 	ap.add_argument("--prior-yaw-offset-deg", type=float, default=0.0, help="ACT arms only")
+	ap.add_argument("--executor", choices=("legacy", "public"), default="legacy", help="segment executor (handoff.py)")
+	ap.add_argument("--approach-scale", type=float, default=1.0, help="scripted arms: free-space approach time scale")
 	a = ap.parse_args(argv)
 	cond = {k: getattr(a, k) for k in DEFAULT_CONDITION}
 	alias = dict(s.split("=", 1) for s in a.alias)
