@@ -53,7 +53,9 @@ def main() -> int:
 			brick = np.array([row[5:7] for row in r["track"]])
 			off = (tcp - brick) @ u * 1000  # jaw centre minus brick centre, along the shift direction (mm)
 			ok = (h or {}).get("stable_handoff")
-			ax.plot(t, off, color=colors.get(arm), lw=1.4, ls="-" if ok else "--", label=f"{arm} {'ok' if ok else 'fail'}")
+			ax.plot(
+				t, off, color=colors.get(arm), lw=1.4, ls="-" if ok else "--", label=f"{arm} {'ok' if ok else 'fail'}"
+			)
 			if h.get("first_close_cmd") is not None:
 				ax.plot(h["first_close_cmd"], np.interp(h["first_close_cmd"], t, off), "o", color=colors.get(arm), ms=4)
 			if sh.get("fire_frame") is not None and arm == arms[0]:
