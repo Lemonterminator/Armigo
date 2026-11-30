@@ -212,3 +212,33 @@ def test_deterministic_requests_without_episode_id_return_the_mean_and_store_not
 		a, c, atol=1e-4
 	)  # no episode_id: the same deterministic chunk; with one: sampled
 	assert jobs[0].result["prediction_id"] is None and learner.store.pending() == 1
+
+
+def test_ppo_value_head_gae_update(start_ckpt, tmp_path):
+	"""RL round 2026-11-30: algo ppo stores the pooled features, fits the value head, trains every valid episode
+	(also an all-success group) with batch-normalised GAE advantages and saves the value head."""
+	learner = _learner(start_ckpt, tmp_path / "out", algo="ppo", value_warmup_epochs=5, value_epochs=3)
+	rng = np.random.default_rng(1)
+	eid = 0
+	for g in range(2):
+		for e in range(3):
+			jobs = [gs._Job(_prep(rng), eid) for _ in range(3)]
+			learner._serve(jobs)
+			applied = [[j.result["prediction_id"], 0, LENGTH] for j in jobs]
+			r = 0.75 - 0.01 * e if g == 0 else (0.7 if e else -0.3)  # group 0: all succeed, only the time varies
+			learner.rollout_done(
+				{"episode_id": eid, "group_id": g, "reward": r, "valid": True, "lifted": r > 0, "applied": applied}
+			)
+			eid += 1
+	assert all(d.feat is not None and d.feat.ndim == 1 for ds in learner.decisions.values() for d in ds)
+	st = learner.update(1)
+	assert st["decisions_valued"] == 18 and st["decisions_trained"] == 18
+	for k in ("value_warmup_loss", "value_loss", "value_explained_var", "kl_ref", "pg_loss"):
+		assert math.isfinite(st[k]), k
+	path = learner.save("it1")
+	assert (tmp_path / "out" / "it1" / "ppo_value_head.pt").exists() and path
+	# the grpo default stores no features
+	g = _learner(start_ckpt, tmp_path / "g")
+	jobs = [gs._Job(_prep(rng), 0)]
+	g._serve(jobs)
+	assert all(d.feat is None for d in g.store._pending[0].values())

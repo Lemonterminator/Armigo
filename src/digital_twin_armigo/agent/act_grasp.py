@@ -755,6 +755,68 @@ class GraspPrefix:
 			probe=self.probe,
 		)
 
+	def rollout_handoff(self, policy, condition: str, seed: int) -> dict[str, Any]:
+		"""One grasp attempt from the shared prefix under the M3 contract (RL round 2026-11-30): the hand-off clock
+		armed at ``z0``, the ``condition``'s perturbation (``agent/grasp_perturb.plan_for(seed, condition)``: a bias of
+		the first perception, or a brick shift during the descent), the grasp, then the hand-off verification. Returns
+		the ``grasp_trial`` result plus ``stable`` (handoff-v1), ``handoff_frames``, ``false_held``, ``tilt_deg`` and
+		``moved_mm`` (brick xy from its pre-grasp place, after a shift: from where the shift put it); ``lifted`` is
+		replaced by ``stable`` (the legacy value stays in ``lifted_legacy``)."""
+		from .grasp_perturb import DescentShift, plan_for
+		from .handoff import DEFAULT_HANDOFF, GraspClock
+
+		twin, trace = self.twin, self.trace
+		plan = plan_for(seed, condition)
+		if self.error:
+			out = _outcome(twin, trace, self.case, student=True, z0=self.z0, frames0=self.frames0, error=self.error)
+			out.update(condition=condition, stable=False, lifted_legacy=out["lifted"], lifted=False)
+			return out
+		self.restore()
+		twin.segment_policy = policy
+		n_events = len(trace.events)
+		self.probe.reset()
+		pos0 = np.asarray(twin.cell.brick_pos(), dtype=np.float64).copy()
+		clock = GraspClock(DEFAULT_HANDOFF)
+		clock.reset(z0=self.z0)
+		shift = DescentShift(plan) if condition == "shift" else None
+		twin.clock, twin.perturb = clock, shift
+		twin.perceive_bias = plan if condition == "bias" else None
+		twin._bias_done = False
+		try:
+			error = twin._grasp()
+			if not error and twin.held is not None and not twin.expert.lost:
+				_verify_hold(twin, clock)
+		finally:
+			twin.clock = twin.perturb = twin.perceive_bias = None
+		out = _outcome(
+			twin,
+			trace,
+			self.case,
+			student=True,
+			z0=self.z0,
+			frames0=self.frames0,
+			error=error,
+			events_from=n_events,
+			probe=self.probe,
+		)
+		h = clock.summary(twin.segments, student=True)
+		ref = pos0[:2] + (plan.offset_m if shift is not None and shift.fired_frame is not None else 0.0)
+		pos = np.asarray(twin.cell.brick_pos(), dtype=np.float64)
+		rot = np.asarray(twin.cell.data.xmat[twin.cell.brick_body], dtype=np.float64).reshape(3, 3)
+		out.update(
+			condition=condition,
+			lifted_legacy=out["lifted"],
+			stable=bool(h.get("stable_handoff")),
+			lifted=bool(h.get("stable_handoff")),
+			handoff_frames=h.get("handoff"),
+			false_held=bool(h.get("false_held")),
+			tilt_deg=round(float(np.degrees(np.arccos(np.clip(abs(rot[2, 2]), 0.0, 1.0)))), 2),
+			moved_mm=round(float(np.linalg.norm(pos[:2] - ref) * 1000.0), 2),
+			shift_fired=None if shift is None else shift.fired_frame is not None,
+			fallback=any(e.get("kind") == "policy_fault_regrasp" for e in trace.events[n_events:]),
+		)
+		return out
+
 	def close(self, result: dict[str, Any] | None = None) -> None:
 		"""Finish the trace (the last rollout's ``result``, if given)."""
 		self.trace.finish(

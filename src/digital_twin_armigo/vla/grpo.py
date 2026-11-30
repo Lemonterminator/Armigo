@@ -114,6 +114,16 @@ class LearnerConfig:
 	max_batch: int = 8
 	pin_memory: bool = True
 	seed: int = 0
+	# RL round 2026-11-30: "grpo" (group-relative advantages, informative groups only) or "ppo" (value head on the
+	# detached pooled encoder features + elapsed steps, GAE over a grasp's chunk decisions, batch-normalised advantages)
+	algo: str = "grpo"
+	gamma: float = 1.0
+	gae_lambda: float = 0.95
+	value_lr: float = 1e-3
+	value_hidden: int = 256
+	value_epochs: int = 20
+	value_warmup_epochs: int = 60  # first update: fit the value head on Monte Carlo returns before computing GAE
+	value_minibatch: int = 64
 
 
 KL_BETA_MIN, KL_BETA_MAX = 1e-3, 100.0
@@ -246,8 +256,59 @@ def center_penalty(result: dict[str, Any], cfg: RewardConfig) -> float:
 	return cfg.center_coef * min(max(x, 0.0), 1.0)
 
 
+@dataclass(frozen=True)
+class HandoffRewardConfig:
+	"""RL round 2026-11-30 (docs/vla/ACT_GRASP_RL_PPO_PLAN_2026-11-30.md). Success = the handoff-v1 stable hand-off
+	(``result['stable']``): ``exp(-k T) - centring`` with ``k = ln(1 / decay_at) / decay_frames`` (0.75 at r1's median
+	144 frames), ``T`` = frames from the grasp start to the hand-off. Failures graded by recoverability: clean 0, tipped
+	(tilt > ``tip_deg``) or pushed (moved > ``push_mm`` from its pre-grasp place) ``-tipped_penalty``, false hold (no
+	error code and no stable hand-off, or a hand-off of a brick that is not held: no retry would be triggered)
+	``-false_hold_penalty``. Perception / infrastructure failures are invalid (dropped)."""
+
+	decay_frames: float = 144.0
+	decay_at: float = 0.75
+	center_coef: float = 0.2
+	center_deadband_mm: float = 2.0
+	center_full_mm: float = 8.0
+	tip_deg: float = 10.0
+	push_mm: float = 20.0
+	tipped_penalty: float = 0.3
+	false_hold_penalty: float = 0.5
+	invalid_errors: tuple[str, ...] = ("BRICK_NOT_FOUND",)
+	invalid_prefixes: tuple[str, ...] = ("infra:",)
+
+	@property
+	def k(self) -> float:
+		return math.log(1.0 / self.decay_at) / self.decay_frames
+
+
+def handoff_reward(result: dict[str, Any], cfg: HandoffRewardConfig) -> tuple[float, dict[str, float], bool]:
+	"""``(reward, terms, valid)`` of a hand-off rollout result (``GraspPrefix.rollout_handoff``)."""
+	code = str(result.get("aborted") or result.get("error") or "")
+	valid = not (code in cfg.invalid_errors or code.startswith(cfg.invalid_prefixes))
+	terms = {"time": 0.0, "center": 0.0, "tipped": 0.0, "false_hold": 0.0}
+	if result.get("stable"):
+		t = float(result.get("handoff_frames") or 0.0)
+		terms["time"] = math.exp(-cfg.k * t)
+		terms["center"] = -center_penalty(
+			result,
+			RewardConfig(
+				center_coef=cfg.center_coef,
+				center_deadband_mm=cfg.center_deadband_mm,
+				center_full_mm=cfg.center_full_mm,
+			),
+		)
+	elif result.get("false_held") or not code:
+		terms["false_hold"] = -cfg.false_hold_penalty
+	elif float(result.get("tilt_deg") or 0.0) > cfg.tip_deg or float(result.get("moved_mm") or 0.0) > cfg.push_mm:
+		terms["tipped"] = -cfg.tipped_penalty
+	return float(sum(terms.values())), terms, valid
+
+
 def episode_reward(result: dict[str, Any], cfg: RewardConfig = RewardConfig()) -> tuple[float, dict[str, float], bool]:
 	"""``(reward, terms, valid)`` of a ``grasp_trial`` result. ``terms`` are the logged contributions."""
+	if isinstance(cfg, HandoffRewardConfig):
+		return handoff_reward(result, cfg)
 	code = str(result.get("aborted") or result.get("error") or "")
 	valid = not (code in cfg.invalid_errors or code.startswith(cfg.invalid_prefixes))
 	lifted = bool(result.get("lifted"))
@@ -374,6 +435,30 @@ def plan_batch(
 	return plan
 
 
+def gae(values: Sequence[float], reward: float, gamma: float = 1.0, lam: float = 0.95) -> tuple[np.ndarray, np.ndarray]:
+	"""``(advantages, returns)`` of one episode's decisions in execution order: the terminal ``reward`` arrives after
+	the last decision, every earlier step has reward 0, the value after the last decision is 0 (episode over)."""
+	v = np.asarray(values, dtype=np.float64)
+	n = len(v)
+	adv = np.zeros(n)
+	last = 0.0
+	for t in range(n - 1, -1, -1):
+		nxt = 0.0 if t == n - 1 else v[t + 1]
+		r = reward if t == n - 1 else 0.0
+		delta = r + gamma * nxt - v[t]
+		last = delta + gamma * lam * last
+		adv[t] = last
+	return adv, adv + v
+
+
+def normalise_advantages(adv: np.ndarray, std_floor: float = 0.1) -> np.ndarray:
+	"""Batch normalisation of PPO advantages: ``(a - mean) / max(std, floor)``."""
+	a = np.asarray(adv, dtype=np.float64)
+	if a.size == 0:
+		return a
+	return (a - a.mean()) / max(float(a.std()), std_floor)
+
+
 # --------------------------------------------------------------------------------------------------------------
 # Decisions and the store that keeps them between predict and update
 # --------------------------------------------------------------------------------------------------------------
@@ -394,6 +479,7 @@ class Decision:
 	logp_old: float  # over all K x D coefficients, at the sampling sigma
 	first: int = 0  # executed rows [first, first + n); set by finish_episode
 	n: int = 0
+	feat: np.ndarray | None = None  # pooled encoder features at sampling time (PPO value input)
 
 
 class DecisionStore:
