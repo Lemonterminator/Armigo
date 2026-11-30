@@ -38,5 +38,5 @@ Time: candidate / script median first hand-off ratio 1.09-1.14 everywhere (upper
    inferred from these simulations.
 
 Post hoc (sensitivity_posthoc.json): dropping the 4-5 layouts that failed perception before any grasp and counting
-bricks held below 48 mm changes 0-3 trials per cell; only soft-Isaac bias first grasp moves to [−0.1, +6.8].
+bricks held below 48 mm changes 0-3 trials per cell in MuJoCo and soft Isaac (soft-Isaac bias first grasp moves to [−0.1, +6.8]); in rigid Isaac the script's overall bias rises 378 → 388 (candidate − script +1.0 [−0.6, +2.9], no longer > 0). The first-grasp conclusions do not change.
 Soft-Isaac artefact: 19 scripted failed closes eject the brick 0.4-0.5 m (one off the table), so no retry can find it.
