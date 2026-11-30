@@ -168,7 +168,7 @@ def _trial(args: tuple) -> dict:
 def main(argv: list[str] | None = None) -> int:
 	from eval_closed_loop import managed_policy_server
 
-	from digital_twin_armigo.vla.eval_seeds import FINAL_TEST_SEEDS, SPEEDACC_RECOVERY_RANGE
+	from digital_twin_armigo.vla.eval_seeds import FINAL_TEST_SEEDS, RL_PPO_DEV_RANGE, SPEEDACC_RECOVERY_RANGE
 
 	ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 	ap.add_argument("--out", type=Path, required=True)
@@ -186,9 +186,13 @@ def main(argv: list[str] | None = None) -> int:
 			ap.error("--seeds final is the sealed test: pass --confirm-final")
 		seeds = list(FINAL_TEST_SEEDS)
 	else:
-		seeds = [int(x) for x in a.seeds.split(",")]
-		if any(s not in SPEEDACC_RECOVERY_RANGE for s in seeds):
-			ap.error(f"dev validation seeds come from {SPEEDACC_RECOVERY_RANGE}")
+		if a.seeds.startswith("rl-dev:"):  # RL round 2026-11-30 development block, e.g. rl-dev:400
+			n = int(a.seeds.split(":", 1)[1])
+			seeds = list(RL_PPO_DEV_RANGE[:n])
+		else:
+			seeds = [int(x) for x in a.seeds.split(",")]
+		if any(s not in SPEEDACC_RECOVERY_RANGE and s not in RL_PPO_DEV_RANGE for s in seeds):
+			ap.error(f"dev validation seeds come from {SPEEDACC_RECOVERY_RANGE} or {RL_PPO_DEV_RANGE}")
 	if a.engine == "isaac":
 		os.environ["ARMIGO_ISAAC_PHYSICS_DEVICE"] = "cpu"
 		if a.contact == "soft":
