@@ -54,7 +54,9 @@ from .server import (
 OBS_STATE = "observation.state"
 
 
-def act_chunk_mean(model, batch: Mapping[str, Any], *, bf16: bool, with_end: bool, end_log: bool = False):
+def act_chunk_mean(
+	model, batch: Mapping[str, Any], *, bf16: bool, with_end: bool, end_log: bool = False, feats_out: list | None = None
+):
 	"""``(mu, end_probs)``: the chunk mean in NORMALISED action space ``(B, H, D)`` (grad flows when called outside
 	``no_grad``) and, if ``with_end``, the end-step distribution (log-probabilities when ``end_log``; the end head's
 	own parameters are frozen but the gradient reaches the encoder through it). The same computation as
@@ -64,7 +66,10 @@ def act_chunk_mean(model, batch: Mapping[str, Any], *, bf16: bool, with_end: boo
 	with torch.autocast("cuda", dtype=torch.bfloat16, enabled=bf16 and model.action_mean.device.type == "cuda"):
 		mu, _ = model.policy.model(act_batch)  # eval mode: latent z = 0
 	if with_end:
-		logits = model.end_head(model._pool_encoder_features()).float()
+		pooled = model._pool_encoder_features()
+		if feats_out is not None:  # the PPO value input (detached)
+			feats_out.append(pooled.detach().float())
+		logits = model.end_head(pooled).float()
 		probs = torch.log_softmax(logits, dim=-1) if end_log else torch.softmax(logits, dim=-1)
 	else:
 		model._captured_encoder_out = None
@@ -192,6 +197,11 @@ class GRPOLearner:
 		self._batcher = threading.Thread(target=self._batch_loop, name="grpo-batcher", daemon=True)
 		self._batcher.start()
 		self.iteration = 0
+		if cfg.algo not in ("grpo", "ppo"):
+			raise ValueError(f"algo must be grpo or ppo, got {cfg.algo!r}")
+		self.value: torch.nn.Module | None = None  # PPO: built at the first update (input size from the features)
+		self.value_opt: torch.optim.Optimizer | None = None
+		self._value_fitted = False
 		# KL coefficient in force: adaptive when kl_target > 0 (starts at kl_coef_init), else the fixed kl_coef
 		self.kl_beta = float(cfg.kl_coef_init if cfg.kl_target > 0 else cfg.kl_coef)
 
@@ -287,7 +297,8 @@ class GRPOLearner:
 			t1 = time.perf_counter()
 			cfg_len = self.cfg.noise_length
 			with torch.no_grad():
-				mu, probs = act_chunk_mean(self.model, batch, bf16=self.bf16, with_end=True)
+				feats: list = []
+				mu, probs = act_chunk_mean(self.model, batch, bf16=self.bf16, with_end=True, feats_out=feats)
 				sample = [j.episode_id is not None for j in jobs]
 				eps = grpo.sample_eps(self.log_std, len(jobs), self.gen)
 				eps = eps * torch.tensor(sample, device=self.dev, dtype=eps.dtype).view(
@@ -308,6 +319,7 @@ class GRPOLearner:
 			T.add("predict/batches", 0.0)
 		with T.span("predict/bookkeeping"):
 			mu_np, eps_np, logp_np = mu.cpu().numpy(), eps.cpu().numpy(), logp.cpu().numpy()
+			feat_np = feats[0].cpu().numpy().astype(np.float32) if self.cfg.algo == "ppo" else None
 			for i, j in enumerate(jobs):
 				pid = None
 				if j.episode_id is not None:
@@ -325,6 +337,7 @@ class GRPOLearner:
 							eps=eps_np[i],
 							mu_old=mu_np[i],
 							logp_old=float(logp_np[i]),
+							feat=None if feat_np is None else feat_np[i],
 						)
 					)
 				probs_i = probs_np[i]
@@ -381,23 +394,36 @@ class GRPOLearner:
 	def update(self, iteration: int, extra_metrics: Mapping[str, float] | None = None) -> dict[str, Any]:
 		cfg, T = self.cfg, Timers()
 		t_start = time.perf_counter()
-		plan = grpo.plan_batch(
-			self.episodes,
-			min_std=cfg.min_group_std,
-			adv_std_floor=cfg.adv_std_floor,
-			shaped_min_std=cfg.shaped_min_std,
-		)
-		stats: dict[str, Any] = {"iteration": iteration, **plan.stats()}
 		by_id = {e.episode_id: e for e in self.episodes}
 		rows: list[tuple[grpo.Decision, float, np.ndarray]] = []
 		short = 0
-		for eid, adv in plan.advantage.items():
-			for d in self.decisions.get(eid, []):
+		if cfg.algo == "ppo":
+			advantage, vstats = self._ppo_advantages()
+			stats: dict[str, Any] = {"iteration": iteration, **vstats}
+			for d, adv in advantage:
 				proj = self._projection(d.first, d.n, d.length)
 				if proj is None:
 					short += 1
 					continue
 				rows.append((d, adv, proj))
+			if rows:  # batch normalisation over the decisions that train
+				a = grpo.normalise_advantages(np.array([r[1] for r in rows]), cfg.adv_std_floor)
+				rows = [(d, float(x), pr) for (d, _, pr), x in zip(rows, a, strict=True)]
+		else:
+			plan = grpo.plan_batch(
+				self.episodes,
+				min_std=cfg.min_group_std,
+				adv_std_floor=cfg.adv_std_floor,
+				shaped_min_std=cfg.shaped_min_std,
+			)
+			stats = {"iteration": iteration, **plan.stats()}
+			for eid, adv in plan.advantage.items():
+				for d in self.decisions.get(eid, []):
+					proj = self._projection(d.first, d.n, d.length)
+					if proj is None:
+						short += 1
+						continue
+					rows.append((d, adv, proj))
 		stats.update(
 			episodes=len(self.episodes),
 			success_rate=float(np.mean([e.lifted for e in by_id.values() if e.valid])) if by_id else 0.0,
@@ -432,6 +458,97 @@ class GRPOLearner:
 		stats["pending_dropped"] = self.store.drop_all()
 		self.store.discarded = self.store.unknown = 0
 		return stats
+
+	# ---- PPO value head ---------------------------------------------------------------------------------------
+
+	@staticmethod
+	def _value_extra(k: int, elapsed: int) -> list[float]:
+		"""Non-image value inputs: the decision's index in the grasp and the policy steps executed before it."""
+		return [k / 4.0, elapsed / 300.0]
+
+	def _value_inputs(self, decs: list[grpo.Decision], extra: list[list[float]]) -> torch.Tensor:
+		f = torch.as_tensor(np.stack([d.feat for d in decs]), dtype=torch.float32, device=self.dev)
+		e = torch.as_tensor(np.asarray(extra, dtype=np.float32), device=self.dev)
+		return torch.cat([f, e], dim=-1)
+
+	def _ensure_value(self, in_dim: int) -> None:
+		if self.value is not None:
+			return
+		h = self.cfg.value_hidden
+		self.value = torch.nn.Sequential(
+			torch.nn.LayerNorm(in_dim),
+			torch.nn.Linear(in_dim, h),
+			torch.nn.GELU(),
+			torch.nn.Linear(h, h),
+			torch.nn.GELU(),
+			torch.nn.Linear(h, 1),
+		).to(self.dev)
+		self.value_opt = torch.optim.AdamW(self.value.parameters(), lr=self.cfg.value_lr, weight_decay=1e-4)
+
+	def _value_predict(self, x: torch.Tensor) -> np.ndarray:
+		with torch.no_grad():
+			return self.value(x).squeeze(-1).double().cpu().numpy()
+
+	def _value_fit(self, x: torch.Tensor, y: np.ndarray, epochs: int) -> float:
+		"""MSE fit of the value head; returns the mean loss of the last epoch."""
+		yt = torch.as_tensor(y, dtype=torch.float32, device=self.dev)
+		n, mb = len(yt), self.cfg.value_minibatch
+		rng = np.random.default_rng(self.cfg.seed + 7919 * self.iteration)
+		last: list[float] = []
+		for _ in range(epochs):
+			order = rng.permutation(n)
+			last = []
+			for s in range(0, n, mb):
+				ix = torch.as_tensor(order[s : s + mb], device=self.dev)
+				loss = torch.nn.functional.mse_loss(self.value(x[ix]).squeeze(-1), yt[ix])
+				self.value_opt.zero_grad(set_to_none=True)
+				loss.backward()
+				torch.nn.utils.clip_grad_norm_(self.value.parameters(), 1.0)
+				self.value_opt.step()
+				last.append(float(loss.detach()))
+		return float(np.mean(last)) if last else float("nan")
+
+	def _ppo_advantages(self) -> tuple[list[tuple[grpo.Decision, float]], dict[str, Any]]:
+		"""GAE (``gamma``, ``gae_lambda``) per valid episode over its applied decisions in execution order, the terminal
+		reward on the last one. Values come from the value head (fitted on Monte Carlo returns first, at the first
+		update); afterwards the head is fitted on the lambda returns. Returns the raw (unnormalised) advantages of every
+		applied decision (the caller keeps those that can train)."""
+		cfg = self.cfg
+		eps_ = [e for e in self.episodes if e.valid and self.decisions.get(e.episode_id)]
+		decs: list[grpo.Decision] = []
+		extra: list[list[float]] = []
+		spans: list[tuple[grpo.EpisodeRecord, int, int]] = []
+		for e in eps_:
+			start, elapsed = len(decs), 0
+			for k, d in enumerate(self.decisions[e.episode_id]):
+				decs.append(d)
+				extra.append(self._value_extra(k, elapsed))
+				elapsed += d.n
+			spans.append((e, start, len(decs)))
+		st: dict[str, Any] = {
+			"episodes_valid": len(eps_),
+			"episodes_invalid": sum(1 for e in self.episodes if not e.valid),
+			"decisions_valued": len(decs),
+		}
+		if not decs or any(d.feat is None for d in decs):
+			return [], st
+		x = self._value_inputs(decs, extra)
+		self._ensure_value(int(x.shape[-1]))
+		mc = np.concatenate([np.full(b - a, e.reward) for e, a, b in spans])
+		if not self._value_fitted:
+			st["value_warmup_loss"] = self._value_fit(x, mc, cfg.value_warmup_epochs)
+			self._value_fitted = True
+		v = self._value_predict(x)
+		adv = np.zeros(len(decs))
+		ret = np.zeros(len(decs))
+		for e, a, b in spans:
+			adv[a:b], ret[a:b] = grpo.gae(v[a:b], e.reward, cfg.gamma, cfg.gae_lambda)
+		var = float(np.var(mc))
+		st["value_explained_var"] = float(1.0 - np.var(mc - v) / var) if var > 1e-12 else float("nan")
+		st["value_mean"] = float(v.mean())
+		st["adv_raw_mean"], st["adv_raw_std"] = float(adv.mean()), float(adv.std())
+		st["value_loss"] = self._value_fit(x, ret, cfg.value_epochs)
+		return [(d, float(a)) for d, a in zip(decs, adv, strict=True)], st
 
 	def _optimise(self, rows: list[tuple[grpo.Decision, float, np.ndarray]], T: Timers) -> dict[str, Any]:
 		cfg, dev = self.cfg, self.dev
@@ -550,6 +667,8 @@ class GRPOLearner:
 			"kl_beta": self.kl_beta,
 		}
 		self.model.save_checkpoint(path, extra_meta={**self.orig_extra, "grpo": lineage})
+		if self.value is not None:
+			torch.save(self.value.state_dict(), path / "ppo_value_head.pt")
 		(path / "grpo_noise.json").write_text(
 			json.dumps(
 				{

@@ -162,7 +162,39 @@ def install_restore_check(
 
 _SLIM_KEYS = (
 	"lifted", "error", "aborted", "grasp_retries", "grasp_frames", "brick_dz_m", "grasp_prior", "infra", "centering",
+	"condition", "stable", "lifted_legacy", "handoff_frames", "false_held", "tilt_deg", "moved_mm", "shift_fired",
+	"fallback",
 )  # fmt: skip
+
+DEFAULT_CONDITION_MIX = "static:0.4,bias:0.3,shift:0.3"
+
+
+def parse_condition_mix(text: str) -> list[tuple[str, float]]:
+	"""``"static:0.4,bias:0.3,shift:0.3"`` -> cumulative-ready ``[(condition, weight)]`` (weights normalised)."""
+	from digital_twin_armigo.agent.grasp_perturb import CONDITIONS
+
+	pairs = []
+	for part in text.split(","):
+		name, w = part.split(":")
+		if name not in CONDITIONS:
+			raise ValueError(f"unknown condition {name!r} (one of {CONDITIONS})")
+		pairs.append((name, float(w)))
+	total = sum(w for _, w in pairs)
+	if total <= 0:
+		raise ValueError("condition weights must sum to > 0")
+	return [(n, w / total) for n, w in pairs]
+
+
+def condition_for(seed: int, mix: list[tuple[str, float]]) -> str:
+	"""The layout's grasp condition (RL round 2026-11-30): a fixed function of the seed, so a pool revisit of a seed
+	repeats the condition it failed under, and every rollout of a group shares it."""
+	u = random.Random(seed * 1_000_003 + 20261130).random()
+	acc = 0.0
+	for name, w in mix:
+		acc += w
+		if u < acc:
+			return name
+	return mix[-1][0]
 
 
 def _run_task(task: dict[str, Any]) -> list[dict[str, Any]]:
@@ -177,6 +209,10 @@ def _run_task(task: dict[str, Any]) -> list[dict[str, Any]]:
 	seed, eids, share = task["seed"], task["episode_ids"], task["share"]
 	case = make_case(seed, "train", "drift")
 	kw = {"localise": "vote", "drift_alarm": True, "prior_source": "perceived"}
+	handoff = task.get("reward", "lifted") == "handoff"
+	if handoff:  # the M3 contract: public executor (event cuts, 300-frame budget, policy-fault fallback)
+		kw["executor"] = "public"
+		share = True  # rollout_handoff lives on GraspPrefix (one prefix for a single episode is the same trial)
 	if task.get("contact_dr", "off") != "off":  # r3: per-seed contact / gripper randomisation (same for the whole group)
 		from digital_twin_armigo.mujoco_cell.contact_dr import PRESETS, ContactDRFactory
 
@@ -216,11 +252,14 @@ def _run_task(task: dict[str, Any]) -> list[dict[str, Any]]:
 				try:
 					if prefix_exc is not None:
 						raise prefix_exc
-					result = (
-						prefix.rollout(policy)
-						if prefix is not None
-						else grasp_trial(case, root / f"ep-{eid}", policy=policy, **kw)
-					)
+					if handoff:
+						result = prefix.rollout_handoff(policy, task["condition"], seed)
+					else:
+						result = (
+							prefix.rollout(policy)
+							if prefix is not None
+							else grasp_trial(case, root / f"ep-{eid}", policy=policy, **kw)
+						)
 				except Exception as exc:  # noqa: BLE001 - a crashed episode is a failure or an infra error, not fatal
 					result = crash_result(exc)
 				finally:
@@ -406,7 +445,9 @@ def collect_batch(
 			"url": url, "group_id": gid, "seed": seed, "scratch": str(scratch), "share": share,
 			"replan_interval": args.replan_interval, "keep_dirs": args.keep_episode_dirs,
 			"worker_timers": args.worker_timers, "check_restore": bool(getattr(args, "check_restore", False)),
-			"contact_dr": getattr(args, "contact_dr", "off"),
+			"contact_dr": getattr(args, "contact_dr", "off"), "reward": getattr(args, "reward", "lifted"),
+			"condition": condition_for(seed, args.condition_mix) if getattr(args, "reward", "lifted") == "handoff"
+			else "static",
 		}  # fmt: skip
 		for part in parts:
 			inflight[pool.submit(run_task, {**base, "episode_ids": part})] = gid
@@ -449,9 +490,12 @@ def collect_batch(
 					rows.append(row)
 					episodes_log.write(json.dumps({k: v for k, v in row.items() if k != "applied"}, default=str) + "\n")
 					if g.pending == 0:
-						g.informative = grpo.is_informative(
-							g.lifted, rewards=g.rewards, shaped_min_std=getattr(args, "shaped_min_std", 0.0)
-						)
+						if getattr(args, "algo", "grpo") == "ppo":  # every valid episode trains (value baseline)
+							g.informative = len(g.rewards) > 0
+						else:
+							g.informative = grpo.is_informative(
+								g.lifted, rewards=g.rewards, shaped_min_std=getattr(args, "shaped_min_std", 0.0)
+							)
 						informative += g.informative
 						done_groups += 1
 						seeds.remember(g.seed, g.lifted, len(g.lifted))
@@ -531,6 +575,9 @@ def run_det_eval(
 			"url": url, "group_id": s, "seed": s, "scratch": str(scratch), "share": False, "episode_ids": [s],
 			"replan_interval": args.replan_interval, "keep_dirs": False, "worker_timers": False,
 			"deterministic": True, "contact_dr": getattr(args, "det_eval_contact_dr", "off"),
+			"reward": getattr(args, "reward", "lifted"),
+			"condition": condition_for(s, args.condition_mix) if getattr(args, "reward", "lifted") == "handoff"
+			else "static",
 		}  # fmt: skip
 		futs[pool.submit(run_task, task)] = s
 	rows = []
@@ -559,6 +606,9 @@ def build_parser() -> argparse.ArgumentParser:
 	ap.add_argument("--run-name", required=True, help="output dir F:/scratch/grpo/<run-name>; MLflow run grpo-<name>")
 	ap.add_argument("--out", type=Path, default=None, help=f"default {SCRATCH}/<run-name>")
 	ap.add_argument("--iterations", type=int, default=50)
+	ap.add_argument(
+		"--episode-budget", type=int, default=0, help="stop after the iteration that reaches this many episodes (0 = off)"
+	)
 	ap.add_argument("--groups-per-iter", type=int, default=8, help="target number of INFORMATIVE groups per iteration")
 	ap.add_argument("--group-size", type=int, default=8, help="G rollouts per case seed")
 	ap.add_argument("--max-attempts-factor", type=int, default=6, help="give up after this x groups-per-iter groups")
@@ -626,6 +676,25 @@ def build_parser() -> argparse.ArgumentParser:
 		"--det-eval-contact-dr", choices=("off", "wide", "hard"), default="off", help="DR of the deterministic check"
 	)
 	ap.add_argument("--collision-penalty", type=float, default=rw.collision_penalty, help="shaping (default 0)")
+	hw_ = grpo.HandoffRewardConfig()
+	ap.add_argument(
+		"--reward",
+		choices=("lifted", "handoff"),
+		default="lifted",
+		help="lifted: legacy reward (lifted + shaping); handoff: RL round 2026-11-30 (M3 contract, conditions, "
+		"time-decayed success, graded failures; docs/vla/ACT_GRASP_RL_PPO_PLAN_2026-11-30.md)",
+	)
+	ap.add_argument(
+		"--condition-mix",
+		type=parse_condition_mix,
+		default=parse_condition_mix(DEFAULT_CONDITION_MIX),
+		help=f"handoff reward: per-layout condition weights (default {DEFAULT_CONDITION_MIX})",
+	)
+	ap.add_argument("--handoff-decay-frames", type=float, default=hw_.decay_frames)
+	ap.add_argument("--handoff-decay-at", type=float, default=hw_.decay_at)
+	ap.add_argument("--handoff-center-coef", type=float, default=hw_.center_coef)
+	ap.add_argument("--tipped-penalty", type=float, default=hw_.tipped_penalty)
+	ap.add_argument("--false-hold-penalty", type=float, default=hw_.false_hold_penalty)
 	for f in dataclasses.fields(grpo.LearnerConfig):  # learner knobs, forwarded as-is
 		if f.name == "noise_length":
 			continue  # = --replan-interval
@@ -686,14 +755,23 @@ def main(argv: list[str] | None = None) -> int:
 	params_json.write_text(
 		json.dumps({"driver." + k: str(v) for k, v in vars(args).items()}, indent=2), encoding="utf-8"
 	)
-	reward_cfg = grpo.RewardConfig(
-		retry_penalty=args.retry_penalty,
-		lost_penalty=args.lost_penalty,
-		collision_penalty=args.collision_penalty,
-		center_coef=args.center_coef,
-		center_deadband_mm=args.center_deadband_mm,
-		center_full_mm=args.center_full_mm,
-	)
+	if args.reward == "handoff":
+		reward_cfg = grpo.HandoffRewardConfig(
+			decay_frames=args.handoff_decay_frames,
+			decay_at=args.handoff_decay_at,
+			center_coef=args.handoff_center_coef,
+			tipped_penalty=args.tipped_penalty,
+			false_hold_penalty=args.false_hold_penalty,
+		)
+	else:
+		reward_cfg = grpo.RewardConfig(
+			retry_penalty=args.retry_penalty,
+			lost_penalty=args.lost_penalty,
+			collision_penalty=args.collision_penalty,
+			center_coef=args.center_coef,
+			center_deadband_mm=args.center_deadband_mm,
+			center_full_mm=args.center_full_mm,
+		)
 	seeds = SeedSource(args.seed0, args.pool_frac, random.Random(args.seed0), fail_cap=args.pool_fail_cap)
 	counters: dict[str, Any] = {"group": 0, "episode": 0}
 	print(
@@ -743,7 +821,8 @@ def main(argv: list[str] | None = None) -> int:
 			}
 			stats = post(url, "/update", {"iteration": it, "metrics": metrics})
 			stats["driver_update_s"] = time.perf_counter() - t_up
-			if it % args.save_every == 0 or it == args.iterations:
+			last = it == args.iterations or (args.episode_budget > 0 and counters["episode"] >= args.episode_budget)
+			if it % args.save_every == 0 or last:
 				stats["checkpoint"] = post(url, "/save", {"name": f"iter-{it:04d}"})["path"]
 			det = det_eval(it) if args.det_eval_every and it % args.det_eval_every == 0 else None
 			line = {"iteration": it, **{k: v for k, v in batch.items() if k != "rows"}, "learner": stats}
@@ -755,7 +834,7 @@ def main(argv: list[str] | None = None) -> int:
 			nan = float("nan")
 			print(
 				f"[grpo] it={it} succ_fresh={batch['success_rate_fresh']:.2f}({batch['episodes_fresh']})"
-				f" pool={batch['success_rate_pool']:.2f}({batch['episodes_pool']}) groups={stats['groups_informative']}/{stats['groups_total']}"
+				f" pool={batch['success_rate_pool']:.2f}({batch['episodes_pool']}) groups={stats.get('groups_informative', stats.get('episodes_valid'))}/{stats.get('groups_total', '-')}"
 				f" dec={stats['decisions_trained']} |logr|={stats.get('abs_log_ratio', nan):.3f}"
 				f" kl={stats.get('kl_ref', nan):.4f} beta={stats.get('kl_coef', nan):.3g}->{stats.get('kl_coef_next', nan):.3g}"
 				f" mb={stats.get('minibatches_used', 0):.0f}/{stats.get('minibatches_planned', 0):.0f}"
@@ -768,6 +847,8 @@ def main(argv: list[str] | None = None) -> int:
 				f" total={time.perf_counter() - t_iter:.0f}s",
 				flush=True,
 			)
+			if last:
+				break
 		post(url, "/save", {"name": "last"})
 		print(f"[grpo] timers: {json.dumps(post(url, '/timers', {}))}", flush=True)
 	return 0
