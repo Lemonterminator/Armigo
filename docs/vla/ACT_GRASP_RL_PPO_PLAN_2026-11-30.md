@@ -69,3 +69,8 @@ Code: `vla/grpo.py` (`HandoffRewardConfig`, `handoff_reward`, `gae`, `normalise_
   Deterministic check every 10 iterations on 96 seeds of the det-eval range (conditions by the same seed rule).
 - Smoke (F:/scratch/grpo/ppo-smoke, grpo-smoke): rollouts, reward terms, value warm-up (explained var 0.66 on the
   fitting batch), KL 0.03-0.09 per update; ~47 episodes/min per 8 workers.
+
+## Dev result (2026-12-01)
+
+Null: PPO and GRPO equal r1 on 9740001-400 (results/act_grasp_rl_ppo_2026-11-30/README.md). The sealed run on
+8100401-800 is not started (nothing to freeze).
