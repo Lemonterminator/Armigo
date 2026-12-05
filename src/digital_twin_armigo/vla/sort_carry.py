@@ -13,15 +13,13 @@ import shutil
 import tempfile
 import time
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-from ..constants import BOWL_H, BOWL_R, FPS, TOP_CROP, TOP_FULL
+from ..constants import BOWL_H, BOWL_R, FPS
 from .contract import (
-	ACTION_DIM,
 	POLICY_FIELDS,
 	STATE_DIM,
 	STUDENT_CAMERA_NAMES,
@@ -285,7 +283,10 @@ def iter_stratified_candidates(
 			layout = sample_case(seed, defective, face, None)
 			ok, _ = _layout_reachability_and_visibility(layout)
 			if ok and max_plate_spacing_m is not None:
-				ok = math.hypot(layout.green[0] - layout.pink[0], layout.green[1] - layout.pink[1]) <= max_plate_spacing_m
+				ok = (
+					math.hypot(layout.green[0] - layout.pink[0], layout.green[1] - layout.pink[1])
+					<= max_plate_spacing_m
+				)
 			if ok:
 				d_green = math.hypot(layout.brick_xy[0] - layout.green[0], layout.brick_xy[1] - layout.green[1])
 				d_pink = math.hypot(layout.brick_xy[0] - layout.pink[0], layout.brick_xy[1] - layout.pink[1])
@@ -365,6 +366,7 @@ def _make_held_tracer_cls():
 				return "PLACE_RETURN_PATH_BLOCKED"
 
 			if np.max(np.abs(ex.last - q_lift)) > 0.01:
+
 				def release():
 					yield from ex._carry(ex._move(q_lift, ex._carry_secs(q_lift, ex.p.show_move_s), "show_move"))
 
@@ -443,7 +445,9 @@ def close_twin(twin: Any) -> None:
 	twin.close()
 
 
-def capture_held_start(case: Sequence[Any], scorer: Any, out_dir: Path, *, stratum: Mapping[str, Any] | None = None) -> dict[str, Any]:
+def capture_held_start(
+	case: Sequence[Any], scorer: Any, out_dir: Path, *, stratum: Mapping[str, Any] | None = None
+) -> dict[str, Any]:
 	"""Run realistic teacher prefix on ``case`` and save a reusable held-brick checkpoint to ``out_dir``."""
 	from ..agent.twin_graph import Policy, build_graph
 	from ..agent.twin_mujoco import sample_case
@@ -588,11 +592,7 @@ class AbovePlateHandoffMonitor:
 		jaw_min = float(np.min(obs["jaw_normal"]))
 		held_est = bool((jaw_min >= self.grip_force_min_n) and (not grip_lost))
 
-		perception_ok = (
-			twin._grip_from_brick is not None
-			and "green" in twin.bowls
-			and "pink" in twin.bowls
-		)
+		perception_ok = twin._grip_from_brick is not None and "green" in twin.bowls and "pink" in twin.bowls
 		if perception_ok:
 			tf_est = twin._grip_pose() @ twin._grip_from_brick
 			bsize_est = twin._believed_brick_size()
@@ -601,9 +601,7 @@ class AbovePlateHandoffMonitor:
 			z_min_est = float(np.min(corners_est[:, 2]))
 			clearance_est = z_min_est - BOWL_H
 			horiz_speed_est = (
-				float("inf")
-				if self._prev_xy_est is None
-				else float(np.linalg.norm(xy_est - self._prev_xy_est) * FPS)
+				float("inf") if self._prev_xy_est is None else float(np.linalg.norm(xy_est - self._prev_xy_est) * FPS)
 			)
 			self._prev_xy_est = xy_est
 			margins_est: dict[str, float] = {}
@@ -619,9 +617,7 @@ class AbovePlateHandoffMonitor:
 			margins_est = {}
 			plate_est = None
 
-		clearance_corr = (
-			clearance_est - self.clearance_bias_m if math.isfinite(clearance_est) else float("nan")
-		)
+		clearance_corr = clearance_est - self.clearance_bias_m if math.isfinite(clearance_est) else float("nan")
 		height_ok = math.isfinite(clearance_corr) and (
 			(self.target_height_m - self.tol_down_m) <= clearance_corr <= (self.target_height_m + self.tol_up_m)
 		)
@@ -836,9 +832,7 @@ def _post_ready_passive_hold(
 
 	if ev0["accepted"]:
 		outcome = (
-			"ready_accepted"
-			if ev0["detected_plate"] == target_plate
-			else f"wrong_plate_ready:{ev0['detected_plate']}"
+			"ready_accepted" if ev0["detected_plate"] == target_plate else f"wrong_plate_ready:{ev0['detected_plate']}"
 		)
 		return {
 			"outcome": outcome,
@@ -1175,7 +1169,9 @@ def run_teacher_carry_and_hold(
 		if takeover != "direct":
 			raise ValueError("hover_schedule requires takeover='direct'")
 		# Planned move goes to the pre-hand-off pose (hold height + hover); the servo then settles/descends/holds.
-		q_hold, tcp_hold_pre, _, _ = _solve_above_plate_hold_q(twin, target_plate, target_height_m + hov.hover_m, held_grip_cmd)
+		q_hold, tcp_hold_pre, _, _ = _solve_above_plate_hold_q(
+			twin, target_plate, target_height_m + hov.hover_m, held_grip_cmd
+		)
 		tcp_hold = tcp_hold_pre - np.array([0.0, 0.0, hov.hover_m])
 	takeover_lift_m = 0.0
 	if takeover == "direct":
@@ -1201,7 +1197,7 @@ def run_teacher_carry_and_hold(
 
 	# Plan smooth min-jerk carry segments (transit + descend; direct takeover skips the first leg)
 	planned_cmds: list[np.ndarray] = []
-	for cmd, _ in (ex._move(q_transit, ex._carry_secs(q_transit, 0.9), "place") if tcp_transit is not None else ()):
+	for cmd, _ in ex._move(q_transit, ex._carry_secs(q_transit, 0.9), "place") if tcp_transit is not None else ():
 		c = cmd.copy()
 		c[5] = held_grip_cmd
 		planned_cmds.append(c)
@@ -1405,7 +1401,9 @@ def run_teacher_carry_and_hold(
 		"ready_frame": first_ready_frame,
 		"post_ready_hold_used": int(post_ready_hold_used),
 		"has_terminal_zero_frame": has_terminal_zero,
-		"carry_frames": int(first_ready_frame if first_ready_frame is not None else len(recorded_rows) or len(monitor.frames)),
+		"carry_frames": int(
+			first_ready_frame if first_ready_frame is not None else len(recorded_rows) or len(monitor.frames)
+		),
 		"planned_frames": int(n_planned),
 		"brick_lost": bool(ex.lost),
 		"robot_collision_frames": int(robot_collisions),
@@ -1432,7 +1430,9 @@ def run_teacher_carry_and_hold(
 			"tcp_offset_xy_at_descent_m": None if hover_offset_xy is None else round(hover_offset_xy, 5),
 			"brick_offset_xy_at_descent_m": None if hover_brick_offset_xy is None else round(hover_brick_offset_xy, 5),
 			"ignored_ready_triggers": int(hover_ignored_triggers),
-			"end_label_leakage": descent_end_label_leakage(first_ready_frame, hov.descent_start_frame, hov.descent_end_frame),
+			"end_label_leakage": descent_end_label_leakage(
+				first_ready_frame, hov.descent_start_frame, hov.descent_end_frame
+			),
 		},
 		"ready_eval": ready_eval,
 		"ready_eval_at_signal": ready_eval_at_signal,
@@ -1486,6 +1486,7 @@ def run_policy_carry_and_hold(
 	chunk_len: int | None = None,
 	sticky_stop: bool = False,
 	stop_commit_max_k: int | None = None,
+	record_frames: bool = False,
 ) -> dict[str, Any]:
 	"""Run closed-loop student policy carry-and-hold from ``start_meta`` under frozen/v3 protocol.
 
@@ -1495,6 +1496,11 @@ def run_policy_carry_and_hold(
 	``sticky_stop``: a stop once planned is kept (the earliest planned stop wins); by default every replan replaces it,
 	so a stop predicted further out than the replan interval is never reached.
 	``stop_commit_max_k``: like ``sticky_stop`` but only stops predicted at most this many frames ahead are kept.
+
+	``record_frames`` (self-imitation): render every frame and keep sort-episode rows/images in the demo layout (one
+	row per executed frame, action = executed command, plus a terminal frame at the READY signal whose action is the
+	previous target); returned as ``recorded_rows`` / ``recorded_images`` with ``recorded_ready_frame``. Rendering every
+	frame perturbs the rollout slightly (mj_forward per frame, depth-noise draws), so these runs are not eval runs.
 	"""
 	from .client_policy import extract_student_images
 
@@ -1537,6 +1543,31 @@ def run_policy_carry_and_hold(
 	kin_cmds: list[np.ndarray] = []
 	kin_tcps: list[np.ndarray] = []
 	kin_brick_z: list[float] = []
+	recorded_rows: list[dict[str, Any]] = []
+	recorded_images: dict[str, list[np.ndarray]] = {k: [] for k in STUDENT_CAMERA_NAMES}
+	recorded_ready_frame: int | None = None
+
+	def _record(obs_: Mapping[str, Any], imgs_: Mapping[str, np.ndarray], action_: np.ndarray, step_: int) -> None:
+		for cam_name in STUDENT_CAMERA_NAMES:
+			recorded_images[cam_name].append(imgs_[cam_name])
+		recorded_rows.append(
+			{
+				"q_t": np.asarray(obs_["q"], dtype=np.float32).copy(),
+				"q_prev": q_prev.astype(np.float32).copy(),
+				"prev_action": prev_action.astype(np.float32).copy(),
+				"gripper_cmd": float(obs_["gripper_cmd"]),
+				"action": np.asarray(action_, dtype=np.float32).copy(),
+				"segment_frame": int(step_),
+			}
+		)
+
+	def _record_terminal(obs_: Mapping[str, Any], imgs_: Mapping[str, np.ndarray] | None, step_: int) -> int:
+		hold_cmd = np.clip(np.asarray(prev_action, dtype=np.float64), ex._lo, ex._hi)
+		hold_cmd[5] = held_grip_cmd
+		if imgs_ is None:
+			imgs_ = extract_student_images(twin.record._render(twin.cell))
+		_record(obs_, imgs_, hold_cmd, step_)
+		return len(recorded_rows) - 1
 
 	for step_idx in range(max_frames):
 		obs = twin._observe()
@@ -1545,10 +1576,13 @@ def run_policy_carry_and_hold(
 			break
 
 		mon_row = monitor.observe(twin, obs)
+		frame_imgs = None
 
 		# Check if a previously planned stop step has been reached
 		if planned_stop_step is not None and step_idx >= planned_stop_step:
 			ready_signal_frame = step_idx
+			if record_frames:
+				recorded_ready_frame = _record_terminal(obs, None, step_idx)
 			if kin_brick_z:
 				ready_vz_mm_s = round(float((twin.cell.brick_pos()[2] - kin_brick_z[-1]) * FPS * 1000.0), 3)
 			hold_res = _post_ready_passive_hold(
@@ -1578,8 +1612,10 @@ def run_policy_carry_and_hold(
 		is_replan_boundary = False
 		stitch_diff_l2: float | None = None
 		stitch_diff_linf: float | None = None
+		if record_frames:
+			frame_imgs = extract_student_images(twin.record._render(twin.cell))
 		if need_replan:
-			images = extract_student_images(twin.record._render(twin.cell))
+			images = frame_imgs if frame_imgs is not None else extract_student_images(twin.record._render(twin.cell))
 			payload: dict[str, Any] = {
 				**images,
 				"q_t": np.asarray(obs["q"], dtype=np.float32).reshape(6),
@@ -1620,7 +1656,14 @@ def run_policy_carry_and_hold(
 				k_hat = end_step_from_probs(res["end_step_probs"], horizon, end_threshold)
 			if "end_step_probs" in res:
 				_ep = np.asarray(res["end_step_probs"], dtype=np.float64)
-				end_log.append([int(step_idx), round(float(_ep[: horizon + 1].sum()), 4), int(np.argmax(_ep[: horizon + 1])), int(k_hat)])
+				end_log.append(
+					[
+						int(step_idx),
+						round(float(_ep[: horizon + 1].sum()), 4),
+						int(np.argmax(_ep[: horizon + 1])),
+						int(k_hat),
+					]
+				)
 			chunk_actions = actions
 			chunk_anchor = step_idx
 			chunk_history = [(a, arr) for (a, arr) in chunk_history if a + len(arr) > step_idx]
@@ -1644,6 +1687,8 @@ def run_policy_carry_and_hold(
 
 			if planned_stop_step is not None and step_idx >= planned_stop_step:
 				ready_signal_frame = step_idx
+				if record_frames:
+					recorded_ready_frame = _record_terminal(obs, frame_imgs, step_idx)
 				if kin_brick_z:
 					ready_vz_mm_s = round(float((twin.cell.brick_pos()[2] - kin_brick_z[-1]) * FPS * 1000.0), 3)
 				hold_res = _post_ready_passive_hold(
@@ -1674,6 +1719,8 @@ def run_policy_carry_and_hold(
 		cmd[5] = held_grip_cmd
 		clipped_cmd = np.clip(cmd, ex._lo, ex._hi)
 
+		if record_frames:
+			_record(obs, frame_imgs, clipped_cmd, step_idx)
 		kin_cmds.append(clipped_cmd[:5].copy())
 		kin_tcps.append(np.asarray(obs["tcp"], dtype=np.float64).copy())
 		kin_brick_z.append(float(twin.cell.brick_pos()[2]))
@@ -1769,6 +1816,10 @@ def run_policy_carry_and_hold(
 	}
 	if record_trace:
 		out_dict["trace"] = trace_rows
+	if record_frames:
+		out_dict["recorded_rows"] = recorded_rows
+		out_dict["recorded_images"] = recorded_images
+		out_dict["recorded_ready_frame"] = recorded_ready_frame
 	return out_dict
 
 
@@ -2060,9 +2111,7 @@ def summarize_sort_eval(
 				far_by_color[p].append(br)
 
 	ready_frames = [
-		int(b["ready_frame"])
-		for b in all_branches
-		if b.get("ready_frame") is not None and b.get("success", False)
+		int(b["ready_frame"]) for b in all_branches if b.get("ready_frame") is not None and b.get("success", False)
 	]
 	reject_reasons: dict[str, int] = {}
 	for b in all_branches:

@@ -35,12 +35,14 @@ from digital_twin_armigo.vla.sort_carry import (
 	enter_contexts_parallel,
 	load_frozen_inference_policy,
 	make_sort_remote_predictor,
+	make_sort_task,
 	managed_sort_policy_server,
 	restore_held_start,
 	run_policy_carry_and_hold,
 	run_teacher_carry_and_hold,
 	summarize_sort_eval,
 	wilson_ci,
+	write_sort_episode,
 )
 
 _SCORER = None
@@ -209,6 +211,54 @@ def _load_starts(starts_root: Path) -> tuple[list[Path], dict[str, Any]]:
 	return dirs, {"upstream_attempts": len(dirs), "upstream_held_successes": len(dirs)}
 
 
+def _keep_self_episode(pr: dict[str, Any]) -> str | None:
+	"""Self-imitation filter: None to keep the branch, else the rejection reason. Kept = the eval's success (monitor
+	accepted READY at the instructed plate, no collision) and no drop, and the open-jaw release settles the brick in
+	the instructed plate."""
+	if pr.get("brick_lost"):
+		return "drop"
+	if not pr.get("success"):
+		return f"fail:{pr.get('outcome')}"
+	if not (pr.get("release") or {}).get("settled_in_target", False):
+		return f"release_miss:{(pr.get('release') or {}).get('settled_plate')}"
+	if pr.get("recorded_ready_frame") is None or not pr.get("recorded_rows"):
+		return "no_recording"
+	return None
+
+
+def _save_self_episode(pr: dict[str, Any], *, ep_dir: Path, meta: dict[str, Any], plate: str, height_m: float, start_dir: str) -> None:
+	"""Write a kept branch as an ordinary sort episode (or record why not) and drop the frame payload from ``pr``."""
+	rows = pr.pop("recorded_rows", None)
+	images = pr.pop("recorded_images", None)
+	reason = _keep_self_episode({**pr, "recorded_rows": rows})
+	pr["self_episode"] = None
+	pr["self_reject"] = reason
+	if reason is not None:
+		return
+	write_sort_episode(
+		ep_dir,
+		meta={
+			"case": meta["case"],
+			"target_plate": plate,
+			"instruction": make_sort_task(plate)["instruction"],
+			"near_plate": meta["actual_near_plate"],
+			"green_on_left": bool(meta["green_on_left"]),
+			"height_m": float(height_m),
+			"monitor_target_height_m": float(height_m),
+			"ready_frame": int(pr["recorded_ready_frame"]),
+			"has_terminal_zero_frame": True,
+			"self_imitation": {
+				"start_dir": start_dir,
+				"ready_signal_frame": pr.get("ready_signal_frame"),
+				"post_ready_hold_used": pr.get("post_ready_hold_used"),
+			},
+		},
+		rows=rows,
+		images=images,
+	)
+	pr["self_episode"] = str(ep_dir)
+
+
 def _worker_policy_shard(task: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
 	url = task["url"]
 	items = task["items"]  # list of (idx, start_dir_str, do_aa)
@@ -232,6 +282,7 @@ def _worker_policy_shard(task: dict[str, Any]) -> tuple[list[dict[str, Any]], li
 	chunk_len = task.get("chunk_len")
 	sticky_stop = bool(task.get("sticky_stop", False))
 	stop_commit_max_k = task.get("stop_commit_max_k")
+	record_dir = Path(task["record_episodes"]) if task.get("record_episodes") else None
 
 	layout_rows: list[dict[str, Any]] = []
 	aa_rows: list[dict[str, Any]] = []
@@ -272,7 +323,12 @@ def _worker_policy_shard(task: dict[str, Any]) -> tuple[list[dict[str, Any]], li
 						sticky_stop=sticky_stop,
 						stop_commit_max_k=stop_commit_max_k,
 						record_trace=record_trace,
+						record_frames=record_dir is not None,
 					)
+					if record_dir is not None:
+						_save_self_episode(
+							pr, ep_dir=record_dir / f"ep_{idx:04d}_{plate}", meta=meta, plate=plate, height_m=height_m, start_dir=start_dir_str
+						)
 				finally:
 					close_twin(twin)
 				row[plate] = pr
@@ -373,6 +429,7 @@ def eval_policy(
 	chunk_len: int | None = None,
 	sticky_stop: bool = False,
 	stop_commit_max_k: int | None = None,
+	record_episodes: Path | None = None,
 ) -> dict[str, Any]:
 	t0 = time.perf_counter()
 	# Salt k shifts every flow-noise seed by k*1000, i.e. an independent noise draw per repeat; 0 is the original.
@@ -434,6 +491,10 @@ def eval_policy(
 	n_rep = min(max(1, int(replicas)), len(chosen_indices))
 	if record_trace and n_rep < 2:
 		raise ValueError("--record-trace is only wired for --replicas >= 2")
+	if record_episodes is not None:
+		if n_rep < 2 or aa_set:
+			raise ValueError("--record-episodes needs --replicas >= 2 and --aa-repeat-n 0")
+		record_episodes.mkdir(parents=True, exist_ok=True)
 	layout_rows: list[dict[str, Any]] = []
 	aa_rows: list[dict[str, Any]] = []
 
@@ -502,6 +563,7 @@ def eval_policy(
 						"temporal_ensemble_decay": eff_te_decay,
 						"ema_alpha": eff_ema_alpha,
 						"record_trace": bool(record_trace),
+						"record_episodes": str(record_episodes) if record_episodes is not None else None,
 					}
 				)
 			with ProcessPoolExecutor(
@@ -681,6 +743,7 @@ def eval_policy(
 		},
 		"wall_s": wall_s,
 		"noise_seed_salt": int(noise_seed_salt),
+		"record_episodes": str(record_episodes) if record_episodes is not None else None,
 		"server": server_info,
 		"summary": summary,
 		"aa_repeat": aa_summary,
@@ -738,6 +801,7 @@ def main(argv: list[str] | None = None) -> int:
 	p.add_argument("--stop-commit-max-k", type=int, default=None, help="keep (commit) planned stops predicted at most K frames ahead across replans")
 	p.add_argument("--chunk-len", type=int, default=None, help="use only the first N actions of each chunk")
 	p.add_argument("--noise-seed-salt", type=int, default=0, help="repeat k: independent flow noise (seeds +k*1000); 0 = original")
+	p.add_argument("--record-episodes", type=Path, default=None, help="self-imitation: render every frame and write kept branches (success, release in target) as sort episodes here; not an eval run")
 	p.add_argument("--pad-to-max", action="store_true", help="batched mode: fixed batch shape for run-to-run reproducibility")
 	args = p.parse_args(argv)
 
@@ -791,6 +855,7 @@ def main(argv: list[str] | None = None) -> int:
 			chunk_len=args.chunk_len,
 			sticky_stop=args.sticky_stop,
 			stop_commit_max_k=args.stop_commit_max_k,
+			record_episodes=args.record_episodes,
 		)
 	return 0
 
