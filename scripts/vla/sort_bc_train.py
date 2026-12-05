@@ -158,7 +158,17 @@ def run_bc_train(args: argparse.Namespace) -> dict[str, Any]:
 		)
 		from_extra = sched_rng.random(size=(steps, args.batch_size)) < float(args.extra_frac)
 		base_idx = sched_rng.integers(0, n_base, size=(steps, args.batch_size), dtype=np.int64)
-		extra_idx = n_base + sched_rng.integers(0, len(ds_extra), size=(steps, args.batch_size), dtype=np.int64)
+		if args.extra_end_share is None:
+			extra_idx = n_base + sched_rng.integers(0, len(ds_extra), size=(steps, args.batch_size), dtype=np.int64)
+		else:
+			# Stratify extra draws so that end-labelled samples (READY within the horizon) take the given share,
+			# matching the demos instead of the suffix-heavy correction episodes. from_extra/base_idx stay unchanged.
+			is_end = np.array([s.end_step_target <= ds_extra.horizon for s in ds_extra._samples], dtype=bool)
+			end_pool, carry_pool = np.flatnonzero(is_end), np.flatnonzero(~is_end)
+			pick_end = sched_rng.random(size=(steps, args.batch_size)) < float(args.extra_end_share)
+			i_end = end_pool[sched_rng.integers(0, len(end_pool), size=(steps, args.batch_size))]
+			i_carry = carry_pool[sched_rng.integers(0, len(carry_pool), size=(steps, args.batch_size))]
+			extra_idx = n_base + np.where(pick_end, i_end, i_carry).astype(np.int64)
 		schedule = np.where(from_extra, extra_idx, base_idx)
 		extra_info = {
 			"extra_dataset": [str(x) for x in args.extra_dataset],
@@ -167,6 +177,10 @@ def run_bc_train(args: argparse.Namespace) -> dict[str, Any]:
 			"extra_samples": len(ds_extra),
 			"extra_frac": float(args.extra_frac),
 			"realized_extra_frac": round(float(from_extra.mean()), 4),
+			"extra_end_share": args.extra_end_share,
+			"extra_end_share_natural": round(
+				float(np.mean([s.end_step_target <= ds_extra.horizon for s in ds_extra._samples])), 4
+			),
 		}
 		ds = torch.utils.data.ConcatDataset([ds, ds_extra])
 	else:
@@ -333,6 +347,12 @@ def main(argv: list[str] | None = None) -> int:
 	p.add_argument("--device", default="auto")
 	p.add_argument("--extra-dataset", type=Path, action="append", default=[], help="correction episode dirs (DAgger)")
 	p.add_argument("--extra-frac", type=float, default=0.5, help="sampling share of --extra-dataset per batch slot")
+	p.add_argument(
+		"--extra-end-share",
+		type=float,
+		default=None,
+		help="sample end-labelled extra samples (READY within the horizon) with this share instead of their natural share",
+	)
 	p.add_argument("--extra-skip-first", type=int, default=0, help="drop the first N samples of each extra (correction) episode")
 	args = p.parse_args(argv)
 	run_bc_train(args)
