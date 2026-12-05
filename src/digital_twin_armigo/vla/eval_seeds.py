@@ -21,6 +21,15 @@ SPEEDACC_CONFIRM_RANGE = range(9710001, 9720000)
 SPEEDACC_RECOVERY_RANGE = range(9730001, 9740000)
 # RL round development evaluation (docs/vla/ACT_GRASP_RL_PPO_PLAN_2026-11-30.md).
 RL_PPO_DEV_RANGE = range(9740001, 9750000)
+# SmolVLA sort curriculum second development set dev128b (2026-12-02, docs/vla/SMOLVLA_SORT_DEV128B_REPORT_2026-12-02.md):
+# 128 held-brick starts drawn from this block (seeds 6700001-6700305). Development only, never training.
+SORT_DEV128B_RANGE = range(6700001, 6710000)
+# SmolVLA sort confirmation set confirm400 (2026-12-03): 400 held-brick starts from this block (seeds 6900002-6900819),
+# 50 per stratum. Baseline / confirmation evaluation only, never training.
+SORT_CONFIRM400_RANGE = range(6900001, 6910000)
+# SmolVLA sort third development set dev400c (2026-12-04): 400 held-brick starts from this block, 50 per stratum.
+# Development only (independent check of inference variants), never training.
+SORT_DEV400C_RANGE = range(6950001, 6960000)
 DET_EVAL_RANGE = range(7100001, 7200001)
 FINAL_TEST_RANGE = range(8100001, 8200001)
 FINAL_TEST_SEEDS = range(FINAL_TEST_RANGE.start, FINAL_TEST_RANGE.start + 400)
@@ -33,6 +42,9 @@ RESERVED_RANGES: tuple[range, ...] = (
 	SPEEDACC_CONFIRM_RANGE,
 	SPEEDACC_RECOVERY_RANGE,
 	RL_PPO_DEV_RANGE,
+	SORT_DEV128B_RANGE,
+	SORT_CONFIRM400_RANGE,
+	SORT_DEV400C_RANGE,
 )
 
 # Named seed sets of the frozen G0 protocol (scripts/vla/eval_g0_protocol.py).
