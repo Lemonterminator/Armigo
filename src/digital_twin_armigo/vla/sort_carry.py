@@ -1098,6 +1098,33 @@ def descent_end_label_leakage(ready_frame: int | None, descent_start: int | None
 	return int(int(ready_frame) < int(descent_end))
 
 
+def noclimb_transit_waypoint(
+	tcp_now: Sequence[float],
+	tcp_hold: Sequence[float],
+	transfer_z_m: float,
+	*,
+	min_descent_m: float = 0.040,
+	skip_m: float = 0.020,
+) -> np.ndarray | None:
+	"""Transit waypoint of the ``noclimb`` DAgger teacher (None = go straight to the hold pose).
+
+	Same plan shape as the BC demo teacher (transit point above the hold pose, then descend), but the transit height
+	is the demo's (max(transfer_z, hold + 45 mm)) capped at the current TCP height, so the teacher never climbs to
+	transit height from a mid-carry state. It is floored at hold + ``min_descent_m`` so the last leg is a real
+	vertical descent, which is where the demo's READY timing comes from (READY fires as the descent decelerates into
+	the monitor window). The waypoint is skipped when it is within ``skip_m`` of the current TCP: a near-zero first
+	leg would still last the 0.9 s minimum move time and teach a stationary hover.
+	"""
+	now = np.asarray(tcp_now, dtype=np.float64)
+	hold = np.asarray(tcp_hold, dtype=np.float64)
+	z_demo = max(float(transfer_z_m), float(hold[2]) + 0.045)
+	z_t = max(min(float(now[2]), z_demo), float(hold[2]) + float(min_descent_m))
+	wp = np.array([hold[0], hold[1], z_t], dtype=np.float64)
+	if float(np.linalg.norm(wp - now)) < float(skip_m):
+		return None
+	return wp
+
+
 def run_teacher_carry_and_hold(
 	twin: Any,
 	start_meta: Mapping[str, Any],
@@ -1117,6 +1144,7 @@ def run_teacher_carry_and_hold(
 	takeover: str = "transit",
 	takeover_clear_margin_m: float = 0.015,
 	hover_schedule: HoverDescendSchedule | None = None,
+	noclimb_min_descent_m: float = 0.040,
 ) -> dict[str, Any]:
 	"""Execute realistic observable teacher carry-to-above-plate + hold + monitor + optional open-jaw release.
 
@@ -1124,6 +1152,8 @@ def run_teacher_carry_and_hold(
 	``takeover="direct"`` (DAgger takeover from a mid-carry student state) plans one smooth joint move straight to
 	the hold pose; only if the believed brick bottom is less than ``takeover_clear_margin_m`` above the plate rims
 	(BOWL_H) does it first lift vertically, and then only up to that margin.
+	``takeover="noclimb"`` (DAgger) keeps the demo plan (transit point, then descend, same timing law and READY rule)
+	but caps the transit height at the current TCP height, see :func:`noclimb_transit_waypoint`.
 	"""
 	from .client_policy import extract_student_images
 
@@ -1159,6 +1189,11 @@ def run_teacher_carry_and_hold(
 			tcp_transit = None
 	elif takeover == "transit":
 		tcp_transit = np.array([tcp_hold[0], tcp_hold[1], max(p.transfer_z_m, tcp_hold[2] + 0.045)], dtype=np.float64)
+	elif takeover == "noclimb":
+		tcp_now = np.asarray(twin.cell.tcp_pos(), dtype=np.float64)
+		tcp_transit = noclimb_transit_waypoint(tcp_now, tcp_hold, p.transfer_z_m, min_descent_m=noclimb_min_descent_m)
+		if tcp_transit is not None:
+			takeover_lift_m = max(0.0, float(tcp_transit[2] - tcp_now[2]))
 	else:
 		raise ValueError(f"unknown takeover mode {takeover!r}")
 	q_transit = ex._ik(tcp_transit, ex.last, roll) if tcp_transit is not None else ex.last.copy()

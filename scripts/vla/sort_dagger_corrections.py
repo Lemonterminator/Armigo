@@ -271,6 +271,7 @@ def _worker(task: dict[str, Any]) -> dict[str, Any]:
 				record_terminal_zero_frame=True,
 				takeover=task.get("takeover", "transit"),
 				takeover_clear_margin_m=task.get("clear_margin_m", 0.015),
+				noclimb_min_descent_m=task.get("min_descent_m", 0.040),
 				hover_schedule=HoverDescendSchedule(hover_m=task["hover_m"], speed_mps=task["descent_speed_mps"])
 				if task.get("hover_m")
 				else None,
@@ -333,7 +334,8 @@ def main(argv: list[str] | None = None) -> int:
 	p.add_argument("--max-points", type=int, default=None, help="smoke test only")
 	p.add_argument("--no-wrongdir", action="store_true", help="skip the wrong-direction restore points")
 	p.add_argument("--wrongdir-consecutive", type=int, default=5)
-	p.add_argument("--takeover", choices=["transit", "direct"], default="transit")
+	p.add_argument("--takeover", choices=["transit", "direct", "noclimb"], default="transit")
+	p.add_argument("--min-descent", type=float, default=0.040, help="noclimb: floor of the transit height above the hold pose (m)")
 	p.add_argument("--clear-margin", type=float, default=0.015, help="direct takeover: min brick-bottom clearance above plate rims (m)")
 	p.add_argument("--hover-m", type=float, default=0.0, help="r1c: settle this far above the hand-off height, then descend vertically (needs --takeover direct)")
 	p.add_argument("--descent-speed", type=float, default=0.012, help="r1c: constant vertical descent speed (m/s)")
@@ -383,6 +385,7 @@ def main(argv: list[str] | None = None) -> int:
 				"max_frames": max_frames,
 				"takeover": args.takeover,
 				"clear_margin_m": args.clear_margin,
+				"min_descent_m": args.min_descent,
 				"hover_m": args.hover_m,
 				"descent_speed_mps": args.descent_speed,
 				"ep_dir": str(args.out / f"ep_{k:04d}"),
@@ -422,6 +425,7 @@ def main(argv: list[str] | None = None) -> int:
 		"replay_err_max_m": max(errs) if errs else None,
 		"takeover": args.takeover,
 		"clear_margin_m": args.clear_margin,
+		"min_descent_m": args.min_descent,
 		"wrongdir_consecutive": args.wrongdir_consecutive,
 		"excursion_first30_all_segments": exc,
 		"excursion_first30_accepted": exc_acc,

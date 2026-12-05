@@ -153,13 +153,16 @@ def run_bc_train(args: argparse.Namespace) -> dict[str, Any]:
 		extra_dirs = [
 			d for root in args.extra_dataset for d in sorted(Path(root).iterdir()) if d.is_dir() and (d / "meta.json").is_file()
 		]
-		ds_extra = SortCarryDataset(args.extra_dataset[0], horizon=50, uint8_images=True, episode_dirs=extra_dirs)
+		ds_extra = SortCarryDataset(
+			args.extra_dataset[0], horizon=50, uint8_images=True, episode_dirs=extra_dirs, skip_first_frames=args.extra_skip_first
+		)
 		from_extra = sched_rng.random(size=(steps, args.batch_size)) < float(args.extra_frac)
 		base_idx = sched_rng.integers(0, n_base, size=(steps, args.batch_size), dtype=np.int64)
 		extra_idx = n_base + sched_rng.integers(0, len(ds_extra), size=(steps, args.batch_size), dtype=np.int64)
 		schedule = np.where(from_extra, extra_idx, base_idx)
 		extra_info = {
 			"extra_dataset": [str(x) for x in args.extra_dataset],
+			"extra_skip_first": int(args.extra_skip_first),
 			"extra_episodes": len(extra_dirs),
 			"extra_samples": len(ds_extra),
 			"extra_frac": float(args.extra_frac),
@@ -330,6 +333,7 @@ def main(argv: list[str] | None = None) -> int:
 	p.add_argument("--device", default="auto")
 	p.add_argument("--extra-dataset", type=Path, action="append", default=[], help="correction episode dirs (DAgger)")
 	p.add_argument("--extra-frac", type=float, default=0.5, help="sampling share of --extra-dataset per batch slot")
+	p.add_argument("--extra-skip-first", type=int, default=0, help="drop the first N samples of each extra (correction) episode")
 	args = p.parse_args(argv)
 	run_bc_train(args)
 	return 0
