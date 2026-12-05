@@ -54,7 +54,11 @@ class SortCarryDataset(_BaseDataset):
 		horizon: int = SORT_HORIZON,
 		uint8_images: bool = True,
 		episode_dirs: Sequence[Path] | None = None,
+		skip_first_frames: int = 0,
 	) -> None:
+		"""``skip_first_frames`` drops the first N samples of every episode (their frames still feed the action chunks
+		of later samples). Used for DAgger corrections, whose first frames are the teacher's min-jerk start from rest:
+		a hard brake from the student's moving state that the demos never show."""
 		if torch is None:
 			raise RuntimeError("PyTorch is required for SortCarryDataset")
 		self.root = Path(root)
@@ -107,7 +111,7 @@ class SortCarryDataset(_BaseDataset):
 				}
 			)
 
-			for t in range(n):
+			for t in range(min(int(skip_first_frames), max(0, n - 1)), n):
 				cvl = ready_frame - t  # remaining carry frames to first steady READY frame (0 on terminal READY frame)
 				if cvl <= 0:
 					action_mask = np.zeros(self.horizon, dtype=bool)

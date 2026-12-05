@@ -149,3 +149,24 @@ def test_hover_descend_ready_blocked_while_moving():
 		h.update(f, np.array([0.02 * f / 30, 0.0, 0.1 + h.h_off_m]), height_err_m=0.0)
 		assert not h.ready_allowed()
 	assert h.phase == "hold"
+
+
+def test_noclimb_waypoint_never_climbs_to_transit():
+	import numpy as np
+	from digital_twin_armigo.vla.sort_carry import noclimb_transit_waypoint
+
+	hold = np.array([0.20, 0.10, 0.07])
+	# mid-carry, below transit height: waypoint above the hold pose at the current height (no climb)
+	wp = noclimb_transit_waypoint([0.05, 0.0, 0.115], hold, 0.12)
+	assert np.allclose(wp, [0.20, 0.10, 0.115])
+	# above transit height: capped at the demo transit height
+	wp = noclimb_transit_waypoint([0.05, 0.0, 0.15], hold, 0.12)
+	assert np.isclose(wp[2], 0.12)
+	# low near the plate: floored at hold + min_descent so the last leg is a real descent
+	wp = noclimb_transit_waypoint([0.15, 0.10, 0.08], hold, 0.12, min_descent_m=0.04)
+	assert np.isclose(wp[2], 0.11)
+	# already at the waypoint (hovering over the target): no zero-length first leg
+	assert noclimb_transit_waypoint([0.205, 0.10, 0.115], hold, 0.12) is None
+	# demo-like start (far away at transit height) reproduces the demo transit point
+	wp = noclimb_transit_waypoint([-0.1, 0.0, 0.12], hold, 0.12)
+	assert np.allclose(wp, [0.20, 0.10, 0.12])
