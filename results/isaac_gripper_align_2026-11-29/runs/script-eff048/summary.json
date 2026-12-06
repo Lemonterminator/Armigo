@@ -1,0 +1,14 @@
+{
+  "scripted-vote-alarm-isaaccpu": {
+    "n": 60,
+    "lifted": 47,
+    "rate": 0.7833333333333333,
+    "lifted_first_attempt": 47,
+    "failures": {
+      "BRICK_NOT_FOUND": 4,
+      "no_clamp": 2,
+      "BRICK_LOST": 3,
+      "None": 4
+    }
+  }
+}

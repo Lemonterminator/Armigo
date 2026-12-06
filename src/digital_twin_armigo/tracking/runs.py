@@ -74,7 +74,9 @@ class MlflowRun(NullRun):
 	def log_metrics(self, metrics: Mapping[str, Any], step: int | None = None) -> None:
 		clean = flatten_numbers(metrics)
 		if clean:
-			self._mlflow.log_metrics(clean, step=step)
+			# Explicit run id: MLflow's active run is thread-local, and a background logger (tracking/hardware.py)
+			# would otherwise open a stray run of its own.
+			self._mlflow.log_metrics(clean, step=step, run_id=self.run_id)
 
 	def log_report(self, report: Mapping[str, Any], prefix: str = "") -> None:
 		"""Log every finite numeric leaf of a (possibly nested) report as a metric."""
@@ -135,6 +137,7 @@ def tracked_run(
 	tags: Mapping[str, Any] | None = None,
 	datasets: Mapping[str, Path | str] | None = None,
 	note: str | None = None,
+	run_id: str | None = None,
 ) -> Iterator[NullRun]:
 	"""Open an MLflow run recording code and data lineage; yield a no-op handle when ``enabled`` is false.
 
@@ -152,7 +155,8 @@ def tracked_run(
 	if "ARMIGO_MLFLOW_URI" not in os.environ and mlflow.get_experiment_by_name(experiment) is None:
 		mlflow.create_experiment(experiment, artifact_location=(store_dir() / "artifacts").as_uri())
 	mlflow.set_experiment(experiment)
-	with mlflow.start_run(run_name=run_name) as run:
+	# run_id: append to an existing run (a resumed training); MLflow params are immutable, so callers pass new keys.
+	with mlflow.start_run(run_id=run_id) if run_id else mlflow.start_run(run_name=run_name) as run:
 		handle = MlflowRun(mlflow, run)
 		git = git_state()
 		handle.set_tags({"git.commit": git["commit"], "git.branch": git["branch"], "git.dirty": git["dirty"]})

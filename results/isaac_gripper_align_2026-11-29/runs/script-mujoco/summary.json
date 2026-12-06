@@ -1,0 +1,12 @@
+{
+  "scripted-vote-alarm": {
+    "n": 60,
+    "lifted": 56,
+    "rate": 0.9333333333333333,
+    "lifted_first_attempt": 56,
+    "failures": {
+      "BRICK_NOT_FOUND": 3,
+      "BRICK_LOST": 1
+    }
+  }
+}

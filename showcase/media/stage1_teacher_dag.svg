@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 600" width="1240" height="600" role="img" aria-labelledby="stage1-dag-title stage1-dag-desc">
+  <title id="stage1-dag-title">阶段 1 闭环脚本教师执行有向无环图</title>
+  <desc id="stage1-dag-desc">展示阶段 1 脚本教师的特权三维物理状态输入、零泄露硬隔离边界、01 至 07 闭环执行主干、绿色合格盘与粉色缺陷盘分拣分支，以及夹爪卡滞自恢复、夹紧超时重试、未判别补视角追拍与携带全程积木脱手实时看门狗。</desc>
+  <defs>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#706e68"/>
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#45c4d6"/>
+    </marker>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#49b36c"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e6a23c"/>
+    </marker>
+    <marker id="arr-bad" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e5534b"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#f472b6"/>
+    </marker>
+    <style>
+      .sans { font-family: "Inter", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif; }
+      .t-h { fill: #f3f2ee; font-size: 12.5px; font-weight: 600; }
+      .t-sm { fill: #a09e97; font-size: 10.5px; }
+      .t-xs { fill: #8c8a83; font-size: 10px; }
+      .t-cyan { fill: #45c4d6; font-size: 11.5px; font-weight: 600; }
+      .t-ok { fill: #49b36c; font-size: 11px; font-weight: 600; }
+      .t-amber { fill: #e6a23c; font-size: 11.5px; font-weight: 600; }
+      .t-bad { fill: #e5534b; font-size: 11.5px; font-weight: 600; }
+      .t-rose { fill: #f472b6; font-size: 11px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="1238" height="598" rx="14" fill="#111317" stroke="#2a2d34" stroke-width="1.2"/>
+
+  <!-- Top Input Strip -->
+  <g id="box-privileged" transform="translate(24, 16)">
+    <rect x="0" y="0" width="630" height="86" rx="10" fill="#171a20" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="16" y="22" class="sans t-cyan">特权三维物理状态输入（仅只读几何与力学信号）</text>
+    <text x="16" y="42" class="sans t-h" style="font-size:11px;">全关节角度 · 末端三维位姿 · 积木位置与速度 · 双爪法向接触力 · 电机负载力矩比</text>
+    <text x="16" y="60" class="sans t-sm">绿粉双碗中心坐标 · 杂物位置 · 机械臂与容器几何安全净空（只读不可修改）</text>
+    <text x="16" y="76" class="sans t-xs">30 Hz 闭环控制步进调度 → 240 Hz 物理引擎连续接触积分</text>
+  </g>
+
+  <g id="box-blocked-secrets" transform="translate(674, 16)">
+    <rect x="0" y="0" width="542" height="86" rx="10" fill="#171a20" stroke="#e5534b" stroke-width="1.3"/>
+    <text x="16" y="22" class="sans t-bad">零泄露硬隔离边界（严禁窥探缺陷真值）</text>
+    <text x="16" y="42" class="sans t-h" style="font-size:11px;">禁用字段：是否有缺陷、缺陷所在面、缺陷像素区、预设目标碗、隐藏标签</text>
+    <text x="16" y="60" class="sans t-sm">拦截含缺陷标记的资产命名、几何探针组与预设答案提示</text>
+    <text x="16" y="76" class="sans t-xs">全链路自动审计 → 一旦发现脚本越权读取真值，立即抛错中断规划</text>
+  </g>
+
+  <!-- Feed lines from Top Left Input Strip down to spine -->
+  <path d="M 339 102 L 339 122 L 80 122 L 80 140" fill="none" stroke="#45c4d6" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-cyan)"/>
+  <path d="M 339 122 L 364 122 L 364 140" fill="none" stroke="#45c4d6" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-cyan)"/>
+
+  <!-- Main Horizontal Execution Spine (y = 126..254) -->
+  <!-- 01 静止预备 -->
+  <g id="node-01" transform="translate(24, 142)">
+    <rect x="0" y="0" width="114" height="90" rx="10" fill="#1b1d21" stroke="#2a2d34" stroke-width="1.2"/>
+    <text x="12" y="22" class="sans t-cyan">01</text>
+    <text x="12" y="42" class="sans t-h">静止预备</text>
+    <text x="12" y="60" class="sans t-sm">保持 0.3 秒</text>
+    <text x="12" y="77" class="sans t-xs">归零就绪姿态</text>
+  </g>
+  <line x1="138" y1="187" x2="148" y2="187" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 02 预扫描（可选） -->
+  <g id="node-02" transform="translate(150, 142)">
+    <rect x="0" y="0" width="130" height="90" rx="10" fill="#1b1d21" stroke="#2a2d34" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="12" y="22" class="sans t-sm">02（可选）</text>
+    <text x="12" y="42" class="sans t-h">预扫描</text>
+    <text x="12" y="60" class="sans t-sm">桌面环扫 / 搬近</text>
+    <text x="12" y="77" class="sans t-xs">采集顶与四侧面</text>
+  </g>
+  <line x1="280" y1="187" x2="290" y2="187" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 03 抓取规划与对位 -->
+  <g id="node-03" transform="translate(292, 142)">
+    <rect x="0" y="0" width="144" height="90" rx="10" fill="#1b1d21" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-cyan">03</text>
+    <text x="12" y="42" class="sans t-h">抓取规划与对位</text>
+    <text x="12" y="60" class="sans t-sm">0.8 毫米精细伺服</text>
+    <text x="12" y="77" class="sans t-xs">碰撞净空与偏角优选</text>
+  </g>
+  <line x1="436" y1="187" x2="446" y2="187" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 04 闭合与夹紧 -->
+  <g id="node-04" transform="translate(448, 142)">
+    <rect x="0" y="0" width="144" height="90" rx="10" fill="#1b1d21" stroke="#e6a23c" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-amber">04</text>
+    <text x="12" y="42" class="sans t-h">闭合与夹紧</text>
+    <text x="12" y="60" class="sans t-xs">≥1.5 牛（连续 4 帧）</text>
+    <text x="12" y="77" class="sans t-xs">稳停实证后起吊</text>
+  </g>
+  <line x1="592" y1="187" x2="602" y2="187" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 05 垂直起吊 -->
+  <g id="node-05" transform="translate(604, 142)">
+    <rect x="0" y="0" width="122" height="90" rx="10" fill="#1b1d21" stroke="#2a2d34" stroke-width="1.2"/>
+    <text x="12" y="22" class="sans t-cyan">05</text>
+    <text x="12" y="42" class="sans t-h">垂直起吊</text>
+    <text x="12" y="60" class="sans t-sm">抬离桌面 6 厘米</text>
+    <text x="12" y="77" class="sans t-xs">防拖拽擦碰桌面</text>
+  </g>
+  <line x1="726" y1="187" x2="736" y2="187" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 06 举升翻面展示 -->
+  <g id="node-06" transform="translate(738, 142)">
+    <rect x="0" y="0" width="136" height="90" rx="10" fill="#1b1d21" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-cyan">06</text>
+    <text x="12" y="42" class="sans t-h">举升翻面展示</text>
+    <text x="12" y="60" class="sans t-sm">暴露底面第 5 面</text>
+    <text x="12" y="77" class="sans t-xs">多角度视觉核验</text>
+  </g>
+
+  <!-- Branch Decision -->
+  <path d="M 874 187 L 884 187 L 884 153 L 894 153" fill="none" stroke="#49b36c" stroke-width="1.6" marker-end="url(#arr-ok)"/>
+  <path d="M 874 187 L 884 187 L 884 221 L 894 221" fill="none" stroke="#f472b6" stroke-width="1.6" marker-end="url(#arr-rose)"/>
+
+  <!-- Upper Branch: 正常件 -> 绿色合格盘 -->
+  <g id="branch-normal" transform="translate(896, 126)">
+    <rect x="0" y="0" width="160" height="54" rx="9" fill="#171a20" stroke="#49b36c" stroke-width="1.4"/>
+    <text x="12" y="21" class="sans t-ok">全六面合格（正常件）</text>
+    <text x="12" y="41" class="sans t-h" style="font-size:12px;">放入绿色合格盘</text>
+  </g>
+
+  <!-- Lower Branch: 不良品 -> 粉色缺陷盘 -->
+  <g id="branch-defective" transform="translate(896, 194)">
+    <rect x="0" y="0" width="160" height="54" rx="9" fill="#171a20" stroke="#f472b6" stroke-width="1.4"/>
+    <text x="12" y="21" class="sans t-rose">检出叉形缺陷（不良品）</text>
+    <text x="12" y="41" class="sans t-h" style="font-size:12px;">放入粉色缺陷盘</text>
+  </g>
+
+  <!-- Converge to 07 越障放置与归位 -->
+  <path d="M 1056 153 L 1064 153 L 1064 158 L 1072 158" fill="none" stroke="#49b36c" stroke-width="1.5" marker-end="url(#arr-ok)"/>
+  <path d="M 1056 221 L 1064 221 L 1064 172 L 1072 172" fill="none" stroke="#f472b6" stroke-width="1.5" marker-end="url(#arr-rose)"/>
+
+  <g id="node-07" transform="translate(1074, 126)">
+    <rect x="0" y="0" width="138" height="72" rx="10" fill="#1b1d21" stroke="#2a2d34" stroke-width="1.3"/>
+    <text x="12" y="20" class="sans t-ok">07</text>
+    <text x="12" y="37" class="sans t-h" style="font-size:11.5px;">越障放置与归位</text>
+    <text x="12" y="54" class="sans t-xs">12 厘米越障释放</text>
+    <text x="12" y="67" class="sans t-xs">稳停 6 帧 → 回位</text>
+  </g>
+
+  <line x1="1143" y1="198" x2="1143" y2="210" stroke="#49b36c" stroke-width="1.5" marker-end="url(#arr-ok)"/>
+
+  <g id="node-sink" transform="translate(1074, 212)">
+    <rect x="0" y="0" width="138" height="42" rx="9" fill="#182721" stroke="#49b36c" stroke-width="1.3"/>
+    <text x="12" y="18" class="sans t-ok" style="font-size:10px;">物理验收与示教导出</text>
+    <text x="12" y="34" class="sans t-h" style="font-size:10.5px;">双判据质检归档</text>
+  </g>
+
+  <!-- Dedicated watchdog dashed rose rail in empty gutter (y = 278) -> down right lane (x = 1224) -> bottom watchdog box -->
+  <line x1="665" y1="232" x2="665" y2="278" stroke="#f472b6" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <line x1="772" y1="232" x2="772" y2="278" stroke="#f472b6" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <path d="M 1212 162 L 1224 162 L 1224 278" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <path d="M 665 278 L 1224 278 L 1224 492 L 1206 492" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-rose)"/>
+
+  <!-- Recovery Gutter & Loops (y = 258..326 -> row y = 326..428) -->
+  <!-- 1. 夹爪卡滞自恢复 from 04 -->
+  <path d="M 498 232 L 498 324" fill="none" stroke="#e6a23c" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+  <g id="box-blocked" transform="translate(182, 326)">
+    <rect x="0" y="0" width="418" height="102" rx="10" fill="#171a20" stroke="#e6a23c" stroke-width="1.3"/>
+    <text x="14" y="23" class="sans t-amber">夹爪卡滞自恢复（四项本体信号实时判定）</text>
+    <text x="14" y="44" class="sans t-xs">角差 &gt; 0.05 弧度 · 速 &lt; 0.05 · 负载 ≥ 70% · 砖力 &lt; 0.5 牛</text>
+    <text x="14" y="65" class="sans t-h" style="font-size:11px;">立即卸载退回 0.10 弧度并抬升 → 收窄开口档位重规划</text>
+    <text x="14" y="86" class="sans t-xs">预备开口阶梯：0.85 → 0.70 → 0.55 → 0.40 弧度（最多 2 次）</text>
+  </g>
+  <!-- Return arrow from 卡滞自恢复 back to 03 抓取规划与对位 -->
+  <path d="M 364 326 L 364 234" fill="none" stroke="#e6a23c" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+
+  <!-- 遇卡超限终止 box on far left -->
+  <line x1="182" y1="377" x2="166" y2="377" stroke="#e5534b" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-bad)"/>
+  <g id="box-gripper-abort" transform="translate(24, 342)">
+    <rect x="0" y="0" width="140" height="70" rx="9" fill="#171a20" stroke="#e5534b" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="14" y="23" class="sans t-bad">遇卡超限终止</text>
+    <text x="14" y="43" class="sans t-h" style="font-size:11px;">无更窄安全开口</text>
+    <text x="14" y="60" class="sans t-xs">安全回位待命</text>
+  </g>
+
+  <!-- 2. 夹紧超时重试 loop from 04 -->
+  <path d="M 558 232 L 558 298 L 656 298 L 656 324" fill="none" stroke="#e5534b" stroke-width="1.5" marker-end="url(#arr-bad)"/>
+  <g id="box-noclamp" transform="translate(618, 326)">
+    <rect x="0" y="0" width="254" height="102" rx="10" fill="#171a20" stroke="#e5534b" stroke-width="1.3"/>
+    <text x="14" y="23" class="sans t-bad">夹紧超时重试</text>
+    <text x="14" y="44" class="sans t-sm">45 帧仍未达到稳固夹紧阈值</text>
+    <text x="14" y="65" class="sans t-h" style="font-size:10.5px;">松爪退回悬停区重新对位（最多 2 次）</text>
+    <text x="14" y="86" class="sans t-xs">超时不再起吊 → 安全退出并回位</text>
+  </g>
+  <!-- Return arc in clean 18px lane (x=609) up into gutter y=260 -> 03 -->
+  <path d="M 630 326 L 630 310 L 609 310 L 609 260 L 402 260 L 402 234" fill="none" stroke="#e5534b" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-bad)"/>
+
+  <!-- 3. 未判别状态补视角追拍 loop from 06 -->
+  <path d="M 868 232 L 868 300 L 928 300 L 928 324" fill="none" stroke="#e6a23c" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+  <g id="box-unknown" transform="translate(890, 326)">
+    <rect x="0" y="0" width="322" height="102" rx="10" fill="#171a20" stroke="#e6a23c" stroke-width="1.3"/>
+    <text x="14" y="23" class="sans t-amber">未判别状态补视角追拍</text>
+    <text x="14" y="44" class="sans t-sm">基于已拍到的可见面自适应生成补拍角</text>
+    <text x="14" y="65" class="sans t-h" style="font-size:11px;">6 面未看全且尚未发现缺陷时继续旋转展示</text>
+    <text x="14" y="86" class="sans t-xs">追拍预算耗尽仍不确定 → 安全退出回位</text>
+  </g>
+  <!-- Return arc in clean 18px lane (x=881) back up to 06? Wait: node-06 ends at 874! Route up x=852 cleanly -->
+  <path d="M 904 326 L 904 312 L 852 312 L 852 234" fill="none" stroke="#e6a23c" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-amber)"/>
+
+  <!-- Bottom Row (y = 456..528): 全局几何可行性预筛 + 携带全程积木脱手实时看门狗 -->
+  <g id="box-feasibility" transform="translate(24, 456)">
+    <rect x="0" y="0" width="542" height="72" rx="10" fill="#171a20" stroke="#2a2d34" stroke-width="1.2"/>
+    <text x="16" y="27" class="sans t-cyan">全局几何可行性预筛与阶段 1 基线验证</text>
+    <text x="16" y="51" class="sans t-xs">剔除死锁布局 → 660 回合回归测试 540/540 + 120/120 全通过 · 0 误报</text>
+  </g>
+
+  <g id="box-brick-lost" transform="translate(586, 456)">
+    <rect x="0" y="0" width="618" height="72" rx="10" fill="#171a20" stroke="#f472b6" stroke-width="1.3" stroke-dasharray="5 3"/>
+    <text x="16" y="27" class="sans t-rose">携带全程积木脱手实时看门狗（贯穿 起吊 → 举升展示 → 移载 → 放置 全阶段）</text>
+    <text x="16" y="51" class="sans t-xs">任意搬运帧若连续 10 帧任一爪对积木接触力低于 0.02 牛 → 判定脱手掉落，立即安全中止并回位</text>
+  </g>
+
+  <!-- Bottom Footer Strip -->
+  <g id="box-footer" transform="translate(24, 546)">
+    <rect x="0" y="0" width="1180" height="36" rx="8" fill="#171a20" stroke="#2a2d34"/>
+    <text x="16" y="22" class="sans t-sm">阶段 1 脚本教师验证了在全三维物理状态下的高可靠抓取-质检-分拣闭环 → 下一步将以纯深度相机与腕部视觉取代所有三维真值坐标</text>
+  </g>
+</svg>

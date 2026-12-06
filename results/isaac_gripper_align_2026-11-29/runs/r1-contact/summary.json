@@ -1,0 +1,19 @@
+{
+  "act-r1-iter-0060-vote-alarm-r50-fp32-isaaccpu": {
+    "n": 60,
+    "lifted": 40,
+    "rate": 0.6666666666666666,
+    "lifted_first_attempt": 40,
+    "failures": {
+      "BRICK_LOST": 9,
+      "BRICK_NOT_FOUND": 4,
+      "no_clamp": 7
+    },
+    "prior_error_xy_mm": {
+      "n": 56,
+      "median": 1.336,
+      "p90": 3.312,
+      "max": 9.486
+    }
+  }
+}

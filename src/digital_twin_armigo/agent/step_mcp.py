@@ -33,6 +33,7 @@ import numpy as np
 
 from ..inspection import assert_no_defect_leakage
 from ..mujoco_cell.inspection_views import capture_view
+from .grasp_skill import grasp_backend
 from .student_rollout import ExpertTracer
 from .twin_graph import Policy, decision
 from .twin_mujoco import PROFILE, blind_geometry, sample_case
@@ -42,6 +43,7 @@ PROFILES = ("omniscient", "realistic")
 # Generous fixed budgets: the agent decides how to use them.
 STEP_POLICY = Policy(max_bottom_views=3, max_wrist_views=3, max_rewinds=2)
 MAX_SESSIONS = 4
+ACT_REPLAN_INTERVAL = 50  # the G0 evaluation's ``--replan-interval`` (scripts/vla/eval_g0_protocol.py)
 # Simulator truth written into events for scoring only (attribution, precursors). Never part of a tool result.
 TRUTH_DIAGNOSTIC_KEYS = frozenset(
 	{
@@ -167,11 +169,22 @@ class StepSession:
 		else:
 			from .act_grasp import HybridTwin
 
+			# The G0 evaluation contract (scripts/vla/eval_g0_protocol.py): vote localisation with the drift alarm
+			# before the ACT grasp, so act_grasp starts from the state eval_act_grasp's grasp starts from.
 			self.backend = HybridTwin(
-				sample_case(*case), scorer, self.trace, act_policy, clamp_wait=True, clamp_wait_empty_rad=0.03, **kw
+				sample_case(*case),
+				scorer,
+				self.trace,
+				act_policy,
+				clamp_wait=True,
+				clamp_wait_empty_rad=0.03,
+				localise="vote",
+				drift_alarm=True,
+				**kw,
 			)
 			self.backend.student_grasp = False
 		self.act_policy = act_policy
+		self._localised = False  # act_grasp has run the localize node
 		self.views: list[dict] = []
 		self.failures: list[dict] = []
 		self.pending: dict | None = None  # the failure waiting for recover()
@@ -350,12 +363,38 @@ class StepSession:
 			raise ValueError("this server has no ACT grasp policy (start it with --act-server-url)")
 		if self.placed or self.backend.held is not None:
 			raise ValueError("the brick is already held or placed")
+		if not self._localised and self.backend.can_localise():  # the G0 contract's localize node, once
+			from .act_grasp import run_localize
+
+			self._localised = True
+			self._run("localize", lambda: run_localize(self.backend))
+			if self.pending is not None:
+				return {"error": self.pending.get("code"), "held": False}
 		self.backend.student_grasp = True
 		try:
 			error = self._run("present_bottom", self.backend._grasp)
 		finally:
 			self.backend.student_grasp = False
 		return {"error": error, "held": self.backend.held is not None}
+
+	def grasp(self, backend: str = "expert") -> dict:
+		"""Grasp the brick on the table and lift it with ``backend`` (:mod:`.grasp_skill`). The outcome is read from
+		the gripper and the twin's own belief, not from the backend."""
+		self._check_open()
+		if self.placed:
+			raise ValueError("the brick is already placed")
+		if self.backend.held is not None:
+			raise ValueError("the brick is already in the gripper")
+		run = grasp_backend(backend)
+		error = self._run("grasp", run, self.backend)
+		reading = self.robot_state()
+		return {
+			"backend": backend,
+			"error": error,
+			"holding_brick": self.backend.held is not None,
+			"gripper_position_rad": reading["gripper_position_rad"],
+			"gripper_effort_frac": reading["gripper_effort_frac"],
+		}
 
 	def present_bottom(self) -> dict:
 		self._check_open()
@@ -587,7 +626,10 @@ class StepService:
 		if self.act_server_url:
 			from ..vla.client_policy import ChunkClientPolicy, RemoteChunkPredictor
 
-			act_policy = ChunkClientPolicy(RemoteChunkPredictor(self.act_server_url, timeout_s=30.0))
+			# replan 50: the G0 evaluation's student flags (eval_g0_protocol.PROTOCOL_FLAGS)
+			act_policy = ChunkClientPolicy(
+				RemoteChunkPredictor(self.act_server_url, timeout_s=30.0), replan_interval=ACT_REPLAN_INTERVAL
+			)
 		session = StepSession(
 			self.cases[case_id],
 			self.profile,
@@ -627,6 +669,7 @@ TOOLS_COMMON = (
 	"capture",
 	"view_image",
 	"scan_wrist",
+	"grasp",
 	"present_bottom",
 	"recover",
 	"place",
@@ -702,6 +745,16 @@ def create_step_mcp(service: StepService, host="127.0.0.1", port=8766):
 			"""Grasp the brick on the table with the learned ACT policy and lift it (instead of the scripted grasp that
 			present_bottom / place would run). Locate the brick first (top view). Returns held and an error code."""
 			return await session_tool("act_grasp")(session_id)
+
+	@mcp.tool()
+	async def grasp(session_id: str, backend: str = "expert") -> dict[str, Any]:
+		"""Grasp the brick on the table and lift it. backend: expert (scripted). Returns the error code, if any, and
+		what the gripper reads (holding_brick, gripper position and effort). present_bottom and place grasp on their
+		own when nothing is held, so this is optional; call it to check the grasp before inspecting or carrying."""
+		session = service.session(session_id)
+		out = dict(await service.call(session.grasp, backend))
+		out["last_wrist_fix"] = session.last_wrist_fix()
+		return session._out(out)
 
 	@mcp.tool()
 	async def present_bottom(session_id: str) -> dict[str, Any]:

@@ -68,3 +68,18 @@ with IsaacBridge() as bridge:                      # 启动服务端,约 6-30 s
 - 桌面为纯色;灯光沿用 stage2 强度,画面偏亮(白桌面、砖色偏淡)。
 - 显存约 6-9 GB,需与 vLLM 同卡时留意余量。
 - 只能用 `E:\il\v\Scripts\python.exe` 运行服务端。
+
+## 夹爪驱动与接触对齐开关(默认关闭)
+
+`ARMIGO_ISAAC_ALIGN` 是 JSON 环境变量,服务端读取,未设置时场景与以前逐位相同。例:
+
+```
+ARMIGO_ISAAC_ALIGN='{"contact":{"stiffness":30000,"damping":300}}'
+ARMIGO_ISAAC_ALIGN='{"gripper":{"effort_limit":0.96}}'
+```
+
+- `gripper`:替换 `PhysicsSpec.gripper_actuator` 的字段(`effort_limit stiffness damping armature velocity_limit`),只作用于 Isaac 机器人。
+  Isaac 与 MuJoCo 的夹爪驱动参数本来就来自同一份 `physics_params.json`,默认值已一致,所以这个开关只用于敏感性实验。
+- `contact`:给舞台上每个物理材质加 PhysX 柔顺接触(`compliantContactStiffness` N/m,`compliantContactDamping` N·s/m)。默认是刚性接触。
+- 抓取结果行(`eval_act_grasp.py`)带 `grip_force`(夹爪力峰值、稳态、力矩峰值)。
+- 对照实验和真机力矩推导:`results/isaac_gripper_align_2026-11-29/`。

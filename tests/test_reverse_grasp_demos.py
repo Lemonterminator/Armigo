@@ -47,3 +47,24 @@ def test_one_case_writes_episode(tmp_path):
 	labels = segment_labels(ep)
 	assert [s["kind"] for s in labels["segments"]] == ["grasp", "lift"]
 	assert "wrist roll" in labels["segments"][0]["instruction"]
+
+
+def test_backoff_lift_rises_straight_up_from_the_grasp_pose():
+	pytest.importorskip("mujoco")
+	mod = _load()
+	try:
+		case = mod.Case(mod.TRAIN_SEED0, False)
+		ex = case.expert(case.episode(np.array([*case.p.ready_q, case.p.open_g])))
+		cand = next(c for c in ex.grasp_candidates() if c["gap_ok"])
+		q_home = np.array([*cand["q"][:5], case.p.open_g])  # jaws open around the brick, as a student closing there
+		lift = mod.backoff_lift(case, ex, q_home)
+		assert lift is not None
+		p0 = ex.kin.site_pose(q_home)[0]
+		pts = np.array([ex.kin.site_pose(q)[0] for q in lift])
+		assert np.all(np.diff(pts[:, 2]) >= -1e-4)  # monotone up
+		assert abs(pts[-1, 2] - p0[2] - mod.BACKOFF_DZ_M) < mod.BACKOFF_IK_TOL_M
+		assert np.max(np.linalg.norm(pts[:, :2] - p0[:2], axis=1)) < mod.BACKOFF_IK_TOL_M
+		assert all(abs(q[4] - q_home[4]) < 0.05 and q[5] == case.p.open_g for q in lift)
+	finally:
+		while mod._OPEN:
+			mod._OPEN.pop().cell.close()

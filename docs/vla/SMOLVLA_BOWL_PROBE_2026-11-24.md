@@ -42,4 +42,28 @@ ACT fit30k、teacher 前缀、val2 前 4 个布局：4/4 到达探针，只用�
 
 ## 7. 结果
 
-（运行后填写）
+运行：`bowl_swap_probe.py --suite config/vla/val2.json --ckpt C:/scratch/smolvla-probe/train-20k-warm/last --prefix teacher`，输出 `C:/scratch/smolvla-probe/smolvla-teacher-val2/bowl_swap.md`。ACT 对照为 `C:/scratch/smolvla-probe/act-teacher-val2/bowl_swap.md`。两者都到达探针 99/100（1 个没有第一次搬运）。
+
+MLflow（主仓库 `mlflow/mlflow.db`）：实验 `vla-train`，run `smolvla-train-20k-warm`（`2a1fbc7dde614257a828d5b093937926`，训练时没开 `--mlflow`，事后登记），含训练摘要、两份探针报告和数据集摘要；权重注册为 `armigo-smolvla` 版本 1，别名 `bowl-probe-s3`。
+
+| | SmolVLA | ACT fit30k |
+| --- | --- | --- |
+| 跟随 | **21** | 0 |
+| 固定 | 55 | 94 |
+| 反向 | 5 | 2 |
+| 其他 | 18 | 3 |
+| `req`/`req2` 去向一致 | **70/81（86%）** | 95/96 |
+| `req`/`req2` 段末 TCP 距离中位数 | 0.018 m | 0.001 m |
+| `req` 去对目标碗 | 60/91（66%） | 52/96（54%） |
+| 　目标粉碗 | 43/59 | 42/62 |
+| 　目标绿碗 | 17/32 | 10/34 |
+| 到达某个碗（≤ `BOWL_R`）`req`/`req2`/`swap` | 90/86/85 | 96/96/96 |
+| 掉砖 `req`/`req2`/`swap` | 8/12/13 | 3/3/3 |
+| 固定案例中去离搬运起点更近的碗 | 43/55 | 56/94 |
+
+**判定：S3（跟随 21% < 30%），噪声门槛未过（一致率 86% < 90%），分类打折扣。**
+
+- 噪声：SmolVLA 的动作由流匹配采样，同一状态两次运行段末相差约 2 cm，ACT 几乎逐位相同。按 14% 的 `req`/`req2` 换碗率粗估，一个完全不看指令的策略也会有约 7%–14% 被记为跟随。21% 高于这个水平，但不多。
+- 语言通道有一点作用：`req` 去对目标碗 66%，ACT 54%；目标为绿碗时 17/32，ACT 10/34。仍偏向粉碗，固定案例多数去离搬运起点更近的碗，主要靠几何位置和标签捷径，不靠指令。
+- 搬运本身学会了：`req` 到达某个碗 90/99，排除了第 4 节担心的“没学会搬运”。但掉砖比 ACT 多（8–13 对 3）。
+- 下一步按 S3：换架构本身不解决，先做目标与缺陷标签解耦的配对数据（同一画面、不同目标），再训 SmolVLA。这就是 v3 静态数据集计划（`feat/smolvla-static-v3`，`docs/superpowers/plans/2026-11-24-smolvla-static-dataset.md`）的方向：多色碗、配对搬运、指令改写，`state[31:34]` 置零。

@@ -1,0 +1,11 @@
+[13:45:09] start scripted: 
+[13:45:09] start r1-legacy: --ckpt F:/scratch/grpo/r1/iter-0060 --skip-scripted
+[13:54:21] end scripted exit 0
+[13:54:43] end r1-legacy exit 0
+[13:54:43] start r1-public: --ckpt F:/scratch/grpo/r1/iter-0060 --skip-scripted --executor public
+[13:54:43] start scripted-as085: --approach-scale 0.85
+[14:11:49] end scripted-as085 exit 0
+[14:12:16] end r1-public exit 0
+[14:12:16] start scripted-as080: --approach-scale 0.80
+[14:26:22] end scripted-as080 exit 0
+ALLDONE

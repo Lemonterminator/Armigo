@@ -1,0 +1,22 @@
+{
+ "seeds": [
+  8100001,
+  8100400,
+  400
+ ],
+ "engine": "isaac",
+ "contact": "rigid",
+ "isaac_align": null,
+ "arms": [
+  "script",
+  "candidate"
+ ],
+ "conditions": [
+  "static",
+  "bias",
+  "shift"
+ ],
+ "ckpt": "F:\\scratch\\grpo\\r1\\iter-0060",
+ "open_scale": 0.8,
+ "retry": "scripted, fresh perception, one attempt"
+}

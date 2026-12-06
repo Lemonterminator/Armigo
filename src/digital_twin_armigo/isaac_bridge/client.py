@@ -84,6 +84,11 @@ class IsaacBridge:
 			]
 			if headless:
 				cmd.append("--headless")
+			# PhysX device of the server (default its own, cuda:0); ARMIGO_ISAAC_PHYSICS_DEVICE=cpu runs physics on the
+			# CPU, so several servers do not time-slice the GPU for their tiny scenes (rendering stays on the GPU)
+			physics_device = os.environ.get("ARMIGO_ISAAC_PHYSICS_DEVICE")
+			if physics_device:
+				cmd += ["--physics-device", physics_device]
 			env = {**os.environ, "OMNI_KIT_ACCEPT_EULA": "yes", "PYTHONUNBUFFERED": "1"}
 			self._log = open(self.log_path, "wb")  # noqa: SIM115 - kept open for the server's lifetime, closed in close()
 			flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
@@ -178,6 +183,13 @@ class IsaacBridge:
 	def restore(self, token: str) -> dict:
 		"""Return to a :meth:`checkpoint`; returns the state."""
 		return self._call("restore", token=str(token))
+
+	def set_brick(self, pos, quat_xyzw) -> dict:
+		"""Teleport the brick (world position, xyzw quaternion) at rest; returns the state."""
+		pos, quat = np.asarray(pos, dtype=np.float64), np.asarray(quat_xyzw, dtype=np.float64)
+		if pos.shape != (3,) or quat.shape != (4,) or not (np.isfinite(pos).all() and np.isfinite(quat).all()):
+			raise ValueError("set_brick needs a finite 3-vector and quaternion")
+		return self._call("set_brick", pos=pos, quat_xyzw=quat / np.linalg.norm(quat))
 
 	def save_replay(self, directory: str | Path) -> None:
 		"""Write ``<directory>/replay/scene.json`` and ``<directory>/replay/motion.npz`` (the MotionCapture contract plus
@@ -285,6 +297,46 @@ def _defect_payload(layout) -> dict:
 	return out
 
 
+def _bowls_payload(layout, radius: float) -> dict:
+	"""The two bowl slots: centre, radius and, for a v3 palette scene (``layout.bowl_rgb``), the display colour
+	(sRGB, as MuJoCo renders it; the bridge server linearises it for the plate shader). Legacy layouts carry no colour:
+	the plate assets keep their own green and pink."""
+	out = {}
+	rgb_by_slot = getattr(layout, "bowl_rgb", None) or {}
+	for slot in ("green", "pink"):
+		xy = getattr(layout, slot)
+		entry = {"xy": [float(xy[0]), float(xy[1])], "radius": float(radius)}
+		if slot in rgb_by_slot:
+			entry["rgb"] = [float(c) for c in rgb_by_slot[slot]]
+		out[slot] = entry
+	return out
+
+
+def _extra_bowls_payload(layout, radius: float) -> list[dict]:
+	return [
+		{"xy": [float(x), float(y)], "radius": float(radius), "rgb": [float(c) for c in rgb], "colour": str(name)}
+		for name, x, y, rgb in layout.extra_bowls
+	]
+
+
+def _clutter_payload(layout, spec, mass_scale: float) -> list[dict]:
+	"""Clutter bricks as ``scene._clutter_brick`` places them dynamically: 2x2, centred 4 mm above the table."""
+	import math
+
+	from digital_twin_armigo.constants import DUPLO_2X2
+
+	mass = float(spec.bricks["2x2"].mass_kg * mass_scale)
+	return [
+		{
+			"pos": [float(x), float(y), DUPLO_2X2[2] / 2.0 + 0.004],
+			"quat_xyzw": [0.0, 0.0, math.sin(yaw / 2.0), math.cos(yaw / 2.0)],
+			"rgb": [float(r), float(g), float(b)],
+			"mass_kg": mass,
+		}
+		for x, y, yaw, r, g, b in layout.clutter
+	]
+
+
 def scene_payload(layout, cell) -> dict:
 	"""The :meth:`IsaacBridge.reset` dict of a ``twin_mujoco`` layout (``sample_case`` output) and its MuJoCo ``Cell``.
 
@@ -293,7 +345,7 @@ def scene_payload(layout, cell) -> dict:
 	cameras (``top`` / ``front`` world pose + intrinsics read from the cell's model, ``wrist_cam`` mount in the
 	``camera_mount`` body frame including ``layout.wrist_cam_offset`` + intrinsics), the initial joint configuration
 	and the :class:`~digital_twin_armigo.physics.PhysicsSpec`. Markers, distractors (visual only) are not reproduced in
-	Isaac; clutter is not supported.
+	Isaac. v3 extra bowls and clutter bricks are built (clutter dynamic in Isaac, static in the MuJoCo mirror).
 	"""
 	import math
 
@@ -301,11 +353,11 @@ def scene_payload(layout, cell) -> dict:
 	from digital_twin_armigo.physics import brick_spec_for_size, load_physics_spec
 
 	spec = cell.physics or load_physics_spec()
+	mass_scale = float(getattr(cell, "mass_scale", 1.0))
+	friction_scale = float(getattr(cell, "friction_scale", 1.0))
 	bspec = brick_spec_for_size(layout.brick_size, spec)
 	if bspec.name not in spec.bricks:
 		raise NotImplementedError(f"no Isaac brick asset for size {layout.brick_size}")
-	if layout.clutter:
-		raise NotImplementedError("clutter bricks are not supported by the Isaac bridge")
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
 
 	m = cell.model
@@ -330,15 +382,12 @@ def scene_payload(layout, cell) -> dict:
 		"brick": {
 			"size_key": bspec.name,
 			"size_m": [float(v) for v in layout.brick_size],
-			"mass_kg": float(bspec.mass_kg),
+			"mass_kg": float(bspec.mass_kg * mass_scale),
 			"pos": [float(layout.brick_xy[0]), float(layout.brick_xy[1]), float(layout.brick_size[2] / 2.0 + 0.0005)],
 			"quat_xyzw": [0.0, 0.0, math.sin(yaw / 2.0), math.cos(yaw / 2.0)],
 			"rgb": [float(c) for c in layout.brick_rgb],
 		},
-		"bowls": {
-			"green": {"xy": [float(layout.green[0]), float(layout.green[1])], "radius": float(BOWL_R)},
-			"pink": {"xy": [float(layout.pink[0]), float(layout.pink[1])], "radius": float(BOWL_R)},
-		},
+		"bowls": _bowls_payload(layout, BOWL_R),
 		"table": (
 			{"rgb": [float(c) for c in layout.table_rgb], "texture": "plain"}
 			if getattr(layout, "table_texture", None) is not None
@@ -350,6 +399,14 @@ def scene_payload(layout, cell) -> dict:
 		"q_init": np.asarray(INITIAL_Q, dtype=np.float64),
 		"physics": asdict(spec),
 		"ignored": {"markers": len(layout.markers), "distractors": len(layout.distractors)},
+		# v3: extra bowls (centre, display colour) and dynamic clutter bricks in the bowls (2x2, as MuJoCo's dynamic
+		# clutter: resting on the bowl floor, the cell's mass perturbation applied). Absent when empty, so older
+		# payloads are unchanged. Isaac simulates the clutter; the MuJoCo mirror keeps it static (not mirrored back).
+		**({"extra_bowls": _extra_bowls_payload(layout, BOWL_R)} if layout.extra_bowls else {}),
+		**({"clutter": _clutter_payload(layout, spec, mass_scale)} if layout.clutter else {}),
+		# the cell's friction perturbation, as MuJoCo applies it: every contact surface (pads, table, plates, brick);
+		# absent when 1 so an unperturbed payload (and its scene signature) is unchanged
+		**({"friction_scale": friction_scale} if friction_scale != 1.0 else {}),
 	}
 
 
