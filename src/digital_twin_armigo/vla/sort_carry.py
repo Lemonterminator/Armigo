@@ -1487,6 +1487,7 @@ def run_policy_carry_and_hold(
 	sticky_stop: bool = False,
 	stop_commit_max_k: int | None = None,
 	record_frames: bool = False,
+	latent_actor: Any | None = None,
 ) -> dict[str, Any]:
 	"""Run closed-loop student policy carry-and-hold from ``start_meta`` under frozen/v3 protocol.
 
@@ -1501,6 +1502,10 @@ def run_policy_carry_and_hold(
 	row per executed frame, action = executed command, plus a terminal frame at the READY signal whose action is the
 	previous target); returned as ``recorded_rows`` / ``recorded_images`` with ``recorded_ready_frame``. Rendering every
 	frame perturbs the rollout slightly (mj_forward per frame, depth-noise draws), so these runs are not eval runs.
+
+	``latent_actor`` (DSRL, :class:`digital_twin_armigo.vla.dsrl.NumpyLatentActor`): from the second replan on, the
+	first 6 dims of the flow noise come from ``latent_actor.act(prev_pooled_prefix, low_dim_obs)``; the decisions are
+	returned as ``latent_trace`` (feat / low / w / step lists). The first replan keeps the seeded noise.
 	"""
 	from .client_policy import extract_student_images
 
@@ -1546,6 +1551,10 @@ def run_policy_carry_and_hold(
 	recorded_rows: list[dict[str, Any]] = []
 	recorded_images: dict[str, list[np.ndarray]] = {k: [] for k in STUDENT_CAMERA_NAMES}
 	recorded_ready_frame: int | None = None
+	latent_trace: dict[str, list[Any]] = {"feat": [], "low": [], "w": [], "step": []}
+	prev_pooled: np.ndarray | None = None
+	if latent_actor is not None:
+		from .dsrl import low_dim_obs
 
 	def _record(obs_: Mapping[str, Any], imgs_: Mapping[str, np.ndarray], action_: np.ndarray, step_: int) -> None:
 		for cam_name in STUDENT_CAMERA_NAMES:
@@ -1629,7 +1638,19 @@ def run_policy_carry_and_hold(
 				payload["zero_flow_noise"] = True
 			elif noise_seed_base is not None:
 				payload["noise_seed"] = int(noise_seed_base + replan_idx)
+			if latent_actor is not None:
+				payload["return_features"] = True
+				if prev_pooled is not None:
+					low = low_dim_obs(obs["q"], q_prev, prev_action, float(obs["gripper_cmd"]), step_idx, target_plate)
+					w = latent_actor.act(prev_pooled, low)
+					payload["noise_latent"] = w
+					latent_trace["feat"].append(prev_pooled.astype(np.float16))
+					latent_trace["low"].append(low)
+					latent_trace["w"].append(w)
+					latent_trace["step"].append(int(step_idx))
 			res = predictor.predict(payload)
+			if latent_actor is not None:
+				prev_pooled = np.asarray(res["pooled_prefix"], dtype=np.float32)
 			replan_idx += 1
 			inference_calls += 1
 			if "latency_ms" in res:
@@ -1816,6 +1837,8 @@ def run_policy_carry_and_hold(
 	}
 	if record_trace:
 		out_dict["trace"] = trace_rows
+	if latent_actor is not None:
+		out_dict["latent_trace"] = latent_trace
 	if record_frames:
 		out_dict["recorded_rows"] = recorded_rows
 		out_dict["recorded_images"] = recorded_images
@@ -1910,6 +1933,10 @@ def make_sort_remote_predictor(url: str, *, timeout_s: float = 30.0, image_encod
 				wire_payload["zero_flow_noise"] = True
 			elif payload.get("noise_seed") is not None:
 				wire_payload["noise_seed"] = int(payload["noise_seed"])
+			if payload.get("noise_latent") is not None:
+				wire_payload["noise_latent"] = np.asarray(payload["noise_latent"], dtype=np.float32).tolist()
+			if payload.get("return_features"):
+				wire_payload["return_features"] = True
 			for cam_name in STUDENT_CAMERA_NAMES:
 				wire_payload[cam_name] = encode_image(
 					np.asarray(payload[cam_name], dtype=np.uint8), encoding=self._image_encoding

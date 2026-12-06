@@ -283,6 +283,14 @@ def _worker_policy_shard(task: dict[str, Any]) -> tuple[list[dict[str, Any]], li
 	sticky_stop = bool(task.get("sticky_stop", False))
 	stop_commit_max_k = task.get("stop_commit_max_k")
 	record_dir = Path(task["record_episodes"]) if task.get("record_episodes") else None
+	latent_actor = None
+	trans_dir = None
+	if task.get("latent_actor"):
+		from digital_twin_armigo.vla.dsrl import NumpyLatentActor, branch_reward, save_branch_transitions
+
+		latent_actor = NumpyLatentActor(task["latent_actor"], mode=str(task.get("latent_mode", "sample")))
+		trans_dir = Path(task["transitions_dir"]) if task.get("transitions_dir") else None
+	latent_seed = int(task.get("latent_seed", 0))
 
 	layout_rows: list[dict[str, Any]] = []
 	aa_rows: list[dict[str, Any]] = []
@@ -298,6 +306,8 @@ def _worker_policy_shard(task: dict[str, Any]) -> tuple[list[dict[str, Any]], li
 			for p_idx, plate in enumerate(SORT_PLATES):
 				twin, meta = restore_held_start(sdir, _SCORER, tmp_path / f"{idx}_{plate}", video=False)
 				seed = int(meta["case"][0])
+				if latent_actor is not None:
+					latent_actor.reseed(latent_seed * 1_000_003 + seed * 2 + p_idx)
 				try:
 					pr = run_policy_carry_and_hold(
 						twin,
@@ -324,7 +334,14 @@ def _worker_policy_shard(task: dict[str, Any]) -> tuple[list[dict[str, Any]], li
 						stop_commit_max_k=stop_commit_max_k,
 						record_trace=record_trace,
 						record_frames=record_dir is not None,
+						latent_actor=latent_actor,
 					)
+					if latent_actor is not None:
+						trace = pr.pop("latent_trace")
+						pr["latent_decisions"] = len(trace["w"])
+						pr["dsrl_reward"] = branch_reward(pr, max_frames)
+						if trans_dir is not None:
+							save_branch_transitions(trans_dir / f"L{idx:04d}_{plate}.npz", trace, pr["dsrl_reward"], pr)
 					if record_dir is not None:
 						_save_self_episode(
 							pr, ep_dir=record_dir / f"ep_{idx:04d}_{plate}", meta=meta, plate=plate, height_m=height_m, start_dir=start_dir_str
@@ -430,6 +447,10 @@ def eval_policy(
 	sticky_stop: bool = False,
 	stop_commit_max_k: int | None = None,
 	record_episodes: Path | None = None,
+	latent_actor: Path | None = None,
+	latent_mode: str = "sample",
+	latent_seed: int = 0,
+	transitions_dir: Path | None = None,
 ) -> dict[str, Any]:
 	t0 = time.perf_counter()
 	# Salt k shifts every flow-noise seed by k*1000, i.e. an independent noise draw per repeat; 0 is the original.
@@ -491,6 +512,11 @@ def eval_policy(
 	n_rep = min(max(1, int(replicas)), len(chosen_indices))
 	if record_trace and n_rep < 2:
 		raise ValueError("--record-trace is only wired for --replicas >= 2")
+	if latent_actor is not None:
+		if n_rep < 2 or aa_set:
+			raise ValueError("--latent-actor needs --replicas >= 2 and --aa-repeat-n 0")
+		if transitions_dir is not None:
+			transitions_dir.mkdir(parents=True, exist_ok=True)
 	if record_episodes is not None:
 		if n_rep < 2 or aa_set:
 			raise ValueError("--record-episodes needs --replicas >= 2 and --aa-repeat-n 0")
@@ -564,6 +590,10 @@ def eval_policy(
 						"ema_alpha": eff_ema_alpha,
 						"record_trace": bool(record_trace),
 						"record_episodes": str(record_episodes) if record_episodes is not None else None,
+						"latent_actor": str(latent_actor) if latent_actor is not None else None,
+						"latent_mode": latent_mode,
+						"latent_seed": int(latent_seed),
+						"transitions_dir": str(transitions_dir) if transitions_dir is not None else None,
 					}
 				)
 			with ProcessPoolExecutor(
@@ -730,6 +760,7 @@ def eval_policy(
 		"protocol_version": str(proto.get("protocol_version", "v1_frozen")),
 		"post_ready_hold_frames": post_ready_hold_frames,
 		"chunk_blend_frames": eff_blend_frames,
+		"latent_actor": {"path": str(latent_actor), "mode": latent_mode, "seed": int(latent_seed)} if latent_actor is not None else None,
 		"inference_variant": {
 			"zero_flow_noise": eff_zero_noise,
 			"temporal_ensemble_decay": eff_te_decay,
@@ -803,6 +834,10 @@ def main(argv: list[str] | None = None) -> int:
 	p.add_argument("--noise-seed-salt", type=int, default=0, help="repeat k: independent flow noise (seeds +k*1000); 0 = original")
 	p.add_argument("--record-episodes", type=Path, default=None, help="self-imitation: render every frame and write kept branches (success, release in target) as sort episodes here; not an eval run")
 	p.add_argument("--pad-to-max", action="store_true", help="batched mode: fixed batch shape for run-to-run reproducibility")
+	p.add_argument("--latent-actor", type=Path, default=None, help="DSRL: numpy actor .npz steering the first 6 flow-noise dims")
+	p.add_argument("--latent-mode", choices=("sample", "det"), default="sample")
+	p.add_argument("--latent-seed", type=int, default=0, help="DSRL: actor exploration seed (per branch derived)")
+	p.add_argument("--transitions-dir", type=Path, default=None, help="DSRL: write per-branch latent decisions + terminal reward here")
 	args = p.parse_args(argv)
 
 	proto_path = args.protocol if args.protocol is not None else (args.scratch_root / "protocol_frozen.json")
@@ -856,6 +891,10 @@ def main(argv: list[str] | None = None) -> int:
 			sticky_stop=args.sticky_stop,
 			stop_commit_max_k=args.stop_commit_max_k,
 			record_episodes=args.record_episodes,
+			latent_actor=args.latent_actor,
+			latent_mode=args.latent_mode,
+			latent_seed=args.latent_seed,
+			transitions_dir=args.transitions_dir,
 		)
 	return 0
 

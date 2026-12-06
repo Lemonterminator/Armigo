@@ -52,6 +52,32 @@ def _seed_torch(seed: int) -> None:
 		torch.cuda.manual_seed_all(seed)
 
 
+def build_request_noise(payload: Mapping[str, Any], horizon: int, max_action_dim: int) -> torch.Tensor | None:
+	"""Initial flow noise of one request: zeros (``zero_flow_noise``), seeded CPU randn (``noise_seed``) or None.
+
+	``noise_latent`` (DSRL, shape horizon x k with k <= max_action_dim) overwrites the first k dims of that noise; the
+	remaining dims keep the seeded (or fresh) standard-normal draw.
+	"""
+	if bool(payload.get("zero_flow_noise", False)):
+		return torch.zeros((1, horizon, max_action_dim), dtype=torch.float32)
+	raw = payload.get("noise_seed")
+	noise = None
+	if raw is not None:
+		g = torch.Generator(device="cpu").manual_seed(int(raw))
+		noise = torch.randn((1, horizon, max_action_dim), generator=g, dtype=torch.float32)
+	lat = payload.get("noise_latent")
+	if lat is not None:
+		lat_t = torch.as_tensor(np.asarray(lat, dtype=np.float32))
+		if lat_t.ndim != 2 or lat_t.shape[0] != horizon or lat_t.shape[1] > max_action_dim:
+			raise ValueError(f"noise_latent shape {tuple(lat_t.shape)} incompatible with ({horizon}, <= {max_action_dim})")
+		if not torch.isfinite(lat_t).all():
+			raise ValueError("non-finite noise_latent")
+		if noise is None:
+			noise = torch.randn((1, horizon, max_action_dim), dtype=torch.float32)
+		noise[0, :, : lat_t.shape[1]] = lat_t
+	return noise
+
+
 class SortChunkPredictor:
 	"""Thread-safe ChunkPredictor with v3 zero_bowl enforcement and optional per-call ``noise_seed``."""
 
@@ -94,13 +120,7 @@ class SortChunkPredictor:
 		if not np.all(prepared["state"][31:34] == 0.0):
 			raise AssertionError(f"v3 state[31:34] leaked non-zero values: {prepared['state'][31:34]}")
 
-		raw_noise_seed = payload.get("noise_seed")
-		noise = None
-		if bool(payload.get("zero_flow_noise", False)):
-			noise = torch.zeros((1, self.horizon, self._max_action_dim), dtype=torch.float32)
-		elif raw_noise_seed is not None:
-			g = torch.Generator(device="cpu").manual_seed(int(raw_noise_seed))
-			noise = torch.randn((1, self.horizon, self._max_action_dim), generator=g, dtype=torch.float32)
+		noise = build_request_noise(payload, self.horizon, self._max_action_dim)
 
 		t0 = time.perf_counter()
 		with self._lock, torch.inference_mode():
@@ -113,6 +133,7 @@ class SortChunkPredictor:
 			actions_raw, probs_raw = self.model.predict_chunk(batch, noise=noise)
 			actions = actions_raw[0].detach().cpu().numpy().astype(np.float64)
 			probs = probs_raw[0].detach().cpu().numpy().astype(np.float64)
+			pooled = self.model.last_pooled_prefix[0].detach().float().cpu().numpy() if payload.get("return_features") else None
 		latency_ms = (time.perf_counter() - t0) * 1000.0
 
 		if actions.shape != (self.horizon, ACTION_DIM):
@@ -122,12 +143,15 @@ class SortChunkPredictor:
 		if not np.isfinite(actions).all() or not np.isfinite(probs).all():
 			raise ValueError("non-finite model outputs")
 
-		return {
+		out = {
 			"actions": actions.tolist(),
 			"end_step_probs": probs.tolist(),
 			"predicted_end_step": int(np.argmax(probs)),
 			"latency_ms": float(latency_ms),
 		}
+		if pooled is not None:
+			out["pooled_prefix"] = pooled.tolist()
+		return out
 
 
 class BatchedSortChunkPredictor(SortChunkPredictor):
@@ -159,16 +183,15 @@ class BatchedSortChunkPredictor(SortChunkPredictor):
 		return h
 
 	def _noise_for(self, payload: Mapping[str, Any]) -> torch.Tensor:
-		if bool(payload.get("zero_flow_noise", False)):
-			return torch.zeros((1, self.horizon, self._max_action_dim), dtype=torch.float32)
-		raw = payload.get("noise_seed")
-		if raw is not None:
-			g = torch.Generator(device="cpu").manual_seed(int(raw))
-			return torch.randn((1, self.horizon, self._max_action_dim), generator=g, dtype=torch.float32)
-		return torch.randn((1, self.horizon, self._max_action_dim), dtype=torch.float32)
+		noise = build_request_noise(payload, self.horizon, self._max_action_dim)
+		if noise is None:
+			noise = torch.randn((1, self.horizon, self._max_action_dim), dtype=torch.float32)
+		return noise
 
 	def run_batch(self, prepared_list: list[Mapping[str, Any]], noises: list[torch.Tensor]) -> tuple[np.ndarray, np.ndarray]:
-		"""One forward over a list of validated requests; returns (actions[B,H,6], probs[B,H+2]) as float64."""
+		"""One forward over a list of validated requests; returns (actions[B,H,6], probs[B,H+2]) as float64.
+
+		The pooled prefix features of the real rows are left in ``self.last_batch_pooled`` (float32, [n_real, D])."""
 		n_real = len(prepared_list)
 		if self.pad_to_max and n_real < self.max_batch:
 			prepared_list = list(prepared_list) + [prepared_list[0]] * (self.max_batch - n_real)
@@ -184,6 +207,7 @@ class BatchedSortChunkPredictor(SortChunkPredictor):
 			batch["observation.state"] = torch.stack([torch.from_numpy(p["state"]) for p in prepared_list], 0).to(device=self.device)
 			batch["task"] = [p["task"] for p in prepared_list]
 			actions_raw, probs_raw = self.model.predict_chunk(batch, noise=torch.cat(noises, 0))
+			self.last_batch_pooled = self.model.last_pooled_prefix[:n_real].detach().float().cpu().numpy()
 			return (
 				actions_raw[:n_real].detach().float().cpu().numpy().astype(np.float64),
 				probs_raw[:n_real].detach().float().cpu().numpy().astype(np.float64),
@@ -205,8 +229,10 @@ class BatchedSortChunkPredictor(SortChunkPredictor):
 			try:
 				acts, probs = self.run_batch([it["prepared"] for it in items], [it["noise"] for it in items])
 				dt = time.perf_counter() - t0
+				pooled = self.last_batch_pooled
 				for i, it in enumerate(items):
 					it["result"] = (acts[i], probs[i], dt * 1000.0, len(items))
+					it["pooled"] = pooled[i]
 			except BaseException as e:  # noqa: BLE001
 				for it in items:
 					it["error"] = e
@@ -236,13 +262,16 @@ class BatchedSortChunkPredictor(SortChunkPredictor):
 			raise ValueError(f"unexpected shapes {actions.shape} {probs.shape}")
 		if not np.isfinite(actions).all() or not np.isfinite(probs).all():
 			raise ValueError("non-finite model outputs")
-		return {
+		out = {
 			"actions": actions.tolist(),
 			"end_step_probs": probs.tolist(),
 			"predicted_end_step": int(np.argmax(probs)),
 			"latency_ms": float(latency_ms),
 			"batch_size": int(bsz),
 		}
+		if payload.get("return_features"):
+			out["pooled_prefix"] = item["pooled"].tolist()
+		return out
 
 
 def load_sort_model(
