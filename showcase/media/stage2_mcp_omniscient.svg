@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" width="1240" height="560" role="img" aria-labelledby="mcp-omni-title mcp-omni-desc">
+  <title id="mcp-omni-title">全知模式 · MCP 可用工具类与功能全景</title>
+  <desc id="mcp-omni-desc">展示全知模式下四大类共 12 项 MCP 工具（11 项通用工具与 1 项场景真值读取工具）及其缺陷真值硬隔离边界。</desc>
+  <defs>
+    <style>
+      .sans { font-family: "Inter", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif; }
+      .t-h { fill: #f3f2ee; font-size: 13px; font-weight: 600; }
+      .t-item { fill: #f3f2ee; font-size: 11.5px; font-weight: 600; }
+      .t-sm { fill: #a09e97; font-size: 11px; }
+      .t-xs { fill: #8c8a83; font-size: 10.5px; }
+      .t-cyan { fill: #45c4d6; font-size: 12px; font-weight: 600; }
+      .t-amber { fill: #e6a23c; font-size: 12.5px; font-weight: 600; }
+      .t-ok { fill: #49b36c; font-size: 12px; font-weight: 600; }
+      .t-coral { fill: #f07178; font-size: 12px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="1238" height="558" rx="14" fill="#111317" stroke="#2a2d34" stroke-width="1.2"/>
+
+  <!-- Top Header Strip (y = 18..82) -->
+  <g id="hdr-mode" transform="translate(22, 18)">
+    <rect x="0" y="0" width="586" height="64" rx="10" fill="#171a20" stroke="#e6a23c" stroke-width="1.4"/>
+    <text x="16" y="26" class="sans t-amber">全知模式 · MCP 可用工具类与功能全景</text>
+    <text x="16" y="48" class="sans t-sm">11 项通用工具 + 1 项场景真值工具 · 16/16 全通 · 中位 4 次技能调用</text>
+  </g>
+
+  <g id="hdr-guard" transform="translate(632, 18)">
+    <rect x="0" y="0" width="586" height="64" rx="10" fill="#171a20" stroke="#f07178" stroke-width="1.3"/>
+    <text x="16" y="26" class="sans t-coral">缺陷真值硬隔离（严禁偷看标准答案）</text>
+    <text x="16" y="48" class="sans t-sm">缺陷有无、缺陷面号与真实标签全程屏蔽，仅在终局结算时核对</text>
+  </g>
+
+  <!-- 2x2 Tool Category Grid (y = 102..498) -->
+  <!-- Top-Left: 01 会话与评测类（3 项） -->
+  <g id="cat-01" transform="translate(22, 102)">
+    <rect x="0" y="0" width="586" height="186" rx="11" fill="#171a20" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="18" y="28" class="sans t-cyan">01 会话与评测类（3 项）</text>
+    <line x1="18" y1="40" x2="568" y2="40" stroke="#2a2d34"/>
+
+    <text x="18" y="68" class="sans t-item">· 列出测试场景</text>
+    <text x="148" y="68" class="sans t-sm">获取隐藏真值的场景编号、任务规则与可用工具清单</text>
+
+    <text x="18" y="106" class="sans t-item">· 开启单局会话</text>
+    <text x="148" y="106" class="sans t-sm">初始化物理仿真环境，驱动机械臂进入就绪姿态</text>
+
+    <text x="18" y="144" class="sans t-item">· 结束并评分</text>
+    <text x="148" y="144" class="sans t-sm">终止会话，对照隐藏真值结算分拣准确率与物理健康裁决</text>
+  </g>
+
+  <!-- Bottom-Left: 02 状态与视觉感知类（4 项通用） -->
+  <g id="cat-02" transform="translate(22, 308)">
+    <rect x="0" y="0" width="586" height="190" rx="11" fill="#171a20" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="18" y="28" class="sans t-cyan">02 状态与视觉感知类（4 项通用）</text>
+    <line x1="18" y1="40" x2="568" y2="40" stroke="#2a2d34"/>
+
+    <text x="18" y="66" class="sans t-item">· 查看会话进度</text>
+    <text x="148" y="66" class="sans t-sm">读取各视角缺陷得分、已排除面、证据结论、预算与恢复选项</text>
+
+    <text x="18" y="98" class="sans t-item">· 读取本体状态</text>
+    <text x="148" y="98" class="sans t-sm">获取各关节角度、夹爪开合度、控制指令、电机力矩与末端位姿</text>
+
+    <text x="18" y="130" class="sans t-item">· 实时抓拍画面</text>
+    <text x="148" y="130" class="sans t-sm">抓拍顶部外置或腕部相机彩色图及毫米级深度图</text>
+
+    <text x="18" y="162" class="sans t-item">· 回看历史检测图</text>
+    <text x="148" y="162" class="sans t-sm">调取指定已打分视角的原始全图或送入检测器的裁剪图</text>
+  </g>
+
+  <!-- Top-Right: 03 机械臂动作与恢复类（4 项） -->
+  <g id="cat-03" transform="translate(632, 102)">
+    <rect x="0" y="0" width="586" height="186" rx="11" fill="#171a20" stroke="#49b36c" stroke-width="1.3"/>
+    <text x="18" y="28" class="sans t-ok">03 机械臂动作与恢复类（4 项）</text>
+    <line x1="18" y1="40" x2="568" y2="40" stroke="#2a2d34"/>
+
+    <text x="18" y="66" class="sans t-item">· 腕部环扫检测</text>
+    <text x="158" y="66" class="sans t-sm">控制腕部相机对未查清的顶面及四个侧面（0–4 号面）执行环扫</text>
+
+    <text x="18" y="98" class="sans t-item">· 抓取展示底面</text>
+    <text x="158" y="98" class="sans t-sm">抓取积木并举向顶部外置相机，专门检视底面（5 号面）</text>
+
+    <text x="18" y="130" class="sans t-item">· 异常恢复(回溯)</text>
+    <text x="158" y="130" class="sans t-sm">基于仿真快照时间旅行回滚至故障前节点，叠加有界保守变体</text>
+
+    <text x="18" y="162" class="sans t-item">· 按结论分拣放置</text>
+    <text x="158" y="162" class="sans t-sm">有缺陷入粉碗、完好入绿碗、预算耗尽安全留置检测台</text>
+  </g>
+
+  <!-- Bottom-Right: 04 全知模式专属工具类（1 项） -->
+  <g id="cat-04" transform="translate(632, 308)">
+    <rect x="0" y="0" width="586" height="190" rx="11" fill="#171a20" stroke="#e6a23c" stroke-width="1.5"/>
+    <rect x="5" y="5" width="576" height="180" rx="8" fill="none" stroke="#e6a23c" stroke-width="1" stroke-opacity="0.45"/>
+    <text x="18" y="29" class="sans t-amber">04 全知模式专属工具类（1 项 · 仅全知开放）</text>
+    <line x1="18" y1="41" x2="568" y2="41" stroke="#2a2d34"/>
+
+    <text x="18" y="66" class="sans t-item">· 读取场景真值状态（物理特权直读）</text>
+    <text x="28" y="88" class="sans t-sm">· 积木精确三维位姿与外形尺寸 · 绿/粉分拣盘精确空间坐标</text>
+    <text x="28" y="109" class="sans t-sm">· 夹爪接触力实时物理读数 · 各积木面在双相机中的精确像素面积</text>
+
+    <rect x="18" y="124" width="550" height="50" rx="8" fill="#1f1b14" stroke="#e6a23c" stroke-opacity="0.55"/>
+    <text x="30" y="145" class="sans t-amber" style="font-size:11px;">用途定位：用于验证 MCP 工具集完备性与建立物理上限基线；</text>
+    <text x="30" y="163" class="sans t-sm">碰撞检测与放置核验可直接参照仿真真值状态。</text>
+  </g>
+
+  <!-- Bottom Takeaway Strip (y = 514..544) -->
+  <g id="ftr-omni" transform="translate(22, 514)">
+    <rect x="0" y="0" width="1196" height="30" rx="7" fill="#171a20" stroke="#2a2d34"/>
+    <text x="16" y="19" class="sans t-sm">全知模式总结：以 11 项通用工具搭配 1 项场景真值工具验证闭环上限，仍严格封锁缺陷真值防止泄题。</text>
+  </g>
+</svg>

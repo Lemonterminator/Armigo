@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>阶段2：智能体 · ARMIGO Digital Twin</title>
+  <meta name="description" content="SO-101 物理可验证数字孪生与 LLM 特权教师框架：面向合成机器人示范生成与视觉运动策略蒸馏的工程展示主页。">
+  <link rel="stylesheet" href="showcase/style.css?v=r20">
+  <script src="showcase/inventory-data.js?v=r20" defer></script>
+  <script src="showcase/site.js?v=r20" defer></script>
+  <script src="showcase/ik-lab.js?v=r20" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+  <header class="bar" aria-label="主导航">
+    <div class="bar-inner">
+      <a class="home" href="index.html" aria-label="返回主页">
+        <span class="home-dot" aria-hidden="true"></span>
+        <span>Armigo Twin</span>
+      </a>
+
+      <div class="view-tabs" role="navigation" aria-label="视图切换">
+        <a class="view-tab" href="index.html">主页</a>
+        <a class="view-tab" href="inventory.html">工程盘点</a>
+      </div>
+
+      <nav class="pills" aria-label="细节页导航">
+        <a class="pill" href="sim.html">物理仿真</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="defect.html">缺陷检测</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="stage1.html">阶段1：脚本教师</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill is-active" href="stage2.html" aria-current="page">阶段2：智能体</a>
+      </nav>
+
+      <div class="controls" aria-label="显示偏好（占位开关）">
+        <div class="seg" role="group" aria-label="语言切换" data-control="lang">
+          <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <div class="seg" role="group" aria-label="主题切换" data-control="theme">
+          <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">Dark</button>
+          <button type="button" class="seg-btn" data-theme="light" aria-pressed="false">Light</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="detail-main">
+    <div class="wrap detail-back"><a href="index.html#stage2-agent">← 返回主页概览</a><span class="mono">完整细节 · 阶段2：智能体</span></div>
+    <section id="stage2-agent" class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">04 · 阶段 2 · 智能体规划器</p>
+          <h2 class="sec-title">MCP 工具调用、本地 vLLM 与 LangGraph 显式状态机</h2>
+          <p class="sec-lead" id="stage2-lead"></p>
+        </div>
+
+        <!-- Sub-block A: 3 Core Pillars -->
+        <div id="stage2-pillars" class="sim-subblock">
+          <div class="stage2-pillars-grid" id="stage2-pillars-grid"></div>
+        </div>
+
+        <!-- Sub-block B: Stage 2 Architecture SVG & Callouts -->
+        <div id="stage2-arch" class="sim-subblock">
+          <div class="panel stage1-dag-panel">
+            <div class="panel-head-inline">
+              <div>
+                <h3 class="subhead" id="stage2-arch-title">阶段 2 外层架构：MCP 工具协议、任务编排与多进程服务</h3>
+                <p class="muted-note" id="stage2-arch-caption"></p>
+              </div>
+              <div class="arch-layer-switch" id="stage2-arch-tabs" role="tablist" aria-label="架构层级切换">
+                <button type="button" class="arch-layer-btn is-active" data-layer="outer" role="tab" aria-selected="true">外层</button>
+                <button type="button" class="arch-layer-btn" data-layer="inner" role="tab" aria-selected="false">内层</button>
+              </div>
+            </div>
+            <div class="svg-dark-stage" id="stage2-arch-stage">
+              <img id="stage2-arch-img" src="showcase/media/stage2_agent_outer.svg?v=r11" alt="阶段 2 智能体规划器外层架构图" loading="lazy">
+            </div>
+            <div class="arch-stage-footer">
+              <span class="mono arch-layer-hint" id="stage2-arch-badge">外层架构 · MCP 协议与任务编排</span>
+              <div class="arch-actions">
+                <button type="button" class="small-btn" id="stage2-arch-zoom">放大查看</button>
+                <a class="small-btn" id="stage2-arch-raw" href="showcase/media/stage2_agent_outer.svg?v=r11" target="_blank" rel="noopener">原图 ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage2-callouts-grid" id="stage2-arch-callouts"></div>
+        </div>
+
+        <!-- Sub-block B2: MCP Tool Categories (Omniscient vs Realistic) -->
+        <div id="stage2-mcp-tools" class="sim-subblock">
+          <div class="panel stage1-dag-panel">
+            <div class="panel-head-inline">
+              <div>
+                <h3 class="subhead" id="stage2-mcp-title">MCP 工具与功能全景：全知模式（仿真真值辅助基线）</h3>
+                <p class="muted-note" id="stage2-mcp-caption"></p>
+              </div>
+              <div class="arch-layer-switch" id="stage2-mcp-tabs" role="tablist" aria-label="感知模式工具切换">
+                <button type="button" class="arch-layer-btn is-active" data-layer="omniscient" role="tab" aria-selected="true">全知模式</button>
+                <button type="button" class="arch-layer-btn" data-layer="realistic" role="tab" aria-selected="false">真实感知模式</button>
+              </div>
+            </div>
+            <div class="svg-dark-stage" id="stage2-mcp-stage">
+              <img id="stage2-mcp-img" src="showcase/media/stage2_mcp_omniscient.svg?v=r13" alt="全知模式 MCP 可用工具与功能全景图" loading="lazy">
+            </div>
+            <div class="arch-stage-footer">
+              <span class="mono arch-layer-hint" id="stage2-mcp-badge">全知模式 · 11 项通用工具 + 1 项场景真值工具</span>
+              <div class="arch-actions">
+                <button type="button" class="small-btn" id="stage2-mcp-zoom">放大查看</button>
+                <a class="small-btn" id="stage2-mcp-raw" href="showcase/media/stage2_mcp_omniscient.svg?v=r13" target="_blank" rel="noopener">原图 ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-block B3: Interactive SO-101 Inverse Kinematics & Min-Jerk Trajectory Lab -->
+        <div id="stage2-ik-lab" class="sim-subblock">
+          <div class="panel ik-lab-panel">
+            <div class="ik-lab-head">
+              <div>
+                <p class="eyebrow">MCP 运动学工具底座 · 6 DoF 逆运动学解析与最小加加速度平滑</p>
+                <h3 class="subhead">SO-101 逆运动学与最小加加速度轨迹实验室</h3>
+                <p class="muted-note">针对 6 自由度机械臂，给定合法初始位置与目标位姿即可通过解析初值 + 阻尼最小二乘实时求解运动逆问题。在画布中右键点击或拖拽设定绿色初始位置，左键点击或拖拽设定青色目标位置，体验任意两合法位置间的平滑越障轨迹。</p>
+              </div>
+              <div class="ik-toolbar" role="toolbar" aria-label="运动学控制栏">
+                <div class="tab-pills" id="ik-presets" role="group" aria-label="技能目标预设"></div>
+                <button type="button" class="tab-pill is-active" id="ik-lock-btn" aria-pressed="true">锁定垂直夹爪：开</button>
+                <button type="button" class="small-btn ik-play-btn" id="ik-play-btn">播放越障轨迹</button>
+              </div>
+            </div>
+
+            <div class="ik-lab-grid">
+              <div class="ik-canvas-col">
+                <svg id="ik-canvas" class="ik-canvas" viewBox="0 0 640 420" role="img" aria-label="SO-101 矢状面可拖拽逆运动学画布"></svg>
+                <div class="ik-canvas-legend">
+                  <span><i class="legend-dot is-emerald"></i>绿色准星：初始位置（右键）</span>
+                  <span><i class="legend-dot is-cyan"></i>青色准星：目标位置（左键）</span>
+                  <span><i class="legend-dot is-workspace"></i>淡青区域：合法可达工作空间</span>
+                  <span><i class="legend-dot is-rose"></i>粉色虚线：分拣碗轮廓</span>
+                </div>
+              </div>
+
+              <div class="ik-readout-col">
+                <div class="ik-diag-strip" id="ik-diagnostics" aria-live="polite"></div>
+
+                <div class="ik-subpanel">
+                  <h4 class="ik-subpanel-title">关节角度与限位裕度</h4>
+                  <div class="ik-gauges-list" id="ik-joint-gauges"></div>
+                </div>
+
+                <div class="ik-subpanel">
+                  <div class="ik-curve-head">
+                    <h4 class="ik-subpanel-title">插值轨迹对比曲线</h4>
+                    <div class="tab-pills ik-curve-tabs" id="ik-curve-tabs" role="tablist" aria-label="曲线类型切换">
+                      <button type="button" class="tab-pill" data-curve="pos" aria-pressed="false">位移</button>
+                      <button type="button" class="tab-pill" data-curve="vel" aria-pressed="false">速度</button>
+                      <button type="button" class="tab-pill is-active" data-curve="vel_jerk" aria-pressed="true">速度与加加速度</button>
+                    </div>
+                  </div>
+                  <svg id="ik-curve-svg" class="ik-curve-svg" viewBox="0 0 420 165" role="img" aria-label="线性插值与五次最小加加速度轨迹对比图"></svg>
+                  <p class="muted-note ik-bench-foot">实测平滑收益：中位加加速度 11.0 → 6.4 rad/s³，峰值 505 → 112 rad/s³</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-block B4: Eye-to-Hand ArUco Calibration Animation & Solved Extrinsics -->
+        <div id="stage2-handeye" class="sim-subblock">
+          <div class="panel stage2-handeye-panel">
+            <div class="panel-head-inline">
+              <div>
+                <p class="eyebrow">MCP 相机外参自校准工具 · 无需硬件预标定</p>
+                <h3 class="subhead" id="stage2-handeye-title">眼在手外（Eye-to-Hand）二维码手眼标定实景动画</h3>
+                <p class="muted-note" id="stage2-handeye-caption"></p>
+              </div>
+            </div>
+            <div class="stage2-handeye-grid">
+              <div class="stage2-handeye-media">
+                <div class="stage2-handeye-video-wrap" id="stage2-handeye-video-wrap">
+                  <video id="stage2-handeye-video" src="showcase/media/stage2_handeye_calib.mp4?v=r14" poster="showcase/media/stage2_handeye_calib.png?v=r14" autoplay loop muted playsinline preload="metadata"></video>
+                </div>
+                <div class="arch-stage-footer">
+                  <span class="mono arch-layer-hint">960×640 · 24 fps · 结尾自动展示收敛外参</span>
+                  <div class="arch-actions">
+                    <button type="button" class="small-btn" id="stage2-handeye-toggle">暂停动画</button>
+                    <button type="button" class="small-btn" id="stage2-handeye-replay">重播</button>
+                    <button type="button" class="small-btn" id="stage2-handeye-zoom">放大查看</button>
+                  </div>
+                </div>
+              </div>
+              <div class="stage2-handeye-extrinsics" id="stage2-handeye-extrinsics"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-block C: vLLM Context/Latency Charts, KPIs & Bridge -->
+        <div id="stage2-bench" class="sim-subblock">
+          <div class="charts-grid stage2-charts-grid" id="stage2-charts"></div>
+          <div class="stat-strip stage1-reg-strip" id="stage2-kpis" aria-label="阶段 2 智能体核心实测指标"></div>
+          <p class="workflow-bridge stage1-bridge" id="stage2-bridge"></p>
+        </div>
+      </div>
+    </section>
+    <nav class="section detail-pager" aria-label="上一页 / 下一页">
+      <div class="wrap detail-pager-inner">
+        <a class="cta" href="stage1.html">← 阶段1：脚本教师</a>
+        <a class="cta" href="index.html#stage2-agent">返回主页概览</a>
+        <a class="cta cta-primary" href="inventory.html">工程盘点台账 →</a>
+      </div>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>Armigo Twin</strong> · SO-101 物理可验证数字孪生主页
+      </div>
+      <div class="footer-links">
+        <a href="#top">返回顶部 ↑</a>
+        <a href="inventory.html">工程盘点台账</a>
+        <a href="README.md" target="_blank" rel="noopener">README.md</a>
+        <a href="graphify-out/graph.html" target="_blank" rel="noopener">代码知识图谱</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-head">
+        <div>
+          <h3 id="lightbox-title" class="lightbox-title">预览</h3>
+          <p id="lightbox-path" class="lightbox-path mono"></p>
+        </div>
+        <div class="lightbox-head-actions">
+          <a id="lightbox-open-tab" class="small-btn" href="#" target="_blank" rel="noopener" hidden>新标签页打开 ↗</a>
+          <button type="button" class="small-btn" id="lightbox-close" aria-label="关闭预览">关闭 (ESC)</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+      <p class="lightbox-summary" id="lightbox-summary"></p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
