@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" width="1240" height="560" role="img" aria-labelledby="s2-inner-title s2-inner-desc">
+  <title id="s2-inner-title">阶段 2 内层架构：LangGraph 显式状态机、时间旅行回溯与本地 vLLM 闭环</title>
+  <desc id="s2-inner-desc">展示单局内层 01 至 05 LangGraph 显式状态机、力矩饱和与卡阻归因、故障前快照时间旅行回溯、零泄露上下文硬守卫及右侧本地 vLLM 决策引擎。</desc>
+  <defs>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#706e68"/>
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#45c4d6"/>
+    </marker>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#49b36c"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e6a23c"/>
+    </marker>
+    <marker id="arr-bad" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e5534b"/>
+    </marker>
+    <style>
+      .sans { font-family: "Inter", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif; }
+      .t-h { fill: #f3f2ee; font-size: 12px; font-weight: 600; }
+      .t-sm { fill: #a09e97; font-size: 10.5px; }
+      .t-xs { fill: #8c8a83; font-size: 10px; }
+      .t-cyan { fill: #45c4d6; font-size: 11px; font-weight: 600; }
+      .t-ok { fill: #49b36c; font-size: 11px; font-weight: 600; }
+      .t-amber { fill: #e6a23c; font-size: 11px; font-weight: 600; }
+      .t-bad { fill: #e5534b; font-size: 11px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="1238" height="558" rx="14" fill="#111317" stroke="#2a2d34" stroke-width="1.2"/>
+
+  <!-- Horizontal 5-step LangGraph Spine (y = 26..158) -->
+  <!-- 01 -->
+  <g id="inner-01" transform="translate(22, 26)">
+    <rect x="0" y="0" width="150" height="132" rx="10" fill="#1b1d21" stroke="#2a2d34" stroke-width="1.2"/>
+    <text x="12" y="22" class="sans t-cyan">01</text>
+    <text x="12" y="42" class="sans t-h">初始化与安全快照</text>
+    <text x="12" y="64" class="sans t-xs">机械臂就绪 / 标定入位</text>
+    <text x="12" y="84" class="sans t-xs">积木放桌 + 夹爪张开</text>
+    <text x="12" y="104" class="sans t-xs">发布首个物理安全检查点</text>
+  </g>
+  <line x1="172" y1="92" x2="182" y2="92" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 02 -->
+  <g id="inner-02" transform="translate(184, 26)">
+    <rect x="0" y="0" width="152" height="132" rx="10" fill="#1b1d21" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-cyan">02</text>
+    <text x="12" y="42" class="sans t-h">决策下一动作</text>
+    <text x="12" y="64" class="sans t-xs">打包脱敏紧凑状态摘要</text>
+    <text x="12" y="84" class="sans t-xs">请求本地 vLLM 引擎</text>
+    <text x="12" y="104" class="sans t-xs">从合法动作白名单择优</text>
+  </g>
+  <line x1="336" y1="92" x2="346" y2="92" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 03 -->
+  <g id="inner-03" transform="translate(348, 26)">
+    <rect x="0" y="0" width="156" height="132" rx="10" fill="#1b1d21" stroke="#e6a23c" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-amber">03</text>
+    <text x="12" y="42" class="sans t-h">执行物理技能</text>
+    <text x="12" y="64" class="sans t-xs">腕部六面环扫或抓举查底</text>
+    <text x="12" y="84" class="sans t-xs">采集视角原始图像裁剪</text>
+    <text x="12" y="104" class="sans t-xs">稳放桌面后发布新检查点</text>
+  </g>
+  <line x1="504" y1="92" x2="514" y2="92" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 04 -->
+  <g id="inner-04" transform="translate(516, 26)">
+    <rect x="0" y="0" width="154" height="132" rx="10" fill="#1b1d21" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-cyan">04</text>
+    <text x="12" y="42" class="sans t-h">LoRA 视觉检定</text>
+    <text x="12" y="64" class="sans t-xs">共享检测队列实时打分</text>
+    <text x="12" y="84" class="sans t-xs">阳性检出缺陷立即早停</text>
+    <text x="12" y="104" class="sans t-xs">完好须六面齐备含底面复核</text>
+  </g>
+  <line x1="670" y1="92" x2="680" y2="92" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 05 -->
+  <g id="inner-05" transform="translate(682, 26)">
+    <rect x="0" y="0" width="152" height="132" rx="10" fill="#182721" stroke="#49b36c" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-ok">05</text>
+    <text x="12" y="42" class="sans t-h">分拣放置与审计</text>
+    <text x="12" y="64" class="sans t-xs">缺陷入粉 · 完好入绿</text>
+    <text x="12" y="84" class="sans t-xs">预算耗尽安全留置桌面</text>
+    <text x="12" y="104" class="sans t-xs">终局独立健康裁决与归档</text>
+  </g>
+
+  <!-- Loop back from 04 to 02 when more views needed (routed cleanly at y = 12 above spine!) -->
+  <path d="M 593 26 L 593 12 L 240 12 L 240 24" fill="none" stroke="#45c4d6" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-cyan)"/>
+
+  <!-- Middle Recovery & Time-Travel Loop (y = 204..346) -->
+  <!-- Fault Attribution (right) -->
+  <path d="M 426 158 L 426 184 L 645 184 L 645 202" fill="none" stroke="#e5534b" stroke-width="1.5" marker-end="url(#arr-bad)"/>
+  <g id="inner-attribution" transform="translate(456, 204)">
+    <rect x="0" y="0" width="378" height="142" rx="10" fill="#171a20" stroke="#e5534b" stroke-width="1.3"/>
+    <text x="14" y="25" class="sans t-bad">力矩饱和与卡阻归因定位</text>
+    <text x="14" y="49" class="sans t-sm">持续监测夹爪接触力、执行器饱和度与位置偏差</text>
+    <text x="14" y="73" class="sans t-h" style="font-size:11px;">回溯定位力矩异常起始时刻并精准归因到对应技能</text>
+    <text x="14" y="96" class="sans t-xs">记录失败原因码与帧号，杜绝在故障后断点盲目重跑</text>
+    <text x="14" y="118" class="sans t-xs">保留原分支失败轨迹，确保事后双分支审计完整可查</text>
+  </g>
+
+  <!-- Arrow from Attribution left to Time-Travel -->
+  <line x1="456" y1="275" x2="434" y2="275" stroke="#e6a23c" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+
+  <!-- Time Travel Recovery (left) -->
+  <g id="inner-timetravel" transform="translate(22, 204)">
+    <rect x="0" y="0" width="410" height="142" rx="10" fill="#171a20" stroke="#e6a23c" stroke-width="1.3"/>
+    <text x="14" y="25" class="sans t-amber">时间旅行回溯与有界恢复变体</text>
+    <text x="14" y="49" class="sans t-sm">回滚至故障前的安全物理检查点，开启新分叉重跑并返回 02</text>
+    <text x="14" y="73" class="sans t-h" style="font-size:11px;">叠加单层保守恢复变体（降速扫查 / 缓步 / 轻放 / 抬高越障）</text>
+    <text x="14" y="96" class="sans t-xs">各变体基于首轮参数计算且互不叠加，防止参数失控漂移</text>
+    <text x="14" y="118" class="sans t-xs">分支证据随回退同步回滚，后续动作必须重新采图取证</text>
+  </g>
+
+  <!-- Return arrow from Time-Travel up to 02 -->
+  <path d="M 227 204 L 227 160" fill="none" stroke="#e6a23c" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+
+  <!-- Bottom Guard & Checkpoint Rail (y = 380..496) -->
+  <g id="inner-guard" transform="translate(22, 380)">
+    <rect x="0" y="0" width="372" height="116" rx="10" fill="#171a20" stroke="#e5534b" stroke-width="1.3"/>
+    <text x="14" y="25" class="sans t-bad">零泄露上下文硬守卫</text>
+    <text x="14" y="49" class="sans t-sm">送入大模型的上下文强制剥离缺陷真值、标记几何与面号</text>
+    <text x="14" y="72" class="sans t-xs">违规键名与异常资产命名在出站前立即拦截阻断</text>
+    <text x="14" y="94" class="sans t-xs">仅保留已查面、各视角得分余量与预算摘要（198 词元）</text>
+  </g>
+
+  <g id="inner-checkpoint" transform="translate(414, 380)">
+    <rect x="0" y="0" width="420" height="116" rx="10" fill="#171a20" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="14" y="25" class="sans t-cyan">SQLite 安全检查点与中断续跑</text>
+    <text x="14" y="49" class="sans t-sm">保存物理积分状态、指令滤波器、有效视角引用与帧序号</text>
+    <text x="14" y="72" class="sans t-xs">同局支持时间旅行分叉回溯；进程崩溃后从最近检查点秒级续跑</text>
+    <text x="14" y="94" class="sans t-xs">注：经回溯分叉或中断续跑的回合不导出至阶段 3 学生训练集</text>
+  </g>
+
+  <!-- Right Column: Local vLLM Decision Engine (x = 864..1218, y = 26..496) -->
+  <rect x="864" y="26" width="354" height="470" rx="12" fill="#171a20" stroke="#e6a23c" stroke-width="1.4"/>
+  <text x="880" y="52" class="sans t-amber" style="font-size:12.5px;">本地 vLLM 决策引擎（Qwen3.8-27B）</text>
+  <text x="880" y="72" class="sans t-xs">独立推理服务 · 连续批处理 · 端口 8038</text>
+
+  <g id="inner-vllm-1" transform="translate(880, 92)">
+    <rect x="0" y="0" width="322" height="86" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
+    <text x="12" y="23" class="sans t-h">极简语义上下文压缩</text>
+    <text x="12" y="45" class="sans t-xs">仅传已查/未查面、各视角得分与余量、预算与故障</text>
+    <text x="12" y="67" class="sans t-cyan" style="font-size:10.5px;">首步输入 1,643 → 198 词元（−88%）</text>
+  </g>
+
+  <g id="inner-vllm-2" transform="translate(880, 190)">
+    <rect x="0" y="0" width="322" height="86" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
+    <text x="12" y="23" class="sans t-h">JSON Schema 枚举约束</text>
+    <text x="12" y="45" class="sans t-xs">强制输出合法候选技能，杜绝幻觉动作或越界参数</text>
+    <text x="12" y="67" class="sans t-sm">超长自动裁剪旧视图 · 格式报错 1 次自修复</text>
+  </g>
+
+  <g id="inner-vllm-3" transform="translate(880, 288)">
+    <rect x="0" y="0" width="322" height="86" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
+    <text x="12" y="23" class="sans t-h">前缀缓存 + 4 路并发</text>
+    <text x="12" y="45" class="sans t-xs">共享系统提示词与连续批处理调度，吞吐提升 3×</text>
+    <text x="12" y="67" class="sans t-ok" style="font-size:10.5px;">P50 耗时 10.96 秒 → 0.94 秒（单并发）</text>
+  </g>
+
+  <g id="inner-vllm-4" transform="translate(880, 386)">
+    <rect x="0" y="0" width="322" height="86" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
+    <text x="12" y="23" class="sans t-h">确定性零阻塞兜底</text>
+    <text x="12" y="45" class="sans t-xs">超时或格式非法自动回退至默认首项确定性策略</text>
+    <text x="12" y="67" class="sans t-ok" style="font-size:10.5px;">实测 22/22 决策采纳 · 0 次失败回退</text>
+  </g>
+
+  <!-- Clean Gutter-Routed Bidirectional Arrows linking 02 & Time-Travel to vLLM -->
+  <!-- 02 <-> vLLM via upper corridor y = 170 -> right lane x = 849 -> vLLM (862, 135) -->
+  <path d="M 294 158 L 294 170 L 849 170 L 849 135 L 862 135" fill="none" stroke="#45c4d6" stroke-width="1.4" stroke-dasharray="4 3" marker-start="url(#arr-cyan)" marker-end="url(#arr-cyan)"/>
+  <!-- Time Travel <-> vLLM via clean 34px corridor y = 363 -> right lane x = 849 -> vLLM (862, 331) -->
+  <path d="M 310 346 L 310 363 L 849 363 L 849 331 L 862 331" fill="none" stroke="#e6a23c" stroke-width="1.4" stroke-dasharray="4 3" marker-start="url(#arr-amber)" marker-end="url(#arr-amber)"/>
+
+  <!-- Bottom Takeaway Strip (y = 516..546) -->
+  <g id="inner-footer" transform="translate(22, 516)">
+    <rect x="0" y="0" width="1196" height="30" rx="7" fill="#171a20" stroke="#2a2d34"/>
+    <text x="16" y="19" class="sans t-xs">内层内核总结：显式状态机驱动“观察—决策—执行”闭环，在本地 vLLM 枚举约束与零泄露硬守卫下完成异常回溯与分拣归档</text>
+  </g>
+</svg>

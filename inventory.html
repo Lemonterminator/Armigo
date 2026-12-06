@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>工程盘点台账 — ARMIGO: Digital Twin</title>
+  <meta name="description" content="SO-101 积木分拣数字孪生 v1 全量工程盘点与实证台账：资产目录、跨引擎物理审计、手眼标定、PatchCore 缺陷检测、VLA Pilot 回放与架构图谱。">
+  <link rel="stylesheet" href="showcase/style.css">
+  <script src="showcase/inventory-data.js" defer></script>
+  <script src="showcase/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+  <header class="bar" aria-label="主导航">
+    <div class="bar-inner">
+      <a class="home" href="index.html" aria-label="返回主页">
+        <span class="home-dot" aria-hidden="true"></span>
+        <span>Armigo Twin</span>
+      </a>
+
+      <div class="view-tabs" role="navigation" aria-label="视图切换">
+        <a class="view-tab" href="index.html">主页</a>
+        <a class="view-tab is-active" href="inventory.html" aria-current="page">工程盘点</a>
+      </div>
+
+      <nav class="pills" aria-label="页面区块导航">
+        <a class="pill is-active" href="#overview" data-nav-target="overview">总览</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="#inventory" data-nav-target="inventory">盘点台账</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="#physics" data-nav-target="physics">物理审计</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="#agent" data-nav-target="agent">感知与智能体</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="#simulation" data-nav-target="simulation">仿真与VLA</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="#replay" data-nav-target="replay">回放证据</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="#architecture" data-nav-target="architecture">架构图谱</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="#open-source" data-nav-target="open-source">开源复现</a>
+      </nav>
+
+      <div class="controls" aria-label="显示偏好（占位开关）">
+        <div class="seg" role="group" aria-label="语言切换" data-control="lang">
+          <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <div class="seg" role="group" aria-label="主题切换" data-control="theme">
+          <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">Dark</button>
+          <button type="button" class="seg-btn" data-theme="light" aria-pressed="false">Light</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Compact Sub-Hero -->
+    <section id="top" class="sub-hero">
+      <div class="wrap">
+        <div class="sub-hero-top">
+          <div>
+            <p class="kicker">v1 全量工程盘点与实证台账</p>
+            <h1 class="sub-hero-title">工程资产、物理审计与多模态证据</h1>
+            <p class="sub-hero-sub">
+              汇集 Blender / MJCF / OpenUSD 资产、9 条件物理敏感性审计矩阵、手眼标定、异常检测、VLA Pilot 回放视频与系统架构图谱。
+            </p>
+          </div>
+          <a class="cta" href="index.html">← 返回主页</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Overview -->
+    <section id="overview" class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">01 · 项目总览</p>
+          <h2 class="sec-title">从程序化场景到可审计物理闭环</h2>
+          <p class="sec-lead">
+            每项资产、实验曲线与失败案例均直接锚定仓库真实文件，杜绝不可追溯的演示指标。
+          </p>
+        </div>
+
+        <div class="steps-grid" id="overview-steps"></div>
+
+        <div class="editorial-split">
+          <article class="panel">
+            <h3>真机闭环导向的双引擎物理基座</h3>
+            <p>
+              围绕 SO-101 机械臂与 200mm 分拣工位，项目同时维护 MuJoCo MJCF 与 NVIDIA Isaac USD 两套几何与物理定义：所有碰撞体（含 R6 碗 336 凸楔形壁）均经过尺寸偏差与稳定性闸门；<code>GripperMonitor</code> 仅使用真机可观测关节信号区分自由移动、夹持成功与受阻卡滞。
+            </p>
+          </article>
+          <article class="panel">
+            <h3>可审计的感知、Agent 与 VLA 实验台</h3>
+            <p>
+              在物理底座之上，手眼标定误差收敛至毫米级，腕部视角 PatchCore 与 ScanZone 协同负责缺陷与扫码判断；Armigo Agent 经过上下文精简显著降低推理耗时，并系统导出 LeRobot 数据集以诊断 ACT / DAgger 多模态手腕旋转回归与高频重规划问题。
+            </p>
+          </article>
+        </div>
+
+        <div class="stat-strip" id="repo-stats" aria-label="仓库规模统计"></div>
+      </div>
+    </section>
+
+    <!-- Inventory -->
+    <section id="inventory" class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">02 · 盘点台账</p>
+          <h2 class="sec-title">全仓关键资产与可追溯索引</h2>
+          <p class="sec-lead">
+            按领域筛选或实时检索模型、代码模块、审计报告、实验媒体与标定配置文件，点击支持预览的条目可展开高清检查框。
+          </p>
+        </div>
+
+        <div class="inv-toolbar">
+          <div class="inv-search-wrap">
+            <label class="sr-only" for="inv-search">搜索资产盘点</label>
+            <input
+              type="search"
+              id="inv-search"
+              class="inv-search"
+              placeholder="搜索标题、路径、指标或关键词（如 R6、PatchCore、stage2、MJCF）..."
+              autocomplete="off">
+          </div>
+          <div class="inv-meta-row">
+            <div class="filter-pills" id="inv-categories" role="tablist" aria-label="资产分类过滤"></div>
+            <p class="inv-count mono" id="inv-count" aria-live="polite">加载中...</p>
+          </div>
+        </div>
+
+        <div class="inv-grid" id="inv-grid"></div>
+      </div>
+    </section>
+
+    <!-- Physics -->
+    <section id="physics" class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">03 · 物理审计</p>
+          <h2 class="sec-title">双引擎对齐、9 条件敏感性矩阵与接触约束</h2>
+          <p class="sec-lead">
+            通过真实对比滑块核验几何对齐，并在 9 组物理扰动条件下定位通过项与暴露的滑脱反例。
+          </p>
+        </div>
+
+        <div class="compare-block panel">
+          <div class="compare-top">
+            <div>
+              <h3 class="subhead">双视野实时对比滑块</h3>
+              <p class="compare-caption" id="compare-caption">拖动中央手柄或下方滑杆对比左右画面。</p>
+            </div>
+            <div class="tab-pills" id="compare-tabs" role="tablist" aria-label="对比视图切换"></div>
+          </div>
+
+          <div class="compare-stage" id="compare-stage" style="--split: 50%;">
+            <img id="compare-right-img" class="compare-img compare-img-right" src="assets/blender/sim_scene/mujoco_cell_check.png" alt="右侧对比图">
+            <div class="compare-left-wrap" id="compare-left-wrap">
+              <img id="compare-left-img" class="compare-img compare-img-left" src="assets/blender/sim_scene/frame_0000.png" alt="左侧对比图">
+            </div>
+            <div class="compare-divider" id="compare-divider" aria-hidden="true">
+              <span class="compare-handle">⇄</span>
+            </div>
+            <span class="compare-badge compare-badge-left" id="compare-left-label">Blender 参考</span>
+            <span class="compare-badge compare-badge-right" id="compare-right-label">MuJoCo 检查</span>
+          </div>
+
+          <div class="compare-slider-row">
+            <label for="compare-range" class="mono">分割比例</label>
+            <input type="range" id="compare-range" min="0" max="100" value="50" aria-label="前后对比分割比例">
+            <span class="mono" id="compare-pct">50%</span>
+          </div>
+        </div>
+
+        <div class="matrix-block">
+          <div class="matrix-head">
+            <div>
+              <h3 class="subhead">9 条件跨引擎敏感性审计矩阵</h3>
+              <p class="muted-note">源自 <code>results/verification-physics-v2/AUDIT_REPORT.md</code></p>
+            </div>
+            <div class="filter-pills" id="matrix-filters" role="tablist" aria-label="矩阵状态筛选">
+              <button type="button" class="filter-pill is-active" data-matrix-filter="all" aria-pressed="true">全部 (9)</button>
+              <button type="button" class="filter-pill" data-matrix-filter="pass" aria-pressed="false">通过</button>
+              <button type="button" class="filter-pill" data-matrix-filter="fail" aria-pressed="false">暴露反例</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>编号 / 工况</th>
+                  <th>扰动参数</th>
+                  <th>MuJoCo 结果</th>
+                  <th>Isaac 结果</th>
+                  <th>审计状态</th>
+                  <th>工程说明</th>
+                </tr>
+              </thead>
+              <tbody id="sensitivity-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="physics-deep-grid">
+          <article class="panel">
+            <div class="panel-head-inline">
+              <h3 class="subhead">R6 碗碰撞体凸分解</h3>
+              <span class="mono tag-pill">docs/BOWL_COLLISION.md</span>
+            </div>
+            <p class="muted-note">
+              以单方盒底配合 336 个凸楔形壁逼近圆弧内壁，同时满足高精轮廓与稳定堆叠接触。
+            </p>
+            <div class="mini-stat-grid" id="bowl-stats"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head-inline">
+              <h3 class="subhead">GripperMonitor 4 状态机</h3>
+              <span class="mono tag-pill">docs/GRIPPER_BLOCKED_STATE.md</span>
+            </div>
+            <p class="muted-note">
+              完全依赖真机可观测反馈构建的夹爪接触与卡滞判别流：
+            </p>
+            <div class="fsm-flow" id="gripper-states" aria-label="夹爪四状态流转图"></div>
+            <div class="mini-stat-grid" id="gripper-stats"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Agent & Perception -->
+    <section id="agent" class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">04 · 感知与智能体</p>
+          <h2 class="sec-title">手眼标定、缺陷检测与 Armigo 闭环加速</h2>
+          <p class="sec-lead">
+            将结构化的视觉检出与标定先验注入轻量提示词上下文，在保证分拣准确率的同时大幅压缩推理与仿真开销。
+          </p>
+        </div>
+
+        <div class="panel pipeline-panel" aria-label="Armigo 闭环感知与决策管线">
+          <h3 class="subhead">Armigo 闭环 / MoE 感知决策流</h3>
+          <div class="pipeline-flow">
+            <div class="pipe-node">
+              <span class="pipe-step mono">01 · OBSERVE</span>
+              <strong>多视角 RGB-D + 手眼标定</strong>
+              <p>顶视 D415 与腕部相机对齐至工位坐标系</p>
+            </div>
+            <span class="pipe-arrow" aria-hidden="true">→</span>
+            <div class="pipe-node">
+              <span class="pipe-step mono">02 · INSPECT</span>
+              <strong>PatchCore + ScanZone 路由</strong>
+              <p>腕部视角判别表面/交叉缺陷与扫码置信度</p>
+            </div>
+            <span class="pipe-arrow" aria-hidden="true">→</span>
+            <div class="pipe-node">
+              <span class="pipe-step mono">03 · DECIDE</span>
+              <strong>Armigo 精简上下文 Agent</strong>
+              <p>198 tokens 紧凑状态输入与技能调度</p>
+            </div>
+            <span class="pipe-arrow" aria-hidden="true">→</span>
+            <div class="pipe-node">
+              <span class="pipe-step mono">04 · EXECUTE</span>
+              <strong>30 Hz 控制 + GripperMonitor</strong>
+              <p>力位混合执行并实时检测夹持/卡滞</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-grid" id="bar-charts"></div>
+
+        <div class="evidence-pair-grid">
+          <article class="panel evidence-card">
+            <div class="panel-head-inline">
+              <h3 class="subhead">ScanZone &amp; PatchCore 异常检测</h3>
+              <span class="mono tag-pill">AUROC / 扫码决策</span>
+            </div>
+            <button type="button" class="img-zoom-btn" id="decision-map-btn" aria-label="放大查看 ScanZone 决策热力图">
+              <img id="decision-map-img" src="results/scan-zone/decision_map.png" alt="ScanZone 决策空间分布图" loading="lazy">
+            </button>
+            <div class="mini-stat-grid" id="patchcore-metrics"></div>
+          </article>
+
+          <article class="panel evidence-card">
+            <div class="panel-head-inline">
+              <h3 class="subhead">多姿态手眼标定验证</h3>
+              <span class="mono tag-pill">6-Seed 标定误差</span>
+            </div>
+            <button type="button" class="img-zoom-btn" id="handeye-btn" aria-label="放大查看手眼标定采样图">
+              <img id="handeye-img" src="results/handeye-sim/poses40/images/poses-seed900001.jpg" alt="手眼标定多姿态采样图" loading="lazy">
+            </button>
+            <div class="mini-stat-grid" id="handeye-metrics"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Simulation & VLA -->
+    <section id="simulation" class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">05 · 仿真与 VLA</p>
+          <h2 class="sec-title">Blender 程序化资产、多环境并行与 Pilot 数据集</h2>
+          <p class="sec-lead">
+            高保真场景渲染、16 环境并行吞吐与 LeRobot Pilot 采集共同支撑 ACT 策略诊断与 DAgger 迭代。
+          </p>
+        </div>
+
+        <div class="gallery-grid" id="gallery-renders"></div>
+
+        <div class="pilot-grid">
+          <article class="panel pilot-visual-card">
+            <div class="panel-head-inline">
+              <h3 class="subhead">Stage 2 D415 相机坐标系关键帧</h3>
+              <span class="mono tag-pill">v2-audited</span>
+            </div>
+            <button type="button" class="img-zoom-btn pilot-zoom-btn" id="d415-keyframes-btn" aria-label="放大查看 D415 关键帧图">
+              <img id="d415-keyframes-img" src="results/verification-physics-v2/stage2_d415_v2/stage2_keyframes.png" alt="Stage 2 D415 关键帧序列" loading="lazy">
+            </button>
+          </article>
+
+          <article class="panel pilot-stats-card">
+            <div class="panel-head-inline">
+              <h3 class="subhead">VLA Pilot 采集与 ACT 诊断事实</h3>
+              <span class="mono tag-pill">docs/vla/</span>
+            </div>
+            <p class="muted-note">
+              通过真机同构控制导出 LeRobot 训练/验证分片，并在闭环测试中定位 wrist-roll 多模态回归与重规划间隔的影响。
+            </p>
+            <div class="pilot-stat-list" id="pilot-stats"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Replay -->
+    <section id="replay" class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">06 · 回放证据</p>
+          <h2 class="sec-title">成功闭环、四视角观测与失败反例播放器</h2>
+          <p class="sec-lead">
+            直接对比通过轨迹、LeRobot 多通道输入与敏感性矩阵暴露出的真实失败回放。
+          </p>
+        </div>
+
+        <div class="replay-shell panel">
+          <div class="replay-sidebar">
+            <div class="filter-pills" id="replay-group-filters" role="tablist" aria-label="回放分类过滤">
+              <button type="button" class="filter-pill is-active" data-replay-group="all" aria-pressed="true">全部</button>
+              <button type="button" class="filter-pill" data-replay-group="success" aria-pressed="false">成功闭环</button>
+              <button type="button" class="filter-pill" data-replay-group="views" aria-pressed="false">四视角</button>
+              <button type="button" class="filter-pill" data-replay-group="failure" aria-pressed="false">失败反例</button>
+            </div>
+            <div class="replay-clip-list" id="replay-clip-list" role="listbox" aria-label="回放视频列表"></div>
+          </div>
+
+          <div class="replay-stage">
+            <div class="video-frame replay-video-frame">
+              <video
+                id="replay-video"
+                controls
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                aria-label="回放证据视频播放器">
+              </video>
+            </div>
+
+            <div class="replay-info">
+              <div class="replay-info-head">
+                <h3 id="replay-title" class="subhead">选择回放片段</h3>
+                <span id="replay-badge" class="status-badge">READY</span>
+              </div>
+              <p id="replay-summary" class="muted-note"></p>
+              <div class="replay-metrics" id="replay-metrics"></div>
+              <p class="replay-source mono" id="replay-source"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section id="architecture" class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">07 · 架构图谱</p>
+          <h2 class="sec-title">系统架构矢量图与代码知识图谱</h2>
+          <p class="sec-lead">
+            所有系统及 VLA 流程矢量图均置于暖白纸面视窗中呈现，确保深色线条与标注清晰可读。
+          </p>
+        </div>
+
+        <div class="arch-layout">
+          <div class="panel arch-viewer">
+            <div class="arch-toolbar">
+              <div class="tab-pills" id="arch-tabs" role="tablist" aria-label="架构图切换"></div>
+              <div class="arch-actions">
+                <button type="button" class="small-btn" id="arch-zoom-btn">放大检查</button>
+                <a class="small-btn" id="arch-raw-link" href="docs/agent_architecture.svg" target="_blank" rel="noopener">原图 ↗</a>
+              </div>
+            </div>
+
+            <p class="arch-desc" id="arch-desc"></p>
+
+            <div class="svg-paper-stage">
+              <img id="arch-svg-img" src="docs/agent_architecture.svg" alt="系统架构矢量图" loading="lazy">
+            </div>
+          </div>
+
+          <aside class="panel graphify-card">
+            <span class="mono tag-pill">GRAPHIFY KNOWLEDGE GRAPH</span>
+            <h3>交互式代码知识图谱</h3>
+            <p>
+              由仓库源码与文档提取的静态依赖拓扑网络，涵盖模块调用、社区聚类与跨子包边界，可直接在独立交互画布中缩放探索。
+            </p>
+            <ul class="graphify-facts">
+              <li><span>离线页面</span><span class="mono">graphify-out/graph.html</span></li>
+              <li><span>图谱报告</span><span class="mono">graphify-out/GRAPH_REPORT.md</span></li>
+              <li><span>结构数据</span><span class="mono">graphify-out/graph.json</span></li>
+            </ul>
+            <a class="cta cta-primary" href="graphify-out/graph.html" target="_blank" rel="noopener">打开 Graphify 图谱 ↗</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open source -->
+    <section id="open-source" class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">08 · 开源复现</p>
+          <h2 class="sec-title">一键复现命令与静态部署说明</h2>
+          <p class="sec-lead">
+            本地可验证全部单元测试、物理审计与盘点脚本；本展示页由纯静态 HTML / CSS / JS 驱动，已就绪 GitHub Pages。
+          </p>
+        </div>
+
+        <div class="commands-grid" id="commands-grid"></div>
+
+        <div class="deploy-note panel">
+          <div>
+            <h3>GitHub Pages 静态发布清单</h3>
+            <p>
+              根目录已放置 <code>.nojekyll</code> 禁用 Jekyll 过滤；全部样式、脚本与相对媒体路径均零外部 CDN 依赖，支持在本地静态服务器或 GitHub Pages 子路径下完整离线加载。
+            </p>
+          </div>
+          <div class="deploy-meta mono">
+            <span>BRANCH: feat/gh-pages-showcase</span>
+            <span>THEME: Dark (Light 占位)</span>
+            <span>LANG: zh-CN (EN 占位)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>Armigo Twin</strong> · SO-101 物理可验证数字孪生工程盘点台账
+      </div>
+      <div class="footer-links">
+        <a href="index.html">返回主页</a>
+        <a href="#top">返回顶部 ↑</a>
+        <a href="README.md" target="_blank" rel="noopener">README.md</a>
+        <a href="graphify-out/graph.html" target="_blank" rel="noopener">代码知识图谱</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-head">
+        <div>
+          <h3 id="lightbox-title" class="lightbox-title">预览</h3>
+          <p id="lightbox-path" class="lightbox-path mono"></p>
+        </div>
+        <div class="lightbox-head-actions">
+          <a id="lightbox-open-tab" class="small-btn" href="#" target="_blank" rel="noopener" hidden>新标签页打开 ↗</a>
+          <button type="button" class="small-btn" id="lightbox-close" aria-label="关闭预览">关闭 (ESC)</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+      <p class="lightbox-summary" id="lightbox-summary"></p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
