@@ -1,0 +1,281 @@
+{
+ "script": {
+  "n": 200,
+  "lifted_legacy": 197,
+  "stable_handoff": 197,
+  "false_held": 0,
+  "handoff_median": 135.0,
+  "handoff_p95": 146.0,
+  "within_150_of_all": 0.985,
+  "failures": {
+   "BRICK_LOST": 1,
+   "BRICK_NOT_FOUND": 2
+  },
+  "phases_of_successes": {
+   "approach": {
+    "median": 67.0,
+    "mean": 67.02
+   },
+   "pre_close_wait": {
+    "median": 11.0,
+    "mean": 10.82
+   },
+   "close_to_grip": {
+    "median": 11.0,
+    "mean": 10.93
+   },
+   "grip_to_lift": {
+    "median": 0.0,
+    "mean": 0.12
+   },
+   "lift": {
+    "median": 42.0,
+    "mean": 43.12
+   },
+   "verify": {
+    "median": 6.0,
+    "mean": 6.74
+   }
+  },
+  "policy_faults": 0
+ },
+ "r1_legacy": {
+  "n": 200,
+  "lifted_legacy": 192,
+  "stable_handoff": 192,
+  "false_held": 0,
+  "handoff_median": 146.0,
+  "handoff_p95": 189.0,
+  "within_150_of_all": 0.67,
+  "failures": {
+   "BRICK_LOST": 2,
+   "BRICK_NOT_FOUND": 2,
+   "no_clamp": 4
+  },
+  "phases_of_successes": {
+   "approach": {
+    "median": 78.0,
+    "mean": 82.54
+   },
+   "pre_close_wait": {
+    "median": 13.0,
+    "mean": 13.19
+   },
+   "close_to_grip": {
+    "median": 13.0,
+    "mean": 12.55
+   },
+   "grip_to_lift": {
+    "median": 2.0,
+    "mean": 2.63
+   },
+   "lift": {
+    "median": 44.0,
+    "mean": 44.09
+   },
+   "verify": {
+    "median": -3.0,
+    "mean": -2.77
+   }
+  },
+  "policy_faults": 0,
+  "paired_vs_ref": {
+   "wins": 0,
+   "losses": 5,
+   "mcnemar_p": 0.0625,
+   "win_seeds": [],
+   "loss_seeds": [
+    5100008,
+    5100051,
+    5100057,
+    5100193,
+    5100197
+   ],
+   "common_successes": 192,
+   "time_ratio_median": 1.0735294117647058,
+   "time_diff_median_frames": 10.0,
+   "common_p95": 189.0,
+   "ref_common_p95": 146.0
+  }
+ },
+ "r1_public": {
+  "n": 200,
+  "lifted_legacy": 192,
+  "stable_handoff": 192,
+  "false_held": 0,
+  "handoff_median": 145.0,
+  "handoff_p95": 182.0,
+  "within_150_of_all": 0.775,
+  "failures": {
+   "BRICK_LOST": 3,
+   "BRICK_NOT_FOUND": 2,
+   "no_clamp": 3
+  },
+  "phases_of_successes": {
+   "approach": {
+    "median": 78.0,
+    "mean": 82.53
+   },
+   "pre_close_wait": {
+    "median": 13.0,
+    "mean": 13.26
+   },
+   "close_to_grip": {
+    "median": 13.0,
+    "mean": 12.52
+   },
+   "grip_to_lift": {
+    "median": 0.0,
+    "mean": 0.0
+   },
+   "lift": {
+    "median": 41.0,
+    "mean": 41.15
+   },
+   "verify": {
+    "median": 0.0,
+    "mean": 0.25
+   }
+  },
+  "policy_faults": 0,
+  "paired_vs_ref": {
+   "wins": 0,
+   "losses": 5,
+   "mcnemar_p": 0.0625,
+   "win_seeds": [],
+   "loss_seeds": [
+    5100008,
+    5100051,
+    5100057,
+    5100193,
+    5100197
+   ],
+   "common_successes": 192,
+   "time_ratio_median": 1.0592592592592593,
+   "time_diff_median_frames": 8.0,
+   "common_p95": 182.0,
+   "ref_common_p95": 146.0
+  }
+ },
+ "script_as085": {
+  "n": 200,
+  "lifted_legacy": 197,
+  "stable_handoff": 197,
+  "false_held": 0,
+  "handoff_median": 128.0,
+  "handoff_p95": 139.0,
+  "within_150_of_all": 0.985,
+  "failures": {
+   "BRICK_LOST": 1,
+   "BRICK_NOT_FOUND": 2
+  },
+  "phases_of_successes": {
+   "approach": {
+    "median": 60.0,
+    "mean": 60.0
+   },
+   "pre_close_wait": {
+    "median": 11.0,
+    "mean": 10.85
+   },
+   "close_to_grip": {
+    "median": 11.0,
+    "mean": 10.94
+   },
+   "grip_to_lift": {
+    "median": 0.0,
+    "mean": 0.1
+   },
+   "lift": {
+    "median": 42.0,
+    "mean": 43.14
+   },
+   "verify": {
+    "median": 6.0,
+    "mean": 6.75
+   }
+  },
+  "policy_faults": 0,
+  "paired_vs_ref": {
+   "wins": 0,
+   "losses": 0,
+   "mcnemar_p": 1.0,
+   "win_seeds": [],
+   "loss_seeds": [],
+   "common_successes": 197,
+   "time_ratio_median": 0.9481481481481482,
+   "time_diff_median_frames": -7.0,
+   "common_p95": 139.0,
+   "ref_common_p95": 146.0
+  }
+ },
+ "script_as080": {
+  "n": 200,
+  "lifted_legacy": 197,
+  "stable_handoff": 197,
+  "false_held": 0,
+  "handoff_median": 125.0,
+  "handoff_p95": 136.0,
+  "within_150_of_all": 0.985,
+  "failures": {
+   "BRICK_LOST": 1,
+   "BRICK_NOT_FOUND": 2
+  },
+  "phases_of_successes": {
+   "approach": {
+    "median": 57.0,
+    "mean": 57.0
+   },
+   "pre_close_wait": {
+    "median": 11.0,
+    "mean": 10.85
+   },
+   "close_to_grip": {
+    "median": 11.0,
+    "mean": 10.94
+   },
+   "grip_to_lift": {
+    "median": 0.0,
+    "mean": 0.1
+   },
+   "lift": {
+    "median": 42.0,
+    "mean": 43.14
+   },
+   "verify": {
+    "median": 6.0,
+    "mean": 6.75
+   }
+  },
+  "policy_faults": 0,
+  "paired_vs_ref": {
+   "wins": 0,
+   "losses": 0,
+   "mcnemar_p": 1.0,
+   "win_seeds": [],
+   "loss_seeds": [],
+   "common_successes": 197,
+   "time_ratio_median": 0.9259259259259259,
+   "time_diff_median_frames": -10.0,
+   "common_p95": 136.0,
+   "ref_common_p95": 146.0
+  }
+ },
+ "_reference": "script",
+ "_history_check": {
+  "script": {
+   "compared": 200,
+   "identical_lifted_and_frames": 200,
+   "differ": []
+  },
+  "r1_legacy": {
+   "compared": 200,
+   "identical_lifted_and_frames": 197,
+   "differ": [
+    5100008,
+    5100145,
+    5100193
+   ]
+  }
+ }
+}

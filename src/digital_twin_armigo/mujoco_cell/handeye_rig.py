@@ -129,7 +129,76 @@ class Rig:
 		return obs, bias
 
 
+CACHE_ENV = "ARMIGO_CALIB_CACHE"  # directory; set it to reuse results of identical calibrations across processes
+
+
+def _cache_key(layout: Layout, seed: int, cfg: CalibrationCfg) -> str:
+	"""Everything the session depends on: the layout (pickled), seed, config, this module's source and the GL
+	renderer (calibration reads rendered images; renderers differ at edge pixels)."""
+	import hashlib
+	import inspect
+	import pickle
+	import sys
+	from pathlib import Path
+
+	h = hashlib.sha256()
+	h.update(pickle.dumps(layout, protocol=4))
+	h.update(repr((int(seed), cfg)).encode())
+	h.update(inspect.getsource(sys.modules[__name__]).encode())
+	h.update(Path(he.__file__).read_bytes())
+	h.update(str(_gl_renderer()).encode())
+	return h.hexdigest()[:32]
+
+
+_GL: list = []
+
+
+def _gl_renderer() -> str:
+	if not _GL:
+		import ctypes
+		import os
+
+		name = "unknown"
+		if os.name == "nt":
+			try:
+				m = mujoco.MjModel.from_xml_string("<mujoco><worldbody><geom size='.1'/></worldbody></mujoco>")
+				r = mujoco.Renderer(m, 8, 8)
+				gl = ctypes.windll.opengl32
+				gl.glGetString.restype = ctypes.c_char_p
+				name = (gl.glGetString(0x1F01) or b"unknown").decode()
+				r.close()
+			except Exception:  # noqa: BLE001 - no cache sharing across unknown renderers is the safe fallback
+				name = f"unknown-{os.getpid()}"
+		_GL.append(name)
+	return _GL[0]
+
+
 def calibrate_layout(layout: Layout, seed: int, cfg: CalibrationCfg) -> tuple[np.ndarray, np.ndarray, dict]:
+	"""Calibrate the top camera (see :func:`_calibrate_layout`); with ``$ARMIGO_CALIB_CACHE`` set, an identical
+	earlier session's result is reused (the session is deterministic: same inputs, same images, same answer)."""
+	import json
+	import os
+	from pathlib import Path
+
+	root = os.environ.get(CACHE_ENV)
+	if not root:
+		return _calibrate_layout(layout, seed, cfg)
+	f = Path(root) / f"{_cache_key(layout, seed, cfg)}.npz"
+	if f.exists():
+		try:
+			z = np.load(f)
+			return z["k"].copy(), z["est"].copy(), json.loads(str(z["info"]))
+		except Exception as exc:  # noqa: BLE001 - a torn file: recompute
+			print(f"[calib-cache] unreadable {f.name}: {exc}", flush=True)
+	k, est, info = _calibrate_layout(layout, seed, cfg)
+	f.parent.mkdir(parents=True, exist_ok=True)
+	tmp = f.with_suffix(f".{os.getpid()}.tmp.npz")
+	np.savez(tmp, k=k, est=est, info=np.array(json.dumps(info)))
+	os.replace(tmp, f)
+	return k, est, info
+
+
+def _calibrate_layout(layout: Layout, seed: int, cfg: CalibrationCfg) -> tuple[np.ndarray, np.ndarray, dict]:
 	"""Calibrate the top camera of ``layout``. Returns the camera matrix, world-from-camera (OpenCV convention) and a
 	record with the truth errors for scoring.
 

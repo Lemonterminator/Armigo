@@ -679,6 +679,13 @@ class StudentTwin(_SegmentMixin, TwinMujoco):
 			if seg.held and ex.lost:
 				self._segment_end("brick_lost")
 				return None
+			cut = self._event_cut(seg, clamp_run)
+			if cut is not None:  # public event-cut executor (agent/act_grasp.HybridTwin); None: legacy segments
+				reason, error = cut
+				if seg.kind == "grasp" and error is None:
+					self._clamped = True
+				end(reason)
+				return error
 			q = np.asarray(obs["q"], dtype=np.float64).copy()
 			if tail is not None:
 				fired = tail.observe(
@@ -800,6 +807,11 @@ class StudentTwin(_SegmentMixin, TwinMujoco):
 			if error:
 				end("fault", "fault" if source != "act" else None)
 				return error
+
+	def _event_cut(self, seg: Segment, clamp_run: int) -> tuple[str, str | None] | None:
+		"""Hook of the segment loop, once per observation: ``(end reason, failure code or None)`` ends the segment
+		here regardless of the policy's end head. The base executor never cuts."""
+		return None
 
 	def _images(self):
 		if self.record.video and self.record.images is not None:

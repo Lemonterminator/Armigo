@@ -11,6 +11,7 @@ from the ``scene`` dict of ``IsaacBridge.reset`` instead of command-line options
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import gc
 import hashlib
 import importlib.util
@@ -33,6 +34,11 @@ parser.add_argument("--authkey-hex", required=True)
 parser.add_argument("--headless", action="store_true", help="always headless; accepted for symmetry with the client")
 parser.add_argument("--log-dir", type=Path, default=None)
 parser.add_argument("--flush-updates", type=int, default=3, help="render-only app updates before a kept capture")
+parser.add_argument(
+	"--physics-device",
+	default="cuda:0",
+	help="PhysX device: cuda:0 (GPU pipeline, default) or cpu (one small env: no GPU time-slicing between servers)",
+)
 add_launcher_args(parser)
 args_cli, _ = parser.parse_known_args()
 args_cli.enable_cameras = True
@@ -88,6 +94,19 @@ def log(*parts) -> None:
 	print(time.strftime("%H:%M:%S"), *parts, flush=True)
 
 
+def _align_overrides() -> dict:
+	"""Opt-in real-hardware alignment of the gripper drive and PhysX contact (default: none, unchanged behaviour).
+
+	``ARMIGO_ISAAC_ALIGN`` is a JSON object, e.g.
+	``{"gripper": {"effort_limit": 0.55, "stiffness": 30, "damping": 2.5, "armature": 0.015, "velocity_limit": 5.45},
+	"contact": {"stiffness": 3e4, "damping": 300}}``. ``gripper`` replaces fields of ``PhysicsSpec.gripper_actuator``
+	for the Isaac robot only; ``contact`` gives every physics material PhysX compliant (spring-damper) contact.
+	Unset or empty leaves the scene bit-identical to the pre-alignment bridge.
+	"""
+	raw = os.environ.get("ARMIGO_ISAAC_ALIGN", "").strip()
+	return json.loads(raw) if raw else {}
+
+
 def _quat_from_rot(rot: np.ndarray) -> tuple[float, ...]:
 	return tuple(float(v) for v in Rotation.from_matrix(rot).as_quat())
 
@@ -107,6 +126,10 @@ def build_scene_cfg(p: dict, spec) -> InteractiveSceneCfg:
 	brick = p["brick"]
 	brick_usd = USD_ASSETS / "props" / f"duplo_{brick['size_key']}_orange.usda"
 	arm_act, grip_act = spec.arm_actuator, spec.gripper_actuator
+	align = _align_overrides()
+	if align.get("gripper"):
+		grip_act = dataclasses.replace(grip_act, **{k: float(v) for k, v in align["gripper"].items()})
+		log("ARMIGO_ISAAC_ALIGN gripper actuator:", grip_act)
 	green, pink = p["bowls"]["green"]["xy"], p["bowls"]["pink"]["xy"]
 	cams = p["cameras"]
 	top, front, wrist = cams["top"], cams["front"], cams["wrist_cam"]
@@ -266,7 +289,54 @@ def build_scene_cfg(p: dict, spec) -> InteractiveSceneCfg:
 			spawn=None,
 		)
 
-	return BridgeSceneCfg(num_envs=1, env_spacing=2.0)
+	cfg = BridgeSceneCfg(num_envs=1, env_spacing=2.0)
+	# v3 scenes: extra plates (static, like the two main ones) and dynamic clutter bricks in the bowls
+	extra_paths = []
+	for i, eb in enumerate(p.get("extra_bowls", [])):
+		setattr(
+			cfg,
+			f"extra_plate_{i}",
+			RigidObjectCfg(
+				prim_path=f"{{ENV_REGEX_NS}}/ExtraPlate_{i}",
+				spawn=sim_utils.UsdFileCfg(usd_path=str(USD_ASSETS / "props" / "green_plate.usda")),
+				init_state=RigidObjectCfg.InitialStateCfg(pos=(float(eb["xy"][0]), float(eb["xy"][1]), 0.0)),
+			),
+		)
+		extra_paths.append(f"{{ENV_REGEX_NS}}/ExtraPlate_{i}")
+	for i, c in enumerate(p.get("clutter", [])):
+		setattr(
+			cfg,
+			f"clutter_{i}",
+			RigidObjectCfg(
+				prim_path=f"{{ENV_REGEX_NS}}/Clutter_{i}",
+				spawn=sim_utils.UsdFileCfg(
+					usd_path=str(USD_ASSETS / "props" / "clutter_brick.usda"),
+					mass_props=sim_utils.MassPropertiesCfg(mass=float(c["mass_kg"])),
+				),
+				init_state=RigidObjectCfg.InitialStateCfg(
+					pos=tuple(float(v) for v in c["pos"]), rot=tuple(float(v) for v in c["quat_xyzw"])
+				),
+			),
+		)
+		extra_paths.append(f"{{ENV_REGEX_NS}}/Clutter_{i}")
+	# contacts of the arm with these count as unintended, as with the table, brick and main plates
+	cfg.contact_arm_table.filter_prim_paths_expr = [*cfg.contact_arm_table.filter_prim_paths_expr, *extra_paths]
+	return cfg
+
+
+def srgb_to_linear(c: float) -> float:
+	"""sRGB display value in [0, 1] to linear (IEC 61966-2-1)."""
+	return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _plate_shader(stage, plate_prim: str):
+	from pxr import UsdShade
+
+	for prim in stage.Traverse():
+		path = str(prim.GetPath())
+		if path.startswith(plate_prim + "/Looks/") and path.endswith("/Shader"):
+			return UsdShade.Shader(prim)
+	raise BridgeError(f"plate material not found under {plate_prim}")
 
 
 def _author_stage(stage, p: dict) -> None:
@@ -286,6 +356,48 @@ def _author_stage(stage, p: dict) -> None:
 	if shader is None:
 		raise BridgeError("brick material not found")
 	shader.GetInput("diffuseColor").Set(Gf.Vec3f(*(float(c) for c in p["brick"]["rgb"])))
+	# friction perturbation (payload ``friction_scale``): every physics material on the stage, i.e. the robot's pads,
+	# the table, the plates and the brick, as the MuJoCo cell scales all contact surfaces
+	scale = float(p.get("friction_scale", 1.0))
+	if scale != 1.0:
+		from pxr import UsdPhysics
+
+		scaled = []
+		for prim in stage.Traverse():
+			if prim.HasAPI(UsdPhysics.MaterialAPI):
+				mat_api = UsdPhysics.MaterialAPI(prim)
+				for attr in (mat_api.GetStaticFrictionAttr(), mat_api.GetDynamicFrictionAttr()):
+					if attr and attr.HasAuthoredValue():
+						attr.Set(float(attr.Get()) * scale)
+				scaled.append(str(prim.GetPath()))
+		log(f"friction x{scale:g} on {len(scaled)} physics materials: {scaled}")
+	# opt-in PhysX compliant contact (ARMIGO_ISAAC_ALIGN "contact"): spring-damper contact on every physics material
+	contact = _align_overrides().get("contact")
+	if contact:
+		from pxr import Sdf, UsdPhysics
+
+		done = []
+		for prim in stage.Traverse():
+			if prim.HasAPI(UsdPhysics.MaterialAPI):
+				prim.AddAppliedSchema("PhysxMaterialAPI")
+				for name, key in (("compliantContactStiffness", "stiffness"), ("compliantContactDamping", "damping")):
+					if key in contact:
+						prim.CreateAttribute(f"physxMaterial:{name}", Sdf.ValueTypeNames.Float).Set(float(contact[key]))
+				done.append(str(prim.GetPath()))
+		log(f"ARMIGO_ISAAC_ALIGN compliant contact {contact} on {len(done)} physics materials: {done}")
+	# bowl colours of a v3 palette scene: the payload's sRGB display colour, linearised for the plate shader (the
+	# green / pink plate assets were authored the same way); legacy payloads keep the assets' own colours
+	plates = [
+		(p["bowls"][slot].get("rgb"), f"{env}/{plate}")
+		for slot, plate in (("green", "GreenPlate"), ("pink", "PinkPlate"))
+	]
+	plates += [(eb["rgb"], f"{env}/ExtraPlate_{i}") for i, eb in enumerate(p.get("extra_bowls", []))]
+	for rgb, prim in plates:
+		if rgb is not None:
+			_plate_shader(stage, prim).GetInput("diffuseColor").Set(Gf.Vec3f(*(srgb_to_linear(float(c)) for c in rgb)))
+	# clutter brick colours: raw, as the target brick's
+	for i, c in enumerate(p.get("clutter", [])):
+		_plate_shader(stage, f"{env}/Clutter_{i}").GetInput("diffuseColor").Set(Gf.Vec3f(*(float(v) for v in c["rgb"])))
 	# defect: visible boxes on a defective brick, hidden ones (kept for the record geometry check) otherwise
 	d = p["defect"]
 	mat = UsdShade.Material.Define(stage, f"{brick_prim}/Looks/defect_ink")
@@ -409,6 +521,9 @@ class Bridge:
 		b = p["brick"]
 		state = torch.tensor([[*b["pos"], *b["quat_xyzw"], 0, 0, 0, 0, 0, 0]], device=self.device, dtype=torch.float32)
 		self.brick.write_root_state_to_sim(state)
+		for i, c in enumerate(p.get("clutter", [])):  # an in-place reset puts the clutter back too
+			cs = torch.tensor([[*c["pos"], *c["quat_xyzw"], 0, 0, 0, 0, 0, 0]], device=self.device, dtype=torch.float32)
+			self.scene[f"clutter_{i}"].write_root_state_to_sim(cs)
 		self.scene.write_data_to_sim()
 		self.last_ctrl = self.q_init.copy()
 
@@ -578,6 +693,21 @@ class Bridge:
 		self.step_count = ck["step_count"]
 		self.frame = ck["frame"]
 		self.last_ctrl = ck["ctrl"].copy()
+		self._stale_render = True
+		return self.read_state()
+
+	def set_brick(self, pos, quat_xyzw) -> dict:
+		"""Teleport the brick to ``pos`` / ``quat_xyzw`` (world, the state's convention) at rest; physics time does not
+		advance (the M2a descent-shift perturbation)."""
+		self._need_scene()
+		brick = self.brick
+		state = brick.data.root_state_w.torch.clone()
+		state[0, 0:3] = torch.as_tensor(np.asarray(pos, dtype=np.float32), device=state.device)
+		state[0, 3:7] = torch.as_tensor(np.asarray(quat_xyzw, dtype=np.float32), device=state.device)
+		state[0, 7:13] = 0.0
+		brick.write_root_state_to_sim(state)
+		self.scene.write_data_to_sim()
+		self.scene.update(0.0)
 		self._stale_render = True
 		return self.read_state()
 
@@ -766,6 +896,8 @@ def serve(bridge: Bridge, port: int, authkey: bytes) -> None:
 				result = bridge.checkpoint()
 			elif cmd == "restore":
 				result = bridge.restore(msg["token"])
+			elif cmd == "set_brick":
+				result = bridge.set_brick(msg["pos"], msg["quat_xyzw"])
 			elif cmd == "save_replay":
 				result = bridge.save_replay(msg["directory"])
 			elif cmd == "stats":
@@ -788,7 +920,8 @@ def serve(bridge: Bridge, port: int, authkey: bytes) -> None:
 def main() -> None:
 	if args_cli.log_dir is not None:
 		args_cli.log_dir.mkdir(parents=True, exist_ok=True)
-	sim_cfg = sim_utils.SimulationCfg(dt=1.0 / PHYSICS_HZ, render_interval=SUBSTEPS, device="cuda:0")
+	sim_cfg = sim_utils.SimulationCfg(dt=1.0 / PHYSICS_HZ, render_interval=SUBSTEPS, device=args_cli.physics_device)
+	log(f"physics device {args_cli.physics_device}")
 	global BridgeCapture
 	with launch_simulation(sim_cfg, args_cli):
 		BridgeCapture = _make_capture_class()

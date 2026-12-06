@@ -59,8 +59,12 @@ class Video:
 
 
 class EpisodeTrace:
-	def __init__(self, path, *, video):
+	def __init__(self, path, *, video, cameras=None, replay=True):
+		"""``cameras``: the camera videos to write (default: all of ``CAMERAS``); ``replay``: also write the
+		composited ``replay.mp4``. Data producers that only feed student exports can skip ``front`` and the replay."""
 		self.path = Path(path)
+		self.video_cameras = None if cameras is None else tuple(cameras)
+		self.replay = bool(replay)
 		# A fresh directory; the experiment runner may have put only its run_status.json there already.
 		if not (self.path.is_dir() and {p.name for p in self.path.iterdir()} <= {"run_status.json"}):
 			self.path.mkdir(parents=True, exist_ok=False)
@@ -336,17 +340,20 @@ class EpisodeTrace:
 		return canvas
 
 	def _push(self, node):
-		panels = self._composite(node, self.branches[-1]["start_frame"] + len(self.rows) - 1)
+		images = {n: px for n, px in self.images.items() if self.video_cameras is None or n in self.video_cameras}
+		panels = self._composite(node, self.branches[-1]["start_frame"] + len(self.rows) - 1) if self.replay else None
 		if not self.streams:
 			dir_ = self.path / f"branch-{self.branch}"
 			dir_.mkdir()
 			self.streams = {
-				name: Video(dir_ / f"{name}.mkv", pixels.shape, lossless=True) for name, pixels in self.images.items()
+				name: Video(dir_ / f"{name}.mkv", pixels.shape, lossless=True) for name, pixels in images.items()
 			}
-			self.streams["replay"] = Video(dir_ / "replay.mp4", panels.shape, lossless=False)
-		for name, pixels in self.images.items():
+			if panels is not None:
+				self.streams["replay"] = Video(dir_ / "replay.mp4", panels.shape, lossless=False)
+		for name, pixels in images.items():
 			self.streams[name].put(pixels)
-		self.streams["replay"].put(panels)
+		if panels is not None:
+			self.streams["replay"].put(panels)
 
 	def _finish_branch(self):
 		if self.rows:
@@ -818,12 +825,16 @@ def export_lerobot(
 	*,
 	include_noisy_mask: bool | None = None,
 	video_dirs: Any = None,
+	batched_video: bool = True,
 ):
 	"""Export ``episodes`` as a LeRobot dataset. With ``trim_unsupervised_prefix`` each episode starts at
-	:func:`unsupervised_prefix_end` (paired carry episodes: the shared prefix carries no supervision)."""
+	:func:`unsupervised_prefix_end` (paired carry episodes: the shared prefix carries no supervision).
+	``batched_video`` (default): frames are encoded from memory and each video file is written once
+	(``lerobot_batched_video``) instead of LeRobot's per-frame PNGs and per-episode file rewrites."""
 	from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
 	from ..constants import CAMERA_SHAPES
+	from ..lerobot_batched_video import create_dataset
 	from ..lerobot_export import lerobot_features
 
 	use_noisy_mask = bool(student_cameras_only) if include_noisy_mask is None else bool(include_noisy_mask)
@@ -849,7 +860,7 @@ def export_lerobot(
 		cam_shapes["top_full"] = [TOP_FULL[1], TOP_FULL[0], 3]
 
 	seg_features = {key: dict(spec) for key, spec in SEGMENT_FEATURES.items() if use_noisy_mask or key != "mask.noisy"}
-	dataset = LeRobotDataset.create(
+	dataset = (create_dataset if batched_video else LeRobotDataset.create)(
 		repo_id=repo_id,
 		fps=FPS,
 		root=out,
@@ -1335,6 +1346,13 @@ def main():
 		default=None,
 		help="Optional JSON mapping episode_dir -> verified deferred rerender video_dir",
 	)
+	parser.add_argument(
+		"--batched-video",
+		action=argparse.BooleanOptionalAction,
+		default=True,
+		help="Encode frames from memory and write each video file once (default); --no-batched-video is LeRobot's "
+		"PNG-per-frame + per-episode file rewrite path",
+	)
 	parser.add_argument("episodes", nargs="+", type=Path)
 	args = parser.parse_args()
 	extra_kw: dict[str, Any] = {}
@@ -1348,6 +1366,7 @@ def main():
 		args.repo_id,
 		trim_unsupervised_prefix=args.trim_unsupervised_prefix,
 		student_cameras_only=args.student_cameras_only,
+		batched_video=args.batched_video,
 		**extra_kw,
 	)
 

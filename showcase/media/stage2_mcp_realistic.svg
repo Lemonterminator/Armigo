@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" width="1240" height="560" role="img" aria-labelledby="mcp-real-title mcp-real-desc">
+  <title id="mcp-real-title">真实感知模式 · MCP 可用工具类与功能全景</title>
+  <desc id="mcp-real-desc">展示真实感知模式下四大类共 14 项 MCP 工具（11 项通用工具与 3 项视觉标定定位工具）及其双重出站防泄露边界。</desc>
+  <defs>
+    <style>
+      .sans { font-family: "Inter", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif; }
+      .t-h { fill: #f3f2ee; font-size: 13px; font-weight: 600; }
+      .t-item { fill: #f3f2ee; font-size: 11.5px; font-weight: 600; }
+      .t-sm { fill: #a09e97; font-size: 11px; }
+      .t-xs { fill: #8c8a83; font-size: 10.5px; }
+      .t-cyan { fill: #45c4d6; font-size: 12px; font-weight: 600; }
+      .t-amber { fill: #e6a23c; font-size: 12.5px; font-weight: 600; }
+      .t-ok { fill: #49b36c; font-size: 12.5px; font-weight: 600; }
+      .t-coral { fill: #f07178; font-size: 12px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="1238" height="558" rx="14" fill="#111317" stroke="#2a2d34" stroke-width="1.2"/>
+
+  <!-- Top Header Strip (y = 18..82) -->
+  <g id="hdr-mode" transform="translate(22, 18)">
+    <rect x="0" y="0" width="586" height="64" rx="10" fill="#171a20" stroke="#49b36c" stroke-width="1.4"/>
+    <text x="16" y="26" class="sans t-ok">真实感知模式 · MCP 可用工具类与功能全景</text>
+    <text x="16" y="48" class="sans t-sm">11 项通用工具 + 3 项视觉定位工具 · 16/16 全通 · 中位 4 次技能调用</text>
+  </g>
+
+  <g id="hdr-guard" transform="translate(632, 18)">
+    <rect x="0" y="0" width="586" height="64" rx="10" fill="#171a20" stroke="#f07178" stroke-width="1.3"/>
+    <text x="16" y="26" class="sans t-coral">双重出站防泄露审计（零物理与缺陷特权泄露）</text>
+    <text x="16" y="48" class="sans t-sm">物理仿真真值键名 + 缺陷真值双重拦截，全面对齐实机传感条件</text>
+  </g>
+
+  <!-- 2x2 Tool Category Grid (y = 102..498) -->
+  <!-- Top-Left: 01 会话与评测类（3 项） -->
+  <g id="cat-01" transform="translate(22, 102)">
+    <rect x="0" y="0" width="586" height="186" rx="11" fill="#171a20" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="18" y="28" class="sans t-cyan">01 会话与评测类（3 项）</text>
+    <line x1="18" y1="40" x2="568" y2="40" stroke="#2a2d34"/>
+
+    <text x="18" y="68" class="sans t-item">· 列出测试场景</text>
+    <text x="158" y="68" class="sans t-sm">获取隐藏真值的场景编号、任务规则与真实感知工具清单</text>
+
+    <text x="18" y="106" class="sans t-item">· 开启会话(含标定)</text>
+    <text x="158" y="106" class="sans t-sm">先完成手眼标定与分拣盘视觉定位，再驱动机械臂就绪</text>
+
+    <text x="18" y="144" class="sans t-item">· 结束并评分</text>
+    <text x="158" y="144" class="sans t-sm">终止会话，对照隐藏真值结算分拣准确率与物理健康裁决</text>
+  </g>
+
+  <!-- Bottom-Left: 02 状态与视觉感知类（4 项通用） -->
+  <g id="cat-02" transform="translate(22, 308)">
+    <rect x="0" y="0" width="586" height="190" rx="11" fill="#171a20" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="18" y="28" class="sans t-cyan">02 状态与视觉感知类（4 项通用）</text>
+    <line x1="18" y1="40" x2="568" y2="40" stroke="#2a2d34"/>
+
+    <text x="18" y="66" class="sans t-item">· 查看会话进度</text>
+    <text x="148" y="66" class="sans t-sm">仅返回基于视觉证据的已查面、得分余量、预算与在位恢复选项</text>
+
+    <text x="18" y="98" class="sans t-item">· 读取本体状态</text>
+    <text x="148" y="98" class="sans t-sm">获取关节角度、夹爪开合度、电机力矩(无真值判接触)与末端位姿</text>
+
+    <text x="18" y="130" class="sans t-item">· 实时抓拍(实机噪)</text>
+    <text x="148" y="130" class="sans t-sm">抓拍顶部/腕部彩色图及带实机级深度噪声的毫米级深度图</text>
+
+    <text x="18" y="162" class="sans t-item">· 回看历史检测图</text>
+    <text x="148" y="162" class="sans t-sm">调取指定已打分视角的原始全图或送入检测器的裁剪图</text>
+  </g>
+
+  <!-- Top-Right: 03 机械臂动作与恢复类（4 项） -->
+  <g id="cat-03" transform="translate(632, 102)">
+    <rect x="0" y="0" width="586" height="186" rx="11" fill="#171a20" stroke="#49b36c" stroke-width="1.3"/>
+    <text x="18" y="28" class="sans t-ok" style="font-size:12px;">03 机械臂动作与恢复类（4 项）</text>
+    <line x1="18" y1="40" x2="568" y2="40" stroke="#2a2d34"/>
+
+    <text x="18" y="66" class="sans t-item">· 腕部环扫检测</text>
+    <text x="158" y="66" class="sans t-sm">依据视觉估计的积木位姿驱动腕部相机扫描顶面与四侧面</text>
+
+    <text x="18" y="98" class="sans t-item">· 抓取展示底面</text>
+    <text x="158" y="98" class="sans t-sm">依据夹爪力矩读数确认抓取接触，举向顶部相机检视底面</text>
+
+    <text x="18" y="130" class="sans t-item">· 异常恢复(在位)</text>
+    <text x="158" y="130" class="sans t-sm">禁止物理时光倒流，仅从当前真实物理状态执行安全恢复</text>
+
+    <text x="18" y="162" class="sans t-item">· 按结论分拣放置</text>
+    <text x="158" y="162" class="sans t-sm">依据视觉定位的盘位投放，并由相机画面完成放置结果复核</text>
+  </g>
+
+  <!-- Bottom-Right: 04 真实感知专属工具类（3 项） -->
+  <g id="cat-04" transform="translate(632, 308)">
+    <rect x="0" y="0" width="586" height="190" rx="11" fill="#171a20" stroke="#49b36c" stroke-width="1.5"/>
+    <rect x="5" y="5" width="576" height="180" rx="8" fill="none" stroke="#49b36c" stroke-width="1" stroke-opacity="0.45"/>
+    <text x="18" y="29" class="sans t-ok">04 真实感知专属工具类（3 项 · 替代仿真真值）</text>
+    <line x1="18" y1="41" x2="568" y2="41" stroke="#2a2d34"/>
+
+    <text x="18" y="65" class="sans t-item">· 获取相机标定参数</text>
+    <text x="158" y="65" class="sans t-sm">读取相机内参及手眼标定估算出的相机相对基座空间位姿</text>
+
+    <text x="18" y="91" class="sans t-item">· 视觉定位积木</text>
+    <text x="158" y="91" class="sans t-sm">基于最新一帧顶部带噪深度图实时推算积木三维位置</text>
+
+    <text x="18" y="117" class="sans t-item">· 视觉定位分拣盘</text>
+    <text x="158" y="117" class="sans t-sm">从相机画面中实时识别绿色盘与粉色盘的空间坐标</text>
+
+    <rect x="18" y="132" width="550" height="42" rx="8" fill="#231618" stroke="#f07178" stroke-opacity="0.65"/>
+    <text x="30" y="157" class="sans t-coral" style="font-size:11px;">已彻底屏蔽：场景真值读取（禁读精确坐标、物理接触真值与像素面积真值）</text>
+  </g>
+
+  <!-- Bottom Takeaway Strip (y = 514..544) -->
+  <g id="ftr-real" transform="translate(22, 514)">
+    <rect x="0" y="0" width="1196" height="30" rx="7" fill="#171a20" stroke="#2a2d34"/>
+    <text x="16" y="19" class="sans t-sm">真实感知模式总结：以 3 项视觉标定与定位工具完全替代仿真真值，16/16 全通且可直接对齐真实机械臂传感条件。</text>
+  </g>
+</svg>

@@ -326,3 +326,26 @@ def test_v3_wide_camera_and_visibility_resamples():
 		)
 		assert 1.0 - 1e-9 <= ood_ratio <= 1.5 + 1e-9
 	assert ood_ok >= 70
+
+
+def test_isaac_payload_carries_v3_bowl_colours():
+	pytest.importorskip("mujoco")
+	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.isaac_bridge.client import scene_payload
+	from digital_twin_armigo.mujoco_cell import Cell
+
+	lay3 = dataclasses.replace(sample_case(5100122, False, 2, {"scene": "v3", "split": "train"}), clutter=[])
+	cell = Cell(lay3, SO101_MJCF_DIR, render_enabled=False)
+	try:
+		bowls = scene_payload(lay3, cell)["bowls"]
+	finally:
+		cell.close()
+	for slot in ("green", "pink"):
+		assert bowls[slot]["rgb"] == [float(c) for c in lay3.bowl_rgb[slot]]
+		assert bowls[slot]["xy"] == [float(v) for v in getattr(lay3, slot)]
+	lay_old = sample_case(1100001, False, 5)
+	cell_old = Cell(lay_old, SO101_MJCF_DIR, render_enabled=False)
+	try:
+		assert all("rgb" not in b for b in scene_payload(lay_old, cell_old)["bowls"].values())  # assets keep colours
+	finally:
+		cell_old.close()

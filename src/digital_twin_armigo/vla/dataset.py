@@ -25,6 +25,7 @@ from .contract import (
 	policy_inputs_from_segment_dict,
 	resolve_student_input_contract,
 )
+from .grasp_prior import PRIOR_FIELD, PriorNoise, load_sidecar, noisy_prior, resolve_noise
 
 try:
 	import torch
@@ -38,8 +39,8 @@ _PYAV_CACHE_SIZE = 16  # open containers kept per process (3 student cameras x a
 _pyav_containers: dict[str, Any] = {}  # per process: each DataLoader worker builds its own
 
 
-def _decode_frame_pyav_cached(video_path: str, ts: float, tolerance_s: float) -> Any:
-	"""One RGB frame at ``ts`` as float32 CHW in [0, 1], decoded like LeRobot's ``decode_video_frames_pyav``.
+def _decode_frame_pyav_cached(video_path: str, ts: float, tolerance_s: float, uint8: bool = False) -> Any:
+	"""One RGB frame at ``ts`` as float32 CHW in [0, 1] (``uint8``: raw uint8 CHW), decoded like LeRobot's ``decode_video_frames_pyav``.
 
 	Same seek (nearest keyframe at or before ``ts`` with a one-frame margin), decode-forward and nearest-frame
 	tolerance rule, but the container stays open between calls. LeRobot opens the chunk file (~180 MB, many
@@ -52,7 +53,7 @@ def _decode_frame_pyav_cached(video_path: str, ts: float, tolerance_s: float) ->
 
 	if get_worker_info() is None:
 		with av.open(video_path) as container:
-			return _decode_nearest(container, container.streams.video[0], video_path, ts, tolerance_s)
+			return _decode_nearest(container, container.streams.video[0], video_path, ts, tolerance_s, uint8)
 	entry = _pyav_containers.pop(video_path, None)
 	if entry is None:
 		container = av.open(video_path)
@@ -60,10 +61,12 @@ def _decode_frame_pyav_cached(video_path: str, ts: float, tolerance_s: float) ->
 		while len(_pyav_containers) >= _PYAV_CACHE_SIZE:
 			_pyav_containers.pop(next(iter(_pyav_containers)))[0].close()
 	_pyav_containers[video_path] = entry  # most recently used last
-	return _decode_nearest(*entry, video_path, ts, tolerance_s)
+	return _decode_nearest(*entry, video_path, ts, tolerance_s, uint8)
 
 
-def _decode_nearest(container: Any, stream: Any, video_path: str, ts: float, tolerance_s: float) -> Any:
+def _decode_nearest(
+	container: Any, stream: Any, video_path: str, ts: float, tolerance_s: float, uint8: bool = False
+) -> Any:
 	container.seek(round(ts / stream.time_base) - 1, backward=True, any_frame=False, stream=stream)
 	best, best_dist = None, float("inf")
 	for frame in container.decode(stream):
@@ -78,7 +81,8 @@ def _decode_nearest(container: Any, stream: Any, video_path: str, ts: float, tol
 	if best is None or not best_dist < tolerance_s:
 		raise RuntimeError(f"no frame within {tolerance_s}s of t={ts:.4f} in {video_path} (closest {best_dist:.4f}s)")
 	arr = best.to_ndarray(format="rgb24")
-	return torch.from_numpy(arr).permute(2, 0, 1).to(dtype=torch.float32).div_(255.0).contiguous()
+	chw = torch.from_numpy(arr).permute(2, 0, 1)
+	return chw.contiguous() if uint8 else chw.to(dtype=torch.float32).div_(255.0).contiguous()
 
 
 def _to_float_chw(img: Any) -> np.ndarray:
@@ -537,8 +541,21 @@ class SegmentChunkDataset(_BaseDataset):
 		drop_unsupervised: bool = False,
 		zero_bowl: bool | None = None,
 		input_contract: StudentInputContract | Mapping[str, Any] | str | None = None,
+		grasp_prior_noise: str | PriorNoise | None = None,
+		grasp_prior_entries: Mapping[int, Mapping[str, Any]] | None = None,
+		grasp_prior_deterministic: bool = False,
+		grasp_prior_seed: int = 0,
+		uint8_images: bool = False,
 	) -> None:
-		"""``drop_unsupervised``: leave out samples that carry no loss at all (every action step masked and no end-step
+		"""``grasp_prior_noise`` (a ``vla.grasp_prior`` preset) or ``grasp_prior_entries`` turns on the
+		``observation.grasp_prior`` field, read from ``meta/grasp_prior.json`` unless entries are given. Training draws
+		a fresh bias per sample; ``grasp_prior_deterministic`` (validation) draws it from ``(seed, sample index)``.
+
+		``uint8_images``: return camera images as uint8 CHW (the model or the trainer divides by 255 on the device):
+		a quarter of the bytes through the DataLoader and no float work in the workers. Needs ``augment=False`` (the
+		per-sample augmentor works on floats; use the trainer's batched GPU augmentation).
+
+		``drop_unsupervised``: leave out samples that carry no loss at all (every action step masked and no end-step
 		label), e.g. the unsupervised prefix of paired-carry or takeover episodes; otherwise they fill batch slots at
 		zero loss."""
 		if horizon < 1:
@@ -553,6 +570,9 @@ class SegmentChunkDataset(_BaseDataset):
 		self.horizon = int(horizon)
 		self.takeover_weight = float(takeover_weight)
 		self.augment = bool(augment)
+		self.uint8_images = bool(uint8_images)
+		if self.uint8_images and self.augment:
+			raise ValueError("uint8_images needs augment=False (augment on the device instead)")
 		self.augmentor = augmentor if augmentor is not None else (StudentImageAugmentor() if augment else None)
 		self.video_backend = video_backend
 		self.default_image_shape = tuple(default_image_shape)
@@ -574,6 +594,19 @@ class SegmentChunkDataset(_BaseDataset):
 			self._episodes = [_normalize_in_memory_episode(i, ep) for i, ep in enumerate(episodes_data)]
 		else:
 			self._episodes = self._load_lerobot(self.root, repo_id=repo_id, episodes=episodes)
+
+		self.grasp_prior_noise: PriorNoise | None = None
+		self._prior_entries: dict[int, Mapping[str, Any]] | None = None
+		if grasp_prior_noise is not None or grasp_prior_entries is not None:
+			self.grasp_prior_noise = resolve_noise(grasp_prior_noise)
+			entries = dict(grasp_prior_entries) if grasp_prior_entries is not None else load_sidecar(self.root)
+			missing = sorted({ep.episode_index for ep in self._episodes} - set(entries))
+			if missing:
+				raise KeyError(f"grasp prior missing for episodes {missing[:10]} ({len(missing)} total)")
+			self._prior_entries = entries
+		self._prior_deterministic = bool(grasp_prior_deterministic)
+		self._prior_seed = int(grasp_prior_seed)
+		self._prior_rng: np.random.Generator | None = None
 
 		self._samples: list[_SampleSpec] = []
 		self._build_samples()
@@ -902,7 +935,9 @@ class SegmentChunkDataset(_BaseDataset):
 				if self._is_video_camera.get(cam, False):
 					video_path, from_ts = self._video_lookup[(ep.episode_index, cam)]
 					if self.video_backend == "pyav":
-						images[cam] = _decode_frame_pyav_cached(video_path, from_ts + ts, self._tolerance_s)
+						images[cam] = _decode_frame_pyav_cached(
+							video_path, from_ts + ts, self._tolerance_s, uint8=self.uint8_images
+						)
 					else:
 						frame = decode_video_frames(video_path, [from_ts + ts], self._tolerance_s, self.video_backend)
 						images[cam] = frame.squeeze(0).to(dtype=torch.float32)
@@ -910,7 +945,7 @@ class SegmentChunkDataset(_BaseDataset):
 					if raw_row is None:
 						raw_row = self._lerobot_ds.hf_dataset[rel_row]
 					images[cam] = torch.from_numpy(_to_float_chw(raw_row[cam]))
-			return images
+			return self._maybe_uint8(images)
 
 		# In-memory / mock episode backend
 		images = {}
@@ -930,7 +965,40 @@ class SegmentChunkDataset(_BaseDataset):
 			for cam in STUDENT_CAMERAS:
 				arr = np.zeros((3, *self.default_image_shape), dtype=np.float32)
 				images[cam] = torch.from_numpy(arr) if self.return_torch else arr
-		return images
+		return self._maybe_uint8(images)
+
+	def input_contract_versions(self) -> set[str]:
+		"""Student input contract version(s) the samples are encoded under (one per episode unless forced)."""
+		if self._forced_contract is not None:
+			return {self._forced_contract.version}
+		return {resolve_student_input_contract(scene=ep.scene, bowls=ep.bowl).version for ep in self._episodes}
+
+	def _maybe_uint8(self, images: dict[str, Any]) -> dict[str, Any]:
+		if not self.uint8_images:
+			return images
+		out = {}
+		for k, v in images.items():
+			if torch is not None and isinstance(v, torch.Tensor):
+				out[k] = v if v.dtype == torch.uint8 else (v * 255.0).round_().clamp_(0, 255).to(torch.uint8)
+			else:
+				a = np.asarray(v)
+				out[k] = a if a.dtype == np.uint8 else np.clip(np.rint(a * 255.0), 0, 255).astype(np.uint8)
+		return out
+
+	@property
+	def grasp_prior_entries(self) -> dict[int, Mapping[str, Any]] | None:
+		return self._prior_entries
+
+	def _grasp_prior(self, ep: _EpisodeData, idx: int) -> np.ndarray:
+		entry = self._prior_entries[ep.episode_index]
+		if self._prior_deterministic:
+			rng = np.random.default_rng([self._prior_seed, idx])
+		else:
+			if self._prior_rng is None:  # one stream per DataLoader worker (torch seeds each worker differently)
+				base = int(torch.initial_seed()) if torch is not None else self._prior_seed
+				self._prior_rng = np.random.default_rng([self._prior_seed, base % (2**63)])
+			rng = self._prior_rng
+		return noisy_prior(entry, rng, self.grasp_prior_noise)
 
 	def __getitem__(self, idx: int) -> dict[str, Any]:
 		spec = self._samples[idx]
@@ -938,6 +1006,7 @@ class SegmentChunkDataset(_BaseDataset):
 		images = self._load_student_images(ep, spec.anchor_row)
 		if self.augment and self.augmentor is not None:
 			images = self.augmentor(images)
+		prior = self._grasp_prior(ep, idx) if self._prior_entries is not None else None
 
 		if self.return_torch:
 			sample: dict[str, Any] = {
@@ -951,10 +1020,13 @@ class SegmentChunkDataset(_BaseDataset):
 				"segment_kind": spec.segment_kind,
 				"is_synthesized_zero_frame": spec.is_synthesized_zero_frame,
 			}
+			if prior is not None:
+				sample[PRIOR_FIELD] = torch.from_numpy(prior)
 			return sample
 
 		return {
 			**images,
+			**({PRIOR_FIELD: prior} if prior is not None else {}),
 			"observation.state": spec.state_vec.copy(),
 			"action": spec.action_chunk.copy(),
 			"action_mask": spec.action_mask.copy(),
@@ -1020,6 +1092,14 @@ class SegmentChunkDataset(_BaseDataset):
 			"dropped_unsupervised_samples": int(getattr(self, "dropped_unsupervised", 0)),
 			"segment_kinds": kind_counts,
 			"bowls": list(BOWL_VOCAB),
+			"grasp_prior": None
+			if self._prior_entries is None
+			else {
+				"noise": self.grasp_prior_noise.as_dict(),
+				"deterministic": self._prior_deterministic,
+				"seed": self._prior_seed,
+				"sources": sorted({str(e.get("source")) for e in self._prior_entries.values()}),
+			},
 			"state_dim": STATE_DIM,
 			"horizon": self.horizon,
 		}
@@ -1037,6 +1117,7 @@ def vla_collate_fn(batch: list[dict[str, Any]]) -> dict[str, Any]:
 		"action_mask",
 		"end_step_target",
 		"sample_weight",
+		*((PRIOR_FIELD,) if PRIOR_FIELD in batch[0] else ()),
 	)
 	for key in tensor_keys:
 		vals = [item[key] for item in batch]

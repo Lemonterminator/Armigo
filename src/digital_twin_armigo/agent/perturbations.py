@@ -55,7 +55,14 @@ def _set_brick_physics_state(
 	lin_vel: np.ndarray | None = None,
 	ang_vel: np.ndarray | None = None,
 ) -> None:
-	"""Apply a physical brick pose/velocity change through MuJoCo state + ``mj_forward``."""
+	"""Apply a physical brick pose/velocity change through MuJoCo state + ``mj_forward``. A cell with its own physics
+	engine (``set_brick_pose``: the Isaac mirror) teleports the brick there instead (at rest; velocities unsupported)."""
+	setter = getattr(cell, "set_brick_pose", None)
+	if setter is not None:
+		if lin_vel is not None or ang_vel is not None:
+			raise ValueError("this engine's brick teleport is at rest only")
+		setter(np.asarray(pos, dtype=np.float64), np.asarray(quat_xyzw, dtype=np.float64))
+		return
 	m, d = cell.model, cell.data
 	adr = cell.brick_qadr
 	vadr = cell.brick_dofadr

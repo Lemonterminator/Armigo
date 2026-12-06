@@ -78,3 +78,8 @@ U5（`scripts/perception/realism_compare.py`）仅做真机 vs 仿真的并排�
      - 成功率只在“真实积木完整可见”的帧上计算：`silhouette` 为 val 94.2%、OOD 93.2%（`oracle_camera`）；
      - 保留全帧口径，把阈值改为 85%。
      - 两种口径下，`silhouette` 的误差都已远低于 1.5 mm / 1.5°：val 的 xy 中位数 0.39 mm、yaw 中位数 0.67°，没有超过 3 mm 的帧。
+10. **补记（同日，用户决定）**：
+    - 第 3 条通过线按 `oracle_camera` 输入判定。`closed_loop` 只作报告，它与 `oracle_camera` 的差距是信念误差，另立工作项（`docs/superpowers/plans/2026-11-25-camera-belief-error.md`）。
+    - 成功率的分母只计“真实积木完整在腕相机画面内”的帧（8 个角点都在图像内，距边缘 ≥ 1 px）。被画面截断的积木本应被拒，这些帧仍照常报告，但不进分母。阈值仍是 98%，xy / yaw 中位数仍是 1.5 mm / 1.5°。评测器已实现（`brick_fully_visible`、`gates`）。
+    - `silhouette` 增加 `AMBIGUOUS` 拒绝：门限内如果还有另一个本身可被接受的拟合（对比度、可见度达标，中心在门限内），且离选中的拟合超过积木短边的一半，就放弃定位，不再选离先验最近的那个。这一改动针对与积木同尺寸、同颜色的杂物，阈值没有调。
+    - 开发集复核：U1 val 和 OOD 上逐帧结果不变（没有出现 `AMBIGUOUS`）；作废的 v1 压力集作为开发集，结果见报告。之后在 v2 上做第三次、也是按新口径的正式评测。

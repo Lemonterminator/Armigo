@@ -252,11 +252,18 @@ def fit_silhouette(
 	tie: float = 0.05,
 	table_z: float | None = 0.0,
 	z_range_m: float = 0.0,
+	ambiguous: bool = True,
 ):
-	"""Return ``(WristFix, None)`` or ``(None, reason)``; reasons TILTED / NO_BLOB / CLIPPED / BAD_FIT / OUTSIDE_GATE.
+	"""Return ``(WristFix, None)`` or ``(None, reason)``; reasons TILTED / NO_BLOB / CLIPPED / BAD_FIT / OUTSIDE_GATE /
+	AMBIGUOUS.
 
 	``WristFix.fill`` carries the region contrast of the chosen pose; ``footprint_m`` is the known footprint. Among
 	poses whose contrast is within ``tie`` of the best, the one nearest the prior is taken.
+
+	``ambiguous`` (default on, user decision 2026-11-25): if another fit that would itself be accepted (contrast,
+	visibility, centre in the gate) lies more than half the brick's short side from the chosen one, there are two
+	brick-shaped objects of the brick's size and colour in the gate, which one frame cannot tell apart; the fix is
+	declined (``AMBIGUOUS``) instead of picking the one nearest a prior that may itself be 10-20 mm off.
 
 	Height: a wrong believed height shifts the fitted position along the view direction (about ``tan(view angle)``
 	times the height error), and a top-camera estimate under camera drift can be 5-12 mm off. So each start is fitted
@@ -309,6 +316,16 @@ def fit_silhouette(
 		return None, "BAD_FIT"
 	if np.linalg.norm(xy - prior) > gate_m:
 		return None, "OUTSIDE_GATE"
+	if ambiguous:
+		apart = 0.5 * min(float(size[0]), float(size[1]))
+		for c2, xy2, yaw2, top2 in fits:
+			if (
+				c2 >= min_contrast
+				and np.linalg.norm(xy2 - xy) > apart
+				and np.linalg.norm(xy2 - prior) <= gate_m
+				and score(xy2, yaw2, top2)[2] >= min_visible
+			):
+				return None, "AMBIGUOUS"
 	period = math.pi / 2 if abs(size[0] - size[1]) < 1e-6 else math.pi
 	yaw += period * round((prior_yaw - yaw) / period)
 	footprint = tuple(sorted((float(size[0]), float(size[1])), reverse=True))
