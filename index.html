@@ -6,10 +6,10 @@
   <meta name="color-scheme" content="dark">
   <title>ARMIGO: Digital Twin for robot arm SO-101</title>
   <meta name="description" content="SO-101 物理可验证数字孪生与 LLM 特权教师框架：面向合成机器人示范生成与视觉运动策略蒸馏的工程展示主页。">
-  <link rel="stylesheet" href="showcase/style.css?v=r20">
-  <script src="showcase/inventory-data.js?v=r20" defer></script>
-  <script src="showcase/site.js?v=r20" defer></script>
-  <script src="showcase/ik-lab.js?v=r20" defer></script>
+  <link rel="stylesheet" href="showcase/style.css?v=r21">
+  <script src="showcase/inventory-data.js?v=r21" defer></script>
+  <script src="showcase/site.js?v=r21" defer></script>
+  <script src="showcase/ik-lab.js?v=r21" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -38,6 +38,8 @@
         <a class="pill" href="#stage1-teacher" data-nav-target="stage1-teacher">阶段1：脚本教师</a>
         <span class="sep" aria-hidden="true">·</span>
         <a class="pill" href="#stage2-agent" data-nav-target="stage2-agent">阶段2：智能体</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="#stage3-vla" data-nav-target="stage3-vla">阶段3：VLA</a>
       </nav>
 
       <div class="controls" aria-label="显示偏好（占位开关）">
@@ -64,7 +66,7 @@
             <span class="hero-title-sub">for robot arm SO-101</span>
           </h1>
           <p class="hero-sub">
-            一套覆盖 Blender 程序化资产、MuJoCo / Isaac 双引擎交叉审计、手眼标定、缺陷检测与 Armigo VLA 闭环的静态工程台账。
+            一套覆盖 Blender 程序化资产、MuJoCo / Isaac 双引擎交叉审计、手眼标定、缺陷检测与 VLA 学生闭环（行为克隆 + 强化学习）的静态工程台账。
           </p>
         </div>
 
@@ -476,6 +478,70 @@
       </div>
     </section>
 
+    <!-- Stage 3: VLA Student (overview; full detail in stage3.html) -->
+    <section id="stage3-vla" class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">05 · 阶段 3 · VLA 学生（纯视觉策略）</p>
+          <h2 class="sec-title">SmolVLA 分拣：行为克隆 82.2%，噪声空间 RL 提到 92.75%</h2>
+          <p class="sec-lead">学生只看相机画面、关节角和一句指令，不读任何仿真真值。先用脚本教师的示范做行为克隆，再在 MuJoCo 闭环里修正：冻结 SmolVLA 权重，只训练一个小 actor 去选择流匹配动作头的初始噪声（DSRL）。</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head-inline">
+            <div>
+              <h3 class="subhead">confirm400 双分支成功率（同一布局的绿盘、粉盘两条指令都完成）</h3>
+              <p class="muted-note">预留布局 6900001–6909999，3 个噪声种子合计 1200 个布局；脚本教师为单次 400 布局参考线。</p>
+            </div>
+            <span class="mono tag-pill">MuJoCo 闭环</span>
+          </div>
+          <div class="s3-bars" role="list">
+            <div class="s3-bar-row is-ref" role="listitem">
+              <span class="s3-bar-name">脚本教师<small>特权状态，参考上限</small></span>
+              <span class="s3-bar-track"><span class="s3-bar-fill" style="width:99.75%"></span></span>
+              <span class="s3-bar-val">399/400</span>
+            </div>
+            <div class="s3-bar-row" role="listitem">
+              <span class="s3-bar-name">P0 行为克隆<small>SmolVLA + EMA 0.35</small></span>
+              <span class="s3-bar-track"><span class="s3-bar-fill" style="width:79.8%"></span></span>
+              <span class="s3-bar-val">79.8%</span>
+            </div>
+            <div class="s3-bar-row" role="listitem">
+              <span class="s3-bar-name">P1<small>P0 + 停止提交 K=15</small></span>
+              <span class="s3-bar-track"><span class="s3-bar-fill" style="width:82.2%"></span></span>
+              <span class="s3-bar-val">986/1200</span>
+            </div>
+            <div class="s3-bar-row is-best" role="listitem">
+              <span class="s3-bar-name">P1 + DSRL<small>噪声空间 actor，确定性推理</small></span>
+              <span class="s3-bar-track"><span class="s3-bar-fill" style="width:92.75%"></span></span>
+              <span class="s3-bar-val">1113/1200</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-strip home-stat-strip">
+          <div class="stat-tile">
+            <span class="stat-tile-val">+10.6 pp</span>
+            <span class="stat-tile-lbl">DSRL 相对 P1</span>
+            <span class="stat-tile-det">布局自助法 95% CI [8.25, 13.1]；133 对翻成功，6 对翻失败</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val">16 → 2</span>
+            <span class="stat-tile-lbl">放错盘次数</span>
+            <span class="stat-tile-det">超时 165 → 104，READY 被拒 77 → 14</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val">383 / 400</span>
+            <span class="stat-tile-lbl">ACT 抓取（GRPO r1）</span>
+            <span class="stat-tile-det">BC 起点 365，脚本教师 395；扰动工况跨引擎优于脚本</span>
+          </div>
+        </div>
+        <div class="sim-assets-cta home-detail-cta">
+          <a class="cta cta-primary" href="stage3.html">完整阶段 3 细节：DSRL 方法、ACT 抓取 RL、跨引擎封存测试与负结果 →</a>
+        </div>
+      </div>
+    </section>
+
     <!-- Closing Portal -->
     <section id="explore-more" class="section closing-portal-section" aria-label="延伸探索">
       <div class="wrap closing-portal-inner">
@@ -488,6 +554,7 @@
           <a class="cta" href="defect.html">缺陷检测细节</a>
           <a class="cta" href="stage1.html">阶段 1 细节</a>
           <a class="cta" href="stage2.html">阶段 2 细节</a>
+          <a class="cta" href="stage3.html">阶段 3 细节</a>
           <a class="cta cta-primary" href="inventory.html#inventory">浏览资产盘点</a>
           <a class="cta" href="inventory.html#physics">物理审计矩阵</a>
           <a class="cta" href="graphify-out/graph.html" target="_blank" rel="noopener">代码知识图谱 ↗</a>
