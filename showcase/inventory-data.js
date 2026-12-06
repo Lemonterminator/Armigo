@@ -1,8 +1,8 @@
 window.ARMIGO_SHOWCASE_DATA = {
   meta: {
     project: "Armigo Digital Twin",
-    branch: "feat/gh-pages-showcase",
-    commit: "8a80b59",
+    branch: "main",
+    commit: "b42abdc",
     defaultLang: "zh",
     defaultTheme: "dark"
   },
@@ -27,10 +27,10 @@ window.ARMIGO_SHOWCASE_DATA = {
       source: "docs/GRIPPER_BLOCKED_STATE.md"
     },
     {
-      value: "198 tok",
-      label: "Agent 紧凑决策上下文",
-      detail: "Prompt 由 1,643 tokens 压缩 87.9%，LLM 决策中位延迟 2.7 s → 0.94 s",
-      source: "results/agent-bench/REPORT.md"
+      value: "92.75%",
+      label: "SmolVLA 分拣闭环成功率",
+      detail: "冻结 P1 策略 + 噪声空间 RL（DSRL）：confirm400 三个噪声种子 1113/1200，P1 为 986/1200（82.2%），+10.6 pp [8.25, 13.1]",
+      source: "docs/vla/SMOLVLA_SORT_DSRL_RESULT_2026-12-06.md"
     }
   ],
 
@@ -56,7 +56,7 @@ window.ARMIGO_SHOWCASE_DATA = {
       title: "六面巡检与 VLA 蒸馏闭环",
       subtitle: "LangGraph · PatchCore · 16-Env RTX · LeRobot v3",
       summary:
-        "结合腕部/顶视手眼标定与 PatchCore 表面异常检测，由 LangGraph + Qwen/规则策略编排六面巡检与断点回溯；在 Isaac Stage 3 16 环境并行渲染基础上推进 Pilot 300/60 LeRobot 采集。",
+        "结合腕部/顶视手眼标定与 PatchCore 表面异常检测，由 LangGraph + Qwen/规则策略编排六面巡检与断点回溯；以脚本教师示范蒸馏 ACT 抓取与 SmolVLA 分拣学生，再用 GRPO 与噪声空间 RL（DSRL）补齐闭环差距：分拣 82.2% → 92.75%。",
       tags: ["LangGraph", "PatchCore", "Isaac 16-Env", "LeRobot v3"]
     }
   ],
@@ -1555,7 +1555,7 @@ window.ARMIGO_SHOWCASE_DATA = {
         hidden:
           "一切仿真特权三维几何坐标、物体精确位姿真值、环境接触力传感器真值及人工脚本规则。",
         role:
-          "从并行仿真合成的教师示范轨迹中并行蒸馏端到端视觉运动策略，实现真机同构控制闭环。"
+          "从并行仿真合成的教师示范轨迹中蒸馏端到端视觉运动策略（ACT 抓取、SmolVLA 分拣），再以闭环 RL 修正：SmolVLA 分拣 confirm400 达 92.75%。"
       }
     ]
   },

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>阶段3：VLA 学生 · ARMIGO Digital Twin</title>
+  <meta name="description" content="SO-101 物理可验证数字孪生与 LLM 特权教师框架：面向合成机器人示范生成与视觉运动策略蒸馏的工程展示主页。">
+  <link rel="stylesheet" href="showcase/style.css?v=r21">
+  <script src="showcase/inventory-data.js?v=r21" defer></script>
+  <script src="showcase/site.js?v=r21" defer></script>
+  <script src="showcase/ik-lab.js?v=r21" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+  <header class="bar" aria-label="主导航">
+    <div class="bar-inner">
+      <a class="home" href="index.html" aria-label="返回主页">
+        <span class="home-dot" aria-hidden="true"></span>
+        <span>Armigo Twin</span>
+      </a>
+
+      <div class="view-tabs" role="navigation" aria-label="视图切换">
+        <a class="view-tab" href="index.html">主页</a>
+        <a class="view-tab" href="inventory.html">工程盘点</a>
+      </div>
+
+      <nav class="pills" aria-label="细节页导航">
+        <a class="pill" href="sim.html">物理仿真</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="defect.html">缺陷检测</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="stage1.html">阶段1：脚本教师</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="stage2.html">阶段2：智能体</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill is-active" href="stage3.html" aria-current="page">阶段3：VLA</a>
+      </nav>
+
+      <div class="controls" aria-label="显示偏好（占位开关）">
+        <div class="seg" role="group" aria-label="语言切换" data-control="lang">
+          <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <div class="seg" role="group" aria-label="主题切换" data-control="theme">
+          <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">Dark</button>
+          <button type="button" class="seg-btn" data-theme="light" aria-pressed="false">Light</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="detail-main">
+    <div class="wrap detail-back"><a href="index.html#stage3-vla">← 返回主页概览</a><span class="mono">完整细节 · 阶段3：VLA 学生</span></div>
+    <section id="stage3-vla" class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">05 · 阶段 3 · VLA 学生（纯视觉策略）</p>
+          <h2 class="sec-title">从示范蒸馏到闭环强化：ACT 抓取与 SmolVLA 分拣</h2>
+          <p class="sec-lead">阶段 3 的学生只接收真机同构的观测：相机画面、关节角、一句自然语言指令。两条线并行推进：ACT 负责单次抓取，SmolVLA 负责按指令把手中积木放进绿盘或粉盘。两条线都是先行为克隆，再在仿真闭环里用强化学习补差距，所有对比都在预留、未见过的布局上配对完成。</p>
+        </div>
+
+        <!-- A: SmolVLA sort headline -->
+        <div class="sim-subblock">
+          <div class="panel">
+            <div class="panel-head-inline">
+              <div>
+                <h3 class="subhead">SmolVLA 分拣 · confirm400 双分支成功率</h3>
+                <p class="muted-note">同一个布局下给出两条相反指令（放进绿盘 / 放进粉盘），两条都成功才算一次。预留布局 6900001–6909999，噪声种子 0/1/3 合计 1200 个布局、2400 条分支。</p>
+              </div>
+              <span class="mono tag-pill">冻结 · 配对 · 未见布局</span>
+            </div>
+            <div class="s3-bars" role="list">
+              <div class="s3-bar-row is-ref" role="listitem">
+                <span class="s3-bar-name">脚本教师<small>特权状态，参考上限</small></span>
+                <span class="s3-bar-track"><span class="s3-bar-fill" style="width:99.75%"></span></span>
+                <span class="s3-bar-val">399/400</span>
+              </div>
+              <div class="s3-bar-row" role="listitem">
+                <span class="s3-bar-name">P0 行为克隆<small>SmolVLA + EMA 0.35</small></span>
+                <span class="s3-bar-track"><span class="s3-bar-fill" style="width:79.8%"></span></span>
+                <span class="s3-bar-val">79.8%</span>
+              </div>
+              <div class="s3-bar-row" role="listitem">
+                <span class="s3-bar-name">P1<small>P0 + 停止提交 K=15</small></span>
+                <span class="s3-bar-track"><span class="s3-bar-fill" style="width:82.2%"></span></span>
+                <span class="s3-bar-val">986/1200</span>
+              </div>
+              <div class="s3-bar-row is-best" role="listitem">
+                <span class="s3-bar-name">P1 + DSRL<small>噪声空间 actor，确定性推理</small></span>
+                <span class="s3-bar-track"><span class="s3-bar-fill" style="width:92.75%"></span></span>
+                <span class="s3-bar-val">1113/1200</span>
+              </div>
+            </div>
+            <div class="table-wrap" style="margin-top:18px">
+              <table class="audit-table">
+                <thead><tr><th>confirm400，3 个噪声种子合计</th><th>P1</th><th>P1 + DSRL</th></tr></thead>
+                <tbody>
+                  <tr><td>双分支成功</td><td>986（82.2%）</td><td><span class="status-badge is-ok">1113（92.75%）</span></td></tr>
+                  <tr><td>单分支成功 / 2400</td><td>2141</td><td>2280</td></tr>
+                  <tr><td>放错盘（READY 在错误目标上）</td><td>16</td><td>2</td></tr>
+                  <tr><td>超时</td><td>165</td><td>104</td></tr>
+                  <tr><td>READY 被拒（高度过低等）</td><td>77</td><td>14</td></tr>
+                  <tr><td>各种子双分支成功</td><td>323 / 331 / 332</td><td>372 / 373 / 368</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="s3-source mono">docs/vla/SMOLVLA_SORT_DSRL_RESULT_2026-12-06.md · +10.6 pp，布局自助法 95% CI [8.25, 13.1]，133 对翻成功 / 6 对翻失败 · 通过 85% 工程门槛</p>
+          </div>
+        </div>
+
+        <!-- B: DSRL method -->
+        <div class="sim-subblock">
+          <div class="panel">
+            <div class="panel-head-inline">
+              <div>
+                <h3 class="subhead">DSRL：不动 VLA 权重，只学“从哪里开始去噪”</h3>
+                <p class="muted-note">SmolVLA 的动作头是流匹配模型，每次重规划从一段高斯噪声出发生成动作块。P1 的失败里约 8 个百分点只是噪声抽签运气不好（3 个种子任一成功可达 90.2%），所以把这段噪声变成一个可以学习的动作。</p>
+              </div>
+              <span class="mono tag-pill">noise-space actor-critic</span>
+            </div>
+            <div class="s3-flow">
+              <div class="s3-flow-step"><span class="mono">01 · 观测</span><strong>VLM 池化前缀 + 本体状态</strong>冻结的 SmolVLA 前向一次，取前缀池化特征和关节状态作为 actor 输入。</div>
+              <div class="s3-flow-step"><span class="mono">02 · 噪声动作</span><strong>小 actor 输出噪声维 0–5</strong>首次重规划用随机种子噪声，之后每次重规划把噪声维 0–5 设为 1.5·tanh(μ)。</div>
+              <div class="s3-flow-step"><span class="mono">03 · 奖励</span><strong>每条分支的终局奖励</strong>正确盘 READY 被接受且无碰撞：+1 − 0.5·(READY 帧 / 最大帧数)；放错盘 −1。</div>
+              <div class="s3-flow-step"><span class="mono">04 · 训练</span><strong>KL-to-prior 代替熵奖励</strong>β 0.01、Q 目标裁剪到 [−1, 1]、critic 加 LayerNorm；61 轮、每轮 96 个训练布局，约 7.3 小时。</div>
+            </div>
+            <ul class="s3-list">
+              <li><span class="is-neg">run1 发散：</span>标准 SAC 在 300 维潜变量上的熵奖励把 Q 推到 6e6，actor 饱和，训练集成功率从 66/96 跌到 0。</li>
+              <li><span class="is-pos">run2 稳定：</span>换成对先验的 KL 约束后，策略始终贴近先验（KL ≈ 0.5，|μ| 均值 0.04），训练集双分支成功率从 61.7% 升到 70.8%（采样模式）。</li>
+              <li><span class="is-pos">对照排除了“噪声置零”这一解释：</span>dev400c 上零潜变量确定性对照 324，P1 331，DSRL 确定性 371；DSRL 比对照高 11.75 pp [8.5, 15.25]。</li>
+              <li>确定性模式是在 dev400c 上选出的；confirm400 每个种子只跑了一次，没有再做任何挑选。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- C: ACT grasp -->
+        <div class="sim-subblock">
+          <div class="s3-grid">
+            <div class="panel">
+              <div class="panel-head-inline">
+                <div>
+                  <h3 class="subhead">ACT 抓取 · G0 闭环 400 布局</h3>
+                  <p class="muted-note">种子 5100001–200 与 7100001–200 合计，漂移相机 + 投票定位 + 漂移报警。</p>
+                </div>
+              </div>
+              <div class="s3-bars" role="list">
+                <div class="s3-bar-row is-ref" role="listitem">
+                  <span class="s3-bar-name">脚本教师</span>
+                  <span class="s3-bar-track"><span class="s3-bar-fill" style="width:98.75%"></span></span>
+                  <span class="s3-bar-val">395/400</span>
+                </div>
+                <div class="s3-bar-row" role="listitem">
+                  <span class="s3-bar-name">B：BC + 先验 token<small>backbone lr 1e-4</small></span>
+                  <span class="s3-bar-track"><span class="s3-bar-fill" style="width:91.25%"></span></span>
+                  <span class="s3-bar-val">365/400</span>
+                </div>
+                <div class="s3-bar-row" role="listitem">
+                  <span class="s3-bar-name">GRPO r2<small>固定 β 0.5</small></span>
+                  <span class="s3-bar-track"><span class="s3-bar-fill" style="width:94.75%"></span></span>
+                  <span class="s3-bar-val">379/400</span>
+                </div>
+                <div class="s3-bar-row is-best" role="listitem">
+                  <span class="s3-bar-name">GRPO r1<small>iter-60，推荐检查点</small></span>
+                  <span class="s3-bar-track"><span class="s3-bar-fill" style="width:95.75%"></span></span>
+                  <span class="s3-bar-val">383/400</span>
+                </div>
+              </div>
+              <ul class="s3-list">
+                <li>B → r1：22 个布局翻成功、4 个翻失败（p = 0.0005），夹爪没夹住（no_clamp）的失败大幅减少。</li>
+                <li>脚本教师仍以 12 : 0 胜过 r1，所以静态工况保留脚本。</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <div class="panel-head-inline">
+                <div>
+                  <h3 class="subhead">封存跨引擎测试 · 首次稳定抓取 / 400</h3>
+                  <p class="muted-note">布局 8100001–400 在冻结后只跑一次。bias = 积木位置偏差，shift = 下降途中积木被移动。</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="audit-table">
+                  <thead><tr><th>引擎</th><th>工况</th><th>ACT r1</th><th>脚本</th></tr></thead>
+                  <tbody>
+                    <tr><td>MuJoCo</td><td>static</td><td>386</td><td>394</td></tr>
+                    <tr><td>MuJoCo</td><td>bias</td><td><span class="status-badge is-ok">385</span></td><td>319</td></tr>
+                    <tr><td>MuJoCo</td><td>shift</td><td><span class="status-badge is-ok">384</span></td><td>316</td></tr>
+                    <tr><td>Isaac 刚性</td><td>static</td><td>377</td><td>387</td></tr>
+                    <tr><td>Isaac 刚性</td><td>bias</td><td><span class="status-badge is-ok">371</span></td><td>305</td></tr>
+                    <tr><td>Isaac 刚性</td><td>shift</td><td><span class="status-badge is-ok">373</span></td><td>319</td></tr>
+                    <tr><td>Isaac 软接触</td><td>static</td><td>378</td><td>393</td></tr>
+                    <tr><td>Isaac 软接触</td><td>bias</td><td>376</td><td>361</td></tr>
+                    <tr><td>Isaac 软接触</td><td>shift</td><td>375</td><td>378</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <ul class="s3-list">
+                <li>结论：静态用脚本；位置偏差下 ACT 在两个引擎上都更好；r1 首抓 + 脚本重试在所有引擎达到 391–396/400。</li>
+                <li>ACT 没有带来速度收益（比脚本慢约 1.14×）。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- D: Negative results -->
+        <div class="sim-subblock">
+          <div class="panel">
+            <div class="panel-head-inline">
+              <div>
+                <h3 class="subhead">试过但没用的方法（同样在预留布局上配对检验）</h3>
+                <p class="muted-note">这些负结果决定了最后为什么选择噪声空间 RL，而不是继续加数据或继续 DAgger。</p>
+              </div>
+              <span class="mono tag-pill">负结果</span>
+            </div>
+            <ul class="s3-list">
+              <li><span class="is-neg">SmolVLA DAgger：</span>教师接管时的速度和 READY 时机与原示范不一致，第 2 轮比 P1 低 13.3 pp；修正结束标签占比后回到 P1 水平，但没有增益。</li>
+              <li><span class="is-neg">成功轨迹自模仿：</span>保留下来的成功回合偏慢，混入后比 P1 低 16.75 / 24 pp，超时大增。</li>
+              <li><span class="is-neg">窄间距补充示范：</span>微调低 15–19 pp，从头重训低 12.1 pp；窄布局失败不是示范数量问题。</li>
+              <li><span class="is-neg">ACT DAgger 与 PPO：</span>DAgger r1 161 vs 原模型 162（200 布局）；失败池 PPO 与 GRPO 对照都与 r1 持平。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat-tile">
+            <span class="stat-tile-val">92.75%</span>
+            <span class="stat-tile-lbl">当前最好的分拣策略</span>
+            <span class="stat-tile-det">P1 + DSRL 确定性；是否采用待决定</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val">391–396 / 400</span>
+            <span class="stat-tile-lbl">ACT 首抓 + 脚本重试</span>
+            <span class="stat-tile-det">MuJoCo、Isaac 刚性、Isaac 软接触</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val">仅仿真</span>
+            <span class="stat-tile-lbl">尚未上真机</span>
+            <span class="stat-tile-det">DSRL actor 读 VLM 特征，真机相机域偏移也会影响它的输入</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>Armigo Twin</strong> · SO-101 物理可验证数字孪生主页
+      </div>
+      <div class="footer-links">
+        <a href="#top">返回顶部 ↑</a>
+        <a href="inventory.html">工程盘点台账</a>
+        <a href="README.md" target="_blank" rel="noopener">README.md</a>
+        <a href="graphify-out/graph.html" target="_blank" rel="noopener">代码知识图谱</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-head">
+        <div>
+          <h3 id="lightbox-title" class="lightbox-title">预览</h3>
+          <p id="lightbox-path" class="lightbox-path mono"></p>
+        </div>
+        <div class="lightbox-head-actions">
+          <a id="lightbox-open-tab" class="small-btn" href="#" target="_blank" rel="noopener" hidden>新标签页打开 ↗</a>
+          <button type="button" class="small-btn" id="lightbox-close" aria-label="关闭预览">关闭 (ESC)</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+      <p class="lightbox-summary" id="lightbox-summary"></p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
