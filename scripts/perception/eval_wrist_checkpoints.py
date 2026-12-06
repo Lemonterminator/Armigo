@@ -8,9 +8,12 @@ Reports per method and split: success rate, xy / yaw error (median, p90, p95, ma
 prior's own error on the same frames, failure reasons; then per checkpoint height and per same-colour confuser bucket
 (the most severe bucket among clutter bricks and distractor boxes with rendered ΔE below ``--confuser-de``).
 
-Gates (``checkpoint-val`` / ``checkpoint-ood``): success ≥ 98 %, median xy ≤ 1.5 mm and yaw ≤ 1.5° on val for each
-candidate; on ood every ``unet`` candidate must not be worse than ``silhouette`` (paired: success rate, median xy and
-yaw error). ``lab`` is reported as a reference. A stress set (``"stress": true`` frames) is reported only.
+Gates (user decision 2026-11-25, brickseg_prereg section 4 item 10): judged on ``oracle_camera`` inputs and on the
+frames where the true brick is fully inside the wrist image (a partly clipped brick should be declined, so those frames
+are out of the success denominator; they are still reported). On ``checkpoint-val`` each candidate needs success
+≥ 98 %, median xy ≤ 1.5 mm and yaw ≤ 1.5°; on ``checkpoint-ood`` every ``unet`` candidate must not be worse than
+``silhouette`` (paired: success rate, median xy and yaw error). ``closed_loop`` and all-frame numbers are reported
+only; ``lab`` is a reference. A stress set (``"stress": true`` frames) is reported only.
 """
 
 from __future__ import annotations
@@ -28,6 +31,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
+from digital_twin_armigo.agent.brick_silhouette import cuboid_corners
 from digital_twin_armigo.agent.perception import yaw_error_deg
 from digital_twin_armigo.agent.wrist_localize import localize_from_wrist
 
@@ -35,6 +39,7 @@ BUCKET_ORDER = ("none", "out_of_view", "in_view_outside_gate", "in_gate", "touch
 GATE_SUCCESS = 0.98
 GATE_XY_MM = 1.5
 GATE_YAW_DEG = 1.5
+GATE_MODE = "oracle_camera"
 WRONG_MM = 3.0
 WRONG_DEG = 3.0
 
@@ -59,6 +64,27 @@ def confuser_bucket(meta: dict, max_de: float) -> str:
 
 
 INPUT_MODES = ("closed_loop", "oracle_camera")
+
+
+def brick_fully_visible(meta: dict, shape: tuple[int, int], margin_px: float = 1.0) -> bool:
+	"""All eight corners of the true brick project inside the image (actual wrist camera), ``margin_px`` from the edge."""
+	rot = np.asarray(meta["brick_rot"])
+	corners = cuboid_corners(
+		np.asarray(meta["brick_pos"][:2]), math.atan2(rot[1, 0], rot[0, 0]), meta["brick_size"], meta["true_top_z"]
+	)
+	cw = np.linalg.inv(np.asarray(meta["world_from_cam_actual"]))
+	p = corners @ cw[:3, :3].T + cw[:3, 3]
+	if (p[:, 2] <= 1e-6).any():
+		return False
+	k = np.asarray(meta["k"])
+	uv = p[:, :2] / p[:, 2:3] @ k[:2, :2].T + k[:2, 2]
+	h, w = shape
+	return bool(
+		(uv[:, 0] >= margin_px).all()
+		and (uv[:, 0] <= w - 1 - margin_px).all()
+		and (uv[:, 1] >= margin_px).all()
+		and (uv[:, 1] <= h - 1 - margin_px).all()
+	)
 
 
 def evaluate_frame(rgb, meta: dict, method: str, net=None, mode: str = "closed_loop") -> dict:
@@ -126,6 +152,10 @@ def summarise(rows: list[dict]) -> dict:
 		"prior_xy_mm": _stats([r["prior_xy_mm"] for r in rows]),
 		"reasons": dict(collections.Counter(r["reason"] for r in rows if not r["found"])),
 		"ms_median": round(float(np.median([r["ms"] for r in rows])), 1) if rows else None,
+		"visible_n": sum(bool(r.get("visible")) for r in rows),
+		"visible_success": round(sum(r["found"] for r in vis) / len(vis), 4)
+		if (vis := [r for r in rows if r.get("visible")])
+		else None,
 	}
 
 
@@ -178,6 +208,7 @@ def evaluate(roots: list[Path], methods: list[str], onnx: Path | None, max_de: f
 				"height_index": meta["height_index"],
 				"bucket": confuser_bucket(meta, max_de),
 				"prior_xy_mm": prior_err,
+				"visible": brick_fully_visible(meta, rgb.shape[:2]),
 			}
 			for mode in INPUT_MODES:
 				for m in methods:
@@ -201,25 +232,32 @@ def evaluate(roots: list[Path], methods: list[str], onnx: Path | None, max_de: f
 				if bs:
 					g["by_bucket"].setdefault(b, {})[m] = summarise(bs)
 		res["groups"][name] = g
-	gates = {}
-	for mode in INPUT_MODES:
-		val = res["groups"].get(f"checkpoint-val:{mode}", {}).get("overall", {})
-		for m in methods:
-			if m == "lab" or m not in val:
-				continue
-			gates[f"checkpoint-val:{mode}:{m}"] = _gate(val[m])
-		if "unet" in methods and "silhouette" in methods:
-			ood = [r for r in rows if not r["stress"] and r["split"] != "val" and r["mode"] == mode]
-			gates[f"checkpoint-ood:{mode}:unet_vs_silhouette"] = paired_not_worse(
-				[r for r in ood if r["method"] == "unet"], [r for r in ood if r["method"] == "silhouette"]
-			)
-	res["gates"] = gates
+	res["gates"] = gates(rows, methods)
 	res["rows"] = rows
 	return res
 
 
+def gates(rows: list[dict], methods: list[str]) -> dict:
+	"""Gate verdicts on ``GATE_MODE`` inputs and fully visible frames (see the module docstring)."""
+	gated = [r for r in rows if not r["stress"] and r["mode"] == GATE_MODE and r.get("visible")]
+	out = {}
+	for m in methods:
+		if m == "lab":
+			continue
+		sel = [r for r in gated if r["split"] == "val" and r["method"] == m]
+		if sel:
+			out[f"checkpoint-val:{GATE_MODE}:visible:{m}"] = _gate(summarise(sel))
+	if "unet" in methods and "silhouette" in methods:
+		ood = [r for r in gated if r["split"] != "val"]
+		out[f"checkpoint-ood:{GATE_MODE}:visible:unet_vs_silhouette"] = paired_not_worse(
+			[r for r in ood if r["method"] == "unet"], [r for r in ood if r["method"] == "silhouette"]
+		)
+	return out
+
+
 def _gate(s: dict) -> dict:
 	return {
+		"n": s["n"],
 		"success": s["success"],
 		"xy_median_mm": s["xy_mm"]["median"],
 		"yaw_median_deg": s["yaw_deg"]["median"],
@@ -239,13 +277,17 @@ def render_markdown(res: dict) -> str:
 		lines += [
 			f"## {name}",
 			"",
-			"| method | n | success | xy med/p90/p95/max mm | yaw med/p90 ° | >3mm | >3° | prior xy med mm | reasons |",
-			"|---|---:|---:|---|---|---:|---:|---:|---|",
+			(
+				"| method | n | success | visible n / success | xy med/p90/p95/max mm | yaw med/p90 ° | >3mm | >3° "
+				"| prior xy med mm | reasons |"
+			),
+			"|---|---:|---:|---|---|---|---:|---:|---:|---|",
 		]
 		for m, s in g["overall"].items():
 			x, y = s["xy_mm"], s["yaw_deg"]
 			lines.append(
-				f"| {m} | {s['n']} | {s['success']:.3f} | {x['median']}/{x['p90']}/{x['p95']}/{x['max']} | {y['median']}/{y['p90']} "
+				f"| {m} | {s['n']} | {s['success']:.3f} | {s['visible_n']} / {s['visible_success']} "
+				f"| {x['median']}/{x['p90']}/{x['p95']}/{x['max']} | {y['median']}/{y['p90']} "
 				f"| {s['wrong_gt_3mm']} | {s['wrong_gt_3deg']} | {s['prior_xy_mm']['median']} | {s['reasons']} |"
 			)
 		lines += ["", "By checkpoint (0 = hover, then 0.050 / 0.045 / 0.040 / 0.035 / 0.030 m): success, xy median", ""]
