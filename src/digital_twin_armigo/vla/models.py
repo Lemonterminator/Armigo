@@ -656,6 +656,7 @@ class SmolVLAWithEndHead(_BaseVLAWrapper):
 				)
 			actions_rad = self._unnormalize_action(actions_norm[:, :, : self.action_dim])
 			pooled_prefix = self._pool_prefix_features()
+			self.last_pooled_prefix = pooled_prefix.detach()  # DSRL actor features (noise-independent)
 			end_logits = self.end_head(pooled_prefix)
 			end_probs = F.softmax(end_logits.float(), dim=-1)
 			return actions_rad, end_probs
