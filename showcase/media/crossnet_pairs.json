@@ -1,0 +1,62 @@
+[
+  {
+    "id": "side_clear",
+    "label_zh": "侧面黑叉（近景）",
+    "source_path": "dataset-v6/png/0271_02_wrist_cam.png",
+    "layout_index": 271,
+    "defect_face": 1,
+    "defect_px": 412,
+    "ground_truth": "abnormal",
+    "u_cls": 2.063,
+    "u_seg": 1.08,
+    "u_fused": 2.063,
+    "peak_prob": 1.0,
+    "rgb_file": "showcase/media/crossnet_side_clear_rgb.png",
+    "heat_file": "showcase/media/crossnet_side_clear_heat.png"
+  },
+  {
+    "id": "side_subtle",
+    "label_zh": "侧面黑叉（斜角局部）",
+    "source_path": "dataset-v6/png/0453_00_wrist_cam.png",
+    "layout_index": 453,
+    "defect_face": 3,
+    "defect_px": 180,
+    "ground_truth": "abnormal",
+    "u_cls": 2.565,
+    "u_seg": 1.415,
+    "u_fused": 2.565,
+    "peak_prob": 1.0,
+    "rgb_file": "showcase/media/crossnet_side_subtle_rgb.png",
+    "heat_file": "showcase/media/crossnet_side_subtle_heat.png"
+  },
+  {
+    "id": "top_clear",
+    "label_zh": "顶面黑叉",
+    "source_path": "dataset-v6/png/0123_00_wrist_cam.png",
+    "layout_index": 123,
+    "defect_face": 4,
+    "defect_px": 1119,
+    "ground_truth": "abnormal",
+    "u_cls": 2.202,
+    "u_seg": 1.429,
+    "u_fused": 2.202,
+    "peak_prob": 1.0,
+    "rgb_file": "showcase/media/crossnet_top_clear_rgb.png",
+    "heat_file": "showcase/media/crossnet_top_clear_heat.png"
+  },
+  {
+    "id": "normal",
+    "label_zh": "正常积木（无缺陷对照）",
+    "source_path": "dataset-v6/png/0184_04_wrist_cam.png",
+    "layout_index": 184,
+    "defect_face": 0,
+    "defect_px": 6,
+    "ground_truth": "normal",
+    "u_cls": -1.123,
+    "u_seg": -1.1,
+    "u_fused": -1.1,
+    "peak_prob": 0.003,
+    "rgb_file": "showcase/media/crossnet_normal_rgb.png",
+    "heat_file": "showcase/media/crossnet_normal_heat.png"
+  }
+]

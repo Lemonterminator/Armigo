@@ -1,0 +1,129 @@
+/* Homepage: header controls (both themes) and light-theme overrides for home.css.
+ * Loaded after home.css. Media frames (videos, wrist crops) and the architecture SVG keep a
+ * dark stage in light mode, because their artwork is drawn for a dark background.
+ */
+
+.home-bar-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .home-bar-inner {
+    flex-wrap: wrap;
+  }
+  .home-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 520px) {
+  .home-detail-nav {
+    display: none;
+  }
+}
+
+/* ---------- Light theme ---------- */
+[data-theme="light"] {
+  --accent: #0284c7;
+  --accent-soft: rgba(2, 132, 199, 0.1);
+  --accent-line: rgba(2, 132, 199, 0.35);
+  --emerald-soft: rgba(38, 135, 74, 0.1);
+  --emerald-line: rgba(38, 135, 74, 0.38);
+  --amber-soft: rgba(183, 121, 31, 0.1);
+  --amber-line: rgba(183, 121, 31, 0.4);
+  --bad-soft: rgba(197, 48, 48, 0.08);
+  --bad-line: rgba(197, 48, 48, 0.36);
+  --pink: #db2777;
+  --pink-soft: rgba(219, 39, 119, 0.1);
+}
+
+[data-theme="light"] .home-page {
+  background:
+    radial-gradient(1000px 460px at 50% -120px, rgba(2, 132, 199, 0.07), transparent 65%),
+    var(--bg);
+}
+
+[data-theme="light"] .home-brand-dot {
+  box-shadow: 0 0 10px rgba(2, 132, 199, 0.45);
+}
+
+/* Cards that home.css paints with a dark gradient */
+[data-theme="light"] .arch-tab.is-active {
+  background: linear-gradient(180deg, rgba(2, 132, 199, 0.1), var(--card));
+}
+[data-theme="light"] .branch-card.is-qwen {
+  background: linear-gradient(180deg, rgba(2, 132, 199, 0.07), var(--card));
+}
+[data-theme="light"] .smolvla-result-box {
+  background: linear-gradient(135deg, rgba(38, 135, 74, 0.1), var(--card));
+}
+[data-theme="light"] .hero-stat {
+  background: linear-gradient(135deg, rgba(183, 121, 31, 0.1), var(--card));
+}
+[data-theme="light"] .hero-stat.is-train {
+  background: linear-gradient(135deg, rgba(38, 135, 74, 0.1), var(--card));
+}
+[data-theme="light"] .act-result-box {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.08), var(--card));
+}
+
+/* Pastel text colours from the dark palette -> darker equivalents */
+[data-theme="light"] .var-pill,
+[data-theme="light"] .state-tag.is-amber,
+[data-theme="light"] .hero-stat-kicker,
+[data-theme="light"] .twin-fact.is-open .twin-fact-k,
+[data-theme="light"] .branch-step.is-choice,
+[data-theme="light"] .harness-num,
+[data-theme="light"] .falsified-tag.is-eval {
+  color: #8a5a12;
+}
+[data-theme="light"] .state-tag.is-ok,
+[data-theme="light"] .hero-stat.is-train .hero-stat-kicker,
+[data-theme="light"] .big-metric-val.is-ok,
+[data-theme="light"] .io-box.is-out,
+[data-theme="light"] .delta-after {
+  color: #1d6b3a;
+}
+[data-theme="light"] .state-tag.is-cyan,
+[data-theme="light"] .big-metric-val.is-cyan,
+[data-theme="light"] .branch-step.is-choice-qwen,
+[data-theme="light"] .io-box.is-model,
+[data-theme="light"] .model-spec,
+[data-theme="light"] .act-result-val {
+  color: #0369a1;
+}
+[data-theme="light"] .state-tag.is-bad {
+  color: #b42318;
+}
+[data-theme="light"] .arch-tab.is-active .arch-tab-num,
+[data-theme="light"] .heat-veil-btn {
+  color: #ffffff;
+}
+[data-theme="light"] .contact-btn.is-primary:hover {
+  background: #0f1012;
+  color: #ffffff;
+}
+
+/* Recall bars */
+[data-theme="light"] .vlm-bar {
+  background: #c9c6be;
+}
+[data-theme="light"] .vlm-bar b {
+  color: var(--ink);
+}
+
+/* Dark stages kept for artwork drawn on dark */
+[data-theme="light"] .arch-svg-scroll {
+  background: #15171a;
+  border-radius: 12px;
+}
+[data-theme="light"] .heat-veil {
+  background: rgba(245, 244, 240, 0.9);
+}
+[data-theme="light"] .heat-veil-hint {
+  color: var(--grey);
+}

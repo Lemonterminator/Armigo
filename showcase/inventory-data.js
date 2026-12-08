@@ -1452,17 +1452,6 @@ window.ARMIGO_SHOWCASE_DATA = {
       },
       visuals: [
         {
-          id: "direct",
-          type: "video",
-          tag: "3D 动画 · 直接旋转 2×2",
-          badgeTone: "info",
-          title: "垂直夹爪同心环扫（3D 机械臂 + 实时腕视画中画）",
-          src: "showcase/media/motion_orbit_direct.mp4",
-          poster: "showcase/media/motion_orbit_direct.png",
-          paperStage: false,
-          caption: "确定性脚本驱动 SO-101 绕积木中心连续旋转 360°，右上角实时同步腕部相机对顶面与四侧的巡检视角。"
-        },
-        {
           id: "eccentric",
           type: "video",
           tag: "3D 动画 · 偏心旋转 2×4",
