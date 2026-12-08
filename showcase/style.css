@@ -30,7 +30,7 @@
   --radius-pill: 999px;
 }
 
-/* Prepared Light Editorial Lab tokens for future activation
+/* Light Editorial Lab tokens (toggled by showcase/prefs.js) */
 [data-theme="light"] {
   --bg: #f5f4f0;
   --paper: #eceae4;
@@ -50,7 +50,6 @@
   --bar-bg: rgba(245, 244, 240, 0.84);
   --shadow: 0 14px 32px rgba(22, 23, 26, 0.08);
 }
-*/
 
 *,
 *::before,
@@ -534,6 +533,22 @@ code {
 
 .hero-media {
   margin: 0 0 28px;
+}
+
+#wrist-orbit {
+  scroll-margin-top: 78px;
+}
+
+#wrist-orbit .subhead {
+  margin-bottom: 12px;
+}
+
+#wrist-orbit video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 65vh;
+  object-fit: contain;
 }
 
 .video-frame {

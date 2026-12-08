@@ -4,599 +4,1008 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>ARMIGO: Digital Twin for robot arm SO-101</title>
-  <meta name="description" content="SO-101 物理可验证数字孪生与 LLM 特权教师框架：面向合成机器人示范生成与视觉运动策略蒸馏的工程展示主页。">
-  <link rel="stylesheet" href="showcase/style.css?v=r21">
-  <script src="showcase/inventory-data.js?v=r21" defer></script>
-  <script src="showcase/site.js?v=r21" defer></script>
-  <script src="showcase/ik-lab.js?v=r21" defer></script>
+  <title>ARMIGO · 哪些决策交给 LLM，哪些动作值得训练？</title>
+  <meta name="description" content="ARMIGO：开源 SO-101 机械臂的数字孪生分拣工位。读 3D 真值的脚本教师、本地 Qwen 观察决策、CrossNet 缺陷检测，到只看像素的 ACT / SmolVLA 策略，每一步都有固定种子的配对实验。">
+  <link rel="stylesheet" href="showcase/style.css?v=r24">
+  <link rel="stylesheet" href="showcase/home.css?v=r27">
+  <link rel="stylesheet" href="showcase/home-timeline.css?v=r2">
+  <link rel="stylesheet" href="showcase/home-light.css?v=r1">
+  <script src="showcase/en-home.js?v=r3"></script>
+  <script src="showcase/prefs.js?v=r2"></script>
+  <script src="showcase/home-timeline.js?v=r2" defer></script>
+  <script src="showcase/home.js?v=r28" defer></script>
 </head>
-<body>
+<body class="home-page">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
 
   <header class="bar" aria-label="主导航">
-    <div class="bar-inner">
-      <a class="home" href="#top" aria-label="返回顶部">
-        <span class="home-dot" aria-hidden="true"></span>
-        <span>Armigo Twin</span>
+    <div class="home-bar-inner">
+      <a class="home-brand" href="#top" aria-label="ARMIGO 返回顶部">
+        <span class="home-brand-dot" aria-hidden="true"></span>
+        <span>ARMIGO</span>
       </a>
 
-      <div class="view-tabs" role="navigation" aria-label="视图切换">
-        <a class="view-tab is-active" href="index.html" aria-current="page">主页</a>
-        <a class="view-tab" href="inventory.html">工程盘点</a>
-      </div>
-
-      <nav class="pills" aria-label="页面区块导航">
-        <a class="pill is-active" href="#top" data-nav-target="top">首页</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill" href="#motivation" data-nav-target="motivation">研究动机</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill" href="#physics-sim" data-nav-target="physics-sim">物理仿真</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill" href="#defect-detect" data-nav-target="defect-detect">缺陷检测</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill" href="#stage1-teacher" data-nav-target="stage1-teacher">阶段1：脚本教师</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill" href="#stage2-agent" data-nav-target="stage2-agent">阶段2：智能体</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill" href="#stage3-vla" data-nav-target="stage3-vla">阶段3：VLA</a>
+      <nav class="home-nav" aria-label="页面章节">
+        <a class="home-nav-link is-active" href="#top" data-nav="task">任务</a>
+        <a class="home-nav-link" href="#timeline" data-nav="timeline">历程</a>
+        <a class="home-nav-link" href="#architecture" data-nav="arch">架构</a>
+        <a class="home-nav-link" href="#falsified" data-nav="falsified">证伪</a>
+        <a class="home-nav-link" href="#collaborate" data-nav="collab">合作</a>
       </nav>
 
-      <div class="controls" aria-label="显示偏好（占位开关）">
-        <div class="seg" role="group" aria-label="语言切换" data-control="lang">
-          <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
-          <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
-        </div>
-        <div class="seg" role="group" aria-label="主题切换" data-control="theme">
-          <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">Dark</button>
-          <button type="button" class="seg-btn" data-theme="light" aria-pressed="false">Light</button>
+      <div class="home-bar-end">
+        <a class="home-detail-nav" href="inventory.html">工程详情 →</a>
+        <div class="controls" aria-label="显示偏好">
+          <div class="seg" role="group" aria-label="语言切换" data-control="lang">
+            <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+            <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
+          </div>
+          <div class="seg" role="group" aria-label="主题切换" data-control="theme">
+            <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">Dark</button>
+            <button type="button" class="seg-btn" data-theme="light" aria-pressed="false">Light</button>
+          </div>
         </div>
       </div>
     </div>
   </header>
 
   <main id="main-content">
-    <!-- Hero -->
-    <section id="top" class="hero">
+    <!-- 开场 · 任务 -->
+    <section id="top" class="stage-hero">
       <div class="wrap">
-        <div class="hero-head">
-          <p class="kicker">SO-101 物理可验证数字孪生</p>
-          <h1 class="hero-title">
-            <span class="hero-title-main">ARMIGO: Digital Twin</span>
-            <span class="hero-title-sub">for robot arm SO-101</span>
-          </h1>
-          <p class="hero-sub">
-            一套覆盖 Blender 程序化资产、MuJoCo / Isaac 双引擎交叉审计、手眼标定、缺陷检测与 VLA 学生闭环（行为克隆 + 强化学习）的静态工程台账。
-          </p>
+        <div class="stage-hero-head">
+          <p class="stage-kicker">SO-101 数字孪生 · 开源机械臂 · 固定种子可复现</p>
+          <h1 class="stage-hero-title">同一次分拣，哪些决策交给 LLM，哪些动作值得训练？</h1>
+          <p class="stage-hero-lead">积木的黑叉可能藏在任意一面。机械臂要看清它，再把它放进相应的碗。</p>
+
+          <div class="hero-stats" aria-label="两项核心结果">
+            <div class="hero-stat">
+              <span class="hero-stat-kicker">不训练任何权重 · 只改工具</span>
+              <span class="hero-stat-val">75.7% <span class="hero-stat-arrow" aria-hidden="true">→</span> 97.9%</span>
+              <span class="hero-stat-lbl">三轮 harness 迭代后的整局成功率。每轮在一批没用过的种子上做配对验收，回归集零退化才合并。</span>
+            </div>
+            <div class="hero-stat is-train">
+              <span class="hero-stat-kicker">训练策略 · 冻结 SmolVLA</span>
+              <span class="hero-stat-val">+10.6 pp</span>
+              <span class="hero-stat-lbl">噪声空间强化学习（DSRL）把双指令分拣从 82.2% 提到 92.75%，95% CI [8.25, 13.1]，n = 1,200。</span>
+            </div>
+          </div>
         </div>
 
-        <figure class="hero-media">
-          <div class="video-frame hero-video-frame">
+        <figure class="stage-figure">
+          <div class="stage-video-shell is-hero">
             <video
               id="hero-video"
-              data-loop
+              controls
               muted
               loop
               playsinline
               preload="metadata"
-              poster="results/stage2/stage2_keyframes.png"
-              aria-label="SO-101 Stage 2 纯物理四视角仿真回放">
-              <source src="results/stage2/stage2_pure_physics_4view.mp4" type="video/mp4">
+              poster="showcase/media/hero_4view_clean.png"
+              aria-label="SO-101 抓起、检查并分拣积木的四视角仿真片段">
+              <source src="showcase/media/hero_4view_clean.mp4" type="video/mp4">
+              <a href="showcase/media/hero_4view_clean.mp4">播放四视角仿真片段</a>
             </video>
-            <div class="media-badge-row">
-              <span class="media-tag mono">STAGE 2 · PURE PHYSICS 4-VIEW</span>
-              <button type="button" class="media-action-btn" id="hero-video-toggle" aria-label="暂停或播放主视频">暂停</button>
-            </div>
           </div>
-          <figcaption class="media-caption">
-            <span>240 Hz 物理步进 / 30 Hz 控制频率下的四视角同步抓取与分拣闭环（前视、腕部、顶视 RGB 与 D415 深度）。</span>
-            <span class="mono">results/stage2/stage2_pure_physics_4view.mp4</span>
+          <figcaption class="stage-caption">
+            <span>四路相机同步：俯视 RGB、前视、腕部、俯视深度。机械臂抓起积木，换角度检查黑叉，再放进对应的碗。</span>
+            <span class="mono">点击播放 · 讲者控制进度</span>
           </figcaption>
         </figure>
-
-        <div class="kpi-strip" id="hero-kpis" aria-label="核心量化指标"></div>
       </div>
     </section>
 
-    <!-- Motivation & Research Theme -->
-    <section id="motivation" class="section">
+    <!-- TIMELINE:BEGIN (generated by F:/scratch/showcase-media/gen_timeline.py) -->
+    <section id="timeline" class="beat-section tl-section" aria-labelledby="tl-heading">
       <div class="wrap">
-        <div class="sec-head">
-          <p class="eyebrow">00 · 原初动机与研究主题</p>
-          <h2 class="sec-title">为什么要建数字孪生？破解真机数据采集瓶颈</h2>
-          <p class="sec-lead">
-            真实世界机器人遥操作采集耗时、昂贵且难以覆盖边缘工况。我们接轨前沿具身智能研究，引入物理可验证数字孪生与现有 AI 工程框架，让 LLM Agent 大规模自动生成可验证的任务成功轨迹，并通过数据并行蒸馏给 VLA 视觉运动策略。
-          </p>
+        <div class="beat-header">
+          <div class="beat-header-main">
+            <p class="beat-eyebrow">开发历程 · 2026-11-16 → 12-06</p>
+            <h2 id="tl-heading" class="beat-title">三周八步：先让全知脚本跑通，再把它的零件一个个换掉</h2>
+            <p class="beat-sub">每一行是一个开发阶段，按首页的四层归类；横轴是日期，圆点是当天的里程碑。从上往下，模块读到的仿真真值越来越少。点圆点看细节和出处。</p>
+          </div>
+        </div>
+        <div class="tl-legend" aria-label="图例">
+          <span class="tl-legend-item" data-layer="1"><i aria-hidden="true"></i>第一层 · 数字孪生</span>
+          <span class="tl-legend-item" data-layer="2"><i aria-hidden="true"></i>第二层 · 脚本教师</span>
+          <span class="tl-legend-item" data-layer="3"><i aria-hidden="true"></i>第三层 · 感知与决策</span>
+          <span class="tl-legend-item" data-layer="4"><i aria-hidden="true"></i>第四层 · 连续动作策略</span>
+          <span class="tl-legend-sep" aria-hidden="true"></span>
+          <span class="tl-legend-item tl-priv is-truth">读仿真真值</span>
+          <span class="tl-legend-item tl-priv is-sensor">只读传感器或学到的模型</span>
+        </div>
+        <div class="tl-scroll" tabindex="0" aria-label="开发时间线">
+          <div class="tl-grid" data-start="2026-11-16" data-end="2026-12-06">
+            <div class="tl-axis-row"><span class="tl-axis-corner mono">开发阶段</span><div class="tl-axis" aria-label="日期"></div></div>
+            <div class="tl-row" data-layer="1" data-start="2026-11-16" data-end="2026-11-30">
+              <div class="tl-label">
+                <span class="tl-num mono">01</span>
+                <span class="tl-label-text"><a class="tl-title" href="#physics-sim">3D 仿真</a><span class="tl-sub">MuJoCo · Isaac · 跨引擎一致性 · 接触调参</span><span class="tl-priv is-env">环境底座</span></span>
+              </div>
+              <div class="tl-lane">
+                <span class="tl-span" aria-hidden="true"></span>
+                <button type="button" class="tl-ms" data-date="2026-11-16" data-target="tl-01-0" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">双引擎场景</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-17" data-target="tl-01-1" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">碗碰撞定型</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-24" data-target="tl-01-2" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">Isaac 闭环桥</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-28" data-target="tl-01-3" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">跨引擎 400 种子</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-29" data-target="tl-01-4" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">接触与夹爪调参</span></button>
+              </div>
+            </div>
+            <div class="tl-row" data-layer="2" data-start="2026-11-16" data-end="2026-11-28">
+              <div class="tl-label">
+                <span class="tl-num mono">02</span>
+                <span class="tl-label-text"><a class="tl-title" href="#stage1-teacher">3D 全知脚本</a><span class="tl-sub">抓取、落盘，缺陷状态直接已知</span><span class="tl-priv is-truth">读 3D 位姿 + 缺陷真值</span></span>
+              </div>
+              <div class="tl-lane">
+                <span class="tl-span" aria-hidden="true"></span>
+                <button type="button" class="tl-ms" data-date="2026-11-17" data-target="tl-02-0" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">抓取 + 落盘闭环</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-19" data-target="tl-02-1" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">示范评分与导出</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-28" data-target="tl-02-2" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">教师 395 / 400</span></button>
+              </div>
+            </div>
+            <div class="tl-row" data-layer="3" data-start="2026-11-18" data-end="2026-11-19">
+              <div class="tl-label">
+                <span class="tl-num mono">03</span>
+                <span class="tl-label-text"><a class="tl-title" href="#defect-detect">CrossNet 缺陷检测</a><span class="tl-sub">PatchCore 基线 → LoRA 双头后训练</span><span class="tl-priv is-sensor">像素 → 缺陷分数</span></span>
+              </div>
+              <div class="tl-lane">
+                <span class="tl-span" aria-hidden="true"></span>
+                <button type="button" class="tl-ms" data-date="2026-11-18" data-target="tl-03-0" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">PatchCore 基线</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-18" data-target="tl-03-1" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">LoRA 双头后训练</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-18" data-target="tl-03-2" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">384 px 定版</span></button>
+              </div>
+            </div>
+            <div class="tl-row" data-layer="3" data-start="2026-11-18" data-end="2026-11-24">
+              <div class="tl-label">
+                <span class="tl-num mono">04</span>
+                <span class="tl-label-text"><a class="tl-title" href="#stage2-agent">3D 全知 agent</a><span class="tl-sub">vLLM 部署 Qwen · LangGraph + MCP</span><span class="tl-priv is-truth">读 3D 位姿 · 缺陷看 CrossNet</span></span>
+              </div>
+              <div class="tl-lane">
+                <span class="tl-span" aria-hidden="true"></span>
+                <button type="button" class="tl-ms" data-date="2026-11-18" data-target="tl-04-0" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">Qwen + LangGraph + MCP</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-18" data-target="tl-04-1" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">决策上下文压缩</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-19" data-target="tl-04-2" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">规则 14/16 · Qwen 14/16</span></button>
+              </div>
+            </div>
+            <div class="tl-row" data-layer="3" data-start="2026-11-18" data-end="2026-11-27">
+              <div class="tl-label">
+                <span class="tl-num mono">05</span>
+                <span class="tl-label-text"><a class="tl-title" href="#stage2-agent">顶视相机外参标定</a><span class="tl-sub">机械臂持标定卡摆姿态，还原 3D 坐标</span><span class="tl-priv is-sensor">像素 → 3D 坐标</span></span>
+              </div>
+              <div class="tl-lane">
+                <span class="tl-span" aria-hidden="true"></span>
+                <button type="button" class="tl-ms" data-date="2026-11-18" data-target="tl-05-0" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">持卡多姿态标定</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-25" data-target="tl-05-1" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">标定后撤掉标记</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-26" data-target="tl-05-2" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">漂移报警 + 重标定</span></button>
+              </div>
+            </div>
+            <div class="tl-row" data-layer="3" data-start="2026-11-18" data-end="2026-11-27">
+              <div class="tl-label">
+                <span class="tl-num mono">06</span>
+                <span class="tl-label-text"><a class="tl-title" href="#harness">感知 agent</a><span class="tl-sub">相机截图工具 · 先标定再干活</span><span class="tl-priv is-sensor">只读传感器</span></span>
+              </div>
+              <div class="tl-lane">
+                <span class="tl-span" aria-hidden="true"></span>
+                <button type="button" class="tl-ms" data-date="2026-11-18" data-target="tl-06-0" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">相机截图工具</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-24" data-target="tl-06-1" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">失败分诊闭环</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-25" data-target="tl-06-2" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">投票定位 + 腕部环视</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-26" data-target="tl-06-3" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">Harness 第 1 轮</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-27" data-target="tl-06-4" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">第 2–3 轮 · 97.9%</span></button>
+              </div>
+            </div>
+            <div class="tl-row" data-layer="4" data-start="2026-11-21" data-end="2026-12-01">
+              <div class="tl-label">
+                <span class="tl-num mono">07</span>
+                <span class="tl-label-text"><a class="tl-title" href="#stage3-vla">抓取换成 ACT</a><span class="tl-sub">后训练 · 精细实时控制</span><span class="tl-priv is-sensor">像素 + 关节状态</span></span>
+              </div>
+              <div class="tl-lane">
+                <span class="tl-span" aria-hidden="true"></span>
+                <button type="button" class="tl-ms" data-date="2026-11-21" data-target="tl-07-0" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">ACT 学生起步</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-23" data-target="tl-07-1" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">目标碗探针 0 / 237</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-25" data-target="tl-07-2" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">反向规划示范</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-28" data-target="tl-07-3" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">BC 162 → GRPO 192</span></button>
+                <button type="button" class="tl-ms" data-date="2026-11-30" data-target="tl-07-4" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">封存评测 391–396</span></button>
+                <button type="button" class="tl-ms" data-date="2026-12-01" data-target="tl-07-5" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">PPO / GRPO 再训无增益</span></button>
+              </div>
+            </div>
+            <div class="tl-row" data-layer="4" data-start="2026-11-24" data-end="2026-12-06">
+              <div class="tl-label">
+                <span class="tl-num mono">08</span>
+                <span class="tl-label-text"><a class="tl-title" href="#stage3-vla">放置换成 SmolVLA</a><span class="tl-sub">后训练 · 指令遵循</span><span class="tl-priv is-sensor">像素 + 关节 + 指令</span></span>
+              </div>
+              <div class="tl-lane">
+                <span class="tl-span" aria-hidden="true"></span>
+                <button type="button" class="tl-ms" data-date="2026-11-24" data-target="tl-08-0" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">双指令配对数据</span></button>
+                <button type="button" class="tl-ms" data-date="2026-12-05" data-target="tl-08-1" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">P1 ≈ 82%</span></button>
+                <button type="button" class="tl-ms" data-date="2026-12-05" data-target="tl-08-2" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">DAgger / 自模仿证伪</span></button>
+                <button type="button" class="tl-ms" data-date="2026-12-06" data-target="tl-08-3" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">DSRL 92.75%</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="tl-hint">手机上可左右滑动</p>
+        <div class="tl-detail" id="tl-detail" aria-live="polite" aria-label="里程碑详情">
+          <article class="tl-card" id="tl-01-0" data-layer="1" hidden><p class="tl-card-meta"><span class="mono">2026-11-16</span><span class="mono">01</span><span>3D 仿真</span></p><h3 class="tl-card-title">双引擎场景</h3><p class="tl-card-body">SO-101 分拣工位的 Blender/USD 资产、MuJoCo 网格和 Isaac Lab 验证在第一天一起落地。每一局都有固定种子，可以重放。</p><p class="source-line">来源：<span class="mono">commit 904e012</span></p></article>
+          <article class="tl-card" id="tl-01-1" data-layer="1" hidden><p class="tl-card-meta"><span class="mono">2026-11-17</span><span class="mono">01</span><span>3D 仿真</span></p><h3 class="tl-card-title">碗碰撞定型</h3><p class="tl-card-body">比较了 R0–R9 共九种碗碰撞建模（CoACD 凸分解、SDF、条带墙等），选定 R6：箱形底加楔形壁。同时补上夹爪卡滞（BLOCKED）的检测与恢复。</p><p class="source-line">来源：<span class="mono">results/bowl-experiments</span></p></article>
+          <article class="tl-card" id="tl-01-2" data-layer="1" hidden><p class="tl-card-meta"><span class="mono">2026-11-24</span><span class="mono">01</span><span>3D 仿真</span></p><h3 class="tl-card-title">Isaac 闭环桥</h3><p class="tl-card-body">IsaacMirrorCell 把同一个控制环接到 Isaac PhysX + RTX 上。从此 Isaac 只做留出测试，不参与训练。</p><p class="source-line">来源：<span class="mono">commit 76c7128</span></p></article>
+          <article class="tl-card" id="tl-01-3" data-layer="1" hidden><p class="tl-card-meta"><span class="mono">2026-11-28</span><span class="mono">01</span><span>3D 仿真</span></p><h3 class="tl-card-title">跨引擎 400 种子</h3><p class="tl-card-body">同一批 400 个种子从 MuJoCo 换到 Isaac：脚本 395 → 383，ACT 383 → 374。差距来自 PhysX 的硬接触：同样的擦边接触，PhysX 里有几十牛，MuJoCo 里约 1 N。</p><p class="source-line">来源：<span class="mono">results/act_grasp_isaac_cross_engine_400_2026-11-28</span></p></article>
+          <article class="tl-card" id="tl-01-4" data-layer="1" hidden><p class="tl-card-meta"><span class="mono">2026-11-29</span><span class="mono">01</span><span>3D 仿真</span></p><h3 class="tl-card-title">接触与夹爪调参</h3><p class="tl-card-body">按真实 SO-101 舵机推导夹爪力矩，在 400 个种子上对比刚性接触与柔顺接触；MuJoCo 一侧加入接触刚度、摩擦和夹爪速度的随机化。</p><p class="source-line">来源：<span class="mono">results/isaac_gripper_align_2026-11-29</span></p></article>
+          <article class="tl-card" id="tl-02-0" data-layer="2" hidden><p class="tl-card-meta"><span class="mono">2026-11-17</span><span class="mono">02</span><span>3D 全知脚本</span></p><h3 class="tl-card-title">抓取 + 落盘闭环</h3><p class="tl-card-body">脚本直接读积木和碗的 3D 位姿，并假设缺陷状态已知：抓起、检查、放进对应的碗。前沿 LLM 在开发期参与编写和调试。</p><p class="source-line">来源：<span class="mono">commit 28986a6</span></p></article>
+          <article class="tl-card" id="tl-02-1" data-layer="2" hidden><p class="tl-card-meta"><span class="mono">2026-11-19</span><span class="mono">02</span><span>3D 全知脚本</span></p><h3 class="tl-card-title">示范评分与导出</h3><p class="tl-card-body">评分器逐帧记录接触，按积木各面的对称性对齐；批量 rollout 自动校验，合格的示范导出为训练数据。</p><p class="source-line">来源：<span class="mono">results/stage2</span></p></article>
+          <article class="tl-card" id="tl-02-2" data-layer="2" hidden><p class="tl-card-meta"><span class="mono">2026-11-28</span><span class="mono">02</span><span>3D 全知脚本</span></p><h3 class="tl-card-title">教师 395 / 400</h3><p class="tl-card-body">400 个预留种子上，脚本抓取成功 395 次。这是后面 ACT 学生要追的上限。</p><p class="source-line">来源：<span class="mono">results/act_grasp_g0_per_seed_2026-11-28</span></p></article>
+          <article class="tl-card" id="tl-03-0" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-18</span><span class="mono">03</span><span>CrossNet 缺陷检测</span></p><h3 class="tl-card-title">PatchCore 基线</h3><p class="tl-card-body">Anomalib PatchCore 只用正常砖块训练：单视图 AUROC 0.798，召回 32.7%，小缺陷几乎全漏。</p><p class="source-line">来源：<span class="mono">results/anomaly/REPORT.md</span></p></article>
+          <article class="tl-card" id="tl-03-1" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-18</span><span class="mono">03</span><span>CrossNet 缺陷检测</span></p><h3 class="tl-card-title">LoRA 双头后训练</h3><p class="tl-card-body">预训练 Wide ResNet-50-2 的中间层加 LoRA（r = 8），最后接两个头：一个判断有没有缺陷，一个给出位置热图。正常和缺陷数据一起后训练，AUROC 升到 0.952。</p><p class="source-line">来源：<span class="mono">results/anomaly/sup-lora</span></p></article>
+          <article class="tl-card" id="tl-03-2" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-18</span><span class="mono">03</span><span>CrossNet 缺陷检测</span></p><h3 class="tl-card-title">384 px 定版</h3><p class="tl-card-body">输入提到 384 px：可见缺陷召回 90.4%，正常视图误报 2.0%。同一闭环 24 局标签全对，PatchCore 只有 15 / 24。</p><p class="source-line">来源：<span class="mono">results/anomaly/sup-res/report-r384.json</span></p></article>
+          <article class="tl-card" id="tl-04-0" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-18</span><span class="mono">04</span><span>3D 全知 agent</span></p><h3 class="tl-card-title">Qwen + LangGraph + MCP</h3><p class="tl-card-body">vLLM 部署本地 Qwen，LangGraph 编排流程，经 MCP 调用脚本技能和 CrossNet。位姿仍直接读仿真真值，缺陷判断交给 CrossNet 分数。</p><p class="source-line">来源：<span class="mono">commit 50a8ec5</span></p></article>
+          <article class="tl-card" id="tl-04-1" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-18</span><span class="mono">04</span><span>3D 全知 agent</span></p><h3 class="tl-card-title">决策上下文压缩</h3><p class="tl-card-body">决策上下文压成结构化输入，带输出 schema、回退原因、自动修复和 token 预算，适合本地小模型。</p><p class="source-line">来源：<span class="mono">commit 46a8543</span></p></article>
+          <article class="tl-card" id="tl-04-2" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-19</span><span class="mono">04</span><span>3D 全知 agent</span></p><h3 class="tl-card-title">规则 14/16 · Qwen 14/16</h3><p class="tl-card-body">16 局基准上规则和 Qwen 都做对 14 局，持平，每个分叉都能追溯到具体一步。LLM 的用处是证据不够时决定下一步看哪里。</p><p class="source-line">来源：<span class="mono">results/agent-bench/summary/llm_disagreement.json</span></p></article>
+          <article class="tl-card" id="tl-05-0" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-18</span><span class="mono">05</span><span>顶视相机外参标定</span></p><h3 class="tl-card-title">持卡多姿态标定</h3><p class="tl-card-body">机械臂夹着 ArUco 标定卡摆出多种姿态，顶视相机拍下后解出外参（eye-to-hand），同时估计关节零偏，像素就能还原成桌面 3D 坐标。</p><p class="source-line">来源：<span class="mono">commit 661b739 · 88598f6</span></p></article>
+          <article class="tl-card" id="tl-05-1" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-25</span><span class="mono">05</span><span>顶视相机外参标定</span></p><h3 class="tl-card-title">标定后撤掉标记</h3><p class="tl-card-body">标定一结束，场景里印刷的 ArUco 标记就撤掉，后面的感知不能再借标记。</p><p class="source-line">来源：<span class="mono">commit ce10a75</span></p></article>
+          <article class="tl-card" id="tl-05-2" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-26</span><span class="mono">05</span><span>顶视相机外参标定</span></p><h3 class="tl-card-title">漂移报警 + 重标定</h3><p class="tl-card-body">相机被碰歪时先报警，再自动重标定。260 个布局上，重标定前总误差 P90 为 25.5 mm，重标定后积木顶面横向误差 P90 为 1.39 mm。</p><p class="source-line">来源：<span class="mono">commit 1c4258f</span></p></article>
+          <article class="tl-card" id="tl-06-0" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-18</span><span class="mono">06</span><span>感知 agent</span></p><h3 class="tl-card-title">相机截图工具</h3><p class="tl-card-body">Agent 不再读仿真位姿，改成调用相机截图工具，从标定过的顶视相机定位积木。工作流开始前默认先标定。</p><p class="source-line">来源：<span class="mono">commit 0dfcb8a</span></p></article>
+          <article class="tl-card" id="tl-06-1" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-24</span><span class="mono">06</span><span>感知 agent</span></p><h3 class="tl-card-title">失败分诊闭环</h3><p class="tl-card-body">自动分诊规则 R1–R8、失败台账和三道闸门：失败库要修好、回归集不能退、新种子要提升。</p><p class="source-line">来源：<span class="mono">commit bc7375c</span></p></article>
+          <article class="tl-card" id="tl-06-2" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-25</span><span class="mono">06</span><span>感知 agent</span></p><h3 class="tl-card-title">投票定位 + 腕部环视</h3><p class="tl-card-body">形状规则和 Qwen 视觉模型各投一票选积木，有分歧就用腕部相机确认，再绕一圈精定位：俯视 xy 误差中位数 15 mm → 0.7 mm，抓取 27 → 50 / 60。</p><p class="source-line">来源：<span class="mono">commit 32883fb</span></p></article>
+          <article class="tl-card" id="tl-06-3" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-26</span><span class="mono">06</span><span>感知 agent</span></p><h3 class="tl-card-title">Harness 第 1 轮</h3><p class="tl-card-body">归因到碗定位失败，重写分割阈值与边缘拟合：新种子整局成功率 75.7% → 96.5%，回归 0 / 140。</p><p class="source-line">来源：<span class="mono">reports/round-01-bowl-20261126-1a1ca84</span></p></article>
+          <article class="tl-card" id="tl-06-4" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-27</span><span class="mono">06</span><span>感知 agent</span></p><h3 class="tl-card-title">第 2–3 轮 · 97.9%</h3><p class="tl-card-body">第 2 轮处理机械臂遮挡（94.1% → 97.7%），第 3 轮让校准环被拒也触发重标定（97.4% → 97.9%）。三轮都没有训练任何权重。</p><p class="source-line">来源：<span class="mono">round-02b-grasp-20261127-8902081 · round-03-drift-20261127-5f36960</span></p></article>
+          <article class="tl-card" id="tl-07-0" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-21</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">ACT 学生起步</h3><p class="tl-card-body">准备把抓取工具换成 ACT：看腕部画面和关节状态，直接输出一段连续关节动作。</p><p class="source-line">来源：<span class="mono">commit 271454a</span></p></article>
+          <article class="tl-card" id="tl-07-1" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-23</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">目标碗探针 0 / 237</h3><p class="tl-card-body">把目标碗对调，ACT 一次也没有跟着改（0 / 237）：它学会了动作，没学会听指令。放置因此交给能读指令的 VLA。</p><p class="source-line">来源：<span class="mono">commit c0eb489</span></p></article>
+          <article class="tl-card" id="tl-07-2" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-25</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">反向规划示范</h3><p class="tl-card-body">从抓取终点反向规划、正向录制，得到起点更分散的抓取示范。</p><p class="source-line">来源：<span class="mono">commit 1b608c1</span></p></article>
+          <article class="tl-card" id="tl-07-3" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-28</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">BC 162 → GRPO 192</h3><p class="tl-card-body">200 个种子：行为克隆 162，DAgger 161（没有提升），调学习率后的起点 183，再用 GRPO 在 MuJoCo 闭环里微调到 192。400 个种子上 383，教师 395。</p><p class="source-line">来源：<span class="mono">results/act_grasp_g0_per_seed_2026-11-28</span></p></article>
+          <article class="tl-card" id="tl-07-4" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-30</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">封存评测 391–396</h3><p class="tl-card-body">预注册的 Isaac 封存测试：ACT 首抓加脚本重试，400 局成功 391–396 局。</p><p class="source-line">来源：<span class="mono">commit 259e883</span></p></article>
+          <article class="tl-card" id="tl-07-5" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-01</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">PPO / GRPO 再训无增益</h3><p class="tl-card-body">只在失败布局上做 PPO，并用 GRPO 对照：两组都和 r1 持平，策略输出只移动约 0.3°。</p><p class="source-line">来源：<span class="mono">commit d70aaea</span></p></article>
+          <article class="tl-card" id="tl-08-0" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-24</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">双指令配对数据</h3><p class="tl-card-body">同一布局录两条相反指令（绿盘 / 粉盘）的示范，加入多碗配色和指令改写。</p><p class="source-line">来源：<span class="mono">commit f67000b</span></p></article>
+          <article class="tl-card" id="tl-08-1" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-05</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">P1 ≈ 82%</h3><p class="tl-card-body">冻结的 P1 在 400 个预留布局、3 组噪声上，双指令成功率平均 82.2%；脚本教师 399 / 400。</p><p class="source-line">来源：<span class="mono">commit 64406a3</span></p></article>
+          <article class="tl-card" id="tl-08-2" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-05</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">DAgger / 自模仿证伪</h3><p class="tl-card-body">DAgger 第 2 轮 −13.3 pp，用自己的成功回合做自我模仿 −16.75 / −24 pp。原因查清了：纠正示范和挑出来的成功回合都偏慢。</p><p class="source-line">来源：<span class="mono">commit 1cafa0d · 4ba9b5f</span></p></article>
+          <article class="tl-card" id="tl-08-3" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-06</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">DSRL 92.75%</h3><p class="tl-card-body">P1 冻结不动，只在它的噪声空间学一个小 actor：82.2% → 92.75%，+10.6 pp，95% CI [8.25, 13.1]，n = 1,200。</p><p class="source-line">来源：<span class="mono">commit b42abdc</span></p></article>
+        </div>
+        <p class="beat-takeaway tl-takeaway">全知脚本先跑通整条流水线，后面每一步都在它的骨架上替换一个零件：缺陷判断换成 CrossNet，决策换成 Qwen，位姿换成标定后的相机，最后抓取和放置换成只看像素的策略。</p>
+      </div>
+    </section>
+    <!-- TIMELINE:END -->
+
+    <!-- 系统总览 · 按开发先后顺序的五步演进 -->
+    <section id="architecture" class="arch-band" aria-labelledby="arch-heading">
+      <div class="wrap">
+        <div class="arch-head">
+          <div>
+            <p class="beat-eyebrow">系统总览 · 逐步剥离特权</p>
+            <h2 id="arch-heading">从读 3D 真值的教师，到只看像素的学生</h2>
+            <p class="arch-lead">每一步拿走一项仿真特权，换成真机上也拿得到的输入，再用同一批种子验证这一步没有退步。</p>
+          </div>
+          <div class="arch-stepper" aria-label="步骤切换控制">
+            <button type="button" class="arch-step-btn" id="arch-prev-btn" aria-label="上一步">← 上一步</button>
+            <span class="arch-step-counter mono" id="arch-step-counter">01 / 05</span>
+            <button type="button" class="arch-step-btn" id="arch-next-btn" aria-label="下一步">下一步 →</button>
+          </div>
         </div>
 
-        <article class="thesis-card">
-          <p class="thesis-kicker mono">RESEARCH THEME · 核心研究主题</p>
-          <h3 class="thesis-title">
-            LLM-Guided Privileged Teacher for Synthetic Robot Demonstration Generation and Visuomotor Policy Distillation
-          </h3>
-          <p class="thesis-sub">
-            面向合成机器人示范生成与视觉运动策略蒸馏的 LLM 驱动特权教师框架
-          </p>
-        </article>
+        <div class="arch-tabs" id="arch-tabs" role="tablist" aria-label="策略演进五阶段">
+          <button type="button" class="arch-tab is-active" role="tab" aria-selected="true" data-stage="0">
+            <span class="arch-tab-num mono">01</span>
+            <span class="arch-tab-label">3D 全知脚本</span>
+          </button>
+          <button type="button" class="arch-tab" role="tab" aria-selected="false" data-stage="1">
+            <span class="arch-tab-num mono">02</span>
+            <span class="arch-tab-label">3D 全知 Agent</span>
+          </button>
+          <button type="button" class="arch-tab" role="tab" aria-selected="false" data-stage="2">
+            <span class="arch-tab-num mono">03</span>
+            <span class="arch-tab-label">感知 Agent</span>
+          </button>
+          <button type="button" class="arch-tab" role="tab" aria-selected="false" data-stage="3">
+            <span class="arch-tab-num mono">04</span>
+            <span class="arch-tab-label">Harness Learning</span>
+          </button>
+          <button type="button" class="arch-tab" role="tab" aria-selected="false" data-stage="4">
+            <span class="arch-tab-num mono">05</span>
+            <span class="arch-tab-label">神经策略替代工具</span>
+          </button>
+        </div>
 
+        <div class="arch-card" id="arch-panel" role="tabpanel">
+          <div class="arch-svg-scroll">
+            <svg
+              id="arch-evo-svg"
+              class="arch-svg"
+              viewBox="0 0 1120 330"
+              role="img"
+              aria-label="ARMIGO 五步开发演进架构图">
+              <defs>
+                <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                </marker>
+                <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#49b36c" />
+                </marker>
+                <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#e6a23c" />
+                </marker>
+                <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                </marker>
+              </defs>
 
-        <div class="workflow-panel panel" aria-label="端到端技术闭环">
-          <div class="workflow-head">
+              <!-- Top feedback return arc (D -> A) -->
+              <path id="evo-return-path" d="M 982 64 L 982 26 L 126 26 L 126 56" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow-cyan)" />
+              <rect x="414" y="14" width="292" height="24" rx="6" fill="#15171a" stroke="#2a2d34" />
+              <text id="evo-return-label" x="560" y="30" text-anchor="middle" fill="#94a3b8" font-size="12">执行结果回到仿真观测环</text>
+
+              <!-- Fixed 4-column skeleton (A: Sim, B: Input/Perception, C: Policy/Orchestration, D: Execution/Tools) -->
+              <a id="evo-link-a" href="#physics-sim" class="arch-node-link">
+                <rect id="evo-box-a" class="node-box" x="24" y="64" width="204" height="114" rx="14" fill="#18202c" stroke="#38bdf8" stroke-width="1.5" />
+                <text id="evo-tag-a" x="40" y="88" fill="#7dd3fc" font-size="11" font-family="var(--font-mono)">ENV · 底座</text>
+                <text id="evo-title-a" x="40" y="114" fill="#f3f2ee" font-size="17" font-weight="650">物理仿真</text>
+                <text id="evo-sub1-a" x="40" y="138" fill="#a09e97" font-size="12.5">记录状态、接触与结果</text>
+                <text id="evo-sub2-a" x="40" y="158" fill="#706e68" font-size="11.5">固定种子可重放校验</text>
+              </a>
+
+              <a id="evo-link-b" href="#stage1-teacher" class="arch-node-link">
+                <rect id="evo-box-b" class="node-box" x="296" y="64" width="212" height="114" rx="14" fill="#221d15" stroke="#e6a23c" stroke-width="1.8" />
+                <text id="evo-tag-b" x="312" y="88" fill="#f6c978" font-size="11" font-family="var(--font-mono)">INPUT · 3D 特权</text>
+                <text id="evo-title-b" x="312" y="114" fill="#f3f2ee" font-size="17" font-weight="650">3D 几何位姿</text>
+                <text id="evo-sub1-b" x="312" y="138" fill="#a09e97" font-size="12.5">直接读取积木与碗位姿</text>
+                <text id="evo-sub2-b" x="312" y="158" fill="#706e68" font-size="11.5">缺陷标签保持隐藏</text>
+              </a>
+
+              <a id="evo-link-c" href="#stage1-teacher" class="arch-node-link">
+                <rect id="evo-box-c" class="node-box" x="576" y="64" width="224" height="114" rx="14" fill="#17221c" stroke="#49b36c" stroke-width="2" />
+                <text id="evo-tag-c" x="592" y="88" fill="#7cd69b" font-size="11" font-family="var(--font-mono)">POLICY · 本步主角</text>
+                <text id="evo-title-c" x="592" y="114" fill="#f3f2ee" font-size="17" font-weight="650">3D 全知脚本</text>
+                <text id="evo-sub1-c" x="592" y="138" fill="#a09e97" font-size="12.5">确定性流程编排与抓取</text>
+                <text id="evo-sub2-c" x="592" y="158" fill="#706e68" font-size="11.5">前沿 LLM 在开发期参与编写</text>
+              </a>
+
+              <a id="evo-link-d" href="#physics-sim" class="arch-node-link">
+                <rect id="evo-box-d" class="node-box" x="868" y="64" width="228" height="114" rx="14" fill="#1b1d21" stroke="#41454f" stroke-width="1.4" />
+                <text id="evo-tag-d" x="884" y="88" fill="#94a3b8" font-size="11" font-family="var(--font-mono)">ACT · 底层执行</text>
+                <text id="evo-title-d" x="884" y="114" fill="#f3f2ee" font-size="17" font-weight="650">脚本动作原语</text>
+                <text id="evo-sub1-d" x="884" y="138" fill="#a09e97" font-size="12.5">抓起、环扫检查与入碗</text>
+                <text id="evo-sub2-d" x="884" y="158" fill="#706e68" font-size="11.5">暴露接触与卡滞边界</text>
+              </a>
+
+              <!-- Main horizontal arrows -->
+              <line id="evo-arrow-ab" x1="228" y1="121" x2="288" y2="121" stroke="#e6a23c" stroke-width="2" marker-end="url(#arrow-amber)" />
+              <rect x="230" y="96" width="64" height="20" rx="5" fill="#15171a" stroke="#2a2d34" />
+              <text id="evo-edge-ab" x="262" y="110" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="600">3D 状态</text>
+
+              <line id="evo-arrow-bc" x1="508" y1="121" x2="568" y2="121" stroke="#e6a23c" stroke-width="2" marker-end="url(#arrow-amber)" />
+              <rect x="510" y="96" width="64" height="20" rx="5" fill="#15171a" stroke="#2a2d34" />
+              <text id="evo-edge-bc" x="542" y="110" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="600">位姿</text>
+
+              <line id="evo-arrow-cd" x1="800" y1="121" x2="860" y2="121" stroke="#49b36c" stroke-width="2" marker-end="url(#arrow-green)" />
+              <rect x="802" y="96" width="64" height="20" rx="5" fill="#15171a" stroke="#2a2d34" />
+              <text id="evo-edge-cd" x="834" y="110" text-anchor="middle" fill="#86efac" font-size="11.5" font-weight="600">动作</text>
+
+              <!-- Bottom mechanism / data lane -->
+              <rect x="24" y="218" width="1072" height="90" rx="14" fill="#14161a" stroke="#2a2d34" stroke-dasharray="4 4" />
+              <text id="evo-lane-kicker" x="44" y="242" fill="#7cd69b" font-size="11.5" font-family="var(--font-mono)" font-weight="600">本步工程闭环与产出</text>
+
+              <rect id="evo-b1-box" x="44" y="254" width="290" height="40" rx="9" fill="#1b1d21" stroke="#334155" />
+              <text id="evo-b1-txt" x="189" y="279" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="600">前沿 LLM 参与编写与调试脚本</text>
+
+              <line id="evo-b-arr1" x1="334" y1="274" x2="398" y2="274" stroke="#49b36c" stroke-width="1.8" marker-end="url(#arrow-green)" />
+
+              <rect id="evo-b2-box" x="406" y="254" width="308" height="40" rx="9" fill="#1b1d21" stroke="#334155" />
+              <text id="evo-b2-txt" x="560" y="279" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="600">跨随机种子运行 · 自动校验通过</text>
+
+              <line id="evo-b-arr2" x1="714" y1="274" x2="778" y2="274" stroke="#49b36c" stroke-width="1.8" marker-end="url(#arrow-green)" />
+
+              <rect id="evo-b3-box" x="786" y="254" width="290" height="40" rx="9" fill="#17221c" stroke="#49b36c" />
+              <text id="evo-b3-txt" x="931" y="279" text-anchor="middle" fill="#bbf7d0" font-size="13" font-weight="600">沉淀合格示范（供阶段 05 训练）</text>
+            </svg>
+          </div>
+
+          <div class="arch-stage-meta">
+            <div class="arch-stage-copy">
+              <div class="arch-stage-badges">
+                <span class="state-tag is-amber" id="arch-priv-badge">特权边界：读 3D 几何位姿 · 隐藏缺陷标签</span>
+                <span class="arch-stage-delta" id="arch-delta-text">本步重点：先跑通确定性闭环并批量生产合格示范，同时暴露物理接触失败。</span>
+              </div>
+            </div>
+            <a class="arch-jump-link" id="arch-jump-link" href="#stage1-teacher">直达对应证据：脚本教师 ↓</a>
+          </div>
+          <p class="arch-hint">支持点击上方 01–05 或使用键盘 ← / → 逐步切换（手机端架构图可左右滑动）</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第一层 · 物理仿真（与第二层组成“示范怎么造出来？”） -->
+    <section id="physics-sim" class="beat-section">
+      <div class="wrap">
+        <div class="beat-group-banner">
+          <span class="beat-group-q">一 · 示范怎么造出来？</span>
+          <span class="beat-group-sub">先用仿真定位并修正一次失败，再让脚本教师跨随机种子批量生产示范</span>
+        </div>
+
+        <div class="beat-header">
+          <div class="beat-header-main">
+            <p class="beat-eyebrow">第一层 · 数字孪生</p>
+            <h2 class="beat-title">仿真让一次失败可以重来</h2>
+            <p class="beat-sub">同一布局、两次抓取。先看左边夹爪被哪里卡住，再看右边如何绕开碗壁。</p>
+          </div>
+          <div class="paired-toolbar">
+            <span class="var-pill">改动变量：下爪前的开口</span>
+            <button type="button" class="sync-btn" id="paired-sync-btn">同步重播对照</button>
+          </div>
+        </div>
+
+        <div class="paired-grid">
+          <article class="media-card is-fail">
+            <div class="media-card-head">
+              <h3 class="media-card-title">修改前 · 夹爪顶死在碗缘</h3>
+              <span class="state-tag is-bad">卡壁失败</span>
+            </div>
+            <div class="stage-video-shell">
+              <video
+                id="sim-fail-video"
+                controls
+                muted
+                playsinline
+                preload="metadata"
+                poster="showcase/media/stage1_idx32_fail.png"
+                aria-label="修改前同一布局抓取失败回放：夹爪卡在绿碗壁缘">
+                <source src="showcase/media/stage1_idx32_fail.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p class="media-card-cap">下爪前夹爪开口过宽，左侧指尖与绿色碗壁发生接触并顶死。</p>
+          </article>
+
+          <article class="media-card is-pass">
+            <div class="media-card-head">
+              <h3 class="media-card-title">修改后 · 预收窄开口绕开碗壁</h3>
+              <span class="state-tag is-ok">抓取通过</span>
+            </div>
+            <div class="stage-video-shell">
+              <video
+                id="sim-pass-video"
+                controls
+                muted
+                playsinline
+                preload="metadata"
+                poster="showcase/media/stage1_idx32_recovered.png"
+                aria-label="修改后同一布局抓取成功回放：预收窄开口绕开碗壁">
+                <source src="showcase/media/stage1_idx32_recovered.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p class="media-card-cap">布局与其余参数不变，仅收窄下爪前开口，即顺利避开碗壁并抓起积木。</p>
+          </article>
+        </div>
+
+        <div class="twin-facts" aria-label="数字孪生的边界">
+          <div class="twin-fact">
+            <span class="twin-fact-k">对齐了什么</span>
+            <p>相机裁剪、D415 深度分层编码和 LeRobot v3 录制格式，都按 Junction 黑客松那套真实 SO-101 工位的录制来对齐。检测器的俯视训练样本只取真机相机 512×416 录制窗口里看得到的部分。</p>
+          </div>
+          <div class="twin-fact">
+            <span class="twin-fact-k">没有真机时怎么查鲁棒性</span>
+            <p>同一组 400 个种子从 MuJoCo 换到 Isaac PhysX 复测：脚本教师 395 → 383，ACT 383 → 374。Isaac 只做留出测试，从不参与训练。</p>
+          </div>
+          <div class="twin-fact is-open">
+            <span class="twin-fact-k">还没做的</span>
+            <p>真机闭环评测。机械臂和代码都开源，同一套种子和验收闸门可以直接搬到真机上跑。</p>
+          </div>
+        </div>
+
+        <div class="beat-footer">
+          <p class="beat-takeaway">固定布局重放，全局真值告诉你接触发生在哪一帧。修改有没有用，要靠只改一个变量的配对实验来回答。</p>
+          <a class="detail-link" href="sim.html">物理仿真详情 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第二层 · 脚本教师 -->
+    <section id="stage1-teacher" class="beat-section">
+      <div class="wrap">
+        <div class="beat-header">
+          <div class="beat-header-main">
+            <p class="beat-eyebrow">第二层 · 脚本教师</p>
+            <h2 class="beat-title">让 LLM 写出可以反复运行的教师</h2>
+            <p class="beat-sub">教师可以读积木和碗的 3D 位姿，但看不到缺陷标签，放哪只碗仍要靠它自己检查。换一个种子就是一个新布局。</p>
+          </div>
+        </div>
+
+        <div class="teacher-stack">
+          <figure class="stage-figure">
+            <div class="stage-image-shell">
+              <img
+                src="showcase/media/teacher_multiseed_strip.png"
+                alt="同一脚本教师在 5 个随机种子布局上的运行结果：4 组通过校验，1 组标记待复查">
+            </div>
+          </figure>
+
+          <div class="teacher-flow-line" aria-label="教师示范生成流程">
+            <span>换种子生成布局</span>
+            <span class="teacher-flow-arrow" aria-hidden="true">→</span>
+            <span>运行教师</span>
+            <span class="teacher-flow-arrow" aria-hidden="true">→</span>
+            <span>校验结果</span>
+            <span class="teacher-flow-arrow" aria-hidden="true">→</span>
+            <span>留下合格示范</span>
+          </div>
+
+          <figure class="stage-figure">
+            <div class="stage-image-shell">
+              <img
+                src="showcase/media/teacher_demo_sample.png"
+                alt="一条通过校验的脚本教师示范拆解：同步三视角图像、关节状态与连续动作曲线">
+            </div>
+            <figcaption class="stage-caption">
+              <span>一条通过校验的示范同时记录同步多视角图像、6 DoF 关节状态与连续动作目标，可直接进入下游策略训练。</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="beat-footer">
+          <p class="beat-takeaway">教师脚本由前沿 LLM 在开发期参与编写。它产出的示范零采集成本，失败的局也会自动留档，成为下一轮要查的样本。</p>
+          <a class="detail-link" href="stage1.html">脚本教师详情 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第三层 · 本地 Qwen 决策编排（现场主场） -->
+    <section id="stage2-agent" class="beat-section">
+      <div class="wrap">
+        <div class="beat-group-banner">
+          <span class="beat-group-q">二 · 证据不够时，怎么决定下一步看哪里？</span>
+          <span class="beat-group-sub">先看本地 Qwen 如何选择观察技能，再看它依赖的检测证据从哪来</span>
+        </div>
+
+        <div class="beat-header">
+          <div class="beat-header-main">
+            <p class="beat-eyebrow">第三层 · 智能体决策（现场主场）</p>
+            <h2 class="beat-title">当证据不够，本地 Qwen 决定再看哪里</h2>
+            <p class="beat-sub">左边是腕扫技能怎样让藏起来的侧面转进视野。右边是同一布局下，规则和 Qwen 在同一个分叉点上做了不同选择。</p>
+          </div>
+          <div class="model-spec" aria-label="本地模型规格">
+            <span class="model-spec-name mono">Qwen3.8-27B · NVFP4</span>
+            <span>vLLM · 单张 RTX 5090</span>
+            <span>决策延迟中位数 1.0 s（n = 54）</span>
+          </div>
+        </div>
+
+        <div class="agent-stage-grid">
+          <!-- Left: Wrist-orbit skill demo (preserves #wrist-orbit anchor) -->
+          <figure id="wrist-orbit" class="agent-orbit-card" aria-labelledby="wrist-orbit-title">
+            <div class="media-card-head">
+              <h3 class="media-card-title" id="wrist-orbit-title">腕扫技能演示 · 环绕检查侧面</h3>
+              <span class="state-tag is-cyan">技能演示</span>
+            </div>
+            <div class="stage-video-shell">
+              <video
+                controls
+                muted
+                playsinline
+                preload="metadata"
+                width="960"
+                height="640"
+                poster="showcase/media/wrist_orbit_side_defect.png"
+                aria-label="腕部相机环视动画：大画面看机械臂转动，右上角看腕部相机实时画面">
+                <source src="showcase/media/wrist_orbit_side_defect.mp4" type="video/mp4">
+                <a href="showcase/media/wrist_orbit_side_defect.mp4">打开腕部相机环视动画</a>
+              </video>
+            </div>
+            <figcaption class="media-card-cap">
+              大画面看机械臂转动，右上角看同一时刻腕部相机真正看见了什么。侧面黑叉转进视野时，底面仍贴着桌面。“再扫一次”和“举起来看底面”代价不同，后果也不同。
+            </figcaption>
+          </figure>
+
+          <!-- Right: Paired benchmark record (case-0014) -->
+          <aside class="case-panel" aria-labelledby="case-0014-title">
+            <div class="media-card-head">
+              <h3 class="media-card-title" id="case-0014-title">配对测试记录 · <span class="mono">case-0014</span></h3>
+              <span class="state-tag is-amber">正常件样本</span>
+            </div>
+            <p class="case-panel-note">
+              取自 16 局配对基准中同一布局的真实记录（与左侧侧面黑叉技能演示为不同样本），同一分叉点上规则与本地 Qwen 做出了不同选择：
+            </p>
+
+            <div class="branch-card">
+              <div class="branch-head">
+                <span class="branch-name">规则基线</span>
+                <span class="state-tag is-ok">正确分拣</span>
+              </div>
+              <ol class="branch-steps">
+                <li class="branch-step">初始观测</li>
+                <li class="branch-arrow">→</li>
+                <li class="branch-step is-choice">先腕扫</li>
+                <li class="branch-arrow">→</li>
+                <li class="branch-step">1 次慢扫恢复</li>
+                <li class="branch-arrow">→</li>
+                <li class="branch-step">分拣入碗</li>
+              </ol>
+              <div class="branch-meta">
+                <span>分支选择：<span class="mono">scan_wrist</span></span>
+                <span>4,886 帧</span>
+              </div>
+            </div>
+
+            <div class="branch-card is-qwen">
+              <div class="branch-head">
+                <span class="branch-name">本地 Qwen</span>
+                <span class="state-tag is-ok">正确分拣</span>
+              </div>
+              <ol class="branch-steps">
+                <li class="branch-step">初始观测</li>
+                <li class="branch-arrow">→</li>
+                <li class="branch-step is-choice-qwen">先看底面</li>
+                <li class="branch-arrow">→</li>
+                <li class="branch-step">1 次慢扫恢复</li>
+                <li class="branch-arrow">→</li>
+                <li class="branch-step">分拣入碗</li>
+              </ol>
+              <div class="branch-meta">
+                <span>分支选择：<span class="mono">present_bottom</span></span>
+                <span>4,539 帧</span>
+              </div>
+            </div>
+
+            <div class="case-bench-bar">
+              <span class="case-bench-score">16 局基准：规则 14/16 · Qwen 14/16。持平，每个分叉都能追溯到具体一步。</span>
+              <a class="case-json-link" href="results/agent-bench/summary/llm_disagreement.json" target="_blank" rel="noopener">决策记录 JSON ↗</a>
+            </div>
+          </aside>
+        </div>
+
+        <!-- 4-Step Loop Strip -->
+        <div class="loop-strip" aria-label="智能体决策闭环四步">
+          <div class="loop-step">
+            <span class="loop-step-num">01 · OBSERVE</span>
+            <strong>观测</strong>
+            <p>汇总已看过的面、检测分数、可选技能与剩余预算。</p>
+          </div>
+          <div class="loop-step is-qwen-step">
+            <span class="loop-step-num">02 · CHOOSE</span>
+            <strong>选择</strong>
+            <p>本地 Qwen 从技能清单里选下一步。权重始终冻结。</p>
+          </div>
+          <div class="loop-step">
+            <span class="loop-step-num">03 · EXECUTE</span>
+            <strong>执行</strong>
+            <p>技能由底层脚本走出物理轨迹，大模型不输出关节角。</p>
+          </div>
+          <div class="loop-step">
+            <span class="loop-step-num">04 · FEEDBACK</span>
+            <strong>反馈</strong>
+            <p>LangGraph 记下状态和分叉点，结果回到观测环，同一批种子可以原样复测。</p>
+          </div>
+        </div>
+
+        <div id="harness" class="harness-block" aria-labelledby="harness-title">
+          <div class="harness-head">
+            <h3 id="harness-title" class="media-card-title">Harness 迭代：改工具，不改权重</h3>
+            <p class="harness-sub">每轮先归因失败，再修工具代码，然后过三道事先写好的闸门：失败库要修好、回归集不能退、新种子要提升。任何一道不过就拒绝合并。</p>
+          </div>
+          <div class="harness-table" role="table" aria-label="三轮 harness 迭代结果">
+            <div class="harness-row is-head" role="row">
+              <span role="columnheader">轮次</span>
+              <span role="columnheader">归因到的问题 → 修改</span>
+              <span role="columnheader">新种子整局成功率</span>
+              <span role="columnheader">回归集</span>
+            </div>
+            <div class="harness-row" role="row">
+              <span role="cell" class="mono">R1</span>
+              <span role="cell">白碗、黑碗定位失败，复标定后黄色机械臂和黄碗粘连 → 重写碗分割阈值和边缘拟合</span>
+              <span role="cell" class="harness-num">75.7% → 96.5%<em>+20.8 pp [14.1, 28.3]</em></span>
+              <span role="cell" class="mono">0 / 140</span>
+            </div>
+            <div class="harness-row" role="row">
+              <span role="cell" class="mono">R2</span>
+              <span role="cell">就绪位的机械臂挡住积木，2×4 被读成 2×2 → 检测遮挡，退到休息位重新定位。首版因 4/723 回归被拒，修好随机数流后通过</span>
+              <span role="cell" class="harness-num">94.1% → 97.7%<em>+3.6 pp [0.9, 6.9]</em></span>
+              <span role="cell" class="mono">0 / 723</span>
+            </div>
+            <div class="harness-row" role="row">
+              <span role="cell" class="mono">R3</span>
+              <span role="cell">相机漂移时校准环被拒收，6–30 mm 的漂移没有报警 → 拒收也触发重标定</span>
+              <span role="cell" class="harness-num">97.4% → 97.9%<em>不显著 [0.0, 1.6]</em></span>
+              <span role="cell" class="mono">0 / 428</span>
+            </div>
+          </div>
+          <p class="source-line">每轮使用一批之前没用过的种子做配对对照，方括号内为 95% 置信区间。报告：<span class="mono">reports/round-01-bowl-20261126-1a1ca84</span> · <span class="mono">round-02b-grasp-20261127-8902081</span> · <span class="mono">round-03-drift-20261127-5f36960</span></p>
+        </div>
+
+        <div class="beat-footer">
+          <p class="beat-takeaway">失败能归因到具体一步，修改就能落在工具上。三轮下来整局成功率从 75.7% 到 97.9%，整个过程没有训练任何权重。</p>
+          <a class="detail-link" href="stage2.html">智能体详情 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第四层 · 视觉缺陷检测 -->
+    <section id="defect-detect" class="beat-section">
+      <div class="wrap">
+        <div class="beat-header">
+          <div class="beat-header-main">
+            <p class="beat-eyebrow">第三层 · 证据从哪来</p>
+            <h2 class="beat-title">Qwen 读分数，不读像素</h2>
+            <p class="beat-sub">先在左边的腕部原图里找黑叉，再点右边，看 CrossNet 盯着哪里、给了多少分。</p>
+          </div>
+        </div>
+
+        <div class="crossnet-workspace">
+          <div class="crossnet-stage-card">
+            <div class="crossnet-controls">
+              <div class="sample-tabs" id="crossnet-tabs" role="tablist" aria-label="腕部测试样本切换"></div>
+              <button type="button" class="sync-btn" id="crossnet-toggle-btn" aria-pressed="false">揭示模型关注部位</button>
+            </div>
+
+            <div class="crossnet-pair-grid">
+              <div class="crop-box">
+                <span class="crop-label">腕部相机原图 · 384 px</span>
+                <img
+                  id="crossnet-rgb-img"
+                  src="showcase/media/crossnet_side_subtle_rgb.png"
+                  alt="腕部相机原图：侧面黑叉（斜角局部）">
+              </div>
+
+              <div class="crop-box">
+                <span class="crop-label">CrossNet 缺陷热图</span>
+                <img
+                  id="crossnet-heat-img"
+                  src="showcase/media/crossnet_side_subtle_heat.png"
+                  alt="CrossNet 缺陷热图：侧面黑叉（斜角局部）">
+                <button type="button" class="heat-veil" id="crossnet-veil">
+                  <span class="heat-veil-btn">点击揭示模型关注部位</span>
+                  <span class="heat-veil-hint">先观察左图寻找黑叉，再对照模型热图定位</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="crossnet-score-bar">
+              <div class="crossnet-scores" id="crossnet-scores">
+                <span>先在左图找黑叉，再点击右侧按钮揭示模型关注部位与检测分数。</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="crossnet-metric-card" aria-label="感知检测评测结果">
+            <div class="metric-stack">
+              <div class="big-metric">
+                <span class="big-metric-val is-ok">90.4%</span>
+                <span class="big-metric-lbl">可见缺陷视图召回率</span>
+              </div>
+              <div class="big-metric">
+                <span class="big-metric-val is-cyan">2.0%</span>
+                <span class="big-metric-lbl">正常视图误报率</span>
+              </div>
+              <div class="baseline-compare" aria-label="与 PatchCore 的闭环对比">
+                <span class="baseline-compare-k">同一闭环 24 局 · 标签正确</span>
+                <div class="baseline-bar"><span>PatchCore</span><span class="mono">15 / 24</span></div>
+                <div class="baseline-bar is-ours"><span>CrossNet</span><span class="mono">24 / 24</span></div>
+              </div>
+            </div>
+            <p class="metric-scope">
+              预训练 Wide ResNet-50-2 加 LoRA（r = 8），一个头判断这一帧有没有可见缺陷，一个头给出位置热图。指标在 384 px 合成测试集上统计，腕部与俯视合计：缺陷可见的 897 张算召回，正常的 2,078 张算误报。无监督 PatchCore 在小缺陷上召回掉得很厉害，这是换成监督方案的原因。
+            </p>
+            <p class="source-line">来源：<span class="mono">results/anomaly/sup-res/report-r384.json</span> · <span class="mono">results/anomaly/REPORT.md</span></p>
+          </aside>
+        </div>
+
+        <div class="vlm-compare" aria-labelledby="vlm-compare-title">
+          <div class="vlm-compare-head">
+            <h3 id="vlm-compare-title" class="media-card-title">为什么不让 Qwen 直接看图？</h3>
+            <p class="harness-sub">同一批 2,975 张测试视图，让本地 Qwen3.8-27B 零样本判断“有没有黑叉”，和 CrossNet 逐张对照。</p>
+          </div>
+          <div class="vlm-summary">
+            <div class="vlm-sum-cell"><span class="vlm-sum-k">Qwen 直接看图</span><span class="vlm-sum-v">召回 70.6% · 误报 1.5%</span><span class="vlm-sum-s">每张约 1.5 s</span></div>
+            <div class="vlm-sum-cell is-ours"><span class="vlm-sum-k">CrossNet</span><span class="vlm-sum-v">召回 90.4% · 误报 2.0%</span><span class="vlm-sum-s">毫秒级，单卡批量</span></div>
+          </div>
+          <div class="vlm-bins" role="table" aria-label="按缺陷可见面积分组的召回率">
+            <div class="vlm-bin-row is-head" role="row"><span role="columnheader">缺陷可见面积</span><span role="columnheader">召回率（Qwen 灰 · CrossNet 绿）</span></div>
+            <div class="vlm-bin-row" role="row">
+              <span role="cell" class="mono">25–60 px<em>n = 253</em></span>
+              <span role="cell" class="vlm-bars"><span class="vlm-bar" style="--w:30.4%"><b>30.4%</b></span><span class="vlm-bar is-ours" style="--w:66.8%"><b>66.8%</b></span></span>
+            </div>
+            <div class="vlm-bin-row" role="row">
+              <span role="cell" class="mono">60–150 px<em>n = 188</em></span>
+              <span role="cell" class="vlm-bars"><span class="vlm-bar" style="--w:64.4%"><b>64.4%</b></span><span class="vlm-bar is-ours" style="--w:99.5%"><b>99.5%</b></span></span>
+            </div>
+            <div class="vlm-bin-row" role="row">
+              <span role="cell" class="mono">150–400 px<em>n = 61</em></span>
+              <span role="cell" class="vlm-bars"><span class="vlm-bar" style="--w:80.3%"><b>80.3%</b></span><span class="vlm-bar is-ours" style="--w:98.4%"><b>98.4%</b></span></span>
+            </div>
+            <div class="vlm-bin-row" role="row">
+              <span role="cell" class="mono">≥ 400 px<em>n = 395</em></span>
+              <span role="cell" class="vlm-bars"><span class="vlm-bar" style="--w:97.7%"><b>97.7%</b></span><span class="vlm-bar is-ours" style="--w:100%"><b>100%</b></span></span>
+            </div>
+          </div>
+          <p class="beat-takeaway vlm-takeaway">缺陷大而清楚时，通用大模型几乎和专用检测器一样准。差距全在小缺陷上：CrossNet 漏掉的 86 张，Qwen 一张也没补上；Qwen 漏掉的里有 178 张被 CrossNet 抓到。所以小而专的检测器负责看，大模型负责决定下一步看哪里。</p>
+          <p class="source-line">来源：<span class="mono">results/anomaly/qwen-vl-zeroshot/full_nothink.json</span>（温度 0，回复无效的 20 张按未检出计）。另在 200 张分层抽样上试过打开思考模式、把图放大到 512 px：召回 61% / 67%，CrossNet 87%，差距没有缩小。</p>
+        </div>
+
+        <div class="beat-footer">
+          <p class="beat-takeaway">检测器给出带阈值的分数和位置，Qwen 拿它来决定还要不要再看一面。证据可以量化，出错时也能分清是看错了还是选错了。</p>
+          <a class="detail-link" href="defect.html">感知详情 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第五层 · 连续动作策略 -->
+    <section id="stage3-vla" class="beat-section">
+      <div class="wrap">
+        <div class="beat-group-banner">
+          <span class="beat-group-q">三 · 哪些动作最后交给策略接管？</span>
+          <span class="beat-group-sub">第二层产出的教师示范成为训练数据，由端到端视觉运动策略接管连续控制</span>
+        </div>
+
+        <div class="beat-header">
+          <div class="beat-header-main">
+            <p class="beat-eyebrow">第四层 · 连续动作策略</p>
+            <h2 class="beat-title">拿走最后一项特权：只看像素的策略</h2>
+            <p class="beat-sub">策略只读相机画面、关节状态和分拣指令，不读任何仿真真值，直接输出一段连续关节动作。示范来自第二层的教师。</p>
+          </div>
+        </div>
+
+        <div class="policy-io-strip" aria-label="策略输入到连续动作映射">
+          <span class="io-box">相机画面 + 关节状态</span>
+          <span class="io-arrow" aria-hidden="true">→</span>
+          <span class="io-box is-model">ACT / SmolVLA 策略</span>
+          <span class="io-arrow" aria-hidden="true">→</span>
+          <span class="io-box is-out">一段连续关节动作轨迹</span>
+        </div>
+
+        <div class="policy-grid">
+          <!-- ACT Card -->
+          <article class="policy-card">
+            <div class="media-card-head">
+              <h3 class="media-card-title">ACT · 抓取并抬起</h3>
+              <span class="state-tag is-cyan">接近 → 抓取 → 抬起</span>
+            </div>
+            <div class="stage-video-shell">
+              <video
+                controls
+                muted
+                playsinline
+                preload="metadata"
+                poster="showcase/media/policy_act_grasp.png"
+                aria-label="ACT 策略闭环演示：纯视觉与关节状态输入完成抓取并稳定抬起">
+                <source src="showcase/media/policy_act_grasp.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p class="media-card-cap">
+              从教师示范学抓取段，再用 GRPO 在 MuJoCo 闭环里微调：看腕部画面和关节状态，对准、闭合、稳定抬起。
+            </p>
+
+            <div class="act-result-box" aria-label="ACT 与特权教师的对照">
+              <div class="act-result-row">
+                <div><span class="act-result-val">383</span><span class="act-result-lbl">ACT · 只看像素</span></div>
+                <div><span class="act-result-val is-ref">395</span><span class="act-result-lbl">教师 · 读 3D 真值</span></div>
+              </div>
+              <p class="delta-label">400 个预留种子中成功抬起的次数</p>
+              <p class="delta-scope">换到 Isaac PhysX：ACT 374，教师 383。遥测显示 ACT 的失败多出在对中：xy 误差 3–10 mm，教师不超过 2 mm，PhysX 的硬接触会把没夹正的积木推走。</p>
+            </div>
+          </article>
+
+          <!-- SmolVLA Card + tightly attached result -->
+          <article class="policy-card">
+            <div class="media-card-head">
+              <h3 class="media-card-title">SmolVLA · 按指令分拣</h3>
+              <span class="state-tag is-ok">同布局双指令验证</span>
+            </div>
+            <div class="stage-video-shell">
+              <video
+                controls
+                muted
+                playsinline
+                preload="metadata"
+                poster="showcase/media/policy_smolvla_sort.png"
+                aria-label="SmolVLA 加闭环强化学习演示：同一布局下分别按绿盘与粉盘指令完成分拣">
+                <source src="showcase/media/policy_smolvla_sort.mp4" type="video/mp4">
+              </video>
+            </div>
+            <p class="media-card-cap">
+              SmolVLA 权重冻结，在 MuJoCo 闭环里训练一个小 actor，只改它采样动作时的初始噪声（DSRL）。
+            </p>
+
+            <div class="smolvla-result-box" aria-label="SmolVLA 闭环强化学习前后对照结果">
+              <div class="delta-row">
+                <span class="delta-before">82.2%</span>
+                <span class="delta-arrow" aria-hidden="true">→</span>
+                <span class="delta-after">92.75%</span>
+              </div>
+              <p class="delta-label">同一布局绿盘、粉盘两条指令均成功的比例</p>
+              <p class="delta-scope">+10.6 pp，95% CI [8.25, 13.1]。MuJoCo 预留测试，400 个布局 × 3 个噪声种子（n = 1,200）。</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="beat-footer">
+          <p class="beat-takeaway">只看像素的策略已经接近有特权的教师，但还没超过它。所以分工是：连续动作交给策略，看哪里、出错后怎么恢复，仍由上层显式编排。</p>
+          <a class="detail-link" href="stage3.html">策略详情 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 证伪记录 -->
+    <section id="falsified" class="beat-section" aria-labelledby="falsified-heading">
+      <div class="wrap">
+        <div class="beat-header">
+          <div class="beat-header-main">
+            <p class="beat-eyebrow">实验纪律 · 我们证伪过的想法</p>
+            <h2 id="falsified-heading" class="beat-title">没成功的，也照实写下来</h2>
+            <p class="beat-sub">每个想法都先写好验收标准，再在固定种子上跑配对对照。下面这些没过线，原因也查清了。</p>
+          </div>
+        </div>
+
+        <ol class="falsified-list">
+          <li class="falsified-item">
+            <span class="falsified-tag is-eval">评测器</span>
             <div>
-              <h3 class="subhead">端到端技术闭环（End-to-End Technical Workflow）</h3>
-              <p class="muted-note">感知识别缺陷 → VLA 决策响应 → SO-101 机械臂执行 → OpenVINO 端侧加速部署</p>
+              <strong>我们自己的评测器在误判</strong>
+              <p>复跑 182 局“失败”，有 108 局其实成功了：积木先暂放、重抓后进了碗，评测器只看了第一次松手。剩下的失败里，72 局是底面视图把正常件误报成缺陷。补上最后一轮判定、重训底面检测后，这 74 局全部通过。</p>
             </div>
-          </div>
-
-          <div class="e2e-flow">
-            <div class="e2e-step">
-              <div class="e2e-step-top">
-                <span class="e2e-num mono">01</span>
-                <span class="e2e-code mono">PERCEIVE</span>
-              </div>
-              <strong>相机输入与物体观测</strong>
-              <p>Camera input &amp; object observations</p>
+            <span class="falsified-num mono">108 / 182</span>
+          </li>
+          <li class="falsified-item">
+            <span class="falsified-tag">ACT</span>
+            <div>
+              <strong>DAgger 没有带来提升</strong>
+              <p>行为克隆 162/200，DAgger 161/200。学生走偏后，教师从那个姿态给出的纠正轨迹多半会撞碰，最需要纠正的局几乎拿不到纠正。</p>
             </div>
-
-            <span class="e2e-arrow" aria-hidden="true">→</span>
-
-            <div class="e2e-step">
-              <div class="e2e-step-top">
-                <span class="e2e-num mono">02</span>
-                <span class="e2e-code mono">DETECT</span>
-              </div>
-              <strong>CrossNet 缺陷打分与定位</strong>
-              <p>LoRA two-head cls + seg（早期基线：Anomalib PatchCore）</p>
+            <span class="falsified-num mono">162 → 161</span>
+          </li>
+          <li class="falsified-item">
+            <span class="falsified-tag">ACT</span>
+            <div>
+              <strong>失败池 PPO 推不动策略</strong>
+              <p>只在失败布局上做 PPO，同时用 GRPO 做对照。两组结果都和起点 r1 持平，策略输出只移动了约 0.3°。</p>
             </div>
-
-            <span class="e2e-arrow" aria-hidden="true">→</span>
-
-            <div class="e2e-step is-highlight">
-              <div class="e2e-step-top">
-                <span class="e2e-num mono">03</span>
-                <span class="e2e-code mono">REASON</span>
-                <span class="e2e-tag">核心蒸馏目标</span>
-              </div>
-              <strong>VLA 任务推理</strong>
-              <p>Physical AI Studio</p>
+            <span class="falsified-num mono">≈ 0</span>
+          </li>
+          <li class="falsified-item">
+            <span class="falsified-tag">SmolVLA</span>
+            <div>
+              <strong>成功样本自我模仿反而变差</strong>
+              <p>把 P1 自己成功的回合拿回来微调，两次分别下降 16.75 pp 和 24 pp。选进来的成功回合偏慢，模型跟着学慢了，超时变多。</p>
             </div>
-
-            <span class="e2e-arrow" aria-hidden="true">→</span>
-
-            <div class="e2e-step">
-              <div class="e2e-step-top">
-                <span class="e2e-num mono">04</span>
-                <span class="e2e-code mono">ACT</span>
-              </div>
-              <strong>SO-101 执行抓取与分拣操作</strong>
-              <p>Manipulation response</p>
+            <span class="falsified-num mono">−16.75 pp</span>
+          </li>
+          <li class="falsified-item">
+            <span class="falsified-tag">渲染</span>
+            <div>
+              <strong>写实渲染不是精度的瓶颈</strong>
+              <p>冻结的 ACT 在同一批教师状态下换成 Isaac RTX 画面，动作平均只变 0.008 rad，和教师的误差只多了 1.5 mrad。策略对画面真实度不敏感，精度问题出在分布偏移，不在渲染。</p>
             </div>
+            <span class="falsified-num mono">0.008 rad</span>
+          </li>
+        </ol>
+      </div>
+    </section>
 
-            <span class="e2e-arrow" aria-hidden="true">→</span>
-
-            <div class="e2e-step">
-              <div class="e2e-step-top">
-                <span class="e2e-num mono">05</span>
-                <span class="e2e-code mono">OPTIMIZE</span>
-              </div>
-              <strong>OpenVINO 端侧部署优化</strong>
-              <p>Core Ultra 3</p>
-            </div>
-          </div>
-
-          <p class="workflow-bridge">
-            <span class="mono">PIPELINE BRIDGE</span>
-            <span><strong>LLM-Guided Privileged Teacher 合成轨迹管线</strong> 持续向 <code>02 DETECT</code> / <code>03 REASON (VLA)</code> / <code>04 ACT</code> 输送经物理审计且严格防泄露的训练示范，从而彻底打通真机数据瓶颈。</span>
+    <!-- 收尾 · 合作邀请 -->
+    <section id="collaborate" class="closing-section" aria-labelledby="closing-heading">
+      <div class="wrap">
+        <div class="closing-card">
+          <p class="beat-eyebrow">合作起点 · 一起验证一个具体工位</p>
+          <h2 id="closing-heading" class="closing-question">你们最近一次需要回到真机重采数据，是哪个动作出了问题？</h2>
+          <p class="closing-body">
+            带一个能复现的失败案例和你们的通过标准来。先选一件能直接验证的事：仿真能不能复现它，换观察策略能不能补足证据，或者哪一段动作值得用示范来训练。第一次对话就定下一个任务和一次可比较的测试。
           </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Physics Simulation (overview; full detail in sim.html) -->
-    <section id="physics-sim" class="section">
-      <div class="wrap">
-        <div class="sec-head">
-          <p class="eyebrow">01 · 物理仿真</p>
-          <h2 class="sec-title">双引擎平台、盘子凹几何建模与实景渲染对照</h2>
-          <p class="sec-lead">
-            围绕 MuJoCo 4.0.1 与 NVIDIA Isaac Sim 6.2 / PhysX 构建同控双引擎数字孪生底座，从 200mm 分拣碗的凹几何凸分解到同机位视觉/碰撞网格对照逐层验证。
-          </p>
-        </div>
-        <div class="compare-block panel sim-wipe-panel">
-          <div class="compare-top">
-            <div>
-              <h4 class="subhead">4 组同机位交互分割对比滑块</h4>
-              <p class="compare-caption" id="sim-compare-caption">拖动中央手柄或下方滑杆对比左右渲染图。</p>
-            </div>
-            <div class="tab-pills" id="sim-compare-tabs" role="tablist" aria-label="物理仿真对比组切换"></div>
+          <div class="contact-row">
+            <a class="contact-btn is-primary" href="mailto:jianglinan1030@gmail.com">邮件联系 · jianglinan1030@gmail.com</a>
+            <button type="button" class="contact-btn" id="copy-email-btn" data-copy-text="jianglinan1030@gmail.com">复制邮箱</button>
+            <a class="contact-btn" href="https://github.com/Lemonterminator/Armigo" target="_blank" rel="noopener">GitHub · Armigo ↗</a>
           </div>
-
-          <div class="compare-stage sim-compare-stage" id="sim-compare-stage" style="--split: 50%;">
-            <img id="sim-compare-right-img" class="compare-img compare-img-right" src="showcase/media/sim_mujoco_mesh.png" alt="右侧对比渲染">
-            <div class="compare-left-wrap" id="sim-compare-left-wrap">
-              <img id="sim-compare-left-img" class="compare-img compare-img-left" src="showcase/media/sim_mujoco_visual.png" alt="左侧对比渲染">
-            </div>
-            <div class="compare-divider" id="sim-compare-divider" aria-hidden="true">
-              <span class="compare-handle">⇄</span>
-            </div>
-            <span class="compare-badge compare-badge-left" id="sim-compare-left-label">MuJoCo Visual</span>
-            <span class="compare-badge compare-badge-right" id="sim-compare-right-label">MuJoCo Collision Mesh</span>
-          </div>
-
-          <div class="compare-slider-row">
-            <label for="sim-compare-range" class="mono">分割比例</label>
-            <input type="range" id="sim-compare-range" min="0" max="100" value="50" aria-label="物理仿真前后对比分割比例">
-            <span class="mono" id="sim-compare-pct">50%</span>
-          </div>
-        </div>
-
-        <div class="stat-strip home-stat-strip">
-          <div class="stat-tile">
-            <span class="stat-tile-val">0.179 mm</span>
-            <span class="stat-tile-lbl">R6 分拣碗内壁径向偏差</span>
-            <span class="stat-tile-det">解析方盒底 + 336 凸楔壁，G0–G5 闸门全部通过</span>
-          </div>
-          <div class="stat-tile">
-            <span class="stat-tile-val">800 / 48 次 · 0 违规</span>
-            <span class="stat-tile-lbl">静态浸泡 / 对缝撞壁</span>
-            <span class="stat-tile-det">消除“实心盖子”与碗底水平假法线</span>
-          </div>
-          <div class="stat-tile">
-            <span class="stat-tile-val">672.6 env-steps/s</span>
-            <span class="stat-tile-lbl">Isaac 16 环境并行吞吐</span>
-            <span class="stat-tile-det">Replicator 颜色与位姿域随机化渲染</span>
-          </div>
-        </div>
-        <div class="sim-assets-cta home-detail-cta">
-          <a class="cta cta-primary" href="sim.html">完整物理仿真细节：平台对比、凹碗演进、渲染矩阵与资产 →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Defect Detection (overview; full detail in defect.html) -->
-    <section id="defect-detect" class="section">
-      <div class="wrap">
-        <div class="sec-head">
-          <p class="eyebrow">02 · 缺陷生成与检测</p>
-          <h2 class="sec-title">随机黑叉缺陷生成、LoRA 双头检测与六面环扫</h2>
-          <p class="sec-lead" id="defect-def-lead"></p>
-        </div>
-        <div class="panel defect-montage-card" id="defect-montage"></div>
-        <!-- Interactive Top-Down Orbit Kinematics Simulator -->
-        <div class="panel orbit-sim-panel" id="orbit-sim">
-          <div class="compare-top">
-            <div>
-              <h4 class="subhead">交互式俯视环扫运动学仿真（Orbit Kinematics Simulator）</h4>
-              <p class="muted-note">实时观测腕部相机外环椭圆轨迹、57 mm 安装偏置连杆与夹爪旋转轴内环偏心轨迹。</p>
-            </div>
-            <div class="tab-pills" id="orbit-mode-tabs" role="tablist" aria-label="环扫模式切换"></div>
-          </div>
-
-          <div class="orbit-sim-grid">
-            <div class="orbit-canvas-wrap">
-              <svg id="orbit-svg" class="orbit-svg" viewBox="-115 -95 230 190" role="img" aria-label="俯视环扫运动学矢量图"></svg>
-              <div class="orbit-controls-row">
-                <label for="orbit-phi-range" class="mono">方位角 φ</label>
-                <input type="range" id="orbit-phi-range" min="0" max="360" value="35" aria-label="环扫方位角">
-                <span class="mono orbit-phi-val" id="orbit-phi-val">35°</span>
-                <button type="button" class="small-btn" id="orbit-play-btn" aria-pressed="false">自动播放</button>
-              </div>
-            </div>
-
-            <div class="orbit-telemetry-wrap">
-              <div class="orbit-legend">
-                <span><i class="legend-dot is-cyan"></i>腕部相机外环轨迹</span>
-                <span><i class="legend-dot is-amber"></i>夹爪旋转轴内环 &amp; 57mm 偏置臂</span>
-                <span><i class="legend-dot is-brick"></i>积木几何边界</span>
-              </div>
-              <div class="mini-stat-grid orbit-metrics" id="orbit-telemetry"></div>
-              <p class="muted-note orbit-mode-note" id="orbit-mode-note"></p>
-            </div>
-          </div>
-        </div>
-
-        <div class="stat-strip home-stat-strip">
-          <div class="stat-tile">
-            <span class="stat-tile-val">9.6% → 90.4%</span>
-            <span class="stat-tile-lbl">单帧缺陷召回率</span>
-            <span class="stat-tile-det">PatchCore 俯视基线 → CrossNet LoRA 分割头（384 px，FPR 2.0%）</span>
-          </div>
-          <div class="stat-tile">
-            <span class="stat-tile-val">304 / 304</span>
-            <span class="stat-tile-lbl">砖块级多视角融合检出</span>
-            <span class="stat-tile-det">304 缺陷砖 + 84 正常砖，Wilson 95% 下界 0.9875</span>
-          </div>
-          <div class="stat-tile">
-            <span class="stat-tile-val">15/24 → 24/24</span>
-            <span class="stat-tile-lbl">n=24 闭环标注正确率</span>
-            <span class="stat-tile-det">PatchCore 启发式 → CrossNet LoRA（seed 23 MuJoCo）</span>
-          </div>
-        </div>
-        <div class="sim-assets-cta home-detail-cta">
-          <a class="cta cta-primary" href="defect.html">完整缺陷检测细节：缺陷规则、模型对比、架构与运动规划 →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Information Visibility Tiers Bridge -->
-    <section id="info-tiers" class="section">
-      <div class="wrap">
-        <div class="sec-head">
-          <p class="eyebrow" id="tiers-eyebrow">信息权限阶梯 · 三阶段教师-智能体-学生演进</p>
-          <h2 class="sec-title" id="tiers-title">三阶段信息可见性与职责演进</h2>
-          <p class="sec-lead" id="tiers-lead"></p>
-        </div>
-
-        <div class="table-wrap">
-          <table class="audit-table tiers-table">
-            <thead id="tiers-thead"></thead>
-            <tbody id="tiers-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Stage 1: Scripted Teacher (overview; full detail in stage1.html) -->
-    <section id="stage1-teacher" class="section">
-      <div class="wrap">
-        <div class="sec-head">
-          <p class="eyebrow">03 · 阶段 1 · 脚本教师（特权闭环基线）</p>
-          <h2 class="sec-title">特权 3D 感知、确定性脚本闭环与防泄露隔离</h2>
-          <p class="sec-lead" id="stage1-lead"></p>
-        </div>
-
-        <div id="stage1-case-compare" class="sim-subblock"></div>
-        <div id="stage1-timeline" class="sim-subblock"></div>
-
-        <div class="stat-strip home-stat-strip">
-          <div class="stat-tile">
-            <span class="stat-tile-val">3 / 3 · 中位 6.0 帧</span>
-            <span class="stat-tile-lbl">真值卡滞检出</span>
-            <span class="stat-tile-det">仅用 4 项本体物理信号，不读全局接触表</span>
-          </div>
-          <div class="stat-tile">
-            <span class="stat-tile-val">120 / 120</span>
-            <span class="stat-tile-lbl">随机布局通关</span>
-            <span class="stat-tile-det">23.1 N 顶死案例经开口预收窄降至 0.0 N</span>
-          </div>
-          <div class="stat-tile">
-            <span class="stat-tile-val">0 / 660</span>
-            <span class="stat-tile-lbl">误报与抓取漏报</span>
-            <span class="stat-tile-det">660 回合全量审计</span>
-          </div>
-        </div>
-        <div class="sim-assets-cta home-detail-cta">
-          <a class="cta cta-primary" href="stage1.html">完整阶段 1 细节：特权输入与隔离边界、执行 DAG、卡滞恢复与回归 →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Stage 2: Agent Planner (overview; full detail in stage2.html) -->
-    <section id="stage2-agent" class="section">
-      <div class="wrap">
-        <div class="sec-head">
-          <p class="eyebrow">04 · 阶段 2 · 智能体规划器</p>
-          <h2 class="sec-title">MCP 工具调用、本地 vLLM 与 LangGraph 显式状态机</h2>
-          <p class="sec-lead" id="stage2-lead"></p>
-        </div>
-        <div id="stage2-arch" class="sim-subblock">
-          <div class="panel stage1-dag-panel">
-            <div class="panel-head-inline">
-              <div>
-                <h3 class="subhead" id="stage2-arch-title">阶段 2 外层架构：MCP 工具协议、任务编排与多进程服务</h3>
-                <p class="muted-note" id="stage2-arch-caption"></p>
-              </div>
-              <div class="arch-layer-switch" id="stage2-arch-tabs" role="tablist" aria-label="架构层级切换">
-                <button type="button" class="arch-layer-btn is-active" data-layer="outer" role="tab" aria-selected="true">外层</button>
-                <button type="button" class="arch-layer-btn" data-layer="inner" role="tab" aria-selected="false">内层</button>
-              </div>
-            </div>
-            <div class="svg-dark-stage" id="stage2-arch-stage">
-              <img id="stage2-arch-img" src="showcase/media/stage2_agent_outer.svg?v=r11" alt="阶段 2 智能体规划器外层架构图" loading="lazy">
-            </div>
-            <div class="arch-stage-footer">
-              <span class="mono arch-layer-hint" id="stage2-arch-badge">外层架构 · MCP 协议与任务编排</span>
-              <div class="arch-actions">
-                <button type="button" class="small-btn" id="stage2-arch-zoom">放大查看</button>
-                <a class="small-btn" id="stage2-arch-raw" href="showcase/media/stage2_agent_outer.svg?v=r11" target="_blank" rel="noopener">原图 ↗</a>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- Sub-block B3: Interactive SO-101 Inverse Kinematics & Min-Jerk Trajectory Lab -->
-        <div id="stage2-ik-lab" class="sim-subblock">
-          <div class="panel ik-lab-panel">
-            <div class="ik-lab-head">
-              <div>
-                <p class="eyebrow">MCP 运动学工具底座 · 6 DoF 逆运动学解析与最小加加速度平滑</p>
-                <h3 class="subhead">SO-101 逆运动学与最小加加速度轨迹实验室</h3>
-                <p class="muted-note">针对 6 自由度机械臂，给定合法初始位置与目标位姿即可通过解析初值 + 阻尼最小二乘实时求解运动逆问题。在画布中右键点击或拖拽设定绿色初始位置，左键点击或拖拽设定青色目标位置，体验任意两合法位置间的平滑越障轨迹。</p>
-              </div>
-              <div class="ik-toolbar" role="toolbar" aria-label="运动学控制栏">
-                <div class="tab-pills" id="ik-presets" role="group" aria-label="技能目标预设"></div>
-                <button type="button" class="tab-pill is-active" id="ik-lock-btn" aria-pressed="true">锁定垂直夹爪：开</button>
-                <button type="button" class="small-btn ik-play-btn" id="ik-play-btn">播放越障轨迹</button>
-              </div>
-            </div>
-
-            <div class="ik-lab-grid">
-              <div class="ik-canvas-col">
-                <svg id="ik-canvas" class="ik-canvas" viewBox="0 0 640 420" role="img" aria-label="SO-101 矢状面可拖拽逆运动学画布"></svg>
-                <div class="ik-canvas-legend">
-                  <span><i class="legend-dot is-emerald"></i>绿色准星：初始位置（右键）</span>
-                  <span><i class="legend-dot is-cyan"></i>青色准星：目标位置（左键）</span>
-                  <span><i class="legend-dot is-workspace"></i>淡青区域：合法可达工作空间</span>
-                  <span><i class="legend-dot is-rose"></i>粉色虚线：分拣碗轮廓</span>
-                </div>
-              </div>
-
-              <div class="ik-readout-col">
-                <div class="ik-diag-strip" id="ik-diagnostics" aria-live="polite"></div>
-
-                <div class="ik-subpanel">
-                  <h4 class="ik-subpanel-title">关节角度与限位裕度</h4>
-                  <div class="ik-gauges-list" id="ik-joint-gauges"></div>
-                </div>
-
-                <div class="ik-subpanel">
-                  <div class="ik-curve-head">
-                    <h4 class="ik-subpanel-title">插值轨迹对比曲线</h4>
-                    <div class="tab-pills ik-curve-tabs" id="ik-curve-tabs" role="tablist" aria-label="曲线类型切换">
-                      <button type="button" class="tab-pill" data-curve="pos" aria-pressed="false">位移</button>
-                      <button type="button" class="tab-pill" data-curve="vel" aria-pressed="false">速度</button>
-                      <button type="button" class="tab-pill is-active" data-curve="vel_jerk" aria-pressed="true">速度与加加速度</button>
-                    </div>
-                  </div>
-                  <svg id="ik-curve-svg" class="ik-curve-svg" viewBox="0 0 420 165" role="img" aria-label="线性插值与五次最小加加速度轨迹对比图"></svg>
-                  <p class="muted-note ik-bench-foot">实测平滑收益：中位加加速度 11.0 → 6.4 rad/s³，峰值 505 → 112 rad/s³</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="stat-strip home-stat-strip">
-          <div class="stat-tile">
-            <span class="stat-tile-val">16 / 16</span>
-            <span class="stat-tile-lbl">单步 MCP 工具通关</span>
-            <span class="stat-tile-det">写实与全知配置均通过，中位 4 次工具动作</span>
-          </div>
-          <div class="stat-tile">
-            <span class="stat-tile-val">0.94 s · 22/22</span>
-            <span class="stat-tile-lbl">本地 vLLM 决策中位耗时</span>
-            <span class="stat-tile-det">Qwen3.8-27B，JSON Schema 全部采纳，0 次回退</span>
-          </div>
-          <div class="stat-tile">
-            <span class="stat-tile-val">12/16 → 14/16</span>
-            <span class="stat-tile-lbl">时间旅行恢复后基准成功</span>
-            <span class="stat-tile-det">回溯至故障前安全快照 + 有界保守变体</span>
-          </div>
-        </div>
-        <div class="sim-assets-cta home-detail-cta">
-          <a class="cta cta-primary" href="stage2.html">完整阶段 2 细节：三大支柱、MCP 工具全景、手眼标定与 vLLM 基准 →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Stage 3: VLA Student (overview; full detail in stage3.html) -->
-    <section id="stage3-vla" class="section">
-      <div class="wrap">
-        <div class="sec-head">
-          <p class="eyebrow">05 · 阶段 3 · VLA 学生（纯视觉策略）</p>
-          <h2 class="sec-title">SmolVLA 分拣：行为克隆 82.2%，噪声空间 RL 提到 92.75%</h2>
-          <p class="sec-lead">学生只看相机画面、关节角和一句指令，不读任何仿真真值。先用脚本教师的示范做行为克隆，再在 MuJoCo 闭环里修正：冻结 SmolVLA 权重，只训练一个小 actor 去选择流匹配动作头的初始噪声（DSRL）。</p>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head-inline">
-            <div>
-              <h3 class="subhead">confirm400 双分支成功率（同一布局的绿盘、粉盘两条指令都完成）</h3>
-              <p class="muted-note">预留布局 6900001–6909999，3 个噪声种子合计 1200 个布局；脚本教师为单次 400 布局参考线。</p>
-            </div>
-            <span class="mono tag-pill">MuJoCo 闭环</span>
-          </div>
-          <div class="s3-bars" role="list">
-            <div class="s3-bar-row is-ref" role="listitem">
-              <span class="s3-bar-name">脚本教师<small>特权状态，参考上限</small></span>
-              <span class="s3-bar-track"><span class="s3-bar-fill" style="width:99.75%"></span></span>
-              <span class="s3-bar-val">399/400</span>
-            </div>
-            <div class="s3-bar-row" role="listitem">
-              <span class="s3-bar-name">P0 行为克隆<small>SmolVLA + EMA 0.35</small></span>
-              <span class="s3-bar-track"><span class="s3-bar-fill" style="width:79.8%"></span></span>
-              <span class="s3-bar-val">79.8%</span>
-            </div>
-            <div class="s3-bar-row" role="listitem">
-              <span class="s3-bar-name">P1<small>P0 + 停止提交 K=15</small></span>
-              <span class="s3-bar-track"><span class="s3-bar-fill" style="width:82.2%"></span></span>
-              <span class="s3-bar-val">986/1200</span>
-            </div>
-            <div class="s3-bar-row is-best" role="listitem">
-              <span class="s3-bar-name">P1 + DSRL<small>噪声空间 actor，确定性推理</small></span>
-              <span class="s3-bar-track"><span class="s3-bar-fill" style="width:92.75%"></span></span>
-              <span class="s3-bar-val">1113/1200</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="stat-strip home-stat-strip">
-          <div class="stat-tile">
-            <span class="stat-tile-val">+10.6 pp</span>
-            <span class="stat-tile-lbl">DSRL 相对 P1</span>
-            <span class="stat-tile-det">布局自助法 95% CI [8.25, 13.1]；133 对翻成功，6 对翻失败</span>
-          </div>
-          <div class="stat-tile">
-            <span class="stat-tile-val">16 → 2</span>
-            <span class="stat-tile-lbl">放错盘次数</span>
-            <span class="stat-tile-det">超时 165 → 104，READY 被拒 77 → 14</span>
-          </div>
-          <div class="stat-tile">
-            <span class="stat-tile-val">383 / 400</span>
-            <span class="stat-tile-lbl">ACT 抓取（GRPO r1）</span>
-            <span class="stat-tile-det">BC 起点 365，脚本教师 395；扰动工况跨引擎优于脚本</span>
-          </div>
-        </div>
-        <div class="sim-assets-cta home-detail-cta">
-          <a class="cta cta-primary" href="stage3.html">完整阶段 3 细节：DSRL 方法、ACT 抓取 RL、跨引擎封存测试与负结果 →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Closing Portal -->
-    <section id="explore-more" class="section closing-portal-section" aria-label="延伸探索">
-      <div class="wrap closing-portal-inner">
-        <div>
-          <p class="eyebrow">深度工程台账与交互图谱</p>
-          <p class="muted-note">各章节完整细节、资产盘点目录、9 条件物理敏感性矩阵与交互式代码知识图谱。</p>
-        </div>
-        <div class="hero-actions closing-actions">
-          <a class="cta" href="sim.html">物理仿真细节</a>
-          <a class="cta" href="defect.html">缺陷检测细节</a>
-          <a class="cta" href="stage1.html">阶段 1 细节</a>
-          <a class="cta" href="stage2.html">阶段 2 细节</a>
-          <a class="cta" href="stage3.html">阶段 3 细节</a>
-          <a class="cta cta-primary" href="inventory.html#inventory">浏览资产盘点</a>
-          <a class="cta" href="inventory.html#physics">物理审计矩阵</a>
-          <a class="cta" href="graphify-out/graph.html" target="_blank" rel="noopener">代码知识图谱 ↗</a>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div>
-        <strong>Armigo Twin</strong> · SO-101 物理可验证数字孪生主页
-      </div>
-      <div class="footer-links">
+  <footer class="home-footer">
+    <div class="wrap home-footer-inner">
+      <div><strong>ARMIGO</strong> · 开源 SO-101 数字孪生分拣工位</div>
+      <nav class="home-footer-links" aria-label="完整技术详情入口">
+        <a href="sim.html">物理仿真详情</a>
+        <a href="stage1.html">脚本教师详情</a>
+        <a href="stage2.html">智能体详情</a>
+        <a href="defect.html">感知详情</a>
+        <a href="stage3.html">策略详情</a>
+        <a href="inventory.html">完整工程盘点</a>
         <a href="#top">返回顶部 ↑</a>
-        <a href="inventory.html">工程盘点台账</a>
-        <a href="README.md" target="_blank" rel="noopener">README.md</a>
-        <a href="graphify-out/graph.html" target="_blank" rel="noopener">代码知识图谱</a>
-      </div>
+      </nav>
     </div>
   </footer>
 
-  <!-- Lightbox Modal -->
-  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
-    <div class="lightbox-backdrop" data-close-lightbox></div>
-    <div class="lightbox-dialog">
-      <div class="lightbox-head">
-        <div>
-          <h3 id="lightbox-title" class="lightbox-title">预览</h3>
-          <p id="lightbox-path" class="lightbox-path mono"></p>
-        </div>
-        <div class="lightbox-head-actions">
-          <a id="lightbox-open-tab" class="small-btn" href="#" target="_blank" rel="noopener" hidden>新标签页打开 ↗</a>
-          <button type="button" class="small-btn" id="lightbox-close" aria-label="关闭预览">关闭 (ESC)</button>
-        </div>
-      </div>
-      <div class="lightbox-stage" id="lightbox-stage"></div>
-      <p class="lightbox-summary" id="lightbox-summary"></p>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

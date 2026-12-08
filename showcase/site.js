@@ -36,44 +36,8 @@
     }, 2800);
   }
 
-  /* Placeholder Segmented Toggles (中文/EN, Dark/Light) */
-  function initPlaceholderControls() {
-    const langGroup = document.querySelector('[data-control="lang"]');
-    if (langGroup) {
-      const zhBtn = langGroup.querySelector('[data-lang="zh"]');
-      langGroup.addEventListener("click", function (ev) {
-        const btn = ev.target.closest("button[data-lang]");
-        if (!btn) return;
-        const lang = btn.getAttribute("data-lang");
-        langGroup.querySelectorAll("button").forEach(function (b) {
-          const active = b === zhBtn;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", active ? "true" : "false");
-        });
-        if (lang === "en") {
-          showToast("EN 英文版占位中 — 当前优先打磨中文版");
-        }
-      });
-    }
-
-    const themeGroup = document.querySelector('[data-control="theme"]');
-    if (themeGroup) {
-      const darkBtn = themeGroup.querySelector('[data-theme="dark"]');
-      themeGroup.addEventListener("click", function (ev) {
-        const btn = ev.target.closest("button[data-theme]");
-        if (!btn) return;
-        const theme = btn.getAttribute("data-theme");
-        themeGroup.querySelectorAll("button").forEach(function (b) {
-          const active = b === darkBtn;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", active ? "true" : "false");
-        });
-        if (theme === "light") {
-          showToast("Light 浅色模式占位中 — 当前优先打磨暗色版");
-        }
-      });
-    }
-  }
+  /* Language / theme toggles are handled by showcase/prefs.js (loaded on every page). */
+  function initPlaceholderControls() {}
 
   /* Sticky Nav Scroll-Spy */
   function initScrollSpy() {
