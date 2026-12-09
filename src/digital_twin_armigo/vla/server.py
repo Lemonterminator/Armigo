@@ -2,7 +2,9 @@
 
 Runs inside ``E:\\il\\lerobot-cuda`` to serve trained ``SmolVLAWithEndHead`` / ``ACTWithEndHead``
 checkpoints over HTTP (``/health`` and ``/predict``) using only stdlib ``http.server`` + JSON
-with base64 ``.npy`` / PNG images. Also cleanly importable in the repo ``.venv`` without
+with base64 ``.npy`` / PNG images. ``/predict`` also takes the opt-in binary transport of ``vla/wire.py``
+(``Content-Type: application/x-armigo-arrays``: raw frames, no base64/JSON) and answers it in kind; the
+decoded payload goes through the same ``predict`` path. Also cleanly importable in the repo ``.venv`` without
 requiring ``torch`` or ``lerobot`` at module import time.
 """
 
@@ -23,6 +25,7 @@ from typing import Any, Protocol, Self, runtime_checkable
 
 import numpy as np
 
+from . import wire
 from .contract import (
 	ACTION_DIM,
 	FORBIDDEN_CAMERA_NAMES,
@@ -488,15 +491,18 @@ class LocalChunkPredictor:
 
 class _VLARequestHandler(BaseHTTPRequestHandler):
 	protocol_version = "HTTP/1.1"
+	disable_nagle_algorithm = True  # replies are a header write + a body write: do not hold the second for an ACK
 
 	def log_message(self, format: str, *args: Any) -> None:
 		if getattr(self.server, "verbose", False):
 			super().log_message(format, *args)
 
 	def _send_json(self, status: int, body: dict[str, Any]) -> None:
-		raw = json.dumps(body, allow_nan=False).encode("utf-8")
+		self._send_bytes(status, json.dumps(body, allow_nan=False).encode("utf-8"), "application/json")
+
+	def _send_bytes(self, status: int, raw: bytes, content_type: str) -> None:
 		self.send_response(status)
-		self.send_header("Content-Type", "application/json")
+		self.send_header("Content-Type", content_type)
 		self.send_header("Content-Length", str(len(raw)))
 		self.end_headers()
 		self.wfile.write(raw)
@@ -525,12 +531,33 @@ class _VLARequestHandler(BaseHTTPRequestHandler):
 		if length <= 0:
 			self._send_json(HTTPStatus.BAD_REQUEST, {"error": "empty request body"})
 			return
-		raw_body = self.rfile.read(length)
-		try:
-			payload = json.loads(raw_body.decode("utf-8"))
-		except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-			self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"invalid JSON: {exc}"})
-			return
+		binary = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower() == wire.BINARY_CONTENT_TYPE
+		if binary:
+			# Binary transport (vla/wire.py): read straight into a bytearray so the unpacked arrays are writable
+			# zero-copy views; the payload then takes the same predict() path as JSON (decode_image accepts arrays).
+			raw_buf = bytearray(length)
+			view = memoryview(raw_buf)
+			got = 0
+			while got < length:
+				n = self.rfile.readinto(view[got:])
+				if not n:
+					break
+				got += n
+			if got != length:
+				self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"truncated body: {got} of {length} bytes"})
+				return
+			try:
+				payload = wire.unpack(raw_buf)
+			except (ValueError, UnicodeDecodeError) as exc:
+				self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"invalid binary payload: {exc}"})
+				return
+		else:
+			raw_body = self.rfile.read(length)
+			try:
+				payload = json.loads(raw_body.decode("utf-8"))
+			except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+				self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"invalid JSON: {exc}"})
+				return
 		predictor: ChunkPredictor = self.server.predictor  # type: ignore[attr-defined]
 		try:
 			result = predictor.predict(payload)
@@ -539,6 +566,9 @@ class _VLARequestHandler(BaseHTTPRequestHandler):
 			return
 		except Exception as exc:  # noqa: BLE001
 			self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": f"{type(exc).__name__}: {exc}"})
+			return
+		if binary:
+			self._send_bytes(HTTPStatus.OK, wire.pack_response(result), wire.BINARY_CONTENT_TYPE)
 			return
 		self._send_json(HTTPStatus.OK, result)
 
