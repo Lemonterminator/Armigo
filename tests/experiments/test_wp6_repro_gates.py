@@ -350,6 +350,7 @@ def test_h6_round_metrics_no_cross_condition_counterfactual_leakage(tmp_path):
 	]
 	cf_path = tmp_path / "counterfactual.jsonl"
 	# Only drift/B has a confirmed counterfactual result — MUST NOT leak onto fixed/A!
+	# counterfactual.py copies the source row's group, which is part of the composite key.
 	cf_path.write_text(
 		json.dumps(
 			{
@@ -359,6 +360,7 @@ def test_h6_round_metrics_no_cross_condition_counterfactual_leakage(tmp_path):
 				"strategy": "B",
 				"motion": "open",
 				"evidence": "hold",
+				"group": "realistic-drift-B-v7bot",
 				"verdict": "confirmed",
 			}
 		)
@@ -635,15 +637,24 @@ def test_f3_uses_compare_runs_timing_tolerance_and_flags_dirty_commit(tmp_path, 
 		idx = int(spec["run_index"])
 		_write_ep(
 			out_dir,
+			# Triage R3 (calibration_stale) needs stale calibration and a mislocated brick before the no_clamp.
 			events=[
 				{
 					"seq": 0,
+					"kind": "camera_calibrated",
+					"calibrated_on": "nominal",
+					"actual_cam_pos_err_mm": 20.0,
+					"frame": 0,
+				},
+				{"seq": 1, "kind": "brick_perceived", "found": True, "error_xy_mm": 25.0, "frame": 50},
+				{
+					"seq": 2,
 					"kind": "segment",
 					"segment_kind": "grasp",
 					"frame": 100,
 					"detector": {"elapsed_ms": 10.0 * idx},
 				},
-				{"seq": 1, "kind": "failure", "code": "no_clamp", "frame": 200, "wall_time_s": float(idx)},
+				{"seq": 3, "kind": "failure", "code": "no_clamp", "frame": 200, "wall_time_s": float(idx)},
 			],
 			result={"verdict": "FAILED", "label": "unknown", "destination": "table"},
 			provenance={"engine": "mujoco", "experiment": {"camera_condition": "drift"}},

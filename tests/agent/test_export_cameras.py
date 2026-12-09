@@ -162,12 +162,15 @@ def test_twin_record_main_args(monkeypatch, tmp_path: Path):
 
 	called_with = {}
 
-	def fake_export(episodes, out_path, repo_id, trim_unsupervised_prefix=False, student_cameras_only=False):
+	def fake_export(
+		episodes, out_path, repo_id, trim_unsupervised_prefix=False, student_cameras_only=False, batched_video=False
+	):
 		called_with["episodes"] = list(episodes)
 		called_with["out_path"] = out_path
 		called_with["repo_id"] = repo_id
 		called_with["trim_unsupervised_prefix"] = trim_unsupervised_prefix
 		called_with["student_cameras_only"] = student_cameras_only
+		called_with["batched_video"] = batched_video
 
 	monkeypatch.setattr(twin_record, "export_lerobot", fake_export)
 	ep = tmp_path / "ep"
@@ -176,6 +179,7 @@ def test_twin_record_main_args(monkeypatch, tmp_path: Path):
 	monkeypatch.setattr("sys.argv", ["twin_record", "--out", str(out), "--student-cameras-only", str(ep)])
 	twin_record.main()
 	assert called_with["student_cameras_only"] is True
+	assert called_with["batched_video"] is True
 
 	monkeypatch.setattr("sys.argv", ["twin_record", "--out", str(out), str(ep)])
 	twin_record.main()

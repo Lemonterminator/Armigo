@@ -85,13 +85,14 @@ def _write_fake_npz(ep_dir: Path, state_val: float, *, n_frames: int = 8) -> Non
 		segment=np.arange(n_frames, dtype=np.int32),
 		phase=np.full(n_frames, "approach"),
 	)
-	(ep_dir / "events.jsonl").write_text(
-		json.dumps({"seq": 0, "kind": "segment", "segment_kind": "grasp", "frame": 100})
-		+ "\n"
-		+ json.dumps({"seq": 1, "kind": "failure", "code": "no_clamp", "frame": 200})
-		+ "\n",
-		encoding="utf-8",
-	)
+	# Triage R3 (calibration_stale) needs the evidence chain: stale calibration, a mislocated brick, then no_clamp.
+	events = [
+		{"seq": 0, "kind": "camera_calibrated", "calibrated_on": "nominal", "actual_cam_pos_err_mm": 20.0, "frame": 0},
+		{"seq": 1, "kind": "brick_perceived", "found": True, "error_xy_mm": 25.0, "frame": 50},
+		{"seq": 2, "kind": "segment", "segment_kind": "grasp", "frame": 100},
+		{"seq": 3, "kind": "failure", "code": "no_clamp", "frame": 200},
+	]
+	(ep_dir / "events.jsonl").write_text("".join(json.dumps(e) + "\n" for e in events), encoding="utf-8")
 	(ep_dir / "episode.json").write_text(
 		json.dumps(
 			{
