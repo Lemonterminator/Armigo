@@ -46,7 +46,7 @@ def test_tracked_text_files_utf8_no_bom_and_lf_configs():
 		if not path.is_file() or path.suffix.lower() not in text_suffixes:
 			continue
 		rel = path.relative_to(REPO).as_posix()
-		if rel.startswith(("results/", "archive/")):
+		if rel.startswith("results/"):
 			continue
 		raw = path.read_bytes()
 		if raw.startswith((b"\xff\xfe", b"\xfe\xff")) or b"\x00" in raw:
@@ -63,7 +63,7 @@ def test_tracked_text_files_utf8_no_bom_and_lf_configs():
 	assert not bad_lf, f"Files requiring LF endings contain CRLF: {bad_lf}"
 
 
-def test_package_never_imports_scripts_or_archive():
+def test_package_never_imports_scripts():
 	src_violations: list[str] = []
 	for path in sorted((REPO / "src").rglob("*.py")):
 		tree = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
@@ -71,13 +71,13 @@ def test_package_never_imports_scripts_or_archive():
 		for node in ast.walk(tree):
 			if isinstance(node, ast.Import):
 				for alias in node.names:
-					if alias.name == "scripts" or alias.name.startswith(("scripts.", "archive.")):
+					if alias.name == "scripts" or alias.name.startswith("scripts."):
 						src_violations.append(f"{rel}:{node.lineno}: import {alias.name}")
 			elif isinstance(node, ast.ImportFrom):
 				mod = node.module or ""
-				if mod == "scripts" or mod.startswith(("scripts.", "archive.")):
+				if mod == "scripts" or mod.startswith("scripts."):
 					src_violations.append(f"{rel}:{node.lineno}: from {mod} import ...")
-	assert not src_violations, f"Library modules must not import scripts/archive: {src_violations}"
+	assert not src_violations, f"Library modules must not import scripts: {src_violations}"
 
 	script_violations: list[str] = []
 	for path in sorted((REPO / "scripts").rglob("*.py")):
@@ -90,9 +90,14 @@ def test_package_never_imports_scripts_or_archive():
 				else ([node.module] if isinstance(node, ast.ImportFrom) and node.module else [])
 			)
 			for mod in names:
-				if mod == "scripts" or mod.startswith(("scripts.", "archive", "archive.")):
+				if mod == "scripts" or mod.startswith("scripts."):
 					script_violations.append(f"{rel}:{node.lineno}: {mod}")
-	assert not script_violations, f"Scripts must not import archive or scripts.*: {script_violations}"
+	assert not script_violations, f"Scripts must not import scripts.*: {script_violations}"
+
+
+def test_scripts_root_holds_no_files():
+	loose = sorted(p.name for p in (REPO / "scripts").iterdir() if p.is_file())
+	assert not loose, f"Scripts belong in an area folder under scripts/: {loose}"
 
 
 def test_pyproject_entrypoints_and_wheel_assets_exist():

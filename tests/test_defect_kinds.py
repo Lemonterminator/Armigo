@@ -35,7 +35,7 @@ def _original_cross(layout, stud_top_offset: float) -> str:
 @pytest.fixture(scope="module")
 def bench():
 	pytest.importorskip("mujoco")
-	sys.path.insert(0, str(ROOT / "scripts"))
+	sys.path.insert(0, str(ROOT / "scripts" / "bench"))
 	import bench_physics_expert
 
 	return bench_physics_expert

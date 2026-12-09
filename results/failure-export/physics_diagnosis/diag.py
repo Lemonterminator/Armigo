@@ -2,7 +2,7 @@
 import sys
 
 sys.path.insert(0, r"E:\digital_twin_armigo\src")
-sys.path.insert(0, r"E:\digital_twin_armigo\scripts")
+sys.path.insert(0, r"E:\digital_twin_armigo\scripts\bench")
 import mujoco
 import numpy as np
 

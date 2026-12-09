@@ -14,6 +14,8 @@ if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 if str(ROOT / "scripts") not in sys.path:
 	sys.path.insert(0, str(ROOT / "scripts"))
+if str(ROOT / "scripts" / "bench") not in sys.path:
+	sys.path.insert(0, str(ROOT / "scripts" / "bench"))
 
 from bowl_experiments import candidates, gates
 

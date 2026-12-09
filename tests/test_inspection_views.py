@@ -77,7 +77,7 @@ def test_square_crop_centres_and_pads():
 @pytest.fixture(scope="module")
 def bench():
 	pytest.importorskip("mujoco")
-	sys.path.insert(0, str(ROOT / "scripts"))
+	sys.path.insert(0, str(ROOT / "scripts" / "bench"))
 	import bench_physics_expert
 
 	return bench_physics_expert
