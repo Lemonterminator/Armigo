@@ -61,7 +61,7 @@ packages = ["src/digital_twin_armigo"]
 "src/digital_twin_armigo/viewer/inventory.html" = "digital_twin_armigo/viewer/inventory.html"
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "tests"]
 testpaths = ["tests"]
 
 [tool.ruff]

@@ -13,4 +13,4 @@ jobs:
       - run: uv sync --frozen --extra agent --extra twin --extra catalog
       - run: uv run --no-sync ruff check src tests
       - run: uv run --no-sync ruff format --check src tests
-      - run: uv run --no-sync pytest tests/test_repo_invariants.py tests/test_wp2_guards.py tests/test_vla_suites.py tests/test_precursors.py tests/test_triage.py tests/test_gov_bronze.py tests/test_gov_pairs.py tests/test_gov_silver.py tests/test_gov_gold.py -q
+      - run: uv run --no-sync pytest tests/repo/test_repo_invariants.py tests/governance/test_wp2_guards.py tests/vla/test_vla_suites.py tests/experiments/test_precursors.py tests/experiments/test_triage.py tests/governance/test_gov_bronze.py tests/governance/test_gov_pairs.py tests/governance/test_gov_silver.py tests/governance/test_gov_gold.py -q
