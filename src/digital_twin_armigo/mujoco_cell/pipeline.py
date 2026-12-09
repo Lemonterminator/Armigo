@@ -9,10 +9,10 @@ from pathlib import Path
 
 import numpy as np
 
-from ..camera import CameraPose, camera_forward, project
-from ..constants import BOWL_H, BOWL_R, CAMERA_SHAPES, FPS, PHASES, STATE_NAMES, TASKS, TOP_CROP
-from ..joints import normalized_to_rad, rad_to_normalized
-from ..presentation import FACES, camera_view_ok, show_points
+from ..core.camera import CameraPose, camera_forward, project
+from ..core.constants import BOWL_H, BOWL_R, CAMERA_SHAPES, FPS, PHASES, STATE_NAMES, TASKS, TOP_CROP
+from ..core.joints import normalized_to_rad, rad_to_normalized
+from ..core.presentation import FACES, camera_view_ok, show_points
 from ._mj import mujoco
 from .cell import Cell
 from .expert import (

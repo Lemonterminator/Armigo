@@ -7,9 +7,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..camera import CameraPose, camera_forward
-from ..constants import FPS, HANDOFF_Q, PHASES, TOP_CROP
-from ..presentation import order_show_poses, show_points, view_cosine
+from ..core.camera import CameraPose, camera_forward
+from ..core.constants import FPS, HANDOFF_Q, PHASES, TOP_CROP
+from ..core.presentation import order_show_poses, show_points, view_cosine
 from ._mj import mujoco
 from .cell import Cell
 from .ik import best_roll, ik, ik_held, ik_reach

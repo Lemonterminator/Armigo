@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 
 from digital_twin_armigo.agent.twin_mujoco import load_suite, sample_case
-from digital_twin_armigo.camera import CameraPose, look_from
+from digital_twin_armigo.core.camera import CameraPose, look_from
 from digital_twin_armigo.mujoco_cell.layout import sample_layout
 
 ROOT = Path(__file__).resolve().parents[1]

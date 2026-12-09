@@ -32,7 +32,7 @@ if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
 from digital_twin_armigo.agent.twin_mujoco import INITIAL_Q, sample_case
-from digital_twin_armigo.constants import SO101_MJCF_DIR
+from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 from digital_twin_armigo.mujoco_cell._mj import mujoco
 from digital_twin_armigo.mujoco_cell.cell import RENDER_SIZE, Cell
 from digital_twin_armigo.mujoco_cell.grasp_geometry import Kinematics

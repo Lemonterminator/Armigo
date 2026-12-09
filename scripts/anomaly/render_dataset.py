@@ -244,13 +244,13 @@ def render_layout(job: tuple[int, Any, str, int, int, str, str, int, int, str]) 
 	import bench_physics_expert as bpe
 	import cv2
 
-	from digital_twin_armigo.benchmarks import SENSITIVITY_MATRIX
-	from digital_twin_armigo.constants import SO101_MJCF_DIR, TOP_CROP
+	from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR, TOP_CROP
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
 	from digital_twin_armigo.mujoco_cell.inspection_views import HeldBrickPoser
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams, run_closed_loop_episode
-	from digital_twin_armigo.physics import load_physics_spec
+	from digital_twin_armigo.core.physics import load_physics_spec
 
 	k, lay, split, n_virtual, image_size, out_dir, task, k_prescan, k_closeup, library_path = job
 	out = Path(out_dir)

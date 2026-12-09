@@ -19,7 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from digital_twin_armigo.constants import REPO_ROOT
+from digital_twin_armigo.core.constants import REPO_ROOT
 from digital_twin_armigo.runtime.canonical import canonical_json, sha256_bytes, sha256_file, sha256_json
 from digital_twin_armigo.runtime.errors import (
 	IdentityMismatchError,

@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
-from digital_twin_armigo.constants import BOWL_H
+from digital_twin_armigo.core.constants import BOWL_H
 from digital_twin_armigo.vla.contract import STUDENT_CAMERA_NAMES
 from digital_twin_armigo.vla.sort_carry import (
 	SORT_HOLD_FRAMES,

@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _original_cross(layout, stud_top_offset: float) -> str:
 	"""The defect cross exactly as ``scene._brick`` emitted it before defect kinds existed (reference copy)."""
+	from digital_twin_armigo.core.presentation import FACES, defect_strokes
 	from digital_twin_armigo.mujoco_cell.scene import PROBE_GROUP
-	from digital_twin_armigo.presentation import FACES, defect_strokes
 
 	cross = ""
 	group = 0 if layout.defective else PROBE_GROUP
@@ -42,7 +42,7 @@ def bench():
 
 
 def _layout(bench, idx=1, face=4, defective=True, kind="cross", seed=0):
-	from digital_twin_armigo.camera import CameraPose
+	from digital_twin_armigo.core.camera import CameraPose
 
 	top = CameraPose(**json.loads((ROOT / "config" / "sim" / "top_camera_joint.json").read_text())["camera"])
 	lay = bench.sample_layouts(idx + 1, 7, top)[idx]
@@ -91,12 +91,12 @@ def test_unknown_kind_is_rejected(bench):
 
 @pytest.mark.parametrize("kind", ["cross", "tape", "chip", "scuff", "discolor"])
 def test_each_kind_compiles_is_visual_only_and_visible_on_top(bench, kind):
-	from digital_twin_armigo.constants import SO101_MJCF_DIR, TOP_CROP
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR, TOP_CROP
+	from digital_twin_armigo.core.physics import load_physics_spec
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
 	from digital_twin_armigo.mujoco_cell.inspection_views import capture_view
 	from digital_twin_armigo.mujoco_cell.scene import PROBE_GROUP, scene_xml
-	from digital_twin_armigo.physics import load_physics_spec
 
 	spec = load_physics_spec()
 	for seed in range(3):
@@ -126,7 +126,7 @@ def test_each_kind_compiles_is_visual_only_and_visible_on_top(bench, kind):
 @pytest.mark.parametrize("kind", ["tape", "chip", "scuff", "discolor"])
 def test_hidden_defect_leaves_the_colour_image_unchanged(bench, kind):
 	"""A normal brick's colour image is the same whatever kind of hidden defect it carries."""
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
 
@@ -142,7 +142,7 @@ def test_hidden_defect_leaves_the_colour_image_unchanged(bench, kind):
 def test_render_capture_leaves_out_the_hidden_probes_and_cross(bench):
 	"""Offline renders get what a camera sees: no face probes, no hidden cross of a normal brick."""
 	from digital_twin_armigo.catalog.capture import MujocoCapture
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell import Cell
 
 	names = {}

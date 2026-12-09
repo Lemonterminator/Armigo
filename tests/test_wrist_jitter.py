@@ -78,7 +78,7 @@ def test_realistic_planners_see_the_designed_mount(tmp_path):
 
 def test_fixed_cameras_leave_the_wrist_mount_alone(tmp_path):
 	pytest.importorskip("mujoco")
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell.cell import Cell
 
 	cell = Cell(sample_case(600001, False, 5), SO101_MJCF_DIR)

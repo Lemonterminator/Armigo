@@ -360,7 +360,7 @@ def test_tail_target_switch_and_commands_ignore_hidden_object_poses(tmp_path):
 	from digital_twin_armigo.agent.student_rollout import StudentTwin
 	from digital_twin_armigo.agent.twin_mujoco import sample_case
 	from digital_twin_armigo.agent.twin_record import EpisodeTrace
-	from digital_twin_armigo.constants import DUPLO_2X4
+	from digital_twin_armigo.core.constants import DUPLO_2X4
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
 
 	trace = EpisodeTrace(tmp_path / "leak", video=False)

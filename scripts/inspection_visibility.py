@@ -32,10 +32,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import bench_physics_expert as bpe
 
-from digital_twin_armigo.benchmarks import SENSITIVITY_MATRIX
-from digital_twin_armigo.constants import SO101_MJCF_DIR, TOP_CROP
-from digital_twin_armigo.physics import load_physics_spec
-from digital_twin_armigo.presentation import FACES
+from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
+from digital_twin_armigo.core.constants import SO101_MJCF_DIR, TOP_CROP
+from digital_twin_armigo.core.physics import load_physics_spec
+from digital_twin_armigo.core.presentation import FACES
 
 CAMERAS = {"top": TOP_CROP, "wrist_cam": None}
 FACE_NAMES = ("+x", "-x", "+y", "-y", "top", "bottom")

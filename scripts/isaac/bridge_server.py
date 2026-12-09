@@ -54,8 +54,8 @@ from isaaclab.sensors import CameraCfg, ContactSensorCfg
 from isaaclab.utils import configclass
 from scipy.spatial.transform import Rotation
 
-from digital_twin_armigo.constants import JOINTS
-from digital_twin_armigo.physics import physics_spec_from_dict
+from digital_twin_armigo.core.constants import JOINTS
+from digital_twin_armigo.core.physics import physics_spec_from_dict
 
 
 def _load_codec():

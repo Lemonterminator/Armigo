@@ -183,7 +183,7 @@ def test_assert_train_layouts_only_rejects_val_test_and_bench16(tmp_path: Path):
 def test_takeover_gates_zero_ground_truth_leakage(tmp_path: Path):
 	pytest.importorskip("mujoco")
 	pytest.importorskip("cv2")
-	from digital_twin_armigo.constants import DUPLO_2X4
+	from digital_twin_armigo.core.constants import DUPLO_2X4
 
 	layout = sample_case(*TRAIN_CASE_DEFECTIVE)
 	trace = EpisodeTrace(tmp_path / "leak", video=False)

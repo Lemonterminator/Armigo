@@ -47,10 +47,10 @@ _W: dict = {}
 def _init(layout_seed: int) -> None:
 	import bench_physics_expert as bpe
 
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
-	from digital_twin_armigo.physics import load_physics_spec
+	from digital_twin_armigo.core.physics import load_physics_spec
 
 	lay = bpe.sample_layouts(1, layout_seed, bpe.load_top_camera())[0]
 	cell = Cell(lay, SO101_MJCF_DIR, physics=load_physics_spec(), assisted_grasp=False, face_probes=True)
@@ -83,7 +83,7 @@ def _vertical_seed(cell, target, q_seed, seeds, tol, cos_tol) -> np.ndarray | No
 
 
 def check_position(job: tuple) -> dict:
-	from digital_twin_armigo.constants import BOWL_R
+	from digital_twin_armigo.core.constants import BOWL_R
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
 	from digital_twin_armigo.mujoco_cell.ik import ik
 	from digital_twin_armigo.mujoco_cell.inspection_views import capture_view

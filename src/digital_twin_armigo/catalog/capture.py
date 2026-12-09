@@ -195,7 +195,7 @@ class MujocoCapture(MotionCapture):
 		# mj_saveLastXML keeps the original mesh directory relative to its old location.
 		import xml.etree.ElementTree as ET
 
-		from digital_twin_armigo.constants import SO101_MJCF_DIR
+		from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 
 		tree = ET.parse(out / "scene.xml")
 		compiler = tree.getroot().find("compiler")

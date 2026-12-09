@@ -1,6 +1,6 @@
 """Stage 2 Experiment: Pure-physics DifferentialIK + slow pinch grasp + ContactSensor + Health & LeRobot export.
 
-Reads unified physical parameters from ``digital_twin_armigo.physics`` (``v1-nominal-assumed``), supports
+Reads unified physical parameters from ``digital_twin_armigo.core.physics`` (``v1-nominal-assumed``), supports
 2x2 / 2x3 / 2x4 Duplo bricks, dynamic bowl clutter, mass/friction/latency/backlash sensitivity overrides,
 optional RealSense D415 sensor degradation, and full process-health evaluation.
 """
@@ -56,8 +56,8 @@ from scipy.spatial.transform import Rotation
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-from digital_twin_armigo.camera import opengl_axes
-from digital_twin_armigo.constants import (
+from digital_twin_armigo.core.camera import opengl_axes
+from digital_twin_armigo.core.constants import (
 	BOWL_R,
 	CAMERA_SHAPES,
 	FPS,
@@ -69,12 +69,12 @@ from digital_twin_armigo.constants import (
 	TOP_CROP,
 	TOP_FULL,
 )
-from digital_twin_armigo.depth import depth_plane_to_height, layered_height_image
-from digital_twin_armigo.joints import normalized_to_rad, rad_to_normalized
-from digital_twin_armigo.metrics import EVALUATOR_VERSION, evaluate_episode_health
-from digital_twin_armigo.physics import ActuatorCommandFilter, NonIdealityCfg, load_physics_spec, physics_manifest
-from digital_twin_armigo.presentation import show_points, view_cosine
-from digital_twin_armigo.sensor_noise import DEFAULT_D415_NOISE, degrade_depth_plane, degrade_rgb
+from digital_twin_armigo.core.depth import depth_plane_to_height, layered_height_image
+from digital_twin_armigo.core.joints import normalized_to_rad, rad_to_normalized
+from digital_twin_armigo.core.metrics import EVALUATOR_VERSION, evaluate_episode_health
+from digital_twin_armigo.core.physics import ActuatorCommandFilter, NonIdealityCfg, load_physics_spec, physics_manifest
+from digital_twin_armigo.core.presentation import show_points, view_cosine
+from digital_twin_armigo.core.sensor_noise import DEFAULT_D415_NOISE, degrade_depth_plane, degrade_rgb
 
 USD_ASSETS = ROOT / "assets"
 DEFAULT_OUT_DIR = ROOT / "results" / "stage2"

@@ -11,8 +11,8 @@ import math
 
 import numpy as np
 
-from ..constants import FPS
-from ..physics import DEFAULT_PHYSICS, ActuatorCommandFilter, NonIdealityCfg
+from ..core.constants import FPS
+from ..core.physics import DEFAULT_PHYSICS, ActuatorCommandFilter, NonIdealityCfg
 from ._mj import mujoco
 from .cell import Cell
 

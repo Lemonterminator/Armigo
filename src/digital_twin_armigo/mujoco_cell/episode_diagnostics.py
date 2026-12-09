@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from ..constants import FPS, PHASES
+from ..core.constants import FPS, PHASES
 
 if TYPE_CHECKING:
 	from .physics_expert import ExpertParams

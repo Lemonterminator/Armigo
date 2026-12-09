@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
 	sys.path.insert(0, str(ROOT / "scripts"))
 
-from digital_twin_armigo.constants import BOWL_R
+from digital_twin_armigo.core.constants import BOWL_R
 
 
 def test_g1_flags_the_current_cylinder_floor():

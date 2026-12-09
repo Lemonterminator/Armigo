@@ -8,7 +8,8 @@ import pytest
 pytest.importorskip("mujoco")
 
 from digital_twin_armigo.agent.twin_mujoco import sample_case
-from digital_twin_armigo.constants import SO101_MJCF_DIR
+from digital_twin_armigo.core.constants import SO101_MJCF_DIR
+from digital_twin_armigo.core.physics import load_physics_spec
 from digital_twin_armigo.mujoco_cell import Cell
 from digital_twin_armigo.mujoco_cell.contact_dr import (
 	MIN_TC,
@@ -18,7 +19,6 @@ from digital_twin_armigo.mujoco_cell.contact_dr import (
 	ContactDRFactory,
 	layout_seed,
 )
-from digital_twin_armigo.physics import load_physics_spec
 
 
 def _cell(layout, **kw):

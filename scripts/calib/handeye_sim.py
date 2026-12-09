@@ -18,9 +18,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from digital_twin_armigo.camera import CameraPose
-from digital_twin_armigo.constants import CELL_MARKERS, REST_U, TOP_FULL
-from digital_twin_armigo.joints import normalized_to_rad
+from digital_twin_armigo.core.camera import CameraPose
+from digital_twin_armigo.core.constants import CELL_MARKERS, REST_U, TOP_FULL
+from digital_twin_armigo.core.joints import normalized_to_rad
 from digital_twin_armigo.mujoco_cell import handeye as he
 from digital_twin_armigo.mujoco_cell.handeye_rig import Rig
 from digital_twin_armigo.mujoco_cell.layout import sample_layout

@@ -15,9 +15,9 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from ..crop import square_crop, square_crop_region
+from ..core.crop import square_crop, square_crop_region
+from ..core.presentation import FACES
 from ..inspection import InspectionResult
-from ..presentation import FACES
 from ._mj import mujoco
 from .cell import Cell
 

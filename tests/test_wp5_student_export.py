@@ -67,7 +67,7 @@ def _write_minimal_episode(
 ) -> None:
 	from digital_twin_armigo.agent.twin_graph import TASK
 	from digital_twin_armigo.agent.twin_record import CAMERAS, Video
-	from digital_twin_armigo.constants import CAMERA_SHAPES, FPS, TOP_FULL
+	from digital_twin_armigo.core.constants import CAMERA_SHAPES, FPS, TOP_FULL
 
 	b0 = ep_dir / "branch-0"
 	b0.mkdir(parents=True, exist_ok=True)

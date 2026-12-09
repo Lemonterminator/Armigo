@@ -28,11 +28,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from digital_twin_armigo.agent.twin_mujoco import INITIAL_Q, sample_case
-from digital_twin_armigo.constants import SO101_MJCF_DIR
+from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 from digital_twin_armigo.isaac_bridge import BridgeError, IsaacBridge, scene_payload
 from digital_twin_armigo.mujoco_cell._mj import mujoco
 from digital_twin_armigo.mujoco_cell.cell import Cell
-from digital_twin_armigo.physics import load_physics_spec
+from digital_twin_armigo.core.physics import load_physics_spec
 
 CAMERAS = ("top", "front", "wrist_cam")
 GRIPPER_OPEN, GRIPPER_HOLD = 0.85, 0.06

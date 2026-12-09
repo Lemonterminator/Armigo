@@ -5,7 +5,7 @@ pytest.importorskip("mujoco")
 
 from digital_twin_armigo.agent.lift_reshape import LIFT_FRAMES, command_peak, reshape_lift
 from digital_twin_armigo.agent.twin_mujoco import sample_case
-from digital_twin_armigo.constants import SO101_MJCF_DIR
+from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 from digital_twin_armigo.mujoco_cell.cell import Cell
 from digital_twin_armigo.mujoco_cell.grasp_geometry import Kinematics
 

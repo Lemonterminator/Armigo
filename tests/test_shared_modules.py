@@ -12,8 +12,16 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from digital_twin_armigo.camera import CameraPose, as_pose, camera_forward, look_from, opengl_axes, project, table_point
-from digital_twin_armigo.constants import (
+from digital_twin_armigo.core.camera import (
+	CameraPose,
+	as_pose,
+	camera_forward,
+	look_from,
+	opengl_axes,
+	project,
+	table_point,
+)
+from digital_twin_armigo.core.constants import (
 	CALIBRATION,
 	COARSE_MAX_M,
 	FINE_MAX_M,
@@ -25,8 +33,8 @@ from digital_twin_armigo.constants import (
 	TOP_CROP,
 	TOP_FULL,
 )
-from digital_twin_armigo.depth import decode_height, depth_plane_to_height, fit_table_pose, layered_height_image
-from digital_twin_armigo.joints import normalized_to_rad, rad_to_normalized
+from digital_twin_armigo.core.depth import decode_height, depth_plane_to_height, fit_table_pose, layered_height_image
+from digital_twin_armigo.core.joints import normalized_to_rad, rad_to_normalized
 
 REPO = Path(__file__).resolve().parents[1]
 TOP = CameraPose(0.63, 0.18, 0.51, yaw_deg=197.5, tilt_deg=26.1, roll_deg=0.4, focal_px=612.5)

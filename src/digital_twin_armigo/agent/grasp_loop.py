@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..constants import FPS
+from ..core.constants import FPS
 
 __all__ = ["VARIANTS", "GraspLoop"]
 

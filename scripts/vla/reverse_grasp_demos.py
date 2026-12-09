@@ -76,10 +76,10 @@ class Case:
 
 	def __init__(self, seed: int, video: bool) -> None:
 		from digital_twin_armigo.agent.twin_mujoco import sample_case
-		from digital_twin_armigo.constants import SO101_MJCF_DIR
+		from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 		from digital_twin_armigo.mujoco_cell import Cell
 		from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams
-		from digital_twin_armigo.physics import load_physics_spec
+		from digital_twin_armigo.core.physics import load_physics_spec
 
 		self.seed = seed
 		opts = {"scene": "v3", "split": "train", "cameras": "drift"}
@@ -146,7 +146,7 @@ def move_secs(q_from: np.ndarray, q_to: np.ndarray, min_s: float, peak: float) -
 
 def grasp_tail(case: Case, ex, cand: dict, q_pre: np.ndarray) -> list[tuple[np.ndarray, int, str]]:
 	"""Targets after the pre-grasp pose: final descent, close ramp, clamp wait, lift (open loop; no servo)."""
-	from digital_twin_armigo.constants import FPS
+	from digital_twin_armigo.core.constants import FPS
 
 	p = case.p
 	out = []
@@ -245,7 +245,7 @@ BACKOFF_IK_TOL_M = 0.003
 def backoff_lift(case: Case, ex, q_home: np.ndarray) -> list[np.ndarray] | None:
 	"""Waypoints (excluding ``q_home``) of a straight-up gripper move of ``BACKOFF_DZ_M`` at the start's wrist roll;
 	``None`` when the IK cannot follow the line."""
-	from digital_twin_armigo.constants import FPS
+	from digital_twin_armigo.core.constants import FPS
 	from digital_twin_armigo.mujoco_cell.physics_expert import _min_jerk
 
 	p0 = ex.kin.site_pose(q_home)[0]
@@ -281,8 +281,8 @@ def _run_case(
 	tag: str | None = None,
 	all_cameras: bool = False,
 ) -> dict:
-	from digital_twin_armigo.constants import FPS
-	from digital_twin_armigo.physics import NonIdealityCfg, load_physics_spec
+	from digital_twin_armigo.core.constants import FPS
+	from digital_twin_armigo.core.physics import NonIdealityCfg, load_physics_spec
 
 	t0 = time.perf_counter()
 	rec: dict = {"seed": seed, **({"tag": tag} if tag is not None else {})}

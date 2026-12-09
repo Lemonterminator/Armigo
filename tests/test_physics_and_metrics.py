@@ -7,9 +7,9 @@ import math
 import numpy as np
 import pytest
 
-from digital_twin_armigo.constants import DUPLO_2X2, DUPLO_2X3, DUPLO_2X4, FPS, PHASES
-from digital_twin_armigo.metrics import compare_trajectories, evaluate_episode_health
-from digital_twin_armigo.physics import (
+from digital_twin_armigo.core.constants import DUPLO_2X2, DUPLO_2X3, DUPLO_2X4, FPS, PHASES
+from digital_twin_armigo.core.metrics import compare_trajectories, evaluate_episode_health
+from digital_twin_armigo.core.physics import (
 	DEFAULT_PHYSICS,
 	ActuatorCommandFilter,
 	NonIdealityCfg,

@@ -19,9 +19,12 @@ from typing import ClassVar, Literal
 
 import numpy as np
 
-from ..benchmarks import SENSITIVITY_MATRIX
-from ..camera import CameraPose, look_from
-from ..constants import BOWL_R, FPS, PHASES, REST_U, SO101_MJCF_DIR
+from ..core.benchmarks import SENSITIVITY_MATRIX
+from ..core.camera import CameraPose, look_from
+from ..core.constants import BOWL_R, FPS, PHASES, REST_U, SO101_MJCF_DIR
+from ..core.joints import normalized_to_rad
+from ..core.metrics import evaluate_episode_health, motion_smoothness
+from ..core.physics import NonIdealityCfg, load_physics_spec
 from ..experiments.contract import (
 	EVIDENCE,
 	ORACLE_PARTS,
@@ -33,8 +36,6 @@ from ..experiments.contract import (
 	Strategy,
 )
 from ..inspection import assert_no_defect_leakage
-from ..joints import normalized_to_rad
-from ..metrics import evaluate_episode_health, motion_smoothness
 from ..mujoco_cell import Cell
 from ..mujoco_cell._mj import mujoco
 from ..mujoco_cell.episode import PhysicsEpisode, observe
@@ -48,7 +49,6 @@ from ..mujoco_cell.physics_expert import MIN_JERK_PEAK_RATIO, ExpertParams, _min
 from ..mujoco_cell.scene_v3 import SPLITS, SceneV3, apply_scene_v3, draw_camera_v3, sample_scene_v3
 from ..mujoco_cell.table_relocation import RelocateExpert, RelocateParams, plan_bottom_view, plan_table_scan
 from ..mujoco_cell.visibility import workspace_visible
-from ..physics import NonIdealityCfg, load_physics_spec
 from .bowl_clearance import PerceivedBowlClearance, with_perceived_bowl_clearance
 from .grasp_loop import VARIANTS, GraspLoop
 from .perception import (

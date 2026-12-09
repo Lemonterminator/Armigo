@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..constants import SO101_MJCF_DIR
+from ..core.constants import SO101_MJCF_DIR
 
 __all__ = ["TOP_XY", "_demo_cell", "brick_corners_world", "corner_labels"]
 

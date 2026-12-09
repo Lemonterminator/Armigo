@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from ..constants import FPS
+from ..core.constants import FPS
 
 
 class GripperState(enum.IntEnum):

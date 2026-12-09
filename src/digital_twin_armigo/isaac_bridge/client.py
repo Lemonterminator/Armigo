@@ -3,7 +3,7 @@
 The server runs in the Isaac Lab environment (``E:\\il\\v``); this client runs in the main environment and talks to it
 over :mod:`multiprocessing.connection` on localhost (see :mod:`.codec` for the wire format). Conventions:
 
-- joints are in :data:`digital_twin_armigo.constants.JOINTS` order (gripper last), radians, world = robot base frame
+- joints are in :data:`digital_twin_armigo.core.constants.JOINTS` order (gripper last), radians, world = robot base frame
   with the table top at ``z = 0``, metres, quaternions ``xyzw``;
 - ``render()`` returns ``cam_pose`` as a 4x4 world-from-camera matrix in the **MuJoCo / OpenGL camera convention**
   (camera x = image right, y = image up, z = backwards, the camera looks along ``-z``), identical to the columns of
@@ -261,9 +261,9 @@ def _defect_payload(layout) -> dict:
 	"""The defect of ``layout`` as boxes in the brick frame (same placement as the MuJoCo ``defect_<k>`` geoms)."""
 	import math
 
+	from digital_twin_armigo.core.presentation import FACES, face_frame
 	from digital_twin_armigo.mujoco_cell import scene as mj_scene
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
-	from digital_twin_armigo.presentation import FACES, face_frame
 
 	out = {
 		"kind": layout.defect_kind,
@@ -323,7 +323,7 @@ def _clutter_payload(layout, spec, mass_scale: float) -> list[dict]:
 	"""Clutter bricks as ``scene._clutter_brick`` places them dynamically: 2x2, centred 4 mm above the table."""
 	import math
 
-	from digital_twin_armigo.constants import DUPLO_2X2
+	from digital_twin_armigo.core.constants import DUPLO_2X2
 
 	mass = float(spec.bricks["2x2"].mass_kg * mass_scale)
 	return [
@@ -344,13 +344,13 @@ def scene_payload(layout, cell) -> dict:
 	puts the brick at), bowl centres and radius, table, the ``cross_var`` defect as boxes in the brick frame, the three
 	cameras (``top`` / ``front`` world pose + intrinsics read from the cell's model, ``wrist_cam`` mount in the
 	``camera_mount`` body frame including ``layout.wrist_cam_offset`` + intrinsics), the initial joint configuration
-	and the :class:`~digital_twin_armigo.physics.PhysicsSpec`. Markers, distractors (visual only) are not reproduced in
+	and the :class:`~digital_twin_armigo.core.physics.PhysicsSpec`. Markers, distractors (visual only) are not reproduced in
 	Isaac. v3 extra bowls and clutter bricks are built (clutter dynamic in Isaac, static in the MuJoCo mirror).
 	"""
 	import math
 
-	from digital_twin_armigo.constants import BOWL_R, FPS
-	from digital_twin_armigo.physics import brick_spec_for_size, load_physics_spec
+	from digital_twin_armigo.core.constants import BOWL_R, FPS
+	from digital_twin_armigo.core.physics import brick_spec_for_size, load_physics_spec
 
 	spec = cell.physics or load_physics_spec()
 	mass_scale = float(getattr(cell, "mass_scale", 1.0))

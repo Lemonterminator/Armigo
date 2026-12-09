@@ -39,7 +39,7 @@ FACE_NAMES = ("+x", "-x", "+y", "-y", "top", "bottom")
 def camera_pose(anchor: np.ndarray, reach: float, factor: float, elev_deg: float, look_r: float):
 	"""Top camera at ``factor * reach`` from the shoulder anchor, in front of the robot (azimuth 0) at elevation
 	``elev_deg``, looking at the point ``look_r`` in front of the anchor on the table."""
-	from digital_twin_armigo.camera import CameraPose
+	from digital_twin_armigo.core.camera import CameraPose
 
 	e = math.radians(elev_deg)
 	pos = anchor + factor * reach * np.array([math.cos(e), 0.0, math.sin(e)])
@@ -59,15 +59,15 @@ def camera_pose(anchor: np.ndarray, reach: float, factor: float, elev_deg: float
 def run_trial(job: dict) -> dict:
 	import bench_physics_expert as bpe
 
-	from digital_twin_armigo.benchmarks import SENSITIVITY_MATRIX
-	from digital_twin_armigo.camera import CameraPose
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
+	from digital_twin_armigo.core.camera import CameraPose
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.episode import PhysicsEpisode, observe
 	from digital_twin_armigo.mujoco_cell.inspection_views import capture_view
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams
 	from digital_twin_armigo.mujoco_cell.table_relocation import RelocateExpert, RelocateParams
-	from digital_twin_armigo.physics import load_physics_spec
+	from digital_twin_armigo.core.physics import load_physics_spec
 
 	t0 = time.perf_counter()
 	spec = load_physics_spec()
@@ -197,11 +197,11 @@ def main() -> None:
 
 	import bench_physics_expert as bpe
 
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
 	from digital_twin_armigo.mujoco_cell.table_relocation import max_tip_reach, relocation_target, shoulder_anchor
-	from digital_twin_armigo.physics import load_physics_spec
+	from digital_twin_armigo.core.physics import load_physics_spec
 
 	probe = Cell(bpe.sample_layouts(1, a.seed, bpe.load_top_camera())[0], SO101_MJCF_DIR, physics=load_physics_spec())
 	mujoco.mj_forward(probe.model, probe.data)

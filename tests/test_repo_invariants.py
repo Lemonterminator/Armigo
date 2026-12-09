@@ -300,3 +300,29 @@ def test_package_imports_resolve():
 		if not _module_exists(mod)
 	]
 	assert not missing, f"Imports of missing digital_twin_armigo modules: {missing}"
+
+
+_LIB = REPO / "src" / "digital_twin_armigo"
+
+
+def _internal_targets(path: Path):
+	"""Yield the first-level digital_twin_armigo subpackages (or root modules) that a library file imports."""
+	for _lineno, mod in _armigo_imports(path):
+		parts = mod.split(".")
+		if len(parts) > 1:
+			yield parts[1]
+
+
+def _assert_imports_only(pkg: str, allowed: set[str]) -> None:
+	assert (_LIB / pkg / "__init__.py").is_file(), f"missing package digital_twin_armigo.{pkg}"
+	bad = [
+		f"{path.relative_to(REPO).as_posix()}: {target}"
+		for path in sorted((_LIB / pkg).rglob("*.py"))
+		for target in _internal_targets(path)
+		if target not in allowed | {pkg}
+	]
+	assert not bad, f"digital_twin_armigo.{pkg} may import only {sorted(allowed)}: {bad}"
+
+
+def test_core_imports_no_other_subpackage():
+	_assert_imports_only("core", set())

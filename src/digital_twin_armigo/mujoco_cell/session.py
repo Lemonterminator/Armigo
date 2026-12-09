@@ -24,9 +24,9 @@ from typing import Any
 
 import numpy as np
 
-from ..camera import CameraPose
-from ..constants import FPS, SO101_MJCF_DIR
-from ..physics import ActuatorCommandFilter, NonIdealityCfg, PhysicsSpec, physics_spec_from_dict
+from ..core.camera import CameraPose
+from ..core.constants import FPS, SO101_MJCF_DIR
+from ..core.physics import ActuatorCommandFilter, NonIdealityCfg, PhysicsSpec, physics_spec_from_dict
 from ..runtime.errors import IdentityMismatchError, SnapshotCorruptError
 from ..runtime.simulator import (
 	SESSION_STATE_SCHEMA,

@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 
 from digital_twin_armigo.agent.twin_mcp import aggregate_smoothness
-from digital_twin_armigo.constants import FPS, PHASES
-from digital_twin_armigo.metrics import motion_smoothness
+from digital_twin_armigo.core.constants import FPS, PHASES
+from digital_twin_armigo.core.metrics import motion_smoothness
 from digital_twin_armigo.mujoco_cell.physics_expert import MIN_JERK_PEAK_RATIO, ClosedLoopExpert, ExpertParams
 
 

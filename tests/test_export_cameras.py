@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from digital_twin_armigo.constants import FPS, TOP_FULL
+from digital_twin_armigo.core.constants import FPS, TOP_FULL
 from digital_twin_armigo.vla.contract import FORBIDDEN_CAMERA_NAMES, STUDENT_CAMERA_NAMES
 
 
@@ -20,7 +20,7 @@ def _write_minimal_episode(
 ) -> None:
 	from digital_twin_armigo.agent.twin_graph import TASK
 	from digital_twin_armigo.agent.twin_record import CAMERAS, Video
-	from digital_twin_armigo.constants import CAMERA_SHAPES
+	from digital_twin_armigo.core.constants import CAMERA_SHAPES
 
 	n = len(actions)
 	b0 = ep_dir / "branch-0"

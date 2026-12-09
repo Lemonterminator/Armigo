@@ -72,7 +72,7 @@ def test_student_frames_legacy_fallback_without_gripper_cmd(tmp_path):
 
 	from digital_twin_armigo.agent.twin_graph import TASK
 	from digital_twin_armigo.agent.twin_record import CAMERAS, INITIAL_Q, Video, student_frames
-	from digital_twin_armigo.constants import CAMERA_SHAPES, FPS, TOP_FULL
+	from digital_twin_armigo.core.constants import CAMERA_SHAPES, FPS, TOP_FULL
 
 	ep = tmp_path / "ep"
 	b0 = ep / "branch-0"
@@ -136,8 +136,8 @@ def test_realistic_top_depth_v2_uses_independent_d415_rng_and_perception_is_unch
 	from digital_twin_armigo.agent.student_rollout import run_episode
 	from digital_twin_armigo.agent.twin_mujoco import TwinMujoco, sample_case
 	from digital_twin_armigo.agent.twin_record import EpisodeTrace
-	from digital_twin_armigo.constants import TOP_CROP
-	from digital_twin_armigo.depth import layered_height_image
+	from digital_twin_armigo.core.constants import TOP_CROP
+	from digital_twin_armigo.core.depth import layered_height_image
 
 	case = (600001, False, 5)
 	no_video = run_episode(case, _ClearScorer(), tmp_path / "novid", sensing="realistic", video=False)
@@ -297,9 +297,9 @@ def test_top_depth_rng_persists_across_checkpoint_resume(tmp_path):
 		load_history,
 		restore,
 	)
-	from digital_twin_armigo.constants import TOP_CROP, TOP_FULL
-	from digital_twin_armigo.depth import layered_height_image
-	from digital_twin_armigo.sensor_noise import DEFAULT_D415_NOISE, degrade_depth_height
+	from digital_twin_armigo.core.constants import TOP_CROP, TOP_FULL
+	from digital_twin_armigo.core.depth import layered_height_image
+	from digital_twin_armigo.core.sensor_noise import DEFAULT_D415_NOISE, degrade_depth_height
 
 	case = (600001, False, 5)
 	parent_dir = tmp_path / "parent"

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..constants import (
+from ..core.constants import (
 	BOWL_FLOOR_TOP_M,
 	CELL_MARKERS,
 	DUPLO_2X2,
@@ -16,8 +16,8 @@ from ..constants import (
 	STUD_PITCH,
 	TOP_FULL,
 )
-from ..physics import PhysicsSpec, brick_spec_for_size
-from ..presentation import FACES, defect_strokes, face_frame
+from ..core.physics import PhysicsSpec, brick_spec_for_size
+from ..core.presentation import FACES, defect_strokes, face_frame
 from .layout import Layout
 
 SUBSTEPS = 16  # physics steps per dataset frame
@@ -297,7 +297,7 @@ def cross_var_strokes(layout: Layout) -> list[tuple[tuple[float, float], float, 
 	"""Two strokes of a randomised, hand-drawn cross on the brick's defect face.
 
 	Each stroke is ``(centre (u, v), angle from u, half length, half width)`` in metres, in the face frame of
-	:func:`~digital_twin_armigo.presentation.face_frame`. The strokes meet at a point uniformly offset from the face
+	:func:`~digital_twin_armigo.core.presentation.face_frame`. The strokes meet at a point uniformly offset from the face
 	centre, are skewed by up to 25 degrees from perpendicular, have asymmetric arms and independent lengths, and
 	keep every corner inside 95% of the face with a bounding box of at least a quarter of the face area. The
 	deterministic fallback is the pair of face diagonals through the centre, shortened to fit. Everything is a
@@ -455,7 +455,7 @@ def face_probe_name(face: int) -> str:
 
 
 def _face_probes(size: tuple[float, float, float], stud_top_offset: float) -> str:
-	"""One thin patch per brick face (see :data:`~digital_twin_armigo.presentation.FACES`), in the hidden probe group:
+	"""One thin patch per brick face (see :data:`~digital_twin_armigo.core.presentation.FACES`), in the hidden probe group:
 	never in a colour image, no mass, no contacts. Segmentation renders count each face's visible pixels from them.
 	They sit just under the defect cross (0.15 mm off the face against its 0.3 mm), so the cross keeps its pixels."""
 	out = ""

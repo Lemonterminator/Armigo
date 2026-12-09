@@ -165,10 +165,10 @@ def test_old_cases_unchanged_by_v3_fields():
 
 def test_v3_case_paints_bowls_by_scene():
 	pytest.importorskip("mujoco")
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.physics import load_physics_spec
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
-	from digital_twin_armigo.physics import load_physics_spec
 
 	lay = sample_case(3000001, True, 2, {"scene": "v3", "split": "train"})
 	xml = scene_xml(lay)
@@ -330,7 +330,7 @@ def test_v3_wide_camera_and_visibility_resamples():
 
 def test_isaac_payload_carries_v3_bowl_colours():
 	pytest.importorskip("mujoco")
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.isaac_bridge.client import scene_payload
 	from digital_twin_armigo.mujoco_cell import Cell
 

@@ -26,7 +26,7 @@ from digital_twin_armigo.agent.student_rollout import (
 	policy_inputs,
 	run_episode,
 )
-from digital_twin_armigo.constants import TOP_CROP
+from digital_twin_armigo.core.constants import TOP_CROP
 from digital_twin_armigo.vla.client_policy import (
 	ChunkClientPolicy,
 	RemoteChunkPredictor,

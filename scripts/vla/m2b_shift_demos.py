@@ -84,8 +84,8 @@ def _run_case(rgd, seed, sign, out, video, latency, backlash_deg, shift) -> dict
 	from digital_twin_armigo.agent.act_grasp import canonical_pick
 	from digital_twin_armigo.agent.grasp_perturb import TRIGGER_ABOVE_TOP_M, plan_for
 	from digital_twin_armigo.agent.perturbations import _set_brick_physics_state
-	from digital_twin_armigo.constants import FPS
-	from digital_twin_armigo.physics import NonIdealityCfg, load_physics_spec
+	from digital_twin_armigo.core.constants import FPS
+	from digital_twin_armigo.core.physics import NonIdealityCfg, load_physics_spec
 
 	t0 = time.perf_counter()
 	tag = "p" if sign > 0 else "m"

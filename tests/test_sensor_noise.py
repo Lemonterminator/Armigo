@@ -5,9 +5,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from digital_twin_armigo.camera import CameraPose
-from digital_twin_armigo.depth import height_to_depth_plane, layered_height_image
-from digital_twin_armigo.sensor_noise import D415NoiseCfg, degrade_depth_height, degrade_depth_plane, degrade_rgb
+from digital_twin_armigo.core.camera import CameraPose
+from digital_twin_armigo.core.depth import height_to_depth_plane, layered_height_image
+from digital_twin_armigo.core.sensor_noise import D415NoiseCfg, degrade_depth_height, degrade_depth_plane, degrade_rgb
 
 
 def test_d415_depth_degradation_respects_min_range_quadratic_noise_and_dropout():

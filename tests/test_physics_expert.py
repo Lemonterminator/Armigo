@@ -12,10 +12,10 @@ import pytest
 
 mujoco = pytest.importorskip("mujoco")
 
-from digital_twin_armigo.benchmarks import SENSITIVITY_MATRIX
-from digital_twin_armigo.camera import CameraPose
-from digital_twin_armigo.constants import PHASES
-from digital_twin_armigo.physics import load_physics_spec
+from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
+from digital_twin_armigo.core.camera import CameraPose
+from digital_twin_armigo.core.constants import PHASES
+from digital_twin_armigo.core.physics import load_physics_spec
 
 ROOT = Path(__file__).resolve().parents[1]
 PHYSICS = load_physics_spec()
@@ -408,7 +408,7 @@ def test_clean_episode_never_reports_blocked() -> None:
 
 
 def test_bowl_floor_height_matches_ray_and_constant() -> None:
-	from digital_twin_armigo.constants import BOWL_FLOOR_TOP_M
+	from digital_twin_armigo.core.constants import BOWL_FLOOR_TOP_M
 	from digital_twin_armigo.mujoco_cell.physics_expert import bowl_floor_z
 	from digital_twin_armigo.mujoco_cell.scene import BOWL_COLLISION_ID
 
@@ -476,7 +476,7 @@ def test_assess_feasibility_flags_environment_blocked_brick() -> None:
 		sys.path.insert(0, str(ROOT / "scripts"))
 	import bench_physics_expert
 
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams, assess_feasibility
 

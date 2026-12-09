@@ -11,7 +11,7 @@ from typing import Any
 
 import numpy as np
 
-from ..constants import BOWL_R
+from ..core.constants import BOWL_R
 from ..mujoco_cell._mj import mujoco
 from .student_rollout import (
 	ExpertTracer,

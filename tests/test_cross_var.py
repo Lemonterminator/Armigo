@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from digital_twin_armigo.constants import DUPLO_2X2, DUPLO_2X4
+from digital_twin_armigo.core.constants import DUPLO_2X2, DUPLO_2X4
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -46,7 +46,7 @@ def _flat(strokes):
 
 
 def _half_extents(layout):
-	from digital_twin_armigo.presentation import FACES, face_frame
+	from digital_twin_armigo.core.presentation import FACES, face_frame
 
 	size = np.asarray(layout.brick_size, dtype=float)
 	axis = FACES[layout.defect_face][0]
