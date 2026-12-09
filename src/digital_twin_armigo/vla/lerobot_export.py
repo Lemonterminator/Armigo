@@ -11,7 +11,7 @@ is copied to ``meta/source.json`` so a simulated dataset stays tagged.
 Only successful episodes are written unless ``--include-failures`` is given. The output directory must not exist::
 
 	uv run --project external/physical-ai-studio/application/backend --extra cuda --frozen \
-		python src/defect_sorter/lerobot_export.py data/twin/demos data/twin/lerobot --repo-id local/twin-sorting
+		python -m digital_twin_armigo.vla.lerobot_export data/twin/demos data/twin/lerobot --repo-id local/twin-sorting
 """
 
 from __future__ import annotations

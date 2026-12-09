@@ -307,7 +307,7 @@ def render_views(
 	"""Replay every successful simulated episode under ``views`` random plausible cameras and appearances.
 
 	Writes the ``offline_pipeline`` format (``index.json`` + one ``.npz`` per rendered episode), which
-	``lerobot_export.py --video --robot-type SO101_Follower`` turns into a dataset shaped like sort-depth-v2.
+	``python -m digital_twin_armigo.vla.lerobot_export --video --robot-type SO101_Follower`` turns into a dataset shaped like sort-depth-v2.
 	Each finished episode also gets a ``.json`` entry, so rerunning into the same ``out`` resumes an interrupted run.
 	An episode holds about 2 GB of frames in memory while it renders: keep ``workers`` times 2 GB below the RAM.
 	"""

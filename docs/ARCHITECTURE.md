@@ -114,7 +114,7 @@ docs are rewritten. The `.gitattributes` rule `*.sh text eol=lf` already covers 
 
 ## Results (`results/`)
 
-Code files inside `results/<experiment>/` (44 `.py`/`.sh` today) are the exact scripts of that run and stay next to
+Code files inside `results/<experiment>/` (44 code files today: 43 `.py`/`.sh` plus 1 `.ps1`) are the exact scripts of that run and stay next to
 their outputs; their run scripts use relative paths. They are touched only to rewrite moved imports. New reusable
 logic goes to `src/` or `scripts/`, not `results/`.
 
@@ -140,7 +140,8 @@ Each step lands as its own commit (core → inspection → vla → tests → scr
 1. `ruff check src tests` and `ruff format --check src tests` (the CI scope; scripts are covered by step 3).
 2. The full `pytest` suite, with the same pass/skip counts as on the base commit.
 3. An import audit: `test_package_imports_resolve` checks every `digital_twin_armigo.*` import in `src/`, `scripts/`
-   and `tests/` (parsed with `ast`, resolved with `importlib.util.find_spec`), plus a one-off audit of `results/` whose
+   and `tests/` (parsed with `ast`; each module must exist on disk as `src/<dotted path>.py` or
+   `src/<dotted path>/__init__.py`, checked by `_module_exists`, nothing is imported), plus a one-off audit of `results/` whose
    unresolved set must not grow against the base commit. This catches missed rewrites in scripts that are too heavy to run.
 4. `git grep` finds no remaining old dotted paths (`digital_twin_armigo.camera`, `.inspection_scorer`, ...) and no
    old root script paths.

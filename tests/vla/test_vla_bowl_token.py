@@ -1,6 +1,6 @@
 """ACT bowl token (docs/vla/BOWL_CHANNEL_PAIRED_PLAN_2026-11-23.md Task 1).
 
-Needs torch + lerobot: ``E:\\il\\lerobot-cuda\\Scripts\\python.exe tests/vla/test_vla_bowl_token.py``. Under the repo
+Needs torch + lerobot: ``$env:PYTHONPATH="src;tests"; E:\\il\\lerobot-cuda\\Scripts\\python.exe tests/vla/test_vla_bowl_token.py``. Under the repo
 ``.venv`` (no torch) the module is skipped by pytest.
 """
 

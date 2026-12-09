@@ -6,7 +6,7 @@ Python environments:
       Executes all pure-numpy Data Contract v1, 38-dim state encoding, dataset masking / ``let_go`` synthesis /
       takeover cutoff / normalizer, and End-Step F1 metrics tests (torch/lerobot tests skip cleanly).
   - CUDA training env ``E:\\il\\lerobot-cuda`` (torch 2.11+cu130, lerobot 0.6.0, transformers, RTX 5090):
-      ``E:\\il\\lerobot-cuda\\Scripts\\python.exe tests/vla/test_vla_s9_losses.py``
+      ``$env:PYTHONPATH="src;tests"; E:\\il\\lerobot-cuda\\Scripts\\python.exe tests/vla/test_vla_s9_losses.py``
       Executes EVERY test including real LeRobot v3 video dataset loading, ACTWithEndHead & SmolVLAWithEndHead
       forward+backward gradient checks, CUDA bf16 AMP, checkpoint round-trip, and ``scripts/vla/train.py`` CLI smoke runs.
 """

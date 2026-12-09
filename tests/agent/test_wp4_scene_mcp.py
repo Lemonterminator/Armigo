@@ -34,7 +34,6 @@ from digital_twin_armigo.mujoco_cell.scene_v3 import (
 )
 from digital_twin_armigo.mujoco_cell.visibility import WORKSPACE_CORNERS, workspace_visible
 
-REPO_ROOT = REPO_ROOT
 DETECTOR = ROOT / "results/agent-bench/sup-v7bot-local.json"
 
 
