@@ -70,7 +70,7 @@ class _OracleScorer:
 @pytest.mark.parametrize("defective", [True, False])
 def test_heuristic_planner_runs_stages_and_labels(defective):
 	pytest.importorskip("mujoco")
-	sys.path.insert(0, str(ROOT / "scripts"))
+	sys.path.insert(0, str(ROOT / "scripts" / "bench"))
 	import bench_physics_expert as bpe
 
 	from digital_twin_armigo.agent.heuristic import HeuristicInspector

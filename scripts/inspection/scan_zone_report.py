@@ -27,7 +27,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 CATS = ("scan_vertical", "scan_outside", "relocate", "unreachable", "over_bowl")
 COLORS = {
 	"scan_vertical": "tab:green",

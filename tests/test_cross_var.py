@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture(scope="module")
 def bench():
 	pytest.importorskip("mujoco")
-	sys.path.insert(0, str(ROOT / "scripts"))
+	sys.path.insert(0, str(ROOT / "scripts" / "bench"))
 	import bench_physics_expert
 
 	return bench_physics_expert

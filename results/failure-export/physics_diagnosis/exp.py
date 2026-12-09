@@ -5,7 +5,7 @@ usage: exp.py VARIANT cond seed [seed ...]     VARIANT in: none, thick, condim3,
 import sys
 
 sys.path.insert(0, r"E:\digital_twin_armigo\src")
-sys.path.insert(0, r"E:\digital_twin_armigo\scripts")
+sys.path.insert(0, r"E:\digital_twin_armigo\scripts\bench")
 import math
 
 import mujoco

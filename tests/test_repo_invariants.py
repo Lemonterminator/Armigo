@@ -95,6 +95,11 @@ def test_package_never_imports_scripts():
 	assert not script_violations, f"Scripts must not import scripts.*: {script_violations}"
 
 
+def test_scripts_root_holds_no_files():
+	loose = sorted(p.name for p in (REPO / "scripts").iterdir() if p.is_file())
+	assert not loose, f"Scripts belong in an area folder under scripts/: {loose}"
+
+
 def test_pyproject_entrypoints_and_wheel_assets_exist():
 	data = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))
 	force_include = (
