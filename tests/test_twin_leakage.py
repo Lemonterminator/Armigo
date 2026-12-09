@@ -8,7 +8,7 @@ def test_3d_context_does_not_encode_the_defect_or_its_face(tmp_path):
 	pytest.importorskip("av")
 	from digital_twin_armigo.agent.twin_mujoco import TwinMujoco, sample_case
 	from digital_twin_armigo.agent.twin_record import EpisodeTrace
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	geometries = []
 	observations = []
@@ -53,7 +53,7 @@ def test_realistic_clearance_follows_perceived_bowls_not_true_ones(tmp_path, sen
 	pytest.importorskip("cv2")
 	from digital_twin_armigo.agent.twin_mujoco import TwinMujoco, sample_case
 	from digital_twin_armigo.agent.twin_record import EpisodeTrace
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	trace = EpisodeTrace(tmp_path / sensing, video=False)
 	scorer = FixedScorer(lambda _camera, _rgb: -1, {"top": 0, "wrist_cam": 0})
@@ -84,7 +84,7 @@ def test_realistic_refuses_clutter(tmp_path):
 	pytest.importorskip("mujoco")
 	from digital_twin_armigo.agent.twin_mujoco import TwinMujoco, sample_case
 	from digital_twin_armigo.agent.twin_record import EpisodeTrace
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	layout = sample_case(600001, False, 5)
 	layout.clutter = [(*layout.green, 0.0, 0.5, 0.5, 0.5)]
@@ -143,7 +143,7 @@ def test_realistic_plans_use_the_perceived_brick_size(tmp_path, sensing, monkeyp
 	from digital_twin_armigo.agent.twin_mujoco import INITIAL_Q, TwinMujoco, sample_case
 	from digital_twin_armigo.agent.twin_record import EpisodeTrace
 	from digital_twin_armigo.core.constants import DUPLO_2X2, DUPLO_2X4
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 	from digital_twin_armigo.mujoco_cell.inspection_views import HeldBrickPoser
 
 	monkeypatch.delenv("ARMIGO_BRICK_PERCEPTION", raising=False)

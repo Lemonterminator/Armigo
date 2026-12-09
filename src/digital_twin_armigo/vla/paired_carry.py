@@ -230,7 +230,7 @@ def _resolve_detector(detector, crop_size: int | None):
 	import json
 	from pathlib import Path
 
-	from ..inspection_scorer import default_sup_scorer
+	from ..inspection.scorer import default_sup_scorer
 
 	if isinstance(detector, (str, Path)):
 		path = Path(detector)

@@ -256,7 +256,7 @@ def test_held_resume_from_disk_parks_on_the_belief_identically(tmp_path):
 def test_real_detector_resume_from_disk_exactly(tmp_path):
 	if not DETECTOR.is_file():
 		pytest.skip("detector spec not present")
-	from digital_twin_armigo.inspection_scorer import default_sup_scorer
+	from digital_twin_armigo.inspection.scorer import default_sup_scorer
 
 	scorer = default_sup_scorer(DETECTOR)
 	try:

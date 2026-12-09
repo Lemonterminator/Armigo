@@ -1349,7 +1349,7 @@ def main(argv: list[str] | None = None) -> int:
 	)
 	scorer = None
 	if args.detector is not None:
-		from digital_twin_armigo.inspection_scorer import default_sup_scorer
+		from digital_twin_armigo.inspection.scorer import default_sup_scorer
 
 		scorer = default_sup_scorer(args.detector)
 	try:

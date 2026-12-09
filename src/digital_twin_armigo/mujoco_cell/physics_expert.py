@@ -30,7 +30,7 @@ from .grasp_geometry import Kinematics, jaw_pad_faces, jaw_sweep_low_point, quat
 from .gripper_state import GripperMonitor, GripperState
 
 if TYPE_CHECKING:
-	from ..inspection import InspectionResult
+	from ..inspection.oracle import InspectionResult
 
 InspectFn = Callable[[float, float, int], "InspectionResult"]
 """Inspection callback: (wrist flex rad, wrist roll deg, frame index) -> result for the current simulator state."""

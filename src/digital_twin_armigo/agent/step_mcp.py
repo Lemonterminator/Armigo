@@ -31,7 +31,7 @@ from typing import Any, Literal
 
 import numpy as np
 
-from ..inspection import assert_no_defect_leakage
+from ..inspection.oracle import assert_no_defect_leakage
 from ..mujoco_cell.inspection_views import capture_view
 from .student_rollout import ExpertTracer
 from .twin_graph import Policy, decision
@@ -606,7 +606,7 @@ class StepService:
 		if sum(s.result is None for s in self.sessions.values()) >= MAX_SESSIONS:
 			raise ValueError(f"at most {MAX_SESSIONS} open sessions: finish one first")
 		if self.scorer is None:
-			from ..inspection_scorer import default_sup_scorer
+			from ..inspection.scorer import default_sup_scorer
 
 			self.scorer = default_sup_scorer(self.detector)
 		sid = uuid.uuid4().hex

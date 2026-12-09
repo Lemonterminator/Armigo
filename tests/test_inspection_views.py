@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from digital_twin_armigo.inspection import assert_no_defect_leakage
+from digital_twin_armigo.inspection.oracle import assert_no_defect_leakage
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -194,7 +194,7 @@ def test_inspection_label_picks_the_bowl(bench, label):
 	from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
 	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.core.physics import load_physics_spec
-	from digital_twin_armigo.inspection import InspectionResult
+	from digital_twin_armigo.inspection.oracle import InspectionResult
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams, run_closed_loop_episode
 
@@ -233,7 +233,7 @@ def test_inspection_unknown_aborts_without_placing(bench):
 	from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
 	from digital_twin_armigo.core.constants import PHASES, SO101_MJCF_DIR
 	from digital_twin_armigo.core.physics import load_physics_spec
-	from digital_twin_armigo.inspection import InspectionResult
+	from digital_twin_armigo.inspection.oracle import InspectionResult
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams, run_closed_loop_episode
 
@@ -266,7 +266,7 @@ def test_next_pose_policy_sees_history_and_is_capped(bench):
 	from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
 	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.core.physics import load_physics_spec
-	from digital_twin_armigo.inspection import InspectionResult
+	from digital_twin_armigo.inspection.oracle import InspectionResult
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams, run_closed_loop_episode
 
@@ -302,7 +302,7 @@ def test_next_pose_none_stops_and_known_skips_policy(bench):
 	from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
 	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.core.physics import load_physics_spec
-	from digital_twin_armigo.inspection import InspectionResult
+	from digital_twin_armigo.inspection.oracle import InspectionResult
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams, run_closed_loop_episode
 
@@ -403,7 +403,7 @@ def _run_inspect(bench, params, inspect, next_pose=None, lay=None):
 
 
 def test_policy_never_sees_inspector_reason_or_label(bench):
-	from digital_twin_armigo.inspection import InspectionResult
+	from digital_twin_armigo.inspection.oracle import InspectionResult
 	from digital_twin_armigo.mujoco_cell.physics_expert import POLICY_HISTORY_KEYS, ExpertParams
 
 	seen = []
@@ -418,7 +418,7 @@ def test_policy_never_sees_inspector_reason_or_label(bench):
 
 def test_inspection_happens_at_the_measured_show_pose(bench):
 	"""The inspector is called once the arm has settled at the commanded show pose, not before."""
-	from digital_twin_armigo.inspection import InspectionResult
+	from digital_twin_armigo.inspection.oracle import InspectionResult
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams
 
 	p = ExpertParams(stop_when_known=False)
@@ -431,7 +431,7 @@ def test_inspection_happens_at_the_measured_show_pose(bench):
 
 
 def test_stop_when_known_false_shows_every_base_pose_but_no_extras(bench):
-	from digital_twin_armigo.inspection import InspectionResult
+	from digital_twin_armigo.inspection.oracle import InspectionResult
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams
 
 	known = InspectionResult("KNOWN", "normal", "test", True, (), (), "scripted")
@@ -443,7 +443,7 @@ def test_stop_when_known_false_shows_every_base_pose_but_no_extras(bench):
 
 
 def test_static_extra_pose_is_clipped_and_recorded_clipped(bench):
-	from digital_twin_armigo.inspection import InspectionResult
+	from digital_twin_armigo.inspection.oracle import InspectionResult
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams
 
 	unknown = InspectionResult("UNKNOWN", None, "test", True, (), (), "undecided")
@@ -454,7 +454,7 @@ def test_static_extra_pose_is_clipped_and_recorded_clipped(bench):
 
 
 def test_known_label_without_a_bowl_is_an_error(bench):
-	from digital_twin_armigo.inspection import InspectionResult
+	from digital_twin_armigo.inspection.oracle import InspectionResult
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams
 
 	odd = InspectionResult("KNOWN", "abnormal", "test", True, (), (), "scripted")

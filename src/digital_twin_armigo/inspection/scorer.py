@@ -23,7 +23,7 @@ from typing import Protocol, Self
 
 import numpy as np
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_ANOMALY_PYTHON = Path("E:/venvs/armigo-anomaly/Scripts/python.exe")
 DEFAULT_SERVER_SCRIPT = REPO_ROOT / "scripts" / "anomaly" / "score_server.py"
 

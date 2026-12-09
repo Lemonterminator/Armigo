@@ -22,7 +22,7 @@ from digital_twin_armigo.agent.twin_record import EpisodeTrace
 from digital_twin_armigo.core.camera import project
 from digital_twin_armigo.core.constants import SO101_MJCF_DIR, TOP_CROP, TOP_FULL
 from digital_twin_armigo.governance import bronze, lake, silver
-from digital_twin_armigo.inspection_scorer import FixedScorer
+from digital_twin_armigo.inspection.scorer import FixedScorer
 from digital_twin_armigo.mujoco_cell.cell import Cell
 from digital_twin_armigo.mujoco_cell.palette import PALETTE
 from digital_twin_armigo.mujoco_cell.scene import scene_xml

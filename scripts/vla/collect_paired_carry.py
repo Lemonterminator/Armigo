@@ -43,7 +43,7 @@ def _init_worker(detector: str) -> None:
 	global _SCORER, _CROP
 	if str(ROOT / "src") not in sys.path:
 		sys.path.insert(0, str(ROOT / "src"))
-	from digital_twin_armigo.inspection_scorer import default_sup_scorer
+	from digital_twin_armigo.inspection.scorer import default_sup_scorer
 
 	_SCORER = default_sup_scorer(Path(detector))
 	_CROP = int(json.loads(Path(detector).read_text(encoding="utf-8"))["crop_size"])

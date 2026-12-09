@@ -4,7 +4,7 @@ archived in ``archive/stage3_pose_graph``.
 
 The LLM never writes code or free-form joint targets: it picks a ``pose_id`` from a menu built from measured data,
 every answer is validated deterministically (one repair attempt), budgets are bounded, and everything sent to the
-model passes :func:`digital_twin_armigo.inspection.assert_no_defect_leakage`.
+model passes :func:`digital_twin_armigo.inspection.oracle.assert_no_defect_leakage`.
 """
 
 from .llm import ChatResult, FakeLLM, LLMError, OpenAICompatLLM, server_reachable

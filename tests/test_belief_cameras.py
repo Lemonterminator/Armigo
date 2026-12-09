@@ -7,7 +7,7 @@ pytest.importorskip("cv2")
 from digital_twin_armigo.agent.twin_mujoco import TwinMujoco, sample_case
 from digital_twin_armigo.agent.twin_record import EpisodeTrace
 from digital_twin_armigo.experiments.diag_mcp import compare_runs
-from digital_twin_armigo.inspection_scorer import FixedScorer
+from digital_twin_armigo.inspection.scorer import FixedScorer
 from digital_twin_armigo.mujoco_cell.handeye import camera_truth
 from digital_twin_armigo.mujoco_cell.inspection_views import detector_crop
 

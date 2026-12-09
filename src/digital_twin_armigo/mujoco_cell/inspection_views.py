@@ -17,7 +17,7 @@ import numpy as np
 
 from ..core.crop import square_crop, square_crop_region
 from ..core.presentation import FACES
-from ..inspection import InspectionResult
+from ..inspection.oracle import InspectionResult
 from ._mj import mujoco
 from .cell import Cell
 

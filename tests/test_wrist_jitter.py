@@ -48,7 +48,7 @@ def test_realistic_planners_see_the_designed_mount(tmp_path):
 	pytest.importorskip("av")
 	from digital_twin_armigo.agent.twin_mujoco import TwinMujoco
 	from digital_twin_armigo.agent.twin_record import EpisodeTrace
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	layout = sample_case(1_100_001, False, 5, {"cameras": "jitter"})
 	scorer = FixedScorer(lambda _camera, _rgb: -1, {"top": 0, "wrist_cam": 0})

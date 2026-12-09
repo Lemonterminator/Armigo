@@ -700,7 +700,7 @@ def test_deferred_video_rerender_and_end_to_end_manifest_lerobot_export(tmp_path
 	from digital_twin_armigo.agent.student_rollout import run_episode
 	from digital_twin_armigo.agent.twin_record import student_frames
 	from digital_twin_armigo.governance import bronze, gold, lake, silver
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	cpc = _load_script("scripts/vla/collect_paired_carry.py", "cpc_e2e_wp5")
 
