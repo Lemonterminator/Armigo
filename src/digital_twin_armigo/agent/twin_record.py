@@ -834,8 +834,8 @@ def export_lerobot(
 	from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
 	from ..core.constants import CAMERA_SHAPES
-	from ..lerobot_batched_video import create_dataset
-	from ..lerobot_export import lerobot_features
+	from ..vla.lerobot_export import lerobot_features
+	from ..vla.lerobot_video import create_dataset
 
 	use_noisy_mask = bool(student_cameras_only) if include_noisy_mask is None else bool(include_noisy_mask)
 	resolved_vdirs = [_resolve_video_dir(video_dirs, i, Path(p)) for i, p in enumerate(episodes)]

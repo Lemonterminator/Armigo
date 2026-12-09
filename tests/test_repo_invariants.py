@@ -330,3 +330,8 @@ def test_core_imports_no_other_subpackage():
 
 def test_inspection_imports_only_core():
 	_assert_imports_only("inspection", {"core"})
+
+
+def test_package_root_holds_only_init():
+	extra = sorted(p.name for p in _LIB.glob("*.py") if p.name != "__init__.py")
+	assert not extra, f"Only __init__.py may sit at the digital_twin_armigo root: {extra}"

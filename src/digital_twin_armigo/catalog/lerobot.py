@@ -24,8 +24,8 @@ def convert(request: dict, out: Path):
 
 	from digital_twin_armigo.catalog.quality import label_definitions, normalize_labels
 	from digital_twin_armigo.catalog.store import dumps
-	from digital_twin_armigo.lerobot_export import export
 	from digital_twin_armigo.runtime.canonical import sha256_file
+	from digital_twin_armigo.vla.lerobot_export import export
 
 	results = request.get("episodes") or [request["episode"]]
 	base = results[0]["provenance"].get("recording_index")
