@@ -153,3 +153,19 @@ def assert_train_case(case: Any, *, allow_legacy: bool = True) -> None:
 
 	if s_split != "train":
 		raise ValueError(f"forbidden non-train seed {seed} (split={s_split!r})")
+
+
+def is_reserved_or_sealed(
+	seed: int | None,
+	*,
+	batch: str | None = None,
+	options: Mapping[str, Any] | None = None,
+) -> bool:
+	"""Return True if seed/batch/options falls inside sealed test splits or reserved eval seed ranges."""
+	if is_sealed(seed, batch=batch, options=options):
+		return True
+	if seed is None:
+		return False
+	from digital_twin_armigo.vla import eval_seeds
+
+	return bool(eval_seeds.is_reserved(int(seed)))

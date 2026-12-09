@@ -68,6 +68,7 @@ def test_sample_rollout_update_save_load(start_ckpt, tmp_path):
 
 	st = learner.update(1)
 	assert st["groups_informative"] == 3 and st["decisions_trained"] > 0
+	assert "kl_sampler_post_mean" not in st  # extra inference pass is opt-in
 	# the sampled-from and the optimised policy are the same function before the first step
 	assert st["abs_log_ratio_first_minibatch"] < 1e-3
 	for key in ("kl_ref", "clip_frac", "resid_anchor", "end_kl", "end_agree", "grad_norm", "grad_norm_logstd"):
@@ -217,7 +218,9 @@ def test_deterministic_requests_without_episode_id_return_the_mean_and_store_not
 def test_ppo_value_head_gae_update(start_ckpt, tmp_path):
 	"""RL round 2026-11-30: algo ppo stores the pooled features, fits the value head, trains every valid episode
 	(also an all-success group) with batch-normalised GAE advantages and saves the value head."""
-	learner = _learner(start_ckpt, tmp_path / "out", algo="ppo", value_warmup_epochs=5, value_epochs=3)
+	learner = _learner(
+		start_ckpt, tmp_path / "out", algo="ppo", value_warmup_epochs=5, value_epochs=3, measure_post_update_kl=True
+	)
 	rng = np.random.default_rng(1)
 	eid = 0
 	for g in range(2):
@@ -231,10 +234,25 @@ def test_ppo_value_head_gae_update(start_ckpt, tmp_path):
 			)
 			eid += 1
 	assert all(d.feat is not None and d.feat.ndim == 1 for ds in learner.decisions.values() for d in ds)
+	decisions = [d for ds in learner.decisions.values() for d in ds]
+	sampler_std = learner.log_std.detach().exp()
 	st = learner.update(1)
 	assert st["decisions_valued"] == 18 and st["decisions_trained"] == 18
 	for k in ("value_warmup_loss", "value_loss", "value_explained_var", "kl_ref", "pg_loss"):
 		assert math.isfinite(st[k]), k
+	with torch.no_grad():
+		inputs = [
+			{"images": dict(zip(STUDENT_CAMERAS, d.images, strict=True)), "state": d.state, "grasp_prior": d.prior}
+			for d in decisions
+		]
+		means, _ = gs.act_chunk_mean(learner.model, learner._batch_from(inputs, False), bf16=False, with_end=False)
+		delta = (means - torch.from_numpy(np.stack([d.mu_old for d in decisions]))).numpy()
+		projected = np.stack([learner._projection(d.first, d.n, d.length) @ x for d, x in zip(decisions, delta)])
+		new = torch.distributions.Normal(torch.tensor(projected).transpose(1, 2), learner.log_std.exp())
+		old = torch.distributions.Normal(torch.zeros_like(new.loc), sampler_std)
+		kl = torch.distributions.kl_divergence(new, old).sum(dim=(-2, -1))
+	assert st["kl_sampler_post_mean"] == pytest.approx(float(kl.mean()), rel=1e-4)
+	assert st["kl_sampler_post_p95"] == pytest.approx(float(torch.quantile(kl, 0.95)), rel=1e-4)
 	path = learner.save("it1")
 	assert (tmp_path / "out" / "it1" / "ppo_value_head.pt").exists() and path
 	# the grpo default stores no features
@@ -242,3 +260,16 @@ def test_ppo_value_head_gae_update(start_ckpt, tmp_path):
 	jobs = [gs._Job(_prep(rng), 0)]
 	g._serve(jobs)
 	assert all(d.feat is None for d in g.store._pending[0].values())
+
+
+def test_seeded_value_head_does_not_change_global_torch_rng(start_ckpt, tmp_path):
+	a = _learner(start_ckpt, tmp_path / "a", algo="ppo", seed_value_init=True, seed=7)
+	b = _learner(start_ckpt, tmp_path / "b", algo="ppo", seed_value_init=True, seed=7)
+	state = torch.get_rng_state()
+	a._ensure_value(12)
+	assert torch.equal(state, torch.get_rng_state())
+	_ = torch.rand(3)
+	state = torch.get_rng_state()
+	b._ensure_value(12)
+	assert torch.equal(state, torch.get_rng_state())
+	assert all(torch.equal(p, q) for p, q in zip(a.value.parameters(), b.value.parameters(), strict=True))

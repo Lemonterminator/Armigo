@@ -28,8 +28,8 @@ if str(ROOT / "src") not in sys.path:
 from digital_twin_armigo.constants import BOWL_H
 from digital_twin_armigo.vla.contract import STUDENT_CAMERA_NAMES
 from digital_twin_armigo.vla.sort_carry import (
-	AbovePlateHandoffMonitor,
 	SORT_HOLD_FRAMES,
+	AbovePlateHandoffMonitor,
 	_post_ready_passive_hold,
 	blend_action_chunk_prefix,
 	causal_ema_arm_cmd,
@@ -94,6 +94,7 @@ def test_end_step_alignment_and_action_masks():
 	"""Verify end_step_target, runtime stop simulation (step_idx + k_hat == ready_frame), and OOB masks."""
 	_skip_if_no_torch()
 	import torch  # noqa: F401
+
 	from digital_twin_armigo.vla.sort_dataset import SortCarryDataset
 
 	horizon = 10
@@ -169,6 +170,7 @@ def test_ordinal_end_step_loss_and_end_head_grad():
 	_skip_if_no_torch()
 	import torch
 	import torch.nn.functional as F
+
 	from digital_twin_armigo.vla.models import EndStepHead
 	from digital_twin_armigo.vla.sort_dataset import compute_end_head_diagnostics, compute_ordinal_end_step_loss
 
@@ -515,7 +517,12 @@ def test_load_frozen_inference_policy():
 		d = Path(tmp)
 		assert load_frozen_inference_policy(d) is None
 		assert load_frozen_inference_policy(None) is None
-		payload = {"variant_name": "ema_a035", "zero_flow_noise": False, "temporal_ensemble_decay": None, "ema_alpha": 0.35}
+		payload = {
+			"variant_name": "ema_a035",
+			"zero_flow_noise": False,
+			"temporal_ensemble_decay": None,
+			"ema_alpha": 0.35,
+		}
 		(d / "inference_policy.json").write_text(json.dumps(payload), encoding="utf-8")
 		loaded = load_frozen_inference_policy(d)
 		assert loaded == payload

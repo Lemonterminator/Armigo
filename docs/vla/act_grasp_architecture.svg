@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1010" role="img" aria-labelledby="t d" xml:lang="zh-CN" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="t">Armigo ACT 抓取策略架构（现状 + 最终计划 v2 改动）</title>
+  <desc id="d">LeRobot 0.6 ACTPolicy 骨干：训练期 CVAE 编码动作块得到 z；三路相机共享一个 ResNet18 得到图像 token；38 维结构化 state 投影成 state token；最终计划新增独立的抓取先验 token；Transformer 编码器与解码器输出 H=100 步绝对关节目标；编码器输出上挂 End-Step Head；执行层中 ACT 只接管 grasp，clamp_wait 夹稳门控后由专家 lift。橙色为计划改动。</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#475569"/></marker>
+    <marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#94a3b8"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#d97706"/></marker>
+  </defs>
+  <style>
+    text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "WenQuanYi Zen Hei", sans-serif; fill: #1e293b; font-size: 13px; }
+    .h { font-size: 15px; font-weight: 700; }
+    .title { font-size: 20px; font-weight: 700; }
+    .s { font-size: 11.5px; fill: #475569; }
+    .mono { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 11.5px; fill: #334155; }
+    .o { fill: #b45309; }
+    .box { stroke-width: 1.5; rx: 10; }
+    .ln { stroke: #475569; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+    .lnd { stroke: #94a3b8; stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; marker-end: url(#ad); }
+    .lno { stroke: #d97706; stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; marker-end: url(#ao); }
+  </style>
+
+  <rect x="0" y="0" width="1240" height="1010" fill="#ffffff"/>
+  <text x="30" y="38" class="title">Armigo ACT 抓取策略架构（vla/models.py · ACTWithEndHead；最终计划 v2）</text>
+  <text x="30" y="60" class="s">骨干 = LeRobot 0.6 ACTPolicy，d_model 512 · 8 头 · FFN 3200 · 编码器 4 层 · 解码器 1 层 · VAE 编码器 4 层 · latent 32 · dropout 0.1。实线 = 训练与推理；灰虚线 = 仅训练；橙色 = 计划改动（未实现）。</text>
+
+  <!-- CVAE -->
+  <rect x="30" y="90" width="300" height="200" class="box" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 4"/>
+  <text x="45" y="115" class="h">CVAE 编码器（仅训练）</text>
+  <text x="45" y="138" class="s">输入 token：[CLS] · state(38) 投影（CVAE 自有一套）</text>
+  <text x="45" y="156" class="mono">· 真实动作块 a[t:t+H] ∈ R^(H×6)，已归一化</text>
+  <text x="45" y="178" class="s">4 层 Transformer → CLS → (μ, log σ²) ∈ R^32</text>
+  <text x="45" y="196" class="s">重参数化采样 z ~ N(μ, σ²)，KL 权重 β = 10</text>
+  <text x="45" y="222" class="h" style="font-size:13px">推理时：无 CVAE，z = 0</text>
+  <text x="45" y="244" class="s">z → 线性层 → latent token（编码器第 0 个 token）</text>
+  <text x="45" y="270" class="s">H = 100 保持不变（主干权重从 train-01 无损继承）</text>
+
+  <!-- Images -->
+  <rect x="30" y="310" width="300" height="230" class="box" fill="#eff6ff" stroke="#60a5fa"/>
+  <text x="45" y="335" class="h">图像观测（当前帧，3 路）</text>
+  <rect x="45" y="350" width="270" height="34" rx="6" fill="#fff" stroke="#93c5fd"/>
+  <text x="55" y="372">top_rgb_v2 · 3×416×512 顶视裁剪</text>
+  <rect x="45" y="392" width="270" height="34" rx="6" fill="#fff" stroke="#93c5fd"/>
+  <text x="55" y="414">top_depth_v2 · 3×416×512 D415 高度图</text>
+  <rect x="45" y="434" width="270" height="34" rx="6" fill="#fff" stroke="#93c5fd"/>
+  <text x="55" y="456">wrist · 3×480×640 眼在手上</text>
+  <text x="45" y="490" class="s">三路共享一个 ResNet18(ImageNet) → 特征图展平</text>
+  <text x="45" y="508" class="s">为 token + 2D 正弦位置编码。腕视有 ±3 mm/±2°</text>
+  <text x="45" y="526" class="s">安装扰动，鲁棒性来自夹爪与砖同框的相对观测</text>
+
+  <!-- State -->
+  <rect x="30" y="560" width="300" height="200" class="box" fill="#f0fdf4" stroke="#4ade80"/>
+  <text x="45" y="585" class="h">结构化 state（38 维，契约不变）</text>
+  <text x="45" y="607" class="mono">[0:6]   q_t        当前关节角(rad)</text>
+  <text x="45" y="623" class="mono">[6:12]  q_t-1      上一帧关节角</text>
+  <text x="45" y="639" class="mono">[12:18] a_t-1      上一帧指令</text>
+  <text x="45" y="655" class="mono">[18]    g_cmd      滤波后夹爪指令</text>
+  <text x="45" y="671" class="mono">[19:31] kind       片段类型 one-hot(12)</text>
+  <text x="45" y="687" class="mono">[31:34] bowl       目标碗 one-hot(3)</text>
+  <text x="45" y="703" class="mono">[34] view · [35] 片段内帧数(归一化)</text>
+  <text x="45" y="719" class="mono">[36:38] roll       (指令 roll rad, 有效位)</text>
+  <text x="45" y="743" class="s o">消融：[35] 置零；a_t-1 加 0.005 rad 抖动</text>
+
+  <!-- Prior token (new) -->
+  <rect x="30" y="780" width="300" height="130" class="box" fill="#fff7ed" stroke="#d97706" stroke-dasharray="6 4"/>
+  <text x="45" y="805" class="h o">抓取先验 token（新增，contract v2）</text>
+  <text x="45" y="827" class="mono o">observation.grasp_prior ∈ R^6</text>
+  <text x="45" y="845" class="s o">基座系砖中心 x,y,z · sin kψ, cos kψ(k=2/4) · valid</text>
+  <text x="45" y="863" class="s o">来源：grasp 前最后一条 brick_perceived</text>
+  <text x="45" y="881" class="s o">独立 Linear 6→512，lr 1e-4~3e-4（主干 1e-5）</text>
+  <text x="45" y="899" class="s o">训练：每次抓取固定一个偏置（按实测分布）</text>
+
+  <!-- Encoder -->
+  <rect x="410" y="250" width="300" height="320" class="box" fill="#fef2f2" stroke="#f87171"/>
+  <text x="425" y="276" class="h">Transformer 编码器（4 层）</text>
+  <text x="425" y="300" class="s">输入 token 序列：</text>
+  <rect x="425" y="312" width="270" height="30" rx="6" fill="#fff" stroke="#fca5a5"/>
+  <text x="435" y="332" class="mono">#0  latent token (z)</text>
+  <rect x="425" y="348" width="270" height="30" rx="6" fill="#fff" stroke="#fca5a5"/>
+  <text x="435" y="368" class="mono">#1  state token (Linear 38→512)</text>
+  <rect x="425" y="384" width="270" height="30" rx="6" fill="#fff" stroke="#d97706" stroke-dasharray="5 3"/>
+  <text x="435" y="404" class="mono o">#2  grasp_prior token（新增）</text>
+  <rect x="425" y="420" width="270" height="30" rx="6" fill="#fff" stroke="#fca5a5"/>
+  <text x="435" y="440" class="mono">#3… 3 路图像特征 token</text>
+  <text x="425" y="474" class="s">自注意力融合图像、state、先验与 z</text>
+  <text x="425" y="492" class="s">输出：记忆序列，供解码器交叉注意力</text>
+  <text x="425" y="510" class="s">forward hook 捕获输出 → End-Step Head</text>
+  <text x="425" y="538" class="s o">迁移：沿用 load_act_weights_expanding 方式；</text>
+  <text x="425" y="556" class="s o">固定输入前向回归，记录 valid=0 时的输出差</text>
+
+  <!-- Decoder -->
+  <rect x="790" y="250" width="420" height="190" class="box" fill="#faf5ff" stroke="#c084fc"/>
+  <text x="805" y="276" class="h">Transformer 解码器（1 层）</text>
+  <text x="805" y="300" class="s">H = 100 个可学习 query（decoder_pos_embed）</text>
+  <text x="805" y="320" class="s">交叉注意力读编码器记忆 → Linear 512→6</text>
+  <text x="805" y="350" class="h" style="font-size:13px">动作块 â[t : t+100] ∈ R^(100×6)</text>
+  <text x="805" y="372" class="s">绝对关节目标(rad)，第 6 维为夹爪；反归一化后</text>
+  <text x="805" y="390" class="s">送 TwinMujoco._apply_target（与专家同一限位/滤波）</text>
+  <text x="805" y="420" class="s o">执行规则逐项改：replan 50 → 25 → 按高度加密</text>
+
+  <!-- End head -->
+  <rect x="410" y="600" width="300" height="160" class="box" fill="#fffbeb" stroke="#fbbf24"/>
+  <text x="425" y="625" class="h">End-Step Head（Armigo 新增）</text>
+  <text x="425" y="648" class="s">mean_pool(编码器输出) ⊕ state token(#1)</text>
+  <text x="425" y="666" class="s">→ 2 层 MLP(256, dropout 0.1) → H+2 = 102 类</text>
+  <text x="425" y="684" class="s">0 = 立即结束；k = 第 k 步结束；101 = 不结束</text>
+  <text x="425" y="702" class="s">独立学习率 1e-3；被监控器中止的片段掩码</text>
+  <text x="425" y="726" class="s">train-01：End F1 0.883（未过 0.90），</text>
+  <text x="425" y="744" class="s">因此执行层用 Guard + clamp_wait 兜底</text>
+
+  <!-- Loss -->
+  <rect x="790" y="470" width="420" height="120" class="box" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="805" y="495" class="h">训练损失</text>
+  <text x="805" y="520" class="mono">L = masked_L1(â, a) + 10·KL + 0.1·CE(end)</text>
+  <text x="805" y="542" class="s">掩码 m_k：k &lt; chunk_valid_len ∧ 非盲帧 ∧ 未越过接管点</text>
+  <text x="805" y="560" class="s">越界步用本片段最后有效动作填充(不用下一片段动作)</text>
+  <text x="805" y="578" class="s o">数据：反演示范 + 配对纠偏示范 + agent 窗口(分层降权)</text>
+
+  <!-- Execution -->
+  <rect x="790" y="620" width="420" height="290" class="box" fill="#ecfeff" stroke="#22d3ee"/>
+  <text x="805" y="645" class="h">执行层（HybridTwin / ChunkClientPolicy）</text>
+  <text x="805" y="670" class="s">控制器（LangGraph + 脚本专家）：prepare、vote 定位、</text>
+  <text x="805" y="688" class="s">腕环、漂移告警与重标定、roll 选择 → 输出 grasp_prior</text>
+  <rect x="805" y="702" width="390" height="30" rx="6" fill="#fff" stroke="#67e8f9"/>
+  <text x="815" y="722" class="mono">grasp：ACT 逐步消费 chunk，replan N 帧再预测</text>
+  <rect x="805" y="740" width="390" height="30" rx="6" fill="#fff" stroke="#67e8f9"/>
+  <text x="815" y="760" class="mono">CloseBeforeDoneGuard（可选）：闭爪前忽略 done</text>
+  <rect x="805" y="778" width="390" height="30" rx="6" fill="#fff" stroke="#67e8f9"/>
+  <text x="815" y="798" class="mono">clamp_wait：4 帧双爪 ≥1.5 N 且砖速 &lt;5 mm/s，≤45 帧</text>
+  <rect x="805" y="816" width="390" height="30" rx="6" fill="#fff" stroke="#67e8f9"/>
+  <text x="815" y="836" class="mono">lift 及之后：脚本专家（掉砖计入评分）</text>
+  <text x="805" y="866" class="s">片段切换立即清空动作队列</text>
+  <text x="805" y="886" class="s">归因分开：ACT 视觉纠偏 vs 控制器确认夹稳</text>
+
+  <!-- arrows -->
+  <path class="lnd" d="M330 190 L370 190 L370 327 L423 327"/>
+  <path class="ln" d="M330 425 L380 425 L380 435 L423 435"/>
+  <path class="ln" d="M330 660 L390 660 L390 363 L423 363"/>
+  <path class="lno" d="M330 845 L400 845 L400 399 L423 399"/>
+  <path class="ln" d="M710 345 L788 345"/>
+  <path class="ln" d="M560 570 L560 598"/>
+  <path class="ln" d="M1000 440 L1000 468"/>
+  <path class="ln" d="M710 680 L788 717"/>
+  <path class="ln" d="M1000 590 L1000 618"/>
+
+  <!-- legend -->
+  <g transform="translate(30,935)">
+    <line x1="0" y1="10" x2="40" y2="10" stroke="#475569" stroke-width="1.6"/><text x="48" y="15" class="s">训练与推理</text>
+    <line x1="150" y1="10" x2="190" y2="10" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 4"/><text x="198" y="15" class="s">仅训练</text>
+    <line x1="280" y1="10" x2="320" y2="10" stroke="#d97706" stroke-width="1.6" stroke-dasharray="6 4"/><text x="328" y="15" class="s o">橙色 = 最终计划 v2 的改动（尚未实现）</text>
+    <text x="0" y="42" class="s">初始化：C:/scratch/reverse-act/train-01/best（985 条反演示范，init 自 E:/scratch/s11-long-03）。配置来源：ACTWithEndHead 默认值、vla/contract.py（STATE_DIM = 38）、</text>
+    <text x="0" y="60" class="s">DEFAULT_CAMERA_SHAPES、agent/act_grasp.py（grasp_trial: clamp_wait=True, empty 0.03）。代码基线：E:/digital_twin_armigo-collection @ 8b13274。</text>
+  </g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpjZTQyMWZmYy04NDYyLTRiNDItOWMzNS1mMzhkOTg5NzE4NGEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaEOBsbGPywcIdDn8LAb13WUAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoyNGEzZjA3OS00NGRkLTQzNTYtYThiZS01M2ZmMjg2NmY2MDNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoPFgAed3uPYlsOJYCi2UcSAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggdq3RbuUvbzCNdViaLbE1lJRmKjLbjaDH7A/cSB8WqHukZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaFo/mk20kS8os/MGXkiVXWEAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYICrNsuDaDuQf679KYHjXfNK7koG/i+mjbk8t6nCSThGQZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GS/6Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmNlNDIxZmZjLTg0NjItNGI0Mi05YzM1LWYzOGQ5ODk3MTg0YS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmEzODNmMThjLTBjZGYtNDM2YS1iNzU5LTM0M2Y4MjgwNzkzMHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCB2rdFu5S9vMI11WJotsTWUlGYqMtuNoMfsD9xIHxaoe6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgghV9LaW0XzUkn+6e2FhMLXElpslaaqxr04vUxOGy30KaiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg9FJFt1eiURAt3JLxRknPiq9xbIdo+KgZgbgVG2wPEqF0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQPUSsPSNI4eHAcuVsA5lF2QB/9DYFdYvwCD8C3ZRlQvAhcal4b9hj0BJM0YfX4khaxOB+nweJdsKRxEz3cpzvAo=</c2pa:manifest></metadata></svg>

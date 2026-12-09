@@ -213,7 +213,9 @@ def _run_task(task: dict[str, Any]) -> list[dict[str, Any]]:
 	if handoff:  # the M3 contract: public executor (event cuts, 300-frame budget, policy-fault fallback)
 		kw["executor"] = "public"
 		share = True  # rollout_handoff lives on GraspPrefix (one prefix for a single episode is the same trial)
-	if task.get("contact_dr", "off") != "off":  # r3: per-seed contact / gripper randomisation (same for the whole group)
+	if (
+		task.get("contact_dr", "off") != "off"
+	):  # r3: per-seed contact / gripper randomisation (same for the whole group)
 		from digital_twin_armigo.mujoco_cell.contact_dr import PRESETS, ContactDRFactory
 
 		kw["cell_factory"] = ContactDRFactory(PRESETS[task["contact_dr"]])
@@ -328,8 +330,17 @@ class SeedSource:
 	draws); mixed groups, which carry signal, re-enter freely. Eval seeds are never returned."""
 
 	def __init__(
-		self, seed0: int, pool_frac: float, rng: random.Random, pool_cap: int = 256, fail_cap: int = 2
+		self,
+		seed0: int,
+		pool_frac: float,
+		rng: random.Random,
+		pool_cap: int = 256,
+		fail_cap: int = 2,
+		*,
+		seed_max: int | None = None,
 	) -> None:
+		if seed_max is not None and seed_max < seed0:
+			raise ValueError(f"seed-max ({seed_max}) is below seed0 ({seed0})")
 		if seed0 in EVAL_SEEDS:
 			raise ValueError(f"seed0={seed0} is one of the G0 eval seeds {EVAL_SEEDS[0]}..{EVAL_SEEDS[-1]}")
 		if seed0 in DET_EVAL_RANGE:
@@ -337,11 +348,10 @@ class SeedSource:
 				f"seed0={seed0} is in the deterministic-eval range {DET_EVAL_RANGE[0]}..{DET_EVAL_RANGE[-1]}"
 			)
 		if seed0 in FINAL_TEST_RANGE:
-			raise ValueError(
-				f"seed0={seed0} is in the final-test range {FINAL_TEST_RANGE[0]}..{FINAL_TEST_RANGE[-1]}"
-			)
+			raise ValueError(f"seed0={seed0} is in the final-test range {FINAL_TEST_RANGE[0]}..{FINAL_TEST_RANGE[-1]}")
 		self.last_from_pool = False  # whether the most recent draw() was a pool revisit (not a fresh seed)
 		self.next_fresh, self.pool_frac, self.rng, self.fail_cap = seed0, pool_frac, rng, fail_cap
+		self.seed_max = seed_max
 		self.pool: collections.deque[int] = collections.deque(maxlen=pool_cap)
 		self.fail_requeues: collections.Counter[int] = collections.Counter()
 		self._batch: set[int] = set()
@@ -361,6 +371,8 @@ class SeedSource:
 			while _reserved(seed) or seed in self._batch:
 				block = reserved_range(seed)
 				seed = block.stop if block is not None else seed + 1
+			if self.seed_max is not None and seed > self.seed_max:
+				raise RuntimeError(f"training seed range exhausted at seed-max={self.seed_max}")
 			self.next_fresh = seed + 1
 		if _reserved(seed):  # unreachable: guards the logic above against a future edit
 			raise RuntimeError(f"training seed {seed} reached the G0 / deterministic eval seeds")
@@ -370,7 +382,7 @@ class SeedSource:
 	def remember(self, seed: int, outcomes: list[float], valid_n: int) -> None:
 		"""Mixed groups (signal) and all-failed groups (still unsolved, at most ``fail_cap`` times) are worth another
 		look; all-success groups are not. ``outcomes``: the ``lifted`` values (1/0) of the valid episodes."""
-		if valid_n < 2 or seed in self.pool or _reserved(seed):
+		if valid_n < 2 or seed in self.pool or _reserved(seed) or (self.seed_max is not None and seed > self.seed_max):
 			return
 		if grpo.is_informative(outcomes):
 			self.pool.append(seed)
@@ -410,6 +422,7 @@ def collect_batch(
 	scratch: Path,
 	episodes_log,
 	*,
+	group_limit: int | None = None,
 	run_task: Callable[[dict[str, Any]], list[dict[str, Any]]] = _run_task,
 	post_fn: Callable[..., dict[str, Any]] = post,
 ) -> dict[str, Any]:
@@ -420,6 +433,8 @@ def collect_batch(
 	groups run as can pay off. Returns the batch statistics; raises :class:`InfraFailure` when more than
 	``args.infra_abort_frac`` of the iteration's episodes died of learner / HTTP errors."""
 	target, max_groups, G = args.groups_per_iter, args.groups_per_iter * args.max_attempts_factor, args.group_size
+	if group_limit is not None:
+		max_groups = min(max_groups, group_limit)
 	share = bool(args.prefix_share)
 	groups: dict[int, GroupState] = {}
 	inflight: dict[Future, int] = {}  # task future -> group id
@@ -607,13 +622,23 @@ def build_parser() -> argparse.ArgumentParser:
 	ap.add_argument("--out", type=Path, default=None, help=f"default {SCRATCH}/<run-name>")
 	ap.add_argument("--iterations", type=int, default=50)
 	ap.add_argument(
-		"--episode-budget", type=int, default=0, help="stop after the iteration that reaches this many episodes (0 = off)"
+		"--episode-budget",
+		type=int,
+		default=0,
+		help="stop after the iteration that reaches this many episodes (0 = off)",
+	)
+	ap.add_argument(
+		"--exact-episode-budget", action="store_true", help="cap group dispatch at the episode budget and checkpoints"
+	)
+	ap.add_argument(
+		"--episode-checkpoints", default="", help="comma-separated episode counts for named checkpoints (exact budget)"
 	)
 	ap.add_argument("--groups-per-iter", type=int, default=8, help="target number of INFORMATIVE groups per iteration")
 	ap.add_argument("--group-size", type=int, default=8, help="G rollouts per case seed")
 	ap.add_argument("--max-attempts-factor", type=int, default=6, help="give up after this x groups-per-iter groups")
 	ap.add_argument("--workers", type=int, default=16, help=f"sim worker processes (<= {MAX_SIM_WORKERS})")
 	ap.add_argument("--seed0", type=int, default=6100001)
+	ap.add_argument("--seed-max", type=int, help="inclusive upper training seed bound")
 	ap.add_argument("--pool-frac", type=float, default=0.25, help="share of groups re-drawn from mixed/failed seeds")
 	ap.add_argument("--pool-fail-cap", type=int, default=2, help="re-draws of a seed whose group failed completely")
 	ap.add_argument("--replan-interval", type=int, default=50)
@@ -659,16 +684,26 @@ def build_parser() -> argparse.ArgumentParser:
 	ap.add_argument("--mlflow-experiment", default="grasp-grpo")
 	ap.add_argument("--hw-interval", type=float, default=5.0)
 	ap.add_argument("--device", default="auto")
+	ap.add_argument(
+		"--guard-post-update-kl",
+		action="store_true",
+		help="stop on non-finite updates or excessive post-update sampler KL",
+	)
 	rw = grpo.RewardConfig()
 	ap.add_argument(
 		"--retry-penalty", type=float, default=rw.retry_penalty, help="shaping (default 0: reward = lifted)"
 	)
 	ap.add_argument("--lost-penalty", type=float, default=rw.lost_penalty, help="shaping (default 0)")
 	ap.add_argument(
-		"--center-coef", type=float, default=rw.center_coef, help="r3: penalty on a lifted episode's close centring error"
+		"--center-coef",
+		type=float,
+		default=rw.center_coef,
+		help="r3: penalty on a lifted episode's close centring error",
 	)
 	ap.add_argument("--center-deadband-mm", type=float, default=rw.center_deadband_mm)
-	ap.add_argument("--center-full-mm", type=float, default=rw.center_full_mm, help="error at which the penalty is full")
+	ap.add_argument(
+		"--center-full-mm", type=float, default=rw.center_full_mm, help="error at which the penalty is full"
+	)
 	ap.add_argument(
 		"--contact-dr", choices=("off", "wide", "hard"), default="off", help="r3: contact / gripper DR of the rollouts"
 	)
@@ -729,6 +764,44 @@ def _finite_number(v: Any) -> bool:
 	return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
+def episode_checkpoints(args: argparse.Namespace) -> tuple[int, ...]:
+	if not args.exact_episode_budget:
+		if args.episode_checkpoints:
+			raise ValueError("--episode-checkpoints requires --exact-episode-budget")
+		return ()
+	budget, size = args.episode_budget, args.group_size
+	if size <= 0 or budget <= 0 or budget % size:
+		raise ValueError("--exact-episode-budget requires a positive --episode-budget divisible by --group-size")
+	try:
+		counts = [int(value) for value in args.episode_checkpoints.split(",")] if args.episode_checkpoints else []
+	except ValueError as exc:
+		raise ValueError("--episode-checkpoints must be comma-separated integers") from exc
+	if any(count <= 0 or count > budget or count % size for count in counts):
+		raise ValueError("episode checkpoints must be positive multiples of --group-size at or below --episode-budget")
+	return tuple(sorted({*counts, budget}))
+
+
+def post_update_guard(stats: dict[str, Any], high_updates: int) -> tuple[str | None, int]:
+	if not stats.get("decisions_trained"):
+		return "no trainable decisions in update", high_updates
+	keys = (
+		"loss", "grad_norm", "grad_norm_logstd", "sigma_mean", "clip_frac", "kl_ref", "approx_kl_old",
+		"dmu_rms_rad", "kl_sampler_post_mean", "kl_sampler_post_p95",
+	)  # fmt: skip
+	if "value_loss" in stats:
+		keys += ("value_loss", "adv_raw_std")
+	invalid = [key for key in keys if not _finite_number(stats.get(key))]
+	if invalid:
+		return f"non-finite or missing update metrics: {', '.join(invalid)}", high_updates
+	kl = stats["kl_sampler_post_mean"]
+	high_updates = high_updates + 1 if kl > 0.10 else 0
+	if kl > 0.25:
+		return "post-update sampler KL mean > 0.25", high_updates
+	if high_updates >= 3:
+		return "post-update sampler KL mean > 0.10 for three consecutive updates", high_updates
+	return None, high_updates
+
+
 def main(argv: list[str] | None = None) -> int:
 	from eval_closed_loop import managed_policy_server
 
@@ -738,6 +811,17 @@ def main(argv: list[str] | None = None) -> int:
 		raise SystemExit(f"--workers must be 1..{MAX_SIM_WORKERS} (MuJoCo GL context limit)")
 	if args.group_split < 1:
 		raise SystemExit("--group-split must be >= 1")
+	if args.group_size < 1:
+		raise SystemExit("--group-size must be >= 1")
+	if args.guard_post_update_kl and not args.measure_post_update_kl:
+		raise SystemExit("--guard-post-update-kl requires --measure-post-update-kl")
+	try:
+		checkpoints = episode_checkpoints(args)
+		seeds = SeedSource(
+			args.seed0, args.pool_frac, random.Random(args.seed0), fail_cap=args.pool_fail_cap, seed_max=args.seed_max
+		)
+	except ValueError as exc:
+		raise SystemExit(str(exc)) from exc
 	if args.det_eval_every < 0:
 		raise SystemExit("--det-eval-every must be >= 0")
 	if args.det_eval_every:
@@ -748,6 +832,10 @@ def main(argv: list[str] | None = None) -> int:
 	out = args.out or SCRATCH / args.run_name
 	if str(out).upper().startswith("C:"):
 		raise SystemExit("run output must not be on C: (SSD wear); use F:")
+	if (checkpoints or args.guard_post_update_kl) and any(
+		(out / name).exists() for name in ("iterations.jsonl", "episodes.jsonl", "stop.json")
+	):
+		raise SystemExit(f"run output already contains records: {out}")
 	out.mkdir(parents=True, exist_ok=True)
 	scratch = out / "episodes"
 	scratch.mkdir(exist_ok=True)
@@ -772,8 +860,9 @@ def main(argv: list[str] | None = None) -> int:
 			center_deadband_mm=args.center_deadband_mm,
 			center_full_mm=args.center_full_mm,
 		)
-	seeds = SeedSource(args.seed0, args.pool_frac, random.Random(args.seed0), fail_cap=args.pool_fail_cap)
 	counters: dict[str, Any] = {"group": 0, "episode": 0}
+	last_safe_checkpoint = None
+	high_kl_updates = 0
 	print(
 		f"[grpo] out={out} workers={args.workers} G={args.group_size} groups/iter={args.groups_per_iter}"
 		f" prefix_share={args.prefix_share} split={args.group_split} kl_target={args.kl_target} kl_stop={args.kl_stop}"
@@ -812,7 +901,13 @@ def main(argv: list[str] | None = None) -> int:
 			det_eval(0)
 		for it in range(1, args.iterations + 1):
 			t_iter = time.perf_counter()
-			batch = collect_batch(pool, url, args, seeds, reward_cfg, counters, scratch, episodes_log)
+			next_checkpoint = next((count for count in checkpoints if count > counters["episode"]), None)
+			group_limit = (
+				None if next_checkpoint is None else (next_checkpoint - counters["episode"]) // args.group_size
+			)
+			batch = collect_batch(
+				pool, url, args, seeds, reward_cfg, counters, scratch, episodes_log, group_limit=group_limit
+			)
 			t_up = time.perf_counter()
 			metrics = {
 				f"rollout.{k}": v
@@ -821,11 +916,26 @@ def main(argv: list[str] | None = None) -> int:
 			}
 			stats = post(url, "/update", {"iteration": it, "metrics": metrics})
 			stats["driver_update_s"] = time.perf_counter() - t_up
+			stop_reason = None
+			if args.guard_post_update_kl:
+				stop_reason, high_kl_updates = post_update_guard(stats, high_kl_updates)
+				stats["guard_high_kl_updates"] = high_kl_updates
 			last = it == args.iterations or (args.episode_budget > 0 and counters["episode"] >= args.episode_budget)
-			if it % args.save_every == 0 or last:
-				stats["checkpoint"] = post(url, "/save", {"name": f"iter-{it:04d}"})["path"]
-			det = det_eval(it) if args.det_eval_every and it % args.det_eval_every == 0 else None
-			line = {"iteration": it, **{k: v for k, v in batch.items() if k != "rows"}, "learner": stats}
+			det = None
+			if stop_reason:
+				stats["guard_stop_reason"] = stop_reason
+			else:
+				if it % args.save_every == 0 or last:
+					stats["checkpoint"] = post(url, "/save", {"name": f"iter-{it:04d}"})["path"]
+				if counters["episode"] == next_checkpoint:
+					last_safe_checkpoint = post(url, "/save", {"name": f"episode-{next_checkpoint:04d}"})["path"]
+					stats["episode_checkpoint"] = last_safe_checkpoint
+				if args.det_eval_every and it % args.det_eval_every == 0:
+					det = det_eval(it)
+			line = {
+				"iteration": it, "episodes_launched_total": counters["episode"],
+				**{k: v for k, v in batch.items() if k != "rows"}, "learner": stats,
+			}  # fmt: skip
 			if det is not None:
 				line["det_success"] = det["det_success"]
 				line["det_n"] = det["det_n"]
@@ -847,8 +957,21 @@ def main(argv: list[str] | None = None) -> int:
 				f" total={time.perf_counter() - t_iter:.0f}s",
 				flush=True,
 			)
+			if stop_reason:
+				stop = {
+					"status": "guard_stopped", "reason": stop_reason, "iteration": it, "episodes": counters["episode"],
+					"last_safe_checkpoint": last_safe_checkpoint, "rejected_checkpoint": None,
+				}  # fmt: skip
+				try:
+					stop["rejected_checkpoint"] = post(url, "/save", {"name": f"rejected-iter-{it:04d}"})["path"]
+				finally:
+					(out / "stop.json").write_text(json.dumps(stop, indent=2) + "\n", encoding="utf-8")
+				print(f"[grpo] guard stopped after {counters['episode']} episodes: {stop_reason}", flush=True)
+				return 0
 			if last:
 				break
+		if checkpoints and counters["episode"] != args.episode_budget:
+			raise SystemExit(f"iteration cap reached at {counters['episode']}/{args.episode_budget} episodes")
 		post(url, "/save", {"name": "last"})
 		print(f"[grpo] timers: {json.dumps(post(url, '/timers', {}))}", flush=True)
 	return 0

@@ -210,7 +210,9 @@ def _raised_blobs(depth: np.ndarray, k: np.ndarray, world_from_cam: np.ndarray, 
 	return plane, p, idx, labels[cells[:, 1], cells[:, 0]], stats
 
 
-def arm_occludes_blob(depth: np.ndarray, k: np.ndarray, world_from_cam: np.ndarray, bowls, label: int | None = None) -> bool:
+def arm_occludes_blob(
+	depth: np.ndarray, k: np.ndarray, world_from_cam: np.ndarray, bowls, label: int | None = None
+) -> bool:
 	"""True when the raised blob ``locate_brick`` fits (the largest, or ``label`` of :func:`brick_blobs`) borders,
 	within ``ARM_OCCLUDER_PX`` image pixels, at least ``ARM_OCCLUDER_MIN_PX`` pixels higher than
 	``ARM_OCCLUDER_HEIGHT_M`` above the table: something tall (the arm) stands between the top camera and the blob,

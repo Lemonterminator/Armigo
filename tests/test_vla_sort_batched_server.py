@@ -73,8 +73,14 @@ def _concurrent(pred, payloads):
 
 
 def _max_diff(ref, outs):
-	da = max(float(np.max(np.abs(np.asarray(a["actions"]) - np.asarray(b["actions"])))) for a, b in zip(ref, outs, strict=True))
-	dp = max(float(np.max(np.abs(np.asarray(a["end_step_probs"]) - np.asarray(b["end_step_probs"])))) for a, b in zip(ref, outs, strict=True))
+	da = max(
+		float(np.max(np.abs(np.asarray(a["actions"]) - np.asarray(b["actions"]))))
+		for a, b in zip(ref, outs, strict=True)
+	)
+	dp = max(
+		float(np.max(np.abs(np.asarray(a["end_step_probs"]) - np.asarray(b["end_step_probs"]))))
+		for a, b in zip(ref, outs, strict=True)
+	)
 	return da, dp
 
 
@@ -86,7 +92,11 @@ def test_batched_matches_serial_tiny_cpu():
 	torch.manual_seed(0)
 	shapes = {k: (3, h, w) for k, (h, w, _) in zip(STUDENT_CAMERAS, CAM_SHAPES_HWC.values(), strict=True)}
 	model = SmolVLAWithEndHead(
-		horizon=50, init_from=None, normalizer=ActionNormalizer(np.zeros(6), np.ones(6)), camera_shapes=shapes, tiny_for_test=True
+		horizon=50,
+		init_from=None,
+		normalizer=ActionNormalizer(np.zeros(6), np.ones(6)),
+		camera_shapes=shapes,
+		tiny_for_test=True,
 	)
 	model.input_contract = "v3"
 	model.eval()
@@ -108,13 +118,18 @@ def test_batched_matches_serial_tiny_cpu():
 	assert np.allclose(a0["actions"], ref[0]["actions"], atol=1e-4)
 
 
-@pytest.mark.skipif(os.environ.get("ARMIGO_GPU_TESTS") != "1" or not P0.is_dir(), reason="GPU P0 comparison only with ARMIGO_GPU_TESTS=1")
+@pytest.mark.skipif(
+	os.environ.get("ARMIGO_GPU_TESTS") != "1" or not P0.is_dir(),
+	reason="GPU P0 comparison only with ARMIGO_GPU_TESTS=1",
+)
 @pytest.mark.parametrize("precision,tol_act", [("fp32", 6e-3), ("bf16", 2.5e-2)])
 def test_batched_matches_serial_p0_gpu(precision, tol_act):
 	if not torch.cuda.is_available():
 		pytest.skip("no CUDA")
 	sps = _sps()
-	model, _ = sps.load_sort_model(ckpt=P0, init_from=None, normalizer_path=None, init_seed=20261202, device="cuda", precision=precision)
+	model, _ = sps.load_sort_model(
+		ckpt=P0, init_from=None, normalizer_path=None, init_seed=20261202, device="cuda", precision=precision
+	)
 	serial = sps.SortChunkPredictor(model, device="cuda", source_label="t")
 	batched = sps.BatchedSortChunkPredictor(model, device="cuda", source_label="t", max_batch=8, max_wait_ms=200.0)
 	payloads = _payloads(8, seed=1)
@@ -134,18 +149,29 @@ def test_pad_to_max_is_batch_composition_invariant_tiny_cpu():
 	torch.manual_seed(0)
 	shapes = {k: (3, h, w) for k, (h, w, _) in zip(STUDENT_CAMERAS, CAM_SHAPES_HWC.values(), strict=True)}
 	model = SmolVLAWithEndHead(
-		horizon=50, init_from=None, normalizer=ActionNormalizer(np.zeros(6), np.ones(6)), camera_shapes=shapes, tiny_for_test=True
+		horizon=50,
+		init_from=None,
+		normalizer=ActionNormalizer(np.zeros(6), np.ones(6)),
+		camera_shapes=shapes,
+		tiny_for_test=True,
 	)
 	model.input_contract = "v3"
 	model.eval()
 	model.eval_precision = "fp32"
-	b = sps.BatchedSortChunkPredictor(model, device="cpu", source_label="t", max_batch=4, max_wait_ms=0.0, pad_to_max=True)
+	b = sps.BatchedSortChunkPredictor(
+		model, device="cpu", source_label="t", max_batch=4, max_wait_ms=0.0, pad_to_max=True
+	)
 	payloads = _payloads(3)
 	alone = [b.predict(p) for p in payloads]  # each run padded to 4
 	assert b.batch_hist == {1: 3}
 	from digital_twin_armigo.vla.server import validate_predict_payload
 
-	prep = [validate_predict_payload(p, expected_shapes=b.expected_shapes, zero_bowl=True, input_contract=b.input_contract, uint8_images=True) for p in payloads]
+	prep = [
+		validate_predict_payload(
+			p, expected_shapes=b.expected_shapes, zero_bowl=True, input_contract=b.input_contract, uint8_images=True
+		)
+		for p in payloads
+	]
 	acts, probs = b.run_batch(prep, [b._noise_for(p) for p in payloads])
 	assert acts.shape[0] == 3
 	for i in range(3):

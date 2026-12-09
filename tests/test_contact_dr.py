@@ -27,15 +27,24 @@ def _cell(layout, **kw):
 
 def _arrays(c):
 	m = c.model
-	return [m.geom_solref.copy(), m.geom_solimp.copy(), m.geom_friction.copy(), m.actuator_gainprm.copy(),
-		m.actuator_biasprm.copy(), m.actuator_forcerange.copy()]
+	return [
+		m.geom_solref.copy(),
+		m.geom_solimp.copy(),
+		m.geom_friction.copy(),
+		m.actuator_gainprm.copy(),
+		m.actuator_biasprm.copy(),
+		m.actuator_forcerange.copy(),
+	]
 
 
 def test_default_and_identity_leave_the_cell_unchanged():
 	lay = sample_case(700001, False, 0)
 	base = _cell(lay)
 	assert base.contact_dr is None and base.close_rate_rad_per_frame is None
-	for other in (_cell(lay, contact_dr=ContactDR()), ContactDRFactory(PRESETS["off"])(lay, SO101_MJCF_DIR, physics=load_physics_spec(), render_enabled=False)):
+	for other in (
+		_cell(lay, contact_dr=ContactDR()),
+		ContactDRFactory(PRESETS["off"])(lay, SO101_MJCF_DIR, physics=load_physics_spec(), render_enabled=False),
+	):
 		for a, b in zip(_arrays(base), _arrays(other), strict=True):
 			assert np.array_equal(a, b)
 
@@ -47,14 +56,22 @@ def test_sample_is_deterministic_and_in_range():
 		dr = cfg.sample(s)
 		assert cfg.tc_scale[0] <= dr.contact_tc_scale <= cfg.tc_scale[1]
 		assert cfg.gripper_effort[0] <= dr.gripper_effort_scale <= cfg.gripper_effort[1]
-		assert dr.close_rate_rad_per_frame is None or cfg.close_rate[0] <= dr.close_rate_rad_per_frame <= cfg.close_rate[1]
+		assert (
+			dr.close_rate_rad_per_frame is None or cfg.close_rate[0] <= dr.close_rate_rad_per_frame <= cfg.close_rate[1]
+		)
 	assert ContactDRConfig().sample(1).is_identity
 
 
 def test_dr_cell_changes_contacts_and_gripper():
 	lay = sample_case(700002, True, 1)
-	dr = ContactDR(contact_tc_scale=0.5, solimp_hard=1.0, pad_friction_scale=1.2, gripper_kp_scale=2.0,
-		gripper_effort_scale=2.0, close_rate_rad_per_frame=0.1)
+	dr = ContactDR(
+		contact_tc_scale=0.5,
+		solimp_hard=1.0,
+		pad_friction_scale=1.2,
+		gripper_kp_scale=2.0,
+		gripper_effort_scale=2.0,
+		close_rate_rad_per_frame=0.1,
+	)
 	base, c = _cell(lay), _cell(lay, contact_dr=dr)
 	jaw = sorted(c.moving_jaw_geoms)[0]
 	assert c.model.geom_solref[jaw, 0] == pytest.approx(max(MIN_TC, base.model.geom_solref[jaw, 0] * 0.5))

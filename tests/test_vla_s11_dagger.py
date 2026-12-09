@@ -510,9 +510,10 @@ def test_mujoco_grasp_close_gate_no_false_takeover_on_expert_replay(tmp_path: Pa
 	pytest.importorskip("cv2")
 
 	expert_dir = tmp_path / "expert"
-	assert run_episode(TRAIN_CASE_DEFECTIVE, ConstantScorer(1.0), expert_dir, sensing="realistic")["result"][
-		"verdict"
-	] == "SUCCESS"
+	assert (
+		run_episode(TRAIN_CASE_DEFECTIVE, ConstantScorer(1.0), expert_dir, sensing="realistic")["result"]["verdict"]
+		== "SUCCESS"
+	)
 	replay = ReplayPolicy.from_trace(expert_dir)
 	ep_dir = tmp_path / "replay"
 	run = run_takeover_episode(
@@ -606,7 +607,9 @@ def test_mujoco_grasp_takeover_too_far_falls_back_to_full_recovery(tmp_path: Pat
 	assert [e["outcome"] for e in events if e["kind"] == "in_place_recovery"] == ["too_far"]
 	end = next(e for e in events if e["kind"] == "segment_end" and e["id"] == to["segment_id"])
 	assert end["reason"] == "takeover" and end["frame"] == to["frame"]
-	assert any(e["kind"] == "segment" and e["segment_kind"] == "return_ready" and e["frame"] >= to["frame"] for e in events)
+	assert any(
+		e["kind"] == "segment" and e["segment_kind"] == "return_ready" and e["frame"] >= to["frame"] for e in events
+	)
 	labels = segment_labels(ep_dir)
 	assert len(labels["index"]) == run["frames"]
 	with np.load(ep_dir / "branch-0" / "actions.npz", allow_pickle=False) as rows:

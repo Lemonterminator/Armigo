@@ -15,14 +15,23 @@ from dataclasses import asdict, dataclass, fields, replace
 from functools import lru_cache
 from pathlib import Path
 from types import MappingProxyType
-from typing import ClassVar
+from typing import ClassVar, Literal
 
 import numpy as np
 
 from ..benchmarks import SENSITIVITY_MATRIX
 from ..camera import CameraPose, look_from
 from ..constants import BOWL_R, FPS, PHASES, REST_U, SO101_MJCF_DIR
-from ..experiments.contract import EVIDENCE, ORACLE_PARTS
+from ..experiments.contract import (
+	EVIDENCE,
+	ORACLE_PARTS,
+	EvidenceMode,
+	MotionVariant,
+	OraclePart,
+	SegmenterMode,
+	SensingMode,
+	Strategy,
+)
 from ..inspection import assert_no_defect_leakage
 from ..joints import normalized_to_rad
 from ..metrics import evaluate_episode_health, motion_smoothness
@@ -701,24 +710,24 @@ class TwinMujoco:
 		fault=None,
 		perturb=None,
 		on_frame=None,
-		smooth_carry=False,
-		sensing="truth",
-		strategy="A",
-		max_scored_views=None,
-		max_review_views=MAX_REVIEW_VIEWS,
-		boundary="belief_cell",
+		smooth_carry: bool = False,
+		sensing: SensingMode = "truth",
+		strategy: Strategy = "A",
+		max_scored_views: int | None = None,
+		max_review_views: int = MAX_REVIEW_VIEWS,
+		boundary: Literal["belief_cell", "legacy"] = "belief_cell",
 		cell_factory=None,
 		review_llm=None,
-		oracle=(),
-		motion="open",
-		belief_cameras="actual",
-		evidence="hold",
-		detector_latency_s=0.15,
-		segmenter="lab",
+		oracle: tuple[OraclePart, ...] | str = (),
+		motion: MotionVariant = "open",
+		belief_cameras: Literal["actual", "estimated"] = "actual",
+		evidence: EvidenceMode = "hold",
+		detector_latency_s: float = 0.15,
+		segmenter: SegmenterMode = "lab",
 		segmenter_onnx=None,
-		cell_markers=False,
-		ring_localise=False,
-		localise="top",
+		cell_markers: bool = False,
+		ring_localise: bool = False,
+		localise: Literal["top", "vote"] = "top",
 		perception_llm=None,
 		drift_alarm: bool = False,
 	):

@@ -27,7 +27,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 
@@ -147,7 +147,15 @@ class StepSession:
 	"""One episode driven step by step. Not thread-safe: the server runs every session on one simulation thread."""
 
 	def __init__(
-		self, case, profile: str, scorer, path: Path, *, crop_size=256, bottom_threshold=None, act_policy=None
+		self,
+		case,
+		profile: Literal["omniscient", "realistic"],
+		scorer,
+		path: Path,
+		*,
+		crop_size: int = 256,
+		bottom_threshold=None,
+		act_policy=None,
 	):
 		if profile not in PROFILES:
 			raise ValueError(f"profile must be one of {PROFILES}")
