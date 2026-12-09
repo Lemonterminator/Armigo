@@ -350,3 +350,11 @@ def test_cancel_before_execution_never_publishes(catalog):
 	jobs.ledger.request_cancel(job["id"])
 	assert jobs.execute(job["id"])["state"] == "CANCELLED"
 	assert not (catalog.home / "exports" / job["id"] / "bundle.zip").exists()
+
+
+def test_exporter_code_patterns_resolve_to_files():
+	from digital_twin_armigo.catalog import jobs
+
+	root = Path(jobs.__file__).resolve().parents[1]
+	dead = [p for p in jobs.EXPORTER_CODE_PATTERNS if not any(f.is_file() for f in root.glob(p))]
+	assert not dead, f"exporter hash patterns match no file: {dead}"

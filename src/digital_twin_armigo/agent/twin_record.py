@@ -830,7 +830,7 @@ def export_lerobot(
 	"""Export ``episodes`` as a LeRobot dataset. With ``trim_unsupervised_prefix`` each episode starts at
 	:func:`unsupervised_prefix_end` (paired carry episodes: the shared prefix carries no supervision).
 	``batched_video`` (default): frames are encoded from memory and each video file is written once
-	(``lerobot_batched_video``) instead of LeRobot's per-frame PNGs and per-episode file rewrites."""
+	(``vla.lerobot_video``) instead of LeRobot's per-frame PNGs and per-episode file rewrites."""
 	from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
 	from ..core.constants import CAMERA_SHAPES
