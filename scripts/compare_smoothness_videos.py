@@ -17,7 +17,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from digital_twin_armigo.constants import FPS
+from digital_twin_armigo.core.constants import FPS
 
 BEFORE, AFTER, OUT = (Path(p) for p in sys.argv[1:4])
 OUT.mkdir(parents=True, exist_ok=True)

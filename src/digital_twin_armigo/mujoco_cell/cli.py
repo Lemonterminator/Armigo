@@ -32,7 +32,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..constants import REST_U, SO101_MJCF_DIR
+from ..core.constants import REST_U, SO101_MJCF_DIR
 from .calibration import fit_camera, layout_prior
 from .pipeline import _log_setup, render_views, simulate
 

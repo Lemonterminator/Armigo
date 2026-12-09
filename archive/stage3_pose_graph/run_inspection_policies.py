@@ -49,7 +49,7 @@ _W: dict[str, Any] = {}
 
 
 def _init_worker(table: dict, llm_cfg: dict) -> None:
-	from digital_twin_armigo.physics import load_physics_spec
+	from digital_twin_armigo.core.physics import load_physics_spec
 
 	_W["spec"] = load_physics_spec()
 	_W["table"] = CoverageTable.from_dict(table)
@@ -81,8 +81,8 @@ def _make_policy(name: str, max_extra: int):
 
 def run_one(lay, k: int, policy_name: str, max_extra: int, max_frames: int) -> dict[str, Any]:
 	"""``iv.run_one`` without the pose grid, with a ``next_pose`` policy."""
-	from digital_twin_armigo.benchmarks import SENSITIVITY_MATRIX
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.inspection_views import PixelOracleInspector, capture_view
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams, run_closed_loop_episode

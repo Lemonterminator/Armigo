@@ -14,7 +14,7 @@ from typing import Any
 
 import numpy as np
 
-from .presentation import FACES, view_cosine
+from .core.presentation import FACES, view_cosine
 
 FORBIDDEN_PLANNER_KEYS = frozenset(
 	{

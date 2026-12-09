@@ -16,8 +16,8 @@ if str(ROOT / "scripts") not in sys.path:
 
 import audit_gripper_state as ags
 
-from digital_twin_armigo.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
-from digital_twin_armigo.constants import CELL_MARKERS, SO101_MJCF_DIR
+from digital_twin_armigo.core.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
+from digital_twin_armigo.core.constants import CELL_MARKERS, SO101_MJCF_DIR
 from digital_twin_armigo.mujoco_cell.scene import write_marker_textures
 
 STAGE1_AUDIT_PATH = ROOT / "results" / "gripper-state" / "audit.json"

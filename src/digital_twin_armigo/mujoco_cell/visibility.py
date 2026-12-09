@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..camera import project
-from ..constants import BOWL_H, BOWL_R, TOP_CROP, TOP_FULL
+from ..core.camera import project
+from ..core.constants import BOWL_H, BOWL_R, TOP_CROP, TOP_FULL
 from .layout import Layout
 
 WORKSPACE_CORNERS: tuple[tuple[float, float, float], ...] = (

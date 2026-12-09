@@ -41,7 +41,7 @@ def record(case, sensing, out: Path, scorer):
 	from digital_twin_armigo.agent.twin_record import EpisodeTrace
 	from digital_twin_armigo.catalog.capture import MujocoCapture
 	from digital_twin_armigo.catalog.store import plain
-	from digital_twin_armigo.constants import PHASES
+	from digital_twin_armigo.core.constants import PHASES
 
 	out.mkdir(parents=True, exist_ok=False)
 	trace = EpisodeTrace(out / "trace", video=False)

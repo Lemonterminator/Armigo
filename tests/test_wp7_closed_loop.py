@@ -26,7 +26,7 @@ from digital_twin_armigo.agent.twin_graph import Policy
 from digital_twin_armigo.agent.twin_mcp import TwinService
 from digital_twin_armigo.agent.twin_mujoco import sample_case
 from digital_twin_armigo.agent.twin_record import EpisodeTrace, segment_labels
-from digital_twin_armigo.constants import FPS
+from digital_twin_armigo.core.constants import FPS
 from digital_twin_armigo.inspection_scorer import FixedScorer
 from digital_twin_armigo.vla.contract import assert_no_planner_diagnostics
 

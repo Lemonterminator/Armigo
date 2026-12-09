@@ -31,7 +31,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..constants import BOWL_R, DUPLO_2X2, DUPLO_2X4
+from ..core.constants import BOWL_R, DUPLO_2X2, DUPLO_2X4
 from ..mujoco_cell.handeye_rig import CalibrationCfg
 
 ENV = "ARMIGO_BRICK_PERCEPTION"

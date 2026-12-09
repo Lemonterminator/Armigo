@@ -41,7 +41,7 @@ from ..agent.twin_mujoco import (
 	sweep,
 )
 from ..agent.twin_record import EpisodeTrace, Segment, policy_inputs, segment_labels
-from ..constants import PHASES
+from ..core.constants import PHASES
 from ..governance.segments import assert_train_case
 from ..mujoco_cell.gripper_state import GripperMonitor, GripperMonitorParams, GripperState
 from .contract import ACTION_DIM
@@ -1648,7 +1648,7 @@ def episode_to_dataset_dict(
 	if load_video:
 		import av
 
-		from ..constants import TOP_CROP
+		from ..core.constants import TOP_CROP
 
 		root = ep / "branch-0"
 		images = {}

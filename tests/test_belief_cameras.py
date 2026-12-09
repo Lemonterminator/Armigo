@@ -19,7 +19,7 @@ def _twin(tmp_path, name="run", *, seed=3_000_101, cameras="drift", **opts):
 
 
 def test_camera_override_moves_the_model_camera_and_restores_it():
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
 	from digital_twin_armigo.mujoco_cell.cell import Cell
 
@@ -51,7 +51,7 @@ def test_estimated_belief_camera_differs_from_actual_under_drift(tmp_path):
 
 
 def test_center_px_crop_is_centred_on_the_given_point():
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
 	from digital_twin_armigo.mujoco_cell.cell import Cell
 
@@ -100,7 +100,7 @@ def test_default_belief_cameras_and_hold_evidence_match_via_compare_runs_and_img
 
 
 def test_dense_evidence_captures_in_motion_with_delayed_decision(tmp_path):
-	from digital_twin_armigo.constants import FPS
+	from digital_twin_armigo.core.constants import FPS
 
 	twin = _twin(tmp_path, "dense", evidence="dense-20")
 	try:

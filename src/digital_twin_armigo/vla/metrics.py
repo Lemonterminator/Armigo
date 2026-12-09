@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from ..constants import JOINTS
+from ..core.constants import JOINTS
 from .contract import ACTION_DIM, IGNORE_INDEX
 
 

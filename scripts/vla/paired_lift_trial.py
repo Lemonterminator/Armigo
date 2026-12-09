@@ -13,7 +13,7 @@ from final_m3 import _trial
 
 from digital_twin_armigo.agent.lift_reshape import LIFT_FRAMES, command_peak, reshape_lift
 from digital_twin_armigo.agent.twin_mujoco import STATE_SPEC, brick_to_json
-from digital_twin_armigo.constants import FPS
+from digital_twin_armigo.core.constants import FPS
 from digital_twin_armigo.mujoco_cell.grasp_geometry import Kinematics, quat_xyzw_to_mat
 
 COLLISION_LIMITS_N = {"robot": 3.0, "jaw_environment": 2.0}

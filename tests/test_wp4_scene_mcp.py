@@ -19,8 +19,8 @@ import pytest
 from digital_twin_armigo.agent import step_mcp as sm
 from digital_twin_armigo.agent.twin_mujoco import FIXED_TOP, ROOT, TwinMujoco, sample_case
 from digital_twin_armigo.agent.twin_record import EpisodeTrace
-from digital_twin_armigo.camera import project
-from digital_twin_armigo.constants import SO101_MJCF_DIR, TOP_CROP, TOP_FULL
+from digital_twin_armigo.core.camera import project
+from digital_twin_armigo.core.constants import SO101_MJCF_DIR, TOP_CROP, TOP_FULL
 from digital_twin_armigo.governance import bronze, lake, silver
 from digital_twin_armigo.inspection_scorer import FixedScorer
 from digital_twin_armigo.mujoco_cell.cell import Cell

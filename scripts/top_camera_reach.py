@@ -34,12 +34,12 @@ class _Reached(Exception):
 def measure_layout(k: int, lay, samples: int, clearance: float, seed: int) -> list[dict]:
 	import bench_physics_expert as bpe
 
-	from digital_twin_armigo.benchmarks import SENSITIVITY_MATRIX
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.inspection_views import HeldBrickPoser, capture_view
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams, run_closed_loop_episode
-	from digital_twin_armigo.physics import load_physics_spec
+	from digital_twin_armigo.core.physics import load_physics_spec
 
 	spec = load_physics_spec()
 	base = {c.name: c for c in SENSITIVITY_MATRIX}["baseline_2x2"]

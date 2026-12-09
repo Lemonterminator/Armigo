@@ -93,11 +93,11 @@ class _OracleScorer:
 def run_one(lay, k: int, strategy: str, scorer, cap: _Capture, lib: np.ndarray, args) -> dict[str, Any]:
 	from digital_twin_armigo.agent.heuristic import HeuristicInspector
 	from digital_twin_armigo.agent.heuristic_episode import HeuristicPlanner
-	from digital_twin_armigo.benchmarks import SENSITIVITY_MATRIX
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams, run_closed_loop_episode
-	from digital_twin_armigo.physics import load_physics_spec
+	from digital_twin_armigo.core.physics import load_physics_spec
 
 	spec = load_physics_spec()
 	base = {c.name: c for c in SENSITIVITY_MATRIX}["baseline_2x2"]

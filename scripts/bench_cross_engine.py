@@ -29,7 +29,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from digital_twin_armigo.benchmarks import (
+from digital_twin_armigo.core.benchmarks import (
 	HELD_OUT_PERTURBATIONS,
 	SENSITIVITY_MATRIX,
 	build_flick_trajectory,
@@ -39,11 +39,11 @@ from digital_twin_armigo.benchmarks import (
 	summarize_spin_release_experiment,
 	wilson_ci,
 )
-from digital_twin_armigo.camera import CameraPose
-from digital_twin_armigo.constants import BOWL_R, DUPLO_2X2, DUPLO_2X3, DUPLO_2X4, FPS, JOINTS, REST_U, SO101_MJCF_DIR
-from digital_twin_armigo.joints import normalized_to_rad
-from digital_twin_armigo.metrics import EVALUATOR_VERSION, compare_trajectories, evaluate_episode_health
-from digital_twin_armigo.physics import (
+from digital_twin_armigo.core.camera import CameraPose
+from digital_twin_armigo.core.constants import BOWL_R, DUPLO_2X2, DUPLO_2X3, DUPLO_2X4, FPS, JOINTS, REST_U, SO101_MJCF_DIR
+from digital_twin_armigo.core.joints import normalized_to_rad
+from digital_twin_armigo.core.metrics import EVALUATOR_VERSION, compare_trajectories, evaluate_episode_health
+from digital_twin_armigo.core.physics import (
 	NonIdealityCfg,
 	load_physics_spec,
 	physics_manifest,

@@ -858,7 +858,7 @@ def test_lerobot_v3_roundtrip_and_train_cli_smoke(tmp_path):
 	pytest.importorskip("transformers")
 	from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
-	from digital_twin_armigo.constants import FPS, STATE_NAMES
+	from digital_twin_armigo.core.constants import FPS, STATE_NAMES
 
 	if str(ROOT) not in sys.path:
 		sys.path.insert(0, str(ROOT))

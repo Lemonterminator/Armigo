@@ -26,10 +26,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import bench_physics_expert as bp
 
-from digital_twin_armigo.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
-from digital_twin_armigo.constants import PHASES
+from digital_twin_armigo.core.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
+from digital_twin_armigo.core.constants import PHASES
 from digital_twin_armigo.mujoco_cell import physics_expert as pe
-from digital_twin_armigo.physics import load_physics_spec
+from digital_twin_armigo.core.physics import load_physics_spec
 
 RESULTS = ROOT / "results" / "physics-expert-v2"
 DEFAULT_OUT = ROOT / "results" / "failure-export"

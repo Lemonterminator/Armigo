@@ -23,10 +23,10 @@ def _v3(seed: int = 5100122):
 
 def test_isaac_payload_carries_the_cells_mass_and_friction_perturbation():
 	pytest.importorskip("mujoco")
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.physics import load_physics_spec
 	from digital_twin_armigo.isaac_bridge.client import scene_payload
 	from digital_twin_armigo.mujoco_cell import Cell
-	from digital_twin_armigo.physics import load_physics_spec
 
 	lay, spec = _v3(), load_physics_spec()
 	plain = Cell(lay, SO101_MJCF_DIR, physics=spec, render_enabled=False)
@@ -72,10 +72,10 @@ def test_prior_offset_is_seeded_and_has_the_requested_size():
 
 def test_isaac_payload_builds_v3_clutter_and_extra_bowls():
 	pytest.importorskip("mujoco")
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.physics import load_physics_spec
 	from digital_twin_armigo.isaac_bridge.client import scene_payload
 	from digital_twin_armigo.mujoco_cell import Cell
-	from digital_twin_armigo.physics import load_physics_spec
 
 	spec = load_physics_spec()
 	lay = next(

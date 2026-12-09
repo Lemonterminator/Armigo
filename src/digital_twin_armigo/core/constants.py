@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 ASSETS_DIR = REPO_ROOT / "assets"
 SIM_ASSETS_DIR = ASSETS_DIR / "meshes"
 SO101_MJCF_DIR = ASSETS_DIR / "so101_mjcf"

@@ -14,8 +14,8 @@ from typing import Any
 
 import numpy as np
 
-from ..constants import JOINTS, REST_U
-from ..joints import normalized_to_rad
+from ..core.constants import JOINTS, REST_U
+from ..core.joints import normalized_to_rad
 
 CONTRACT_VERSION = "armigo-vla-contract/v1"
 

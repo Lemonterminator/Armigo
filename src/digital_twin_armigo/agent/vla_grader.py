@@ -35,8 +35,8 @@ from pathlib import Path
 
 import numpy as np
 
-from ..constants import FPS
-from ..presentation import FACES
+from ..core.constants import FPS
+from ..core.presentation import FACES
 
 ROOT = Path(__file__).resolve().parents[3]
 REFERENCE_PATH = ROOT / "config/vla/grader_reference.json"

@@ -75,10 +75,10 @@ def test_heuristic_planner_runs_stages_and_labels(defective):
 
 	from digital_twin_armigo.agent.heuristic import HeuristicInspector
 	from digital_twin_armigo.agent.heuristic_episode import HeuristicPlanner
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.physics import load_physics_spec
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams, run_closed_loop_episode
-	from digital_twin_armigo.physics import load_physics_spec
 
 	lay = bpe.sample_layouts(1, 3, bpe.load_top_camera())[0]
 	lay.defect_kind, lay.defect_face, lay.defective, lay.defect_seed = "cross_var", 0, defective, 5

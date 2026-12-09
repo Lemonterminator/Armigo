@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from digital_twin_armigo.agent import student_rollout, twin_record
-from digital_twin_armigo.constants import CAMERA_SHAPES, FPS, TOP_FULL
+from digital_twin_armigo.core.constants import CAMERA_SHAPES, FPS, TOP_FULL
 
 
 def _write_minimal_episode(

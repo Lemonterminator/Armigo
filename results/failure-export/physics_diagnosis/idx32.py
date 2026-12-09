@@ -8,7 +8,7 @@ import numpy as np
 
 import bench_physics_expert as bp
 from digital_twin_armigo.mujoco_cell import physics_expert as pe
-from digital_twin_armigo.physics import load_physics_spec
+from digital_twin_armigo.core.physics import load_physics_spec
 
 state = {"phase": "rest", "cell": None}
 log = []

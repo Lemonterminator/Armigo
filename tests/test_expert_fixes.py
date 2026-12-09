@@ -15,7 +15,7 @@ pytest.importorskip("av")
 from digital_twin_armigo.agent.twin_graph import Policy
 from digital_twin_armigo.agent.twin_mujoco import ROOT, TwinMujoco, sample_case
 from digital_twin_armigo.agent.twin_record import EpisodeTrace
-from digital_twin_armigo.joints import JOINT_RANGE_RAD, rad_to_unit, unit_to_rad
+from digital_twin_armigo.core.joints import JOINT_RANGE_RAD, rad_to_unit, unit_to_rad
 
 DETECTOR = ROOT / "results/agent-bench/sup-v7bot-local.json"
 CASE = (600001, False, 5)  # bench16 case 0, a normal brick: a detector that clears every face sorts it correctly

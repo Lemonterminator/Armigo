@@ -91,7 +91,7 @@ def test_recorded_camera_observation_precedes_its_action_and_rewound_trace_is_re
 		Video,
 		student_frames,
 	)
-	from digital_twin_armigo.constants import TOP_FULL
+	from digital_twin_armigo.core.constants import TOP_FULL
 
 	episode = tmp_path / "episode"
 	branch = episode / "branch-0"

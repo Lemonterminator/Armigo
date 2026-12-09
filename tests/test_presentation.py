@@ -1,4 +1,4 @@
-"""Tests for digital_twin_armigo.presentation: defect faces, show points, view scoring, pose order, camera checks."""
+"""Tests for digital_twin_armigo.core.presentation: defect faces, show points, view scoring, pose order, camera checks."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import math
 import numpy as np
 import pytest
 
-from digital_twin_armigo.presentation import (
+from digital_twin_armigo.core.presentation import (
 	FACES,
 	camera_view_ok,
 	defect_strokes,

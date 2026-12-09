@@ -99,7 +99,7 @@ def test_fuse_gates_large_innovations():
 def test_believed_wrist_from_cam_uses_designed_mount_not_offset():
 	pytest.importorskip("mujoco")
 	from digital_twin_armigo.agent.twin_mujoco import INITIAL_Q, sample_case
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
 	from digital_twin_armigo.mujoco_cell.grasp_geometry import Kinematics

@@ -6,7 +6,7 @@ import pytest
 
 from digital_twin_armigo.agent import perception as pc
 from digital_twin_armigo.agent.twin_mujoco import INITIAL_Q, sample_case
-from digital_twin_armigo.constants import SO101_MJCF_DIR, TOP_FULL
+from digital_twin_armigo.core.constants import SO101_MJCF_DIR, TOP_FULL
 from digital_twin_armigo.mujoco_cell import handeye as he
 from digital_twin_armigo.mujoco_cell.cell import Cell
 from digital_twin_armigo.mujoco_cell.palette import PALETTE

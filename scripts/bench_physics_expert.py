@@ -25,12 +25,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import bench_cross_engine as bench
 
-from digital_twin_armigo.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
-from digital_twin_armigo.camera import CameraPose
-from digital_twin_armigo.constants import REST_U
-from digital_twin_armigo.joints import normalized_to_rad
-from digital_twin_armigo.metrics import EVALUATOR_VERSION
-from digital_twin_armigo.physics import load_physics_spec
+from digital_twin_armigo.core.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
+from digital_twin_armigo.core.camera import CameraPose
+from digital_twin_armigo.core.constants import REST_U
+from digital_twin_armigo.core.joints import normalized_to_rad
+from digital_twin_armigo.core.metrics import EVALUATOR_VERSION
+from digital_twin_armigo.core.physics import load_physics_spec
 from digital_twin_armigo.tracking.runs import tracked_run
 
 DEFAULT_OUT_DIR = ROOT / "results" / "physics-expert-v2"
@@ -102,7 +102,7 @@ def run_episode(cond, spec, top_cam: CameraPose, seed: int, params=None) -> dict
 def run_layout_episode(layout, spec, k: int, params=None) -> dict[str, Any]:
 	"""One closed-loop episode on a ``sample_layout`` layout (dynamic clutter, pure physics, baseline
 	non-idealities)."""
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams
 

@@ -84,7 +84,7 @@ def bench():
 
 
 def _layout(bench, idx=1, face=4, defective=True):
-	from digital_twin_armigo.camera import CameraPose
+	from digital_twin_armigo.core.camera import CameraPose
 
 	top = CameraPose(**json.loads((ROOT / "config" / "sim" / "top_camera_joint.json").read_text())["camera"])
 	lay = bench.sample_layouts(idx + 1, 7, top)[idx]
@@ -94,11 +94,11 @@ def _layout(bench, idx=1, face=4, defective=True):
 
 
 def test_face_probes_count_only_faces_in_view(bench):
-	from digital_twin_armigo.constants import SO101_MJCF_DIR, TOP_CROP
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR, TOP_CROP
+	from digital_twin_armigo.core.physics import load_physics_spec
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
 	from digital_twin_armigo.mujoco_cell.inspection_views import capture_view
-	from digital_twin_armigo.physics import load_physics_spec
 
 	lay = _layout(bench, face=4, defective=True)
 	with Cell(lay, SO101_MJCF_DIR, physics=load_physics_spec(), assisted_grasp=False, face_probes=True) as cell:
@@ -113,11 +113,11 @@ def test_face_probes_count_only_faces_in_view(bench):
 
 
 def test_crop_truth_counts_only_what_the_detector_crop_shows(bench):
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.physics import load_physics_spec
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
 	from digital_twin_armigo.mujoco_cell.inspection_views import crop_counts, detector_crop
-	from digital_twin_armigo.physics import load_physics_spec
 
 	lay = _layout(bench, face=4, defective=True)
 	with Cell(lay, SO101_MJCF_DIR, physics=load_physics_spec(), assisted_grasp=False, face_probes=True) as cell:
@@ -136,11 +136,11 @@ def test_crop_truth_counts_only_what_the_detector_crop_shows(bench):
 
 
 def test_face_probes_do_not_change_the_physics(bench):
-	from digital_twin_armigo.benchmarks import SENSITIVITY_MATRIX
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.physics import load_physics_spec
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams, run_closed_loop_episode
-	from digital_twin_armigo.physics import load_physics_spec
 
 	spec = load_physics_spec()
 	base = {c.name: c for c in SENSITIVITY_MATRIX}["baseline_2x2"]
@@ -172,7 +172,7 @@ def test_face_probes_do_not_change_the_physics(bench):
 
 
 def test_expert_needs_exactly_one_of_bowl_or_inspector(bench):
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.physics_expert import ClosedLoopExpert, ExpertParams
 
@@ -191,12 +191,12 @@ def test_expert_needs_exactly_one_of_bowl_or_inspector(bench):
 def test_inspection_label_picks_the_bowl(bench, label):
 	"""A scripted inspector that answers KNOWN on its second call: the expert stops showing there and places into
 	the bowl the label names, whatever the ground truth."""
-	from digital_twin_armigo.benchmarks import SENSITIVITY_MATRIX
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.physics import load_physics_spec
 	from digital_twin_armigo.inspection import InspectionResult
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams, run_closed_loop_episode
-	from digital_twin_armigo.physics import load_physics_spec
 
 	spec = load_physics_spec()
 	base = {c.name: c for c in SENSITIVITY_MATRIX}["baseline_2x2"]
@@ -230,12 +230,12 @@ def test_inspection_label_picks_the_bowl(bench, label):
 
 
 def test_inspection_unknown_aborts_without_placing(bench):
-	from digital_twin_armigo.benchmarks import SENSITIVITY_MATRIX
-	from digital_twin_armigo.constants import PHASES, SO101_MJCF_DIR
+	from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
+	from digital_twin_armigo.core.constants import PHASES, SO101_MJCF_DIR
+	from digital_twin_armigo.core.physics import load_physics_spec
 	from digital_twin_armigo.inspection import InspectionResult
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams, run_closed_loop_episode
-	from digital_twin_armigo.physics import load_physics_spec
 
 	spec = load_physics_spec()
 	base = {c.name: c for c in SENSITIVITY_MATRIX}["baseline_2x2"]
@@ -263,12 +263,12 @@ def test_inspection_unknown_aborts_without_placing(bench):
 def test_next_pose_policy_sees_history_and_is_capped(bench):
 	"""While UNKNOWN after the base poses the expert asks the policy for poses, at most ``max_extra_shows`` times,
 	passing every inspection so far; a pose outside the wrist roll range is clipped to it."""
-	from digital_twin_armigo.benchmarks import SENSITIVITY_MATRIX
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.physics import load_physics_spec
 	from digital_twin_armigo.inspection import InspectionResult
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams, run_closed_loop_episode
-	from digital_twin_armigo.physics import load_physics_spec
 
 	spec = load_physics_spec()
 	base = {c.name: c for c in SENSITIVITY_MATRIX}["baseline_2x2"]
@@ -299,12 +299,12 @@ def test_next_pose_policy_sees_history_and_is_capped(bench):
 
 
 def test_next_pose_none_stops_and_known_skips_policy(bench):
-	from digital_twin_armigo.benchmarks import SENSITIVITY_MATRIX
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.physics import load_physics_spec
 	from digital_twin_armigo.inspection import InspectionResult
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams, run_closed_loop_episode
-	from digital_twin_armigo.physics import load_physics_spec
 
 	spec = load_physics_spec()
 	base = {c.name: c for c in SENSITIVITY_MATRIX}["baseline_2x2"]
@@ -351,7 +351,7 @@ def test_drop_specks_keeps_brick_pieces_and_drops_streaks():
 
 
 def test_held_brick_poser_moves_the_wrist_camera(bench):
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
 	from digital_twin_armigo.mujoco_cell.inspection_views import HeldBrickPoser
@@ -372,11 +372,11 @@ def test_held_brick_poser_moves_the_wrist_camera(bench):
 
 
 def _run_inspect(bench, params, inspect, next_pose=None, lay=None):
-	from digital_twin_armigo.benchmarks import SENSITIVITY_MATRIX
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.physics import load_physics_spec
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.physics_expert import run_closed_loop_episode
-	from digital_twin_armigo.physics import load_physics_spec
 
 	spec = load_physics_spec()
 	base = {c.name: c for c in SENSITIVITY_MATRIX}["baseline_2x2"]

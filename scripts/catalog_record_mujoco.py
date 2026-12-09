@@ -21,13 +21,13 @@ def main():
 	import bench_physics_expert as bp
 	import mujoco
 
-	from digital_twin_armigo.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
+	from digital_twin_armigo.core.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
 	from digital_twin_armigo.catalog.capture import MujocoCapture, identity
 	from digital_twin_armigo.catalog.store import plain
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams, jaw_env_contact_force
-	from digital_twin_armigo.physics import load_physics_spec, physics_manifest
+	from digital_twin_armigo.core.physics import load_physics_spec, physics_manifest
 
 	request = json.loads(a.request.read_text(encoding="utf-8"))
 	e = request["episode"]

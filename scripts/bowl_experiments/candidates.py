@@ -10,7 +10,7 @@ from pathlib import Path
 
 import mujoco
 
-from digital_twin_armigo.constants import BOWL_H, BOWL_R, SIM_ASSETS_DIR
+from digital_twin_armigo.core.constants import BOWL_H, BOWL_R, SIM_ASSETS_DIR
 from digital_twin_armigo.mujoco_cell import physics_expert, scene
 
 ROOT = Path(__file__).resolve().parents[2]

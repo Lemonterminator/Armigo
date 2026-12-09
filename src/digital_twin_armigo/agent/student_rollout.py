@@ -45,7 +45,7 @@ from typing import Any, Protocol
 
 import numpy as np
 
-from ..constants import FPS, PHASES
+from ..core.constants import FPS, PHASES
 from ..mujoco_cell.gripper_state import GripperMonitor, GripperMonitorParams, GripperState
 from .grasp_tail import GRASP_TAIL_MODES, GraspPlan, GraspTail, expert_tail
 from .twin_mujoco import INITIAL_Q, MAX_TOTAL_FRAMES, WRIST_MIN_PX, TwinMujoco

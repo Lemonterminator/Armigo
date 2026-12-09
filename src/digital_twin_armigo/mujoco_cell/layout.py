@@ -7,8 +7,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from ..camera import CameraPose, look_from
-from ..constants import BOWL_R, BRICK_COLOURS, DUPLO_2X2, DUPLO_2X4
+from ..core.camera import CameraPose, look_from
+from ..core.constants import BOWL_R, BRICK_COLOURS, DUPLO_2X2, DUPLO_2X4
 
 
 @dataclass

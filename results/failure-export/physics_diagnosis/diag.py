@@ -7,9 +7,9 @@ import mujoco
 import numpy as np
 
 import bench_physics_expert as bp
-from digital_twin_armigo.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
+from digital_twin_armigo.core.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
 from digital_twin_armigo.mujoco_cell import physics_expert as pe
-from digital_twin_armigo.physics import load_physics_spec
+from digital_twin_armigo.core.physics import load_physics_spec
 
 name, seed, f0, f1 = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
 cond = {c.name: c for c in (*SENSITIVITY_MATRIX, *HELD_OUT_PERTURBATIONS)}[name]

@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..constants import BOWL_R
+from ..core.constants import BOWL_R
 from .attribution import collect_views, first_error
 from .contract import PHYSICAL_OUTCOMES, ROOT_CAUSES, case_id, layout_id
 

@@ -7,7 +7,7 @@ import math
 import numpy as np
 import pytest
 
-from digital_twin_armigo.benchmarks import (
+from digital_twin_armigo.core.benchmarks import (
 	HELD_OUT_PERTURBATIONS,
 	SENSITIVITY_MATRIX,
 	joint_tracking_trajectory,
@@ -15,7 +15,7 @@ from digital_twin_armigo.benchmarks import (
 	summarize_spin_release_experiment,
 	wilson_ci,
 )
-from digital_twin_armigo.constants import FPS
+from digital_twin_armigo.core.constants import FPS
 
 
 def test_joint_tracking_trajectory_is_bounded_and_smooth():

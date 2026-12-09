@@ -14,11 +14,11 @@ import pytest
 
 mujoco = pytest.importorskip("mujoco")
 
-from digital_twin_armigo.constants import FPS, PHASES, REST_U
-from digital_twin_armigo.joints import normalized_to_rad
+from digital_twin_armigo.core.constants import FPS, PHASES, REST_U
+from digital_twin_armigo.core.joints import normalized_to_rad
+from digital_twin_armigo.core.physics import NonIdealityCfg, load_physics_spec
 from digital_twin_armigo.mujoco_cell import Layout, Plan, best_roll, ik
 from digital_twin_armigo.mujoco_cell.session import MujocoAdapter, MujocoSession, mujoco_scene_spec
-from digital_twin_armigo.physics import NonIdealityCfg, load_physics_spec
 from digital_twin_armigo.runtime.errors import IdentityMismatchError, SnapshotCorruptError
 from digital_twin_armigo.runtime.simulator import (
 	ControlProgram,
@@ -406,8 +406,8 @@ def _service(tmp_path):
 
 
 def test_service_resumes_a_mujoco_rollout_across_restart_and_crash_and_the_evaluator_agrees(tmp_path):
-	from digital_twin_armigo.constants import BOWL_R
-	from digital_twin_armigo.metrics import EVALUATOR_VERSION, evaluate_episode_health
+	from digital_twin_armigo.core.constants import BOWL_R
+	from digital_twin_armigo.core.metrics import EVALUATOR_VERSION, evaluate_episode_health
 	from digital_twin_armigo.runtime.ledger import JobState
 	from digital_twin_armigo.runtime.service import FaultHooks, RolloutWorker
 

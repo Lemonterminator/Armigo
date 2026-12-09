@@ -19,8 +19,8 @@ if str(ROOT / "src") not in sys.path:
 if str(ROOT / "scripts") not in sys.path:
 	sys.path.insert(0, str(ROOT / "scripts"))
 
-from digital_twin_armigo.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
-from digital_twin_armigo.constants import CELL_MARKERS, SO101_MJCF_DIR
+from digital_twin_armigo.core.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
+from digital_twin_armigo.core.constants import CELL_MARKERS, SO101_MJCF_DIR
 from digital_twin_armigo.mujoco_cell.scene import write_marker_textures
 
 OUT_PATH = ROOT / "results" / "gripper-state" / "audit.json"
@@ -33,7 +33,7 @@ def _run_audited_episode(task: tuple[str, str, int]) -> dict[str, Any]:
 	import bench_physics_expert as bp
 
 	from digital_twin_armigo.mujoco_cell import physics_expert as pe
-	from digital_twin_armigo.physics import load_physics_spec
+	from digital_twin_armigo.core.physics import load_physics_spec
 
 	kind, name, key = task
 	spec = load_physics_spec()
