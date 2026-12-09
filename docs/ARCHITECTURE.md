@@ -67,8 +67,11 @@ There are no compatibility shims: the old import paths stop working. Every refer
 2. `inspection` imports only `core`.
 3. The package root holds only `__init__.py`.
 4. Library code never imports `scripts` (existing rule); scripts never import other scripts (existing rule).
+5. Every `digital_twin_armigo` import in `src/`, `scripts/` and `tests/` resolves to a module
+   (`test_package_imports_resolve`).
+6. No files at the `scripts/` root (`test_scripts_root_holds_no_files`).
 
-Rules 1–3 are new tests in `tests/repo/test_repo_invariants.py`. Rule 4 already exists there, minus its `archive`
+Rules 1–3, 5 and 6 are new tests in `tests/repo/test_repo_invariants.py`. Rule 4 already exists there, minus its `archive`
 clause, which goes away with the folder.
 
 The existing package-level coupling between `agent` and `vla` (each imports the other) is known and out of scope.
@@ -77,7 +80,7 @@ The existing package-level coupling between `agent` and `vla` (each imports the 
 
 ```
 tests/
-  conftest.py  fake_score_server.py  data/      stay at the root
+  conftest.py  fake_score_server.py  repo_paths.py  inventory_helpers.py  viewer_helpers.py  data/      stay at the root
   core/  inspection/  mujoco_cell/  isaac_bridge/  runtime/  agent/  vla/
   experiments/  governance/  catalog/  inventory/  viewer/  tracking/  perception/
   repo/        cross-package checks (test_repo_invariants.py and similar)
@@ -86,14 +89,16 @@ tests/
 - A test file goes to the folder of the package it mainly exercises. A test of a script (`scripts/...`) goes to the
   folder of the package that the script mainly drives.
 - Test file basenames stay unique across folders, so no `__init__.py` files and no pytest config change are needed.
-- `tests/conftest.py` defines `REPO_ROOT`. Tests that located the repo with `Path(__file__).parents[N]` or
+- `tests` is on pytest's `pythonpath` (`["src", "tests"]`), so the root helpers import by bare name. Running a test
+  file directly (`python tests/...`) therefore needs `PYTHONPATH=src;tests` (`src:tests` on POSIX).
+- `tests/repo_paths.py` defines `REPO_ROOT`, `TESTS_DIR` and `DATA_DIR`. Tests that located the repo with `Path(__file__).parents[N]` or
   `.parent.parent` use `REPO_ROOT` instead, so later moves do not shift their paths.
 - `.github/workflows/ci.yml` lists test files by path; those paths follow the move.
 
 ## Scripts (`scripts/`)
 
 Existing subfolders (`vla/`, `anomaly/`, `experiments/`, `isaac/`, `perception/`, `bowl_experiments/`, `sim/`,
-`governance/`, `calib/`) stay. The 18 files at the `scripts/` root move:
+`governance/`, `calib/`) stay. The 17 files at the `scripts/` root move (the 18th, `scripts/README.md`, was already deleted):
 
 | Folder | Scripts |
 |---|---|
@@ -122,6 +127,8 @@ logic goes to `src/` or `scripts/`, not `results/`.
 
 - `mujoco_cell/handeye_rig.py` keys the calibration cache on `pickle.dumps(layout)`. Pickled class paths that move
   change the key, so `ARMIGO_CALIB_CACHE` entries miss once and calibration recomputes. Results are unchanged.
+- The catalog's `exporter_code_sha256` hashes a fixed path set; it changed once because `lerobot_export.py` is now
+  `vla/lerobot_export.py`, like the hand-eye cache key above. Results are unchanged.
 - Checkpoints store `state_dict`s only, so they load unchanged.
 - Shell history, notes and MLflow run parameters outside the repo that name old module or script paths will not work
   as written.
@@ -132,8 +139,9 @@ Each step lands as its own commit (core → inspection → vla → tests → scr
 
 1. `ruff check src tests` and `ruff format --check src tests` (the CI scope; scripts are covered by step 3).
 2. The full `pytest` suite, with the same pass/skip counts as on the base commit.
-3. An import audit: every `digital_twin_armigo.*` import in `src/`, `scripts/` and `results/` (parsed with `ast`)
-   resolves with `importlib.util.find_spec`. This catches missed rewrites in scripts that are too heavy to run.
+3. An import audit: `test_package_imports_resolve` checks every `digital_twin_armigo.*` import in `src/`, `scripts/`
+   and `tests/` (parsed with `ast`, resolved with `importlib.util.find_spec`), plus a one-off audit of `results/` whose
+   unresolved set must not grow against the base commit. This catches missed rewrites in scripts that are too heavy to run.
 4. `git grep` finds no remaining old dotted paths (`digital_twin_armigo.camera`, `.inspection_scorer`, ...) and no
    old root script paths.
 
