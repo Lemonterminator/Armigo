@@ -17,7 +17,7 @@ __all__ = [
 	"server_reachable",
 ]
 
-DEFAULT_BASE_URL = "http://127.0.0.1:8038/v1"  # port of scripts/serve_armigo_qwen.sh
+DEFAULT_BASE_URL = "http://127.0.0.1:8038/v1"  # port of scripts/agent/serve_armigo_qwen.sh
 DEFAULT_MODEL = "qwen3.8-vllm"
 
 

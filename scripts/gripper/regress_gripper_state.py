@@ -8,11 +8,11 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
-if str(ROOT / "scripts") not in sys.path:
-	sys.path.insert(0, str(ROOT / "scripts"))
+if str(ROOT / "scripts" / "bench") not in sys.path:
+	sys.path.insert(0, str(ROOT / "scripts" / "bench"))
 
 import audit_gripper_state as ags
 

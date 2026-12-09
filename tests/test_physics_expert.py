@@ -26,7 +26,9 @@ CONDS = {c.name: c for c in SENSITIVITY_MATRIX}
 def _load_bench():
 	if "bench_cross_engine" in sys.modules:
 		return sys.modules["bench_cross_engine"]
-	spec = importlib.util.spec_from_file_location("bench_cross_engine", ROOT / "scripts" / "bench_cross_engine.py")
+	spec = importlib.util.spec_from_file_location(
+		"bench_cross_engine", ROOT / "scripts" / "bench" / "bench_cross_engine.py"
+	)
 	mod = importlib.util.module_from_spec(spec)
 	sys.modules["bench_cross_engine"] = mod
 	spec.loader.exec_module(mod)
@@ -219,7 +221,7 @@ _EPISODES: dict[tuple[str, int], dict] = {}
 def _closed_loop(name: str, seed: int) -> dict:
 	key = (name, seed)
 	if key not in _EPISODES:
-		sys.path.insert(0, str(ROOT / "scripts"))
+		sys.path.insert(0, str(ROOT / "scripts" / "bench"))
 		_load_bench()
 		import bench_physics_expert
 
@@ -378,8 +380,8 @@ def _telemetry_hash(row: dict) -> str:
 
 def test_observing_gripper_state_does_not_change_the_trajectory() -> None:
 	_load_bench()
-	if str(ROOT / "scripts") not in sys.path:
-		sys.path.insert(0, str(ROOT / "scripts"))
+	if str(ROOT / "scripts" / "bench") not in sys.path:
+		sys.path.insert(0, str(ROOT / "scripts" / "bench"))
 	import bench_physics_expert
 
 	golden = json.loads((ROOT / "tests" / "data" / "gripper_state_golden.json").read_text(encoding="utf-8"))
@@ -438,8 +440,8 @@ def _run_layout_case(layout_seed: int, idx: int, params_over: dict | None = None
 	import dataclasses
 
 	_load_bench()
-	if str(ROOT / "scripts") not in sys.path:
-		sys.path.insert(0, str(ROOT / "scripts"))
+	if str(ROOT / "scripts" / "bench") not in sys.path:
+		sys.path.insert(0, str(ROOT / "scripts" / "bench"))
 	import bench_physics_expert
 
 	from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams
@@ -472,8 +474,8 @@ def test_assess_feasibility_flags_environment_blocked_brick() -> None:
 	import dataclasses
 
 	_load_bench()
-	if str(ROOT / "scripts") not in sys.path:
-		sys.path.insert(0, str(ROOT / "scripts"))
+	if str(ROOT / "scripts" / "bench") not in sys.path:
+		sys.path.insert(0, str(ROOT / "scripts" / "bench"))
 	import bench_physics_expert
 
 	from digital_twin_armigo.constants import SO101_MJCF_DIR

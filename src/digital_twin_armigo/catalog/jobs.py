@@ -240,7 +240,7 @@ class Jobs:
 						if fmt == "rerun":
 							args = [
 								self.catalog.root / ".venv/Scripts/python.exe",
-								self.catalog.root / "scripts/catalog_record_mujoco.py",
+								self.catalog.root / "scripts/media/catalog_record_mujoco.py",
 								"--request",
 								requestfile,
 								"--out",

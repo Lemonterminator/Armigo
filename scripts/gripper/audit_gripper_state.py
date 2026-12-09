@@ -13,11 +13,11 @@ from typing import Any
 import mujoco
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
-if str(ROOT / "scripts") not in sys.path:
-	sys.path.insert(0, str(ROOT / "scripts"))
+if str(ROOT / "scripts" / "bench") not in sys.path:
+	sys.path.insert(0, str(ROOT / "scripts" / "bench"))
 
 from digital_twin_armigo.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
 from digital_twin_armigo.constants import CELL_MARKERS, SO101_MJCF_DIR

@@ -5,7 +5,7 @@ while :class:`~digital_twin_armigo.catalog.capture.MujocoCapture` records every 
 A caption per frame names the skill, the last scored view and, at the end, the label. The recording is written in
 the catalog's scene/motion format, together with a ``request.json`` for ``scripts/isaac/catalog_render.py``:
 
-	.venv/Scripts/python scripts/render_agent_demo.py --out results/demos/realistic 11 1 0
+	.venv/Scripts/python scripts/media/render_agent_demo.py --out results/demos/realistic 11 1 0
 	E:/il/v/Scripts/python.exe scripts/isaac/catalog_render.py --request results/demos/realistic/case-0011/request.json \\
 	  --out results/demos/realistic/case-0011/render
 
@@ -21,7 +21,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 NODE_TEXT = {

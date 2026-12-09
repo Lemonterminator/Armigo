@@ -1,6 +1,6 @@
 """Side-by-side before/after videos and jerk plots for two recorded runs of the same suite.
 
-Usage: python scripts/compare_smoothness_videos.py BEFORE_RUN AFTER_RUN OUT_DIR
+Usage: python scripts/media/compare_smoothness_videos.py BEFORE_RUN AFTER_RUN OUT_DIR
 
 Both runs come from ``twin_mcp run`` without ``--headless``. Needs ffmpeg on PATH and matplotlib (not a project
 dependency; any Python with numpy and matplotlib works with ``PYTHONPATH=src``). Writes per case a full-episode
