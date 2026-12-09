@@ -161,7 +161,10 @@ def test_realistic_top_depth_v2_uses_independent_d415_rng_and_perception_is_unch
 			clean_rgb = twin.cell.rgb("top")
 			z, valid = twin.cell.height("top", TOP_CROP)
 			clean_depth = layered_height_image(z, valid)
-			assert np.array_equal(imgs["top_rgb"], clean_rgb)
+			# A second render of the same state is not bitwise repeatable on every GL driver (the RTX 5090 one:
+			# shadow edges, at most 1 level on a few pixels), so "clean" means no noise beyond that.
+			diff = np.abs(imgs["top_rgb"].astype(np.int16) - clean_rgb.astype(np.int16))
+			assert diff.max() <= 1 and np.count_nonzero(diff.max(axis=2)) <= 0.001 * diff.shape[0] * diff.shape[1]
 			if sensing == "realistic":
 				assert not np.array_equal(imgs["top_depth"], clean_depth)
 			else:
