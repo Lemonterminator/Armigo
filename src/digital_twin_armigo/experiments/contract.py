@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from typing import Literal
 
 ENGINES = ("mujoco", "isaac")
 SENSING = ("truth", "realistic")
@@ -36,6 +37,17 @@ EVIDENCE = ("hold", "img", "dense-10", "dense-20")
 SEGMENTERS = ("lab", "unet", "silhouette")
 
 RUN_STATES = ("planned", "running", "interrupted", "done", "infra_failed")
+
+Engine = Literal["mujoco", "isaac"]
+SensingMode = Literal["truth", "realistic"]
+CameraCondition = Literal["fixed", "recal", "drift"]
+Strategy = Literal["A", "B", "C"]
+DetectorName = Literal["v6", "v7bot"]
+OraclePart = Literal["camera", "brick", "bowls"]
+MotionVariant = Literal["open", "w1s", "w2s", "w3s", "w2a", "w3a", "w4a"]
+EvidenceMode = Literal["hold", "img", "dense-10", "dense-20"]
+SegmenterMode = Literal["lab", "unet", "silhouette"]
+RunState = Literal["planned", "running", "interrupted", "done", "infra_failed"]
 
 EXPERIMENT_FIELDS = (
 	"batch",  # e.g. "p1-bench16"
@@ -93,6 +105,24 @@ ROOT_CAUSES = (
 PHYSICAL_OUTCOMES = ("green_bowl", "pink_bowl", "table", "lost", "unknown")
 
 AUDIT_STATES = ("unreviewed", "confirmed", "disputed", "needs_rerun")
+
+EVENT_KINDS = ("tool_call", "oracle_applied", "truth_fallback", "rewind", "rewound", "recovery")
+EventKind = Literal["tool_call", "oracle_applied", "truth_fallback", "rewind", "rewound", "recovery"]
+
+
+def is_oracle_event(event: dict[str, object]) -> bool:
+	"""Return True when an event record marks oracle intervention."""
+	return str(event.get("kind") or "") == "oracle_applied" or bool(event.get("oracle"))
+
+
+def is_truth_fallback_event(event: dict[str, object]) -> bool:
+	"""Return True when an event record marks fallback to simulator truth."""
+	return str(event.get("kind") or "") == "truth_fallback" or str(event.get("fallback") or "") == "truth"
+
+
+def is_rewind_event(event: dict[str, object]) -> bool:
+	"""Return True when an event record marks a segment/trajectory rewind."""
+	return str(event.get("kind") or "") in ("rewind", "rewound") or bool(event.get("rewound"))
 
 
 def layout_id(seed: int) -> str:

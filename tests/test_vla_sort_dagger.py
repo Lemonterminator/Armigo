@@ -19,7 +19,11 @@ def _load(name: str):
 
 
 def _branch(success: bool, n: int, **kw):
-	b = {"success": success, "trace": [{"cmd": [0.0] * 5, "brick_pos": [0.0, 0.0, 0.0], "tcp_pos": [0.1, 0.1, 0.1]} for _ in range(n)], "ready_signal_frame": None}
+	b = {
+		"success": success,
+		"trace": [{"cmd": [0.0] * 5, "brick_pos": [0.0, 0.0, 0.0], "tcp_pos": [0.1, 0.1, 0.1]} for _ in range(n)],
+		"ready_signal_frame": None,
+	}
 	b.update(kw)
 	return b
 
@@ -28,7 +32,13 @@ def test_restore_plan_points_and_cap():
 	m = _load("sort_dagger_corrections")
 	rows = [
 		{"index": 0, "green": _branch(True, 200, ready_signal_frame=200), "pink": _branch(False, 150, brick_lost=True)},
-		{"index": 1, "green": _branch(False, 230, ready_signal_frame=230, ready_rejected=True, ready_reject_reason="height_out_of_range"), "pink": _branch(False, 420, timeout=True)},
+		{
+			"index": 1,
+			"green": _branch(
+				False, 230, ready_signal_frame=230, ready_rejected=True, ready_reject_reason="height_out_of_range"
+			),
+			"pink": _branch(False, 420, timeout=True),
+		},
 	]
 	plan = m.plan_restore_points(rows, every=30, fail_offsets=[10, 30], cap=10_000, seed=1)
 	pts = {(p["index"], p["plate"], p["t"], p["source"]) for p in plan["points"]}
@@ -52,7 +62,15 @@ def test_restore_plan_points_and_cap():
 
 def test_selection_rule_gates_and_ties():
 	m = _load("sort_compare_arms")
-	base = {"n_layouts": 128, "collision_branches": 0, "wrong_plate_ready": 0, "brick_lost": 0, "dual_success": 100, "timeout": 5, "signal_moving_rate": 0.5}
+	base = {
+		"n_layouts": 128,
+		"collision_branches": 0,
+		"wrong_plate_ready": 0,
+		"brick_lost": 0,
+		"dual_success": 100,
+		"timeout": 5,
+		"signal_moving_rate": 0.5,
+	}
 	arms = {
 		"a": {**base},
 		"b": {**base, "timeout": 3},  # same dual, fewer timeouts -> beats a
@@ -80,7 +98,13 @@ def test_wrong_direction_frame_and_priority():
 	assert m.wrong_direction_frame(trace[:23], target, other) is None  # only 3 wrong frames
 	still = [{"tcp_pos": [0.1, 0.1, 0.1]} for _ in range(30)]
 	assert m.wrong_direction_frame(still, target, other) is None  # below the speed floor
-	rows = [{"index": 0, "green": {**_branch(True, 32, ready_signal_frame=32), "trace": trace}, "pink": _branch(True, 200, ready_signal_frame=200)}]
+	rows = [
+		{
+			"index": 0,
+			"green": {**_branch(True, 32, ready_signal_frame=32), "trace": trace},
+			"pink": _branch(True, 200, ready_signal_frame=200),
+		}
+	]
 	plates = {0: {"green": target, "pink": other}}
 	plan = m.plan_restore_points(rows, every=30, fail_offsets=[10, 30], cap=3, seed=0, plates=plates)
 	srcs = sorted(p["source"] for p in plan["points"])
@@ -108,6 +132,7 @@ def test_excursion_stats_gate():
 def _run_schedule(n_settle_still: int = 10, hold_frames: int = 30):
 	"""Drive HoverDescendSchedule with an ideal TCP that tracks its height offset; return (schedule, ready_frame)."""
 	import numpy as np
+
 	from digital_twin_armigo.vla.sort_carry import HoverDescendSchedule
 
 	h = HoverDescendSchedule(hover_m=0.015, speed_mps=0.012)
@@ -141,6 +166,7 @@ def test_hover_descend_no_end_label_in_descent():
 
 def test_hover_descend_ready_blocked_while_moving():
 	import numpy as np
+
 	from digital_twin_armigo.vla.sort_carry import HoverDescendSchedule
 
 	h = HoverDescendSchedule()
@@ -153,6 +179,7 @@ def test_hover_descend_ready_blocked_while_moving():
 
 def test_noclimb_waypoint_never_climbs_to_transit():
 	import numpy as np
+
 	from digital_twin_armigo.vla.sort_carry import noclimb_transit_waypoint
 
 	hold = np.array([0.20, 0.10, 0.07])

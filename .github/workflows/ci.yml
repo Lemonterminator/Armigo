@@ -1,0 +1,16 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-and-fast-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen --extra agent --extra twin --extra catalog
+      - run: uv run --no-sync ruff check src tests
+      - run: uv run --no-sync ruff format --check src tests
+      - run: uv run --no-sync pytest tests/test_repo_invariants.py tests/test_wp2_guards.py tests/test_vla_suites.py tests/test_precursors.py tests/test_triage.py tests/test_gov_bronze.py tests/test_gov_pairs.py tests/test_gov_silver.py tests/test_gov_gold.py -q

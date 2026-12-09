@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from .contract import ACTION_DIM, STATE_DIM, STUDENT_CAMERAS, STUDENT_CAMERA_NAMES
+from .contract import ACTION_DIM, STUDENT_CAMERA_NAMES, STUDENT_CAMERAS
 from .dataset import _decode_frame_pyav_cached, vla_collate_fn
 from .sort_carry import SORT_HORIZON, SORT_INSTRUCTION_TEMPLATE, encode_sort_state
 

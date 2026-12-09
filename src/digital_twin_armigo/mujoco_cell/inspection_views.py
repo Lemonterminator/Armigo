@@ -173,6 +173,12 @@ def capture_view(
 	)
 
 
+def sync_kinematic_state(model, data) -> None:
+	"""Advance MuJoCo kinematics and camera/light transforms (``mj_kinematics`` alone leaves ``wrist_cam`` stale)."""
+	mujoco.mj_kinematics(model, data)
+	mujoco.mj_camlight(model, data)
+
+
 class HeldBrickPoser:
 	"""Kinematic copies of the current state with the arm at other joint angles and the held brick moved rigidly
 	with the gripper, for scoring candidate show poses without stepping the physics."""
@@ -200,9 +206,7 @@ class HeldBrickPoser:
 		quat = np.zeros(4)
 		mujoco.mju_mat2Quat(quat, (rot_g @ self.rel_r).flatten())
 		d.qpos[adr + 3 : adr + 7] = quat
-		mujoco.mj_kinematics(self._m, d)
-		# mj_kinematics leaves cameras and lights where they were; the wrist camera rides on the arm
-		mujoco.mj_camlight(self._m, d)
+		sync_kinematic_state(self._m, d)
 		return d
 
 	def brick_min_z(self) -> float:

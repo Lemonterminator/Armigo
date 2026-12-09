@@ -2,17 +2,44 @@
 
 from __future__ import annotations
 
-__all__ = ["OUTCOMES", "flags", "pair_key", "pair_outcome", "sensing_of", "truth_compatible"]
+from collections.abc import Mapping
+from typing import Any
+
+from digital_twin_armigo.experiments.contract import SensingMode
+
+__all__ = ["OUTCOMES", "flags", "infer_sensing", "pair_key", "pair_outcome", "sensing_of", "truth_compatible"]
 
 OUTCOMES = ("both_pass", "truth_only", "realistic_only", "both_fail", "void", "unpaired")
 
 
-def sensing_of(group: str) -> str:
+def sensing_of(group: str) -> SensingMode:
 	"""Return 'truth' or 'realistic' from an experiment group name."""
 	head = group.split("-", 1)[0]
-	if head in ("truth", "realistic"):
-		return head
+	if head == "truth":
+		return "truth"
+	if head == "realistic":
+		return "realistic"
 	raise ValueError(f"cannot tell the sensing of group {group!r}")
+
+
+def infer_sensing(row: Mapping[str, Any], episode: Mapping[str, Any] | None = None) -> SensingMode:
+	"""Infer canonical SensingMode from row/episode metadata, failing closed on missing or conflicting values."""
+	ep = episode or {}
+	prov = ep.get("provenance") if isinstance(ep.get("provenance"), Mapping) else {}
+	exp = prov.get("experiment") if isinstance(prov.get("experiment"), Mapping) else {}
+	group = row.get("group") or exp.get("group")
+	explicit = row.get("sensing") or exp.get("sensing") or prov.get("sensing")
+	group_sensing = sensing_of(str(group)) if group else None
+	if explicit is not None:
+		exp_str = str(explicit)
+		if exp_str not in ("truth", "realistic"):
+			raise ValueError(f"invalid explicit sensing mode {explicit!r}")
+		if group_sensing is not None and exp_str != group_sensing:
+			raise ValueError(f"conflicting sensing mode {exp_str!r} vs group {group!r} ({group_sensing!r})")
+		return "truth" if exp_str == "truth" else "realistic"
+	if group_sensing is not None:
+		return group_sensing
+	raise ValueError("cannot infer sensing mode from group or explicit sensing field")
 
 
 def pair_key(row: dict) -> tuple:

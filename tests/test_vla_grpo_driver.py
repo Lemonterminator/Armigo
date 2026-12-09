@@ -50,7 +50,7 @@ def _fake(outcome):
 	return run
 
 
-def _collect(run, args=None, seeds=None, counters=None, posts=None):
+def _collect(run, args=None, seeds=None, counters=None, posts=None, *, group_limit=None):
 	args = args or _args()
 	seeds = seeds or drv.SeedSource(6100001, 0.0, random.Random(0))
 	counters = counters if counters is not None else {"group": 0, "episode": 0}
@@ -63,7 +63,7 @@ def _collect(run, args=None, seeds=None, counters=None, posts=None):
 	with ThreadPoolExecutor(args.workers) as pool:
 		batch = drv.collect_batch(
 			pool, "http://x", args, seeds, grpo.RewardConfig(), counters, Path("unused"), io.StringIO(),
-			run_task=run, post_fn=post_fn,
+			group_limit=group_limit, run_task=run, post_fn=post_fn,
 		)  # fmt: skip
 	return batch, seeds, counters, posts
 
@@ -79,6 +79,46 @@ def test_dynamic_sampling_stops_at_the_informative_target():
 	assert counters["group"] == batch["groups_started"] and counters["episode"] == 4 * batch["groups_started"]
 	assert len(posts) == batch["episodes"] and all(e == "/rollout_done" for e, _ in posts)
 	assert batch["success_rate_all"] == pytest.approx(0.5) and batch["episodes_infra"] == 0
+
+
+def test_exact_checkpoints_limit_groups_before_dispatch():
+	args = drv.build_parser().parse_args(
+		["--run-name", "test", "--exact-episode-budget", "--episode-budget", "24", "--group-size", "4",
+		 "--episode-checkpoints", "8,16"]
+	)  # fmt: skip
+	assert drv.episode_checkpoints(args) == (8, 16, 24)
+	batch, _, counters, posts = _collect(_fake(_mixed), args, group_limit=2)
+	assert counters["episode"] == batch["episodes"] == len(posts) == 8
+	args.episode_checkpoints = "8,18"
+	with pytest.raises(ValueError, match="positive multiples"):
+		drv.episode_checkpoints(args)
+
+
+def test_post_update_kl_guard_uses_exact_kl_and_resets_the_streak():
+	stats = dict.fromkeys(
+		("loss", "grad_norm", "grad_norm_logstd", "sigma_mean", "clip_frac", "kl_ref", "approx_kl_old",
+		 "dmu_rms_rad", "kl_sampler_post_p95", "decisions_trained"),
+		1.0,
+	)  # fmt: skip
+	stats["kl_sampler_post_mean"] = 0.11
+	assert drv.post_update_guard(stats, 0) == (None, 1)
+	assert drv.post_update_guard(stats, 1) == (None, 2)
+	assert "three consecutive" in drv.post_update_guard(stats, 2)[0]
+	stats["kl_sampler_post_mean"] = 0.10
+	assert drv.post_update_guard(stats, 2) == (None, 0)
+	stats["kl_sampler_post_mean"] = 0.26
+	assert "> 0.25" in drv.post_update_guard(stats, 0)[0]
+	stats["kl_sampler_post_p95"] = math.nan
+	assert "non-finite" in drv.post_update_guard(stats, 0)[0]
+
+
+def test_seed_limit_is_inclusive_and_rejects_reserved_jump():
+	src = drv.SeedSource(5100000, 0.0, random.Random(0), seed_max=5100200)
+	assert src.draw() == 5100000
+	with pytest.raises(RuntimeError, match="seed-max=5100200"):
+		src.draw()
+	with pytest.raises(ValueError, match="below seed0"):
+		drv.SeedSource(6100001, 0.0, random.Random(0), seed_max=6100000)
 
 
 def test_uninformative_groups_are_skipped_up_to_the_attempt_cap():

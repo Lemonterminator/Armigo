@@ -299,6 +299,20 @@ def assert_no_planner_diagnostics(mapping: Mapping[str, Any]) -> None:
 		raise ValueError(f"non-policy key(s) forbidden in student task dict: {sorted(extra)}")
 
 
+def assert_no_forbidden_keys_recursive(obj: Any, *, check_cameras: bool = True, path: str = "root") -> None:
+	"""Recursively reject ``FORBIDDEN_DIAGNOSTIC_KEYS`` (and ``FORBIDDEN_CAMERA_NAMES`` when enabled)."""
+	forbidden = set(FORBIDDEN_DIAGNOSTIC_KEYS) | (set(FORBIDDEN_CAMERA_NAMES) if check_cameras else set())
+	if isinstance(obj, Mapping):
+		for k, v in obj.items():
+			ks = str(k)
+			if ks in forbidden:
+				raise ValueError(f"forbidden key {ks!r} at {path}.{ks}")
+			assert_no_forbidden_keys_recursive(v, check_cameras=check_cameras, path=f"{path}.{ks}")
+	elif isinstance(obj, (list, tuple)):
+		for idx, item in enumerate(obj):
+			assert_no_forbidden_keys_recursive(item, check_cameras=check_cameras, path=f"{path}[{idx}]")
+
+
 def policy_inputs_from_segment_dict(
 	kind: str, params: Mapping[str, Any] | None = None, *, variant: int = 0
 ) -> dict[str, Any]:

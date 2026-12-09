@@ -162,4 +162,3 @@ class ContactDRFactory:
 		if not self.config.enabled:
 			return Cell(layout, menagerie, **kwargs)
 		return Cell(layout, menagerie, contact_dr=self.config.sample(layout_seed(layout, self.salt)), **kwargs)
-

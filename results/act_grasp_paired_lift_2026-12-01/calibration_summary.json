@@ -1,0 +1,737 @@
+{
+  "schema": "paired-lift-v1",
+  "stage": "calibrate",
+  "identity": {
+    "checkpoint_sha256": {
+      "model.safetensors": "fc09cb5916f7c2755d3338bbe9288d94be84079164d9d6275cf581217df76c6f",
+      "normalizer.safetensors": "50906f8b0dd3a90dd3b3bee7318954bcbe2c2ea674067e877f519d3e703baada",
+      "normalizer.json": "80f362d0b0bb6c9350deca7d4f564332687df58d6099c7d0e6c82e61ce265b3d",
+      "vla_config.json": "0e337d962436569385ca00a6db6b9c7adfef7d777939a272ace20e7f11565e8b"
+    },
+    "code_sha256": {
+      "scripts/vla/paired_lift.py": "090214d8dbbc2615048a75eba27e2d5a4efb175f6e09a989b78bb9547e0d2c9d",
+      "scripts/vla/paired_lift_trial.py": "edea89e8af4724cb01c4b7fff8aea5fac650f308b478e333e3727ec889f1255d",
+      "scripts/vla/paired_lift_phases.py": "954ac72af53e7650fb3ffe87f1b475bd5ed72a59cce0edc6297ceac442f89d91",
+      "scripts/vla/final_m3.py": "8e7efc75765e2b55a5657aa16412882ff112abdaedaff66259191db01d9b6e12",
+      "scripts/vla/ppo_followup_stats.py": "9eb6e7ee09446ba9f91848d8aab98749c4c4c04b78fd7df15ea402eb754a701f",
+      "scripts/vla/eval_act_grasp.py": "51b13f95f062b38a665f4700c7fe09a04ce07803dfba1525220698629278c3f7",
+      "scripts/vla/recovery_pairs.py": "62d35fadd25c278f9e7b37b3b3e7eb671550b7486dce155c24ca20edb7bec670",
+      "src/digital_twin_armigo/agent/lift_reshape.py": "c5861ece255a75784854e489df31f236f0c681b73555c9c20020dcc253ff1f46",
+      "src/digital_twin_armigo/agent/student_rollout.py": "667a0ba1471efa6da41ef5c7dd16887516540a13c0887d61471c2624b2a5473d",
+      "src/digital_twin_armigo/agent/act_grasp.py": "db86c8e509617be324a39bf2edbdd2f9408c06ff870268c3088ca6fb7e64a8e3",
+      "src/digital_twin_armigo/agent/handoff.py": "c6215f276f2aa426307a0987b158ea69e204f77e41098986c8068b2c58d969da",
+      "src/digital_twin_armigo/agent/twin_mujoco.py": "e1487c86cbdab2a332e5f8968dc4de89a7331040bdbddfead7088da6aaeb5d7b",
+      "src/digital_twin_armigo/mujoco_cell/cell.py": "eae9bb488600e06fb75138d0036f8e45c704e4b22cecc2ccf89548e79a33a045",
+      "src/digital_twin_armigo/mujoco_cell/episode.py": "015572469d78ff8b4e7f21b5745860a53784c76baeec7a68b5f65270fded5bab",
+      "src/digital_twin_armigo/physics.py": "49e713e4d6d5afc3556ec679cc13101051601eaea8292ab788af6c95d8be5783"
+    }
+  },
+  "checkpoint": "F:\\scratch\\grpo\\r1\\iter-0060",
+  "n_pairs": 120,
+  "cases": [
+    [
+      "static",
+      9741201
+    ],
+    [
+      "static",
+      9741202
+    ],
+    [
+      "static",
+      9741203
+    ],
+    [
+      "static",
+      9741204
+    ],
+    [
+      "static",
+      9741205
+    ],
+    [
+      "static",
+      9741206
+    ],
+    [
+      "static",
+      9741207
+    ],
+    [
+      "static",
+      9741208
+    ],
+    [
+      "static",
+      9741209
+    ],
+    [
+      "static",
+      9741210
+    ],
+    [
+      "static",
+      9741211
+    ],
+    [
+      "static",
+      9741212
+    ],
+    [
+      "static",
+      9741213
+    ],
+    [
+      "static",
+      9741214
+    ],
+    [
+      "static",
+      9741215
+    ],
+    [
+      "static",
+      9741216
+    ],
+    [
+      "static",
+      9741217
+    ],
+    [
+      "static",
+      9741218
+    ],
+    [
+      "static",
+      9741219
+    ],
+    [
+      "static",
+      9741220
+    ],
+    [
+      "static",
+      9741221
+    ],
+    [
+      "static",
+      9741222
+    ],
+    [
+      "static",
+      9741223
+    ],
+    [
+      "static",
+      9741224
+    ],
+    [
+      "static",
+      9741225
+    ],
+    [
+      "static",
+      9741226
+    ],
+    [
+      "static",
+      9741227
+    ],
+    [
+      "static",
+      9741228
+    ],
+    [
+      "static",
+      9741229
+    ],
+    [
+      "static",
+      9741230
+    ],
+    [
+      "static",
+      9741231
+    ],
+    [
+      "static",
+      9741232
+    ],
+    [
+      "static",
+      9741233
+    ],
+    [
+      "static",
+      9741234
+    ],
+    [
+      "static",
+      9741235
+    ],
+    [
+      "static",
+      9741236
+    ],
+    [
+      "static",
+      9741237
+    ],
+    [
+      "static",
+      9741238
+    ],
+    [
+      "static",
+      9741239
+    ],
+    [
+      "static",
+      9741240
+    ],
+    [
+      "bias",
+      9741201
+    ],
+    [
+      "bias",
+      9741202
+    ],
+    [
+      "bias",
+      9741203
+    ],
+    [
+      "bias",
+      9741204
+    ],
+    [
+      "bias",
+      9741205
+    ],
+    [
+      "bias",
+      9741206
+    ],
+    [
+      "bias",
+      9741207
+    ],
+    [
+      "bias",
+      9741208
+    ],
+    [
+      "bias",
+      9741209
+    ],
+    [
+      "bias",
+      9741210
+    ],
+    [
+      "bias",
+      9741211
+    ],
+    [
+      "bias",
+      9741212
+    ],
+    [
+      "bias",
+      9741213
+    ],
+    [
+      "bias",
+      9741214
+    ],
+    [
+      "bias",
+      9741215
+    ],
+    [
+      "bias",
+      9741216
+    ],
+    [
+      "bias",
+      9741217
+    ],
+    [
+      "bias",
+      9741218
+    ],
+    [
+      "bias",
+      9741219
+    ],
+    [
+      "bias",
+      9741220
+    ],
+    [
+      "bias",
+      9741221
+    ],
+    [
+      "bias",
+      9741222
+    ],
+    [
+      "bias",
+      9741223
+    ],
+    [
+      "bias",
+      9741224
+    ],
+    [
+      "bias",
+      9741225
+    ],
+    [
+      "bias",
+      9741226
+    ],
+    [
+      "bias",
+      9741227
+    ],
+    [
+      "bias",
+      9741228
+    ],
+    [
+      "bias",
+      9741229
+    ],
+    [
+      "bias",
+      9741230
+    ],
+    [
+      "bias",
+      9741231
+    ],
+    [
+      "bias",
+      9741232
+    ],
+    [
+      "bias",
+      9741233
+    ],
+    [
+      "bias",
+      9741234
+    ],
+    [
+      "bias",
+      9741235
+    ],
+    [
+      "bias",
+      9741236
+    ],
+    [
+      "bias",
+      9741237
+    ],
+    [
+      "bias",
+      9741238
+    ],
+    [
+      "bias",
+      9741239
+    ],
+    [
+      "bias",
+      9741240
+    ],
+    [
+      "shift",
+      9741201
+    ],
+    [
+      "shift",
+      9741202
+    ],
+    [
+      "shift",
+      9741203
+    ],
+    [
+      "shift",
+      9741204
+    ],
+    [
+      "shift",
+      9741205
+    ],
+    [
+      "shift",
+      9741206
+    ],
+    [
+      "shift",
+      9741207
+    ],
+    [
+      "shift",
+      9741208
+    ],
+    [
+      "shift",
+      9741209
+    ],
+    [
+      "shift",
+      9741210
+    ],
+    [
+      "shift",
+      9741211
+    ],
+    [
+      "shift",
+      9741212
+    ],
+    [
+      "shift",
+      9741213
+    ],
+    [
+      "shift",
+      9741214
+    ],
+    [
+      "shift",
+      9741215
+    ],
+    [
+      "shift",
+      9741216
+    ],
+    [
+      "shift",
+      9741217
+    ],
+    [
+      "shift",
+      9741218
+    ],
+    [
+      "shift",
+      9741219
+    ],
+    [
+      "shift",
+      9741220
+    ],
+    [
+      "shift",
+      9741221
+    ],
+    [
+      "shift",
+      9741222
+    ],
+    [
+      "shift",
+      9741223
+    ],
+    [
+      "shift",
+      9741224
+    ],
+    [
+      "shift",
+      9741225
+    ],
+    [
+      "shift",
+      9741226
+    ],
+    [
+      "shift",
+      9741227
+    ],
+    [
+      "shift",
+      9741228
+    ],
+    [
+      "shift",
+      9741229
+    ],
+    [
+      "shift",
+      9741230
+    ],
+    [
+      "shift",
+      9741231
+    ],
+    [
+      "shift",
+      9741232
+    ],
+    [
+      "shift",
+      9741233
+    ],
+    [
+      "shift",
+      9741234
+    ],
+    [
+      "shift",
+      9741235
+    ],
+    [
+      "shift",
+      9741236
+    ],
+    [
+      "shift",
+      9741237
+    ],
+    [
+      "shift",
+      9741238
+    ],
+    [
+      "shift",
+      9741239
+    ],
+    [
+      "shift",
+      9741240
+    ]
+  ],
+  "a_a_exact_pairs": 12,
+  "eligible": false,
+  "candidates": [
+    {
+      "acceleration_cap": 1.4365442991204596,
+      "pairs": 120,
+      "forks": 120,
+      "intervention_status": {
+        "within_cap": 78,
+        "applied": 40,
+        "command_discontinuity": 2
+      },
+      "new_collisions": [],
+      "applied_count": 40,
+      "applied_common_10": 40,
+      "applied_actual_peak_median_relative_drop": 0.0,
+      "same_height_above_start_mm": {
+        "5": {
+          "a_reached": 120,
+          "b_reached": 120,
+          "both_reached": 120,
+          "a_only_dual_contact": 0,
+          "b_only_dual_contact": 0,
+          "median_pinch_change_n": 0.0,
+          "median_slip_change_mm": 0.0
+        },
+        "10": {
+          "a_reached": 120,
+          "b_reached": 120,
+          "both_reached": 120,
+          "a_only_dual_contact": 0,
+          "b_only_dual_contact": 0,
+          "median_pinch_change_n": 0.0,
+          "median_slip_change_mm": 0.0
+        },
+        "20": {
+          "a_reached": 120,
+          "b_reached": 120,
+          "both_reached": 120,
+          "a_only_dual_contact": 0,
+          "b_only_dual_contact": 0,
+          "median_pinch_change_n": 0.0,
+          "median_slip_change_mm": 0.0
+        },
+        "30": {
+          "a_reached": 119,
+          "b_reached": 119,
+          "both_reached": 119,
+          "a_only_dual_contact": 0,
+          "b_only_dual_contact": 0,
+          "median_pinch_change_n": 0.0,
+          "median_slip_change_mm": 0.0
+        }
+      },
+      "gates": {
+        "precheck_at_least_80pct_of_forks": true,
+        "upper_half_coverage_at_least_90pct": true,
+        "upper_half_actual_peak_drop_at_least_15pct": false,
+        "no_new_collision": true
+      },
+      "eligible": false,
+      "precheck_passes": 118,
+      "precheck_proportion": 0.9833333333333333,
+      "upper_half_pairs": 60,
+      "upper_half_common_10": 60,
+      "upper_half_coverage": 1.0,
+      "upper_half_median_relative_drop": 0.0,
+      "independent_actuation_onset_check": {
+        "applied_common_10": 40,
+        "applied_actual_first10_peak_changed": 2,
+        "applied_first_changed_command_by_frame_10": 2,
+        "applied_first_changed_actual_accel_by_frame_10": 2,
+        "earliest_changed_command_frame_median": 16.0,
+        "earliest_changed_actual_accel_frame_median": 16.0
+      }
+    },
+    {
+      "acceleration_cap": 1.2512460322030377,
+      "pairs": 120,
+      "forks": 120,
+      "intervention_status": {
+        "within_cap": 60,
+        "applied": 58,
+        "command_discontinuity": 2
+      },
+      "new_collisions": [],
+      "applied_count": 58,
+      "applied_common_10": 58,
+      "applied_actual_peak_median_relative_drop": 0.0,
+      "same_height_above_start_mm": {
+        "5": {
+          "a_reached": 120,
+          "b_reached": 120,
+          "both_reached": 120,
+          "a_only_dual_contact": 0,
+          "b_only_dual_contact": 0,
+          "median_pinch_change_n": 0.0,
+          "median_slip_change_mm": 0.0
+        },
+        "10": {
+          "a_reached": 120,
+          "b_reached": 120,
+          "both_reached": 120,
+          "a_only_dual_contact": 0,
+          "b_only_dual_contact": 0,
+          "median_pinch_change_n": 0.0,
+          "median_slip_change_mm": 0.0
+        },
+        "20": {
+          "a_reached": 120,
+          "b_reached": 120,
+          "both_reached": 120,
+          "a_only_dual_contact": 0,
+          "b_only_dual_contact": 0,
+          "median_pinch_change_n": 0.0,
+          "median_slip_change_mm": 0.0
+        },
+        "30": {
+          "a_reached": 119,
+          "b_reached": 119,
+          "both_reached": 119,
+          "a_only_dual_contact": 0,
+          "b_only_dual_contact": 0,
+          "median_pinch_change_n": 0.0,
+          "median_slip_change_mm": 0.0
+        }
+      },
+      "gates": {
+        "precheck_at_least_80pct_of_forks": true,
+        "upper_half_coverage_at_least_90pct": true,
+        "upper_half_actual_peak_drop_at_least_15pct": false,
+        "no_new_collision": true
+      },
+      "eligible": false,
+      "precheck_passes": 118,
+      "precheck_proportion": 0.9833333333333333,
+      "upper_half_pairs": 60,
+      "upper_half_common_10": 60,
+      "upper_half_coverage": 1.0,
+      "upper_half_median_relative_drop": 0.0,
+      "independent_actuation_onset_check": {
+        "applied_common_10": 58,
+        "applied_actual_first10_peak_changed": 6,
+        "applied_first_changed_command_by_frame_10": 6,
+        "applied_first_changed_actual_accel_by_frame_10": 6,
+        "earliest_changed_command_frame_median": 16.0,
+        "earliest_changed_actual_accel_frame_median": 16.0
+      }
+    },
+    {
+      "acceleration_cap": 1.145580199734555,
+      "pairs": 120,
+      "forks": 120,
+      "intervention_status": {
+        "within_cap": 42,
+        "applied": 76,
+        "command_discontinuity": 2
+      },
+      "new_collisions": [],
+      "applied_count": 76,
+      "applied_common_10": 76,
+      "applied_actual_peak_median_relative_drop": 0.0,
+      "same_height_above_start_mm": {
+        "5": {
+          "a_reached": 120,
+          "b_reached": 120,
+          "both_reached": 120,
+          "a_only_dual_contact": 0,
+          "b_only_dual_contact": 0,
+          "median_pinch_change_n": 0.0,
+          "median_slip_change_mm": 0.0
+        },
+        "10": {
+          "a_reached": 120,
+          "b_reached": 120,
+          "both_reached": 120,
+          "a_only_dual_contact": 0,
+          "b_only_dual_contact": 0,
+          "median_pinch_change_n": 0.0,
+          "median_slip_change_mm": 0.0
+        },
+        "20": {
+          "a_reached": 120,
+          "b_reached": 120,
+          "both_reached": 120,
+          "a_only_dual_contact": 0,
+          "b_only_dual_contact": 0,
+          "median_pinch_change_n": 0.0,
+          "median_slip_change_mm": 0.0
+        },
+        "30": {
+          "a_reached": 119,
+          "b_reached": 119,
+          "both_reached": 119,
+          "a_only_dual_contact": 0,
+          "b_only_dual_contact": 0,
+          "median_pinch_change_n": 0.0,
+          "median_slip_change_mm": 0.0
+        }
+      },
+      "gates": {
+        "precheck_at_least_80pct_of_forks": true,
+        "upper_half_coverage_at_least_90pct": true,
+        "upper_half_actual_peak_drop_at_least_15pct": false,
+        "no_new_collision": true
+      },
+      "eligible": false,
+      "precheck_passes": 118,
+      "precheck_proportion": 0.9833333333333333,
+      "upper_half_pairs": 60,
+      "upper_half_common_10": 60,
+      "upper_half_coverage": 1.0,
+      "upper_half_median_relative_drop": 0.0,
+      "independent_actuation_onset_check": {
+        "applied_common_10": 76,
+        "applied_actual_first10_peak_changed": 13,
+        "applied_first_changed_command_by_frame_10": 13,
+        "applied_first_changed_actual_accel_by_frame_10": 13,
+        "earliest_changed_command_frame_median": 16.0,
+        "earliest_changed_actual_accel_frame_median": 16.0
+      }
+    }
+  ],
+  "raw_root": "F:\\scratch\\paired-lift-implementation-build\\calibration"
+}

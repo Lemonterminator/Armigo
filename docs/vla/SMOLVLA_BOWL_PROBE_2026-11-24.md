@@ -42,4 +42,12 @@ ACT fit30k、teacher 前缀、val2 前 4 个布局：4/4 到达探针，只用�
 
 ## 7. 结果
 
-（运行后填写）
+（2026-12-01 回填，来源 `F:/scratch/smolvla-probe/smolvla-teacher-val2/bowl_swap.md`，权重 `train-20k-warm/last`，`replan_interval=50`，teacher 前缀，val2。）
+
+- 到达探针 99/100。follow 21，fixed 55，inverted 5，other 18。
+- `req`/`req2` 同碗 70/81 = 86%，低于第 3 节 90% 的噪声线，报告结论 **`noise_high, D2_ignores`**，按第 3 节分类打折扣：名义上为 S3（跟随 < 30%）。
+- fixed 中 43/55 去离搬运起点更近的碗；按颜色粉 36、绿 19。主要捷径是就近加颜色偏置。
+- 到达（≤ `BOWL_R`）：req 90、req2 86、swap 85；掉砖 req 8、req2 12、swap 13。
+- ACT 对照：跟随 0，固定 94。
+- 后续：[SMOLVLA_SORT_CURRICULUM_2026-12-01.md](SMOLVLA_SORT_CURRICULUM_2026-12-01.md)。
+

@@ -69,10 +69,9 @@ def test_initial_q_parity_between_twin_record_and_twin_mujoco():
 
 
 def test_student_frames_legacy_fallback_without_gripper_cmd(tmp_path):
-	import av
 
-	from digital_twin_armigo.agent.twin_record import CAMERAS, INITIAL_Q, Video, student_frames
 	from digital_twin_armigo.agent.twin_graph import TASK
+	from digital_twin_armigo.agent.twin_record import CAMERAS, INITIAL_Q, Video, student_frames
 	from digital_twin_armigo.constants import CAMERA_SHAPES, FPS, TOP_FULL
 
 	ep = tmp_path / "ep"
@@ -291,7 +290,13 @@ def test_top_depth_rng_persists_across_checkpoint_resume(tmp_path):
 	pytest.importorskip("av")
 	from digital_twin_armigo.agent.twin_mujoco import TwinMujoco, sample_case
 	from digital_twin_armigo.agent.twin_record import EpisodeTrace
-	from digital_twin_armigo.agent.twin_resume import ResumePlan, live_checkpoint_ids, load_checkpoint, load_history, restore
+	from digital_twin_armigo.agent.twin_resume import (
+		ResumePlan,
+		live_checkpoint_ids,
+		load_checkpoint,
+		load_history,
+		restore,
+	)
 	from digital_twin_armigo.constants import TOP_CROP, TOP_FULL
 	from digital_twin_armigo.depth import layered_height_image
 	from digital_twin_armigo.sensor_noise import DEFAULT_D415_NOISE, degrade_depth_height
@@ -306,7 +311,13 @@ def test_top_depth_rng_persists_across_checkpoint_resume(tmp_path):
 		z, valid = twin.cell.height("top", TOP_CROP)
 		top_pose = twin.cell._cam_poses["top"]
 		z_noisy, v_noisy = degrade_depth_height(
-			z, valid, top_pose, twin._top_depth_rng, DEFAULT_D415_NOISE, crop=TOP_CROP, full_shape=(TOP_FULL[1], TOP_FULL[0])
+			z,
+			valid,
+			top_pose,
+			twin._top_depth_rng,
+			DEFAULT_D415_NOISE,
+			crop=TOP_CROP,
+			full_shape=(TOP_FULL[1], TOP_FULL[0]),
 		)
 		expected_depth = layered_height_image(z_noisy, v_noisy)
 		after_state = twin._top_depth_rng.bit_generator.state
@@ -327,7 +338,13 @@ def test_top_depth_rng_persists_across_checkpoint_resume(tmp_path):
 		assert fresh.record.top_depth_rng is fresh._top_depth_rng
 		assert fresh._top_depth_rng.bit_generator.state == ck.agent["top_depth_rng"]
 		z_r, v_r = degrade_depth_height(
-			z, valid, top_pose, fresh._top_depth_rng, DEFAULT_D415_NOISE, crop=TOP_CROP, full_shape=(TOP_FULL[1], TOP_FULL[0])
+			z,
+			valid,
+			top_pose,
+			fresh._top_depth_rng,
+			DEFAULT_D415_NOISE,
+			crop=TOP_CROP,
+			full_shape=(TOP_FULL[1], TOP_FULL[0]),
 		)
 		actual_depth = layered_height_image(z_r, v_r)
 		assert fresh._top_depth_rng.bit_generator.state == after_state

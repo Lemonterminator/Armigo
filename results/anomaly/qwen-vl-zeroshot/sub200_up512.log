@@ -1,0 +1,67 @@
+200 views, CrossNet seg threshold 3.8094
+200 {"n_pos": 100, "n_neg": 100, "tp": 67, "fp": 1, "recall": 0.67, "fpr": 0.01}
+{
+ "model": "qwen3.8-vllm",
+ "thinking": false,
+ "upscale": 512,
+ "prompt": "This is a close-up crop from a robot camera of a toy building brick on a table. Some bricks are defective: a thin black X (cross) mark is printed on one of their faces. The mark can be small, seen at an angle, or partly cut off. Is a black X mark visible anywhere on the brick in this image? Return JSON with one field 'label': 'cross_visible' or 'no_cross_visible'.",
+ "crossnet_threshold": 3.809375047683716,
+ "n_invalid": 1,
+ "latency_median_s": 1.479,
+ "all": {
+  "crossnet": {
+   "n_pos": 100,
+   "n_neg": 100,
+   "tp": 87,
+   "fp": 3,
+   "recall": 0.87,
+   "fpr": 0.03
+  },
+  "qwen": {
+   "n_pos": 100,
+   "n_neg": 100,
+   "tp": 67,
+   "fp": 1,
+   "recall": 0.67,
+   "fpr": 0.01
+  }
+ },
+ "by_camera": {
+  "top": {
+   "crossnet": {
+    "n_pos": 32,
+    "n_neg": 39,
+    "tp": 29,
+    "fp": 2,
+    "recall": 0.9062,
+    "fpr": 0.0513
+   },
+   "qwen": {
+    "n_pos": 32,
+    "n_neg": 39,
+    "tp": 24,
+    "fp": 1,
+    "recall": 0.75,
+    "fpr": 0.0256
+   }
+  },
+  "wrist_cam": {
+   "crossnet": {
+    "n_pos": 68,
+    "n_neg": 61,
+    "tp": 58,
+    "fp": 1,
+    "recall": 0.8529,
+    "fpr": 0.0164
+   },
+   "qwen": {
+    "n_pos": 68,
+    "n_neg": 61,
+    "tp": 43,
+    "fp": 0,
+    "recall": 0.6324,
+    "fpr": 0.0
+   }
+  }
+ }
+}

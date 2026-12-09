@@ -66,7 +66,15 @@ def test_camera_frame_is_orthonormal_and_looks_down_at_its_tilt():
 
 
 def test_as_pose_accepts_the_camera_mapping_of_a_camera_file():
-	mapping = {"x": 0.6, "y": 0.2, "height": 0.5, "yaw_deg": 190.0, "tilt_deg": 25.0, "roll_deg": 1.0, "focal_px": 600.0}
+	mapping = {
+		"x": 0.6,
+		"y": 0.2,
+		"height": 0.5,
+		"yaw_deg": 190.0,
+		"tilt_deg": 25.0,
+		"roll_deg": 1.0,
+		"focal_px": 600.0,
+	}
 	assert as_pose(mapping) == CameraPose(**mapping)
 	assert as_pose(TOP) is TOP
 	for a, b in zip(opengl_axes(mapping), opengl_axes(CameraPose(**mapping)), strict=True):
@@ -140,7 +148,9 @@ def test_depth_plane_to_height_with_a_crop_matches_the_full_frame():
 	depth[200:260, 300:360] -= 0.03  # a box
 	x, y, w, h = TOP_CROP
 	full, _ = depth_plane_to_height(cam, depth)
-	crop, _ = depth_plane_to_height(cam, depth[y : y + h, x : x + w], crop=TOP_CROP, full_shape=(TOP_FULL[1], TOP_FULL[0]))
+	crop, _ = depth_plane_to_height(
+		cam, depth[y : y + h, x : x + w], crop=TOP_CROP, full_shape=(TOP_FULL[1], TOP_FULL[0])
+	)
 	assert np.abs(crop - full[y : y + h, x : x + w]).max() < 1e-12
 
 
@@ -149,7 +159,9 @@ def test_fit_table_pose_recovers_height_tilt_and_roll():
 	depth = _table_depth(cam)
 	depth[200:260, 300:360] -= 0.03  # a box on the table must not disturb the fit
 	x, y, w, h = TOP_CROP
-	fit = fit_table_pose(depth[y : y + h, x : x + w], cam.focal_px, crop=TOP_CROP, full_shape=(TOP_FULL[1], TOP_FULL[0]))
+	fit = fit_table_pose(
+		depth[y : y + h, x : x + w], cam.focal_px, crop=TOP_CROP, full_shape=(TOP_FULL[1], TOP_FULL[0])
+	)
 	assert fit.height == pytest.approx(cam.height, abs=1e-6)
 	assert fit.tilt_deg == pytest.approx(cam.tilt_deg, abs=1e-4)
 	assert fit.roll_deg == pytest.approx(cam.roll_deg, abs=1e-4)
@@ -163,7 +175,9 @@ def test_mujoco_gl_backend_is_only_forced_on_linux():
 	env = {k: v for k, v in os.environ.items() if k != "MUJOCO_GL"}
 	env["PYTHONPATH"] = str(REPO / "src")
 	code = "import os, digital_twin_armigo.mujoco_cell._mj; print(os.environ.get('MUJOCO_GL', ''))"
-	out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True).stdout.strip()
+	out = subprocess.run(
+		[sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
+	).stdout.strip()
 	assert out == ("egl" if platform.system() == "Linux" else "")
 
 

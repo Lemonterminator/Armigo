@@ -30,7 +30,15 @@ def _top(q):
 		k = he.intrinsics(layout.top, TOP_FULL)
 		cam = he.camera_truth(cell.model, cell.data, "top")
 		rot = cell.data.xmat[cell.brick_body].reshape(3, 3)
-		return depth, k, cam, [layout.green, layout.pink], cell.brick_pos(), math.atan2(rot[1, 0], rot[0, 0]), layout.brick_size
+		return (
+			depth,
+			k,
+			cam,
+			[layout.green, layout.pink],
+			cell.brick_pos(),
+			math.atan2(rot[1, 0], rot[0, 0]),
+			layout.brick_size,
+		)
 	finally:
 		cell.close()
 
