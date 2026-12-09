@@ -1,5 +1,5 @@
 __pycache__/
-data/catalog/
+/data/
 *.py[cod]
 *.pyo
 .pytest_cache/
@@ -40,3 +40,5 @@ results/agent-bench/videos/*.mp4
 results/agent-bench/sup-local.json
 results/demos/
 data/inventory/
+# Isaac bridge probe replays (tens of MB of scene JSON); the compact probe summaries stay versionable.
+results/isaac-bridge/**/replay/
