@@ -1908,11 +1908,22 @@ def write_sort_episode(
 # ---------------------------------------------------------------------------
 
 
-def make_sort_remote_predictor(url: str, *, timeout_s: float = 30.0, image_encoding: str = "raw"):
-	"""Return a ``RemoteChunkPredictor`` subclass that forwards optional ``noise_seed``."""
+SORT_TRANSPORT_ENV = "ARMIGO_VLA_TRANSPORT"
+
+
+def make_sort_remote_predictor(
+	url: str, *, timeout_s: float = 30.0, image_encoding: str = "raw", transport: str | None = None
+):
+	"""Return a ``RemoteChunkPredictor`` subclass that forwards optional ``noise_seed``.
+
+	``transport``: ``"json"`` (base64 frames in a JSON body) or ``"binary"`` (raw frames, vla/wire.py: ~12 ms less per
+	batch-1 call, same results bit for bit). ``None`` reads ``$ARMIGO_VLA_TRANSPORT`` and defaults to ``"json"``.
+	"""
+	import os
+
 	from .client_policy import RemoteChunkPredictor
 	from .contract import assert_no_planner_diagnostics
-	from .server import FORBIDDEN_IMAGE_PAYLOAD_KEYS, encode_image
+	from .server import FORBIDDEN_IMAGE_PAYLOAD_KEYS
 
 	class _SortRemotePredictor(RemoteChunkPredictor):
 		def predict(self, payload: Mapping[str, Any]) -> dict[str, Any]:
@@ -1937,13 +1948,11 @@ def make_sort_remote_predictor(url: str, *, timeout_s: float = 30.0, image_encod
 				wire_payload["noise_latent"] = np.asarray(payload["noise_latent"], dtype=np.float32).tolist()
 			if payload.get("return_features"):
 				wire_payload["return_features"] = True
-			for cam_name in STUDENT_CAMERA_NAMES:
-				wire_payload[cam_name] = encode_image(
-					np.asarray(payload[cam_name], dtype=np.uint8), encoding=self._image_encoding
-				)
-			return self._request_json("POST", "/predict", wire_payload)
+			return self._post_predict(wire_payload, payload)
 
-	return _SortRemotePredictor(url, timeout_s=timeout_s, image_encoding=image_encoding)
+	if transport is None:
+		transport = os.environ.get(SORT_TRANSPORT_ENV, "").strip().lower() or "json"
+	return _SortRemotePredictor(url, timeout_s=timeout_s, image_encoding=image_encoding, transport=transport)
 
 
 def enter_contexts_parallel(stack: Any, cms: Sequence[Any]) -> list[Any]:

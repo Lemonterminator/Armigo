@@ -78,7 +78,7 @@ S3 and DSRL with 5 steps were cancelled once S5 failed.
 | `--cuda-graph` | 48.0 | 33.7 | 14.3 |
 | `--cuda-graph --compile=default` | **33.6** | 19.2 | 14.4 |
 
-The HTTP / JSON image transport now costs 30–43 % of end-to-end latency. Not addressed yet; see L1g below.
+The HTTP / JSON image transport now costs 30–43 % of end-to-end latency. Addressed by the opt-in binary transport: overhead 14 → 1.7 ms, bitwise-identical replies ([SMOLVLA_TRANSPORT_RESULT_2026-12-09.md](SMOLVLA_TRANSPORT_RESULT_2026-12-09.md)).
 
 ## Recommendation
 
@@ -88,7 +88,7 @@ The HTTP / JSON image transport now costs 30–43 % of end-to-end latency. Not a
    - max-autotune adds 2.7 ms of saving for 184 s of compile, which is not worth it for servers that restart per eval.
 3. **Do not reduce flow steps** without step distillation.
 4. **Open items.**
-   - L1g: a binary or shared-memory frame transport, to save about 14 ms per call.
+   - L1g: done, binary frame transport (`ARMIGO_VLA_TRANSPORT=binary`), saves about 12 ms per call; see the transport result note.
    - Retire the 12-06 DSRL det reference in favour of D10 (372).
    - L3 (FP8 / TensorRT) only if a target below 20 ms is needed. After compile, the GPU time is about 16–19 ms.
 
