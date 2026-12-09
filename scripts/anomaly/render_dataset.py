@@ -41,6 +41,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts" / "bench"))
 
 CAMERAS = ("top", "wrist_cam")
 FLEX_RANGE = (-1.2, 1.6)  # rad

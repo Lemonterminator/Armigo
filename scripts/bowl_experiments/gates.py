@@ -478,6 +478,9 @@ def _worker_init(cid: str) -> None:
 		sys.path.insert(0, src_dir)
 	if scripts_dir not in sys.path:
 		sys.path.insert(0, scripts_dir)
+	bench_dir = str(ROOT / "scripts" / "bench")
+	if bench_dir not in sys.path:
+		sys.path.insert(0, bench_dir)
 	from bowl_experiments import candidates
 
 	candidates.install(cid)

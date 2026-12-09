@@ -346,7 +346,7 @@ def test_decision_context_is_compact_leak_free_and_describes_checkpoints():
 		assert ctx["checkpoints"][0]["id"] == "checkpoint-0"
 		assert ctx["choice_notes"]["checkpoint-0"] == "rewind and carry 40% slower"
 		assert "stop" in ctx["choice_notes"]
-		# choose() logs the exact fields scripts/bench_agent.py reads and keeps the per-episode statistics.
+		# choose() logs the exact fields scripts/bench/bench_agent.py reads and keeps the per-episode statistics.
 		events = []
 		backend.event = lambda kind, **payload: events.append((kind, payload))
 		backend.llm = FakeLLM(['{"skill":"present_bottom"}'])

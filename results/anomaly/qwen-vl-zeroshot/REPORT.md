@@ -6,7 +6,7 @@ Question: why route defect evidence through a small supervised detector instead 
 
 - Views: the CrossNet r384 test split (`../sup-res/scores-r384.npz`, `test_idx`) with labels from `../dataset-v4/metadata.jsonl`. As in the CrossNet report, recall counts `abnormal` views (at least 25 visible defect px, n = 897). FPR counts `normal` views (n = 2,078). `hidden_defect` views are excluded. Wrist and top views are pooled.
 - CrossNet decision: seg score ≥ the pooled seg threshold in `report-r384.json` (3.8094). This reproduces the report exactly: 811/897 = 90.41 %, 42/2078 = 2.02 %.
-- Qwen: `nvidia/Qwen3.8-27B-NVFP4` on local vLLM (`scripts/serve_armigo_qwen.sh`, RTX 5090). Temperature 0, JSON output, same 256 px PNG crop as CrossNet. The prompt (in the script) explains the task and that the X mark may be small, oblique or cut off. An invalid reply is counted as "no cross".
+- Qwen: `nvidia/Qwen3.8-27B-NVFP4` on local vLLM (`scripts/agent/serve_armigo_qwen.sh`, RTX 5090). Temperature 0, JSON output, same 256 px PNG crop as CrossNet. The prompt (in the script) explains the task and that the X mark may be small, oblique or cut off. An invalid reply is counted as "no cross".
 - Script: `evaluate_qwen_vs_crossnet.py`. Full run: `full_nothink.json` (thinking off, 4 concurrent requests).
 
 ## Result (thinking off, all 2,975 views)
