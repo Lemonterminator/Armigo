@@ -26,7 +26,14 @@ LOW_DIM = 22
 PLATES = ("green", "pink")
 
 
-def low_dim_obs(q_t: Sequence[float], q_prev: Sequence[float], prev_action: Sequence[float], gripper_cmd: float, segment_frame: int, target_plate: str) -> np.ndarray:
+def low_dim_obs(
+	q_t: Sequence[float],
+	q_prev: Sequence[float],
+	prev_action: Sequence[float],
+	gripper_cmd: float,
+	segment_frame: int,
+	target_plate: str,
+) -> np.ndarray:
 	onehot = [1.0 if target_plate == p else 0.0 for p in PLATES]
 	return np.concatenate(
 		[
@@ -102,7 +109,11 @@ def write_init_actor(path: str | Path, feat_dim: int, *, hidden: int = 256, seed
 	d_in = feat_dim + LOW_DIM
 	n_out = 2 * LATENT_HORIZON * LATENT_DIMS
 	dims = [d_in, hidden, hidden, n_out]
-	arrs: dict[str, np.ndarray] = {"in_mean": np.zeros(d_in, np.float32), "in_std": np.ones(d_in, np.float32), "bound": np.asarray(LATENT_BOUND, np.float32)}
+	arrs: dict[str, np.ndarray] = {
+		"in_mean": np.zeros(d_in, np.float32),
+		"in_std": np.ones(d_in, np.float32),
+		"bound": np.asarray(LATENT_BOUND, np.float32),
+	}
 	for i in range(3):
 		if i == 2:
 			W = np.zeros((dims[i], dims[i + 1]), np.float32)

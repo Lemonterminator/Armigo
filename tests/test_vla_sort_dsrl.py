@@ -39,7 +39,16 @@ def test_branch_reward_ordering():
 
 
 def test_save_branch_transitions(tmp_path):
-	trace = {"feat": [np.ones(8, np.float16)] * 3, "low": [np.zeros(LOW_DIM, np.float32)] * 3, "w": [np.zeros((50, 6), np.float32)] * 3, "step": [10, 20, 30]}
-	n = save_branch_transitions(tmp_path / "b.npz", trace, 0.7, {"success": True, "outcome": "ready_accepted", "ready_frame": 33})
+	trace = {
+		"feat": [np.ones(8, np.float16)] * 3,
+		"low": [np.zeros(LOW_DIM, np.float32)] * 3,
+		"w": [np.zeros((50, 6), np.float32)] * 3,
+		"step": [10, 20, 30],
+	}
+	n = save_branch_transitions(
+		tmp_path / "b.npz", trace, 0.7, {"success": True, "outcome": "ready_accepted", "ready_frame": 33}
+	)
 	z = np.load(tmp_path / "b.npz")
-	assert n == 3 and z["feat"].shape == (3, 8) and float(z["reward"]) == np.float32(0.7) and int(z["ready_frame"]) == 33
+	assert (
+		n == 3 and z["feat"].shape == (3, 8) and float(z["reward"]) == np.float32(0.7) and int(z["ready_frame"]) == 33
+	)
