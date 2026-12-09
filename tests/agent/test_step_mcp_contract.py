@@ -165,8 +165,18 @@ def test_step_mcp_contract_new_fields_and_legacy_compatibility(tmp_path):
 	assert out["finish"]["result"]["verdict"] == "SUCCESS"
 
 
-def test_locate_brick_occluded_case_has_higher_ambiguity_than_clean(tmp_path):
+def test_locate_brick_occluded_case_reads_a_clear_view_and_cues_flag_the_occluded_one(tmp_path):
+	"""Since a886a28 the twin reads the brick again from a depth image with the arm at rest when the arm at the ready
+	pose hides it, so ``locate_brick`` on the occluded case returns the clear-view fit. The uncertainty cues are
+	checked on the ready-pose image, in which the arm still hides that brick."""
 	service = _service(tmp_path, [CLEAN_CASE, OCCLUDED_CASE], name="occ")
+
+	def ready_view_cues(sid):
+		b = service.session(sid).backend
+		est = b._locate_top(b._top_depth(), list(b.bowls.values()))[0]
+		assert est is not None
+		return est.footprint_occluded_frac, est.yaw_ambiguity_deg
+
 	try:
 		mcp = sm.create_step_mcp(service)
 
@@ -176,10 +186,12 @@ def test_locate_brick_occluded_case_has_higher_ambiguity_than_clean(tmp_path):
 			for cid in cids:
 				sid = _payload(await mcp.call_tool("start_session", {"case_id": cid}))["session_id"]
 				brick = _payload(await mcp.call_tool("locate_brick", {"session_id": sid}))
-				out.append(brick)
+				ready = await asyncio.wrap_future(service.sim.submit(ready_view_cues, sid))  # the arm is back at ready
+				clear = [e for e in service.session(sid).trace.events if e["kind"] == "clear_view"]
+				out.append((brick, ready, clear))
 			return out
 
-		clean_brick, occ_brick = asyncio.run(run())
+		(clean_brick, clean_ready, clean_clear), (occ_brick, occ_ready, occ_clear) = asyncio.run(run())
 	finally:
 		service.close()
 
@@ -188,8 +200,11 @@ def test_locate_brick_occluded_case_has_higher_ambiguity_than_clean(tmp_path):
 	assert clean_brick["found"] and occ_brick["found"]
 	assert 0.0 <= clean_brick["footprint_occluded_frac"] <= 1.0
 	assert 0.0 <= occ_brick["footprint_occluded_frac"] <= 1.0
-	assert occ_brick["footprint_occluded_frac"] > clean_brick["footprint_occluded_frac"] + 0.1
-	assert occ_brick["yaw_ambiguity_deg"] > clean_brick["yaw_ambiguity_deg"] + 10.0
+	assert clean_clear == []
+	assert [e["found"] for e in occ_clear] == [True]
+	assert occ_brick["footprint_occluded_frac"] < 0.1
+	assert occ_ready[0] > clean_ready[0] + 0.1
+	assert occ_ready[1] > clean_ready[1] + 10.0
 
 
 def test_place_unknown_and_failed_inspect_uncertainty_cues(tmp_path):
