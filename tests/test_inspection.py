@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from digital_twin_armigo.inspection import (
+from digital_twin_armigo.inspection.oracle import (
 	DefectLeakageError,
 	assert_no_defect_leakage,
 	inspect_object_sim_oracle,

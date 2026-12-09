@@ -112,7 +112,7 @@ def test_motion_open_default_matches_via_compare_runs(tmp_path):
 	from digital_twin_armigo.agent.twin_mujoco import TwinMujoco, sample_case
 	from digital_twin_armigo.agent.twin_record import EpisodeTrace
 	from digital_twin_armigo.experiments.diag_mcp import compare_runs
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	def _run_ep(name: str, **kw):
 		ep_dir = tmp_path / name
@@ -144,7 +144,7 @@ def test_closed_loop_w2s_emits_wrist_fix_and_rejects_truth_mode(tmp_path):
 	pytest.importorskip("cv2")
 	from digital_twin_armigo.agent.twin_mujoco import TwinMujoco, sample_case
 	from digital_twin_armigo.agent.twin_record import EpisodeTrace
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	scorer = FixedScorer(lambda _c, _rgb: -1.0, {"top": 0.0, "wrist_cam": 0.0})
 	trace_t = EpisodeTrace(tmp_path / "truth", video=False)
@@ -174,7 +174,7 @@ def test_step_mcp_last_wrist_fix_strips_truth_keys(tmp_path):
 	pytest.importorskip("cv2")
 	from digital_twin_armigo.agent import step_mcp as sm
 	from digital_twin_armigo.agent.twin_mujoco import ROOT
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	det = ROOT / "results/agent-bench/sup-v7bot-local.json"
 	if not det.is_file():
@@ -217,7 +217,7 @@ def test_segmenter_unet_runs_once_and_lab_default_unchanged(tmp_path):
 	from digital_twin_armigo.agent.twin_mujoco import TwinMujoco, sample_case
 	from digital_twin_armigo.agent.twin_record import EpisodeTrace
 	from digital_twin_armigo.experiments.diag_mcp import compare_runs
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	def _run_seg(name: str, **kw):
 		ep_dir = tmp_path / name

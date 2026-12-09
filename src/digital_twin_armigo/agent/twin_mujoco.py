@@ -35,7 +35,7 @@ from ..experiments.contract import (
 	SensingMode,
 	Strategy,
 )
-from ..inspection import assert_no_defect_leakage
+from ..inspection.oracle import assert_no_defect_leakage
 from ..mujoco_cell import Cell
 from ..mujoco_cell._mj import mujoco
 from ..mujoco_cell.episode import PhysicsEpisode, observe
@@ -1867,7 +1867,7 @@ class TwinMujoco:
 		elif not faces:
 			reason = "NO_READABLE_FACE"
 		else:
-			from ..inspection_scorer import ScoreServerError
+			from ..inspection.scorer import ScoreServerError
 
 			self.event("detector_started", camera=camera)
 			started = time.perf_counter()
@@ -2757,7 +2757,7 @@ class TwinMujoco:
 				error = self._wrist(previous, views) if node == "scan_wrist" else self._bottom(views)
 		except RuntimeError as exc:
 			# The scoring process can stop independently of simulation. Keep the physical state and trace.
-			from ..inspection_scorer import ScoreServerError
+			from ..inspection.scorer import ScoreServerError
 
 			if not isinstance(exc, ScoreServerError):
 				raise

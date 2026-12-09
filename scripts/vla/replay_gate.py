@@ -103,7 +103,7 @@ def main():
 	p.add_argument("--sensing", choices=("realistic", "truth"), default="realistic")
 	p.add_argument("--video", action="store_true", help="record lossless video in both runs (slower)")
 	a = p.parse_args()
-	from digital_twin_armigo.inspection_scorer import default_sup_scorer
+	from digital_twin_armigo.inspection.scorer import default_sup_scorer
 
 	cases = json.loads(a.suite.read_text(encoding="utf-8"))
 	indices = a.cases if a.cases else range(len(cases))

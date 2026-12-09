@@ -226,7 +226,7 @@ def test_legacy_600001_actions_npz_bitwise_identical_in_stage_f5(tmp_path):
 	pytest.importorskip("langgraph")
 	pytest.importorskip("av")
 	from digital_twin_armigo.agent.student_rollout import run_episode
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	if not LEGACY_NPZ.is_file():
 		pytest.skip(f"missing reference fixture {LEGACY_NPZ}")

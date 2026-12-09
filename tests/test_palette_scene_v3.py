@@ -231,7 +231,7 @@ def test_v3_load_suite_and_realistic_clutter(tmp_path):
 	pytest.importorskip("mujoco")
 	from digital_twin_armigo.agent.twin_mujoco import TwinMujoco, load_suite
 	from digital_twin_armigo.agent.twin_record import EpisodeTrace
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	suite_path = tmp_path / "v3.json"
 	suite_path.write_text(

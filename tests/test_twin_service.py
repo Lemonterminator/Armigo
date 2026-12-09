@@ -247,7 +247,7 @@ def test_shared_scorer_broker_answers_worker_proxies_and_maps_errors():
 	import multiprocessing as mp
 
 	from digital_twin_armigo.agent.twin_pool import ProxyScorer, ScorerBroker
-	from digital_twin_armigo.inspection_scorer import ScoreServerError
+	from digital_twin_armigo.inspection.scorer import ScoreServerError
 
 	class Scorer:
 		def threshold(self, camera):

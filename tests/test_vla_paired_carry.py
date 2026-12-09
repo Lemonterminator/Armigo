@@ -467,7 +467,7 @@ def test_v3_three_bowl_run_branches_smoke(tmp_path):
 	pytest.importorskip("mujoco")
 	from digital_twin_armigo.agent.twin_mujoco import sample_case
 	from digital_twin_armigo.agent.twin_record import segment_labels, student_frames
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 	from digital_twin_armigo.vla.paired_carry import run_branches
 
 	def three_bowl_cases():

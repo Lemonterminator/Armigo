@@ -11,7 +11,7 @@ pytest.importorskip("mujoco")
 from digital_twin_armigo.agent.student_rollout import ExpertTracer
 from digital_twin_armigo.agent.twin_mujoco import sample_case
 from digital_twin_armigo.agent.twin_record import EpisodeTrace
-from digital_twin_armigo.inspection_scorer import FixedScorer
+from digital_twin_armigo.inspection.scorer import FixedScorer
 from digital_twin_armigo.mujoco_cell._mj import mujoco
 
 

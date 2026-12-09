@@ -26,7 +26,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
-from ..inspection import DefectLeakageError, assert_no_defect_leakage
+from ..inspection.oracle import DefectLeakageError, assert_no_defect_leakage
 from .llm import ChatLLM, LLMError
 
 __all__ = [

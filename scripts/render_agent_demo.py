@@ -139,7 +139,7 @@ def main():
 	p.add_argument("--detector", type=Path, default=ROOT / "results/agent-bench/sup-v7bot-local.json")
 	p.add_argument("--out", type=Path, required=True)
 	a = p.parse_args()
-	from digital_twin_armigo.inspection_scorer import default_sup_scorer
+	from digital_twin_armigo.inspection.scorer import default_sup_scorer
 
 	cases = json.loads(a.suite.read_text(encoding="utf-8"))
 	scorer = default_sup_scorer(a.detector)

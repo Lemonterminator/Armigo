@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from digital_twin_armigo.inspection_scorer import FixedScorer, SubprocessAnomalyScorer
+from digital_twin_armigo.inspection.scorer import FixedScorer, SubprocessAnomalyScorer
 
 FAKE_SERVER = Path(__file__).resolve().with_name("fake_score_server.py")
 IMAGE = np.full((16, 16, 3), 255, dtype=np.uint8)

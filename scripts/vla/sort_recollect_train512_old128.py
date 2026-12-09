@@ -46,7 +46,7 @@ def _init_worker(detector_path: str) -> None:
 	global _SCORER
 	if str(ROOT / "src") not in sys.path:
 		sys.path.insert(0, str(ROOT / "src"))
-	from digital_twin_armigo.inspection_scorer import default_sup_scorer
+	from digital_twin_armigo.inspection.scorer import default_sup_scorer
 
 	_SCORER = default_sup_scorer(Path(detector_path))
 
@@ -162,7 +162,7 @@ def _recollect_replacement_candidate(
 ) -> dict[str, Any]:
 	global _SCORER
 	if _SCORER is None:
-		from digital_twin_armigo.inspection_scorer import default_sup_scorer
+		from digital_twin_armigo.inspection.scorer import default_sup_scorer
 
 		_SCORER = default_sup_scorer(DEFAULT_DETECTOR)
 

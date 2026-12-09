@@ -55,7 +55,7 @@ def _work(item):
 	config, job = item
 	os.environ["CUDA_VISIBLE_DEVICES"] = ""
 	from digital_twin_armigo.experiments import runner
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	svc = runner._service(config)
 	value = 1.0 if job["case"][1] else -1.0

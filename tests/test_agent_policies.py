@@ -24,7 +24,7 @@ from digital_twin_armigo.agent import (
 )
 from digital_twin_armigo.agent.llm import LLMError
 from digital_twin_armigo.agent.policies import assert_prompt_leak_free, pose_id
-from digital_twin_armigo.inspection import DefectLeakageError, assert_no_defect_leakage
+from digital_twin_armigo.inspection.oracle import DefectLeakageError, assert_no_defect_leakage
 
 LEAK_RE = re.compile(r"defect|pink|green|normal|orange|bowl|label", re.IGNORECASE)
 

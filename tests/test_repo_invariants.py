@@ -326,3 +326,7 @@ def _assert_imports_only(pkg: str, allowed: set[str]) -> None:
 
 def test_core_imports_no_other_subpackage():
 	_assert_imports_only("core", set())
+
+
+def test_inspection_imports_only_core():
+	_assert_imports_only("inspection", {"core"})

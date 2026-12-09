@@ -285,7 +285,7 @@ def test_legacy_600001_actions_npz_bitwise_identical(tmp_path):
 	pytest.importorskip("av")
 	pytest.importorskip("cv2")
 	from digital_twin_armigo.agent.student_rollout import run_episode
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	fixture = Path(__file__).resolve().parent / "data" / "legacy_actions_600001.npz"
 	assert fixture.is_file(), f"missing reference fixture {fixture}"
@@ -316,7 +316,7 @@ def test_expert_tracer_action_noise_clean_targets_and_determinism(tmp_path):
 	from digital_twin_armigo.agent.twin_graph import Policy, build_graph
 	from digital_twin_armigo.agent.twin_mujoco import sample_case
 	from digital_twin_armigo.agent.twin_record import EpisodeTrace, segment_labels
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	case = (600001, False, 5)
 	scorer = FixedScorer(lambda _c, _r: -1.0, {"top": 0.0, "wrist_cam": 0.0})
@@ -390,7 +390,7 @@ def test_run_episode_with_video_and_student_frames_mask_noisy(tmp_path):
 	pytest.importorskip("cv2")
 	from digital_twin_armigo.agent.student_rollout import ActionNoise, run_episode
 	from digital_twin_armigo.agent.twin_record import student_frames
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	scorer = FixedScorer(lambda _c, _r: 1.0, {"top": 0.0, "wrist_cam": 0.0})
 	noise = ActionNoise(0.01, 0.3, ("grasp", "lift", "carry_to_bowl", "release_in_bowl", "scan_view"), seed=1)

@@ -354,7 +354,7 @@ def test_failure_bank_checkpoint_resume_late_stage(tmp_path):
 	from digital_twin_armigo.agent.twin_mujoco import sample_case
 	from digital_twin_armigo.agent.twin_record import EpisodeTrace, write_json
 	from digital_twin_armigo.agent.twin_resume import live_checkpoint_ids
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	case = (700001, False, 0)
 	root = tmp_path / "data"

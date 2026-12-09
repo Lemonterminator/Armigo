@@ -241,11 +241,11 @@ def main() -> None:
 	if args.detector == "oracle":
 		scorer = _OracleScorer(cap)
 	elif args.detector == "sup":
-		from digital_twin_armigo.inspection_scorer import default_sup_scorer
+		from digital_twin_armigo.inspection.scorer import default_sup_scorer
 
 		scorer = default_sup_scorer(args.sup_spec)
 	else:
-		from digital_twin_armigo.inspection_scorer import default_scorer
+		from digital_twin_armigo.inspection.scorer import default_scorer
 
 		scorer = default_scorer(args.models_root)
 	eps: list[dict] = []

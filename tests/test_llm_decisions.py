@@ -318,7 +318,7 @@ def test_aggregate_sums_llm_statistics_and_tolerates_old_results():
 def test_decision_context_is_compact_leak_free_and_describes_checkpoints():
 	pytest.importorskip("mujoco")
 	from digital_twin_armigo.agent.twin_mujoco import TwinMujoco, sample_case
-	from digital_twin_armigo.inspection import assert_no_defect_leakage
+	from digital_twin_armigo.inspection.oracle import assert_no_defect_leakage
 
 	class Trace:
 		events: ClassVar[list] = []
