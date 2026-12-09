@@ -65,10 +65,10 @@ def test_rest_pose_reads_the_brick_cleanly_and_is_not_flagged():
 
 
 def test_clear_view_motion_is_a_prepare_segment():
-	def clear_view():
+	def clear_view_motion():  # the segment mapping goes by the generator's name (twin_mujoco.clear_view_motion)
 		yield
 
 	tracer = ExpertTracer.__new__(ExpertTracer)
 	tracer._instruction_variant = lambda: 0
-	form, seg = tracer._motion(clear_view())
+	form, seg = tracer._motion(clear_view_motion())
 	assert form == "simple" and seg.kind == "prepare" and seg.params == {"mode": "clear_view"}

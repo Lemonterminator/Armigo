@@ -584,6 +584,17 @@ def sweep(expert, path, peak_speed, min_s, phase="approach", pause_s=None, on_pr
 				yield at(b), phase
 
 
+def clear_view_motion(expert):
+	"""The ``prepare`` segment with ``mode="clear_view"``: from the ready pose to rest (gripper open) and hold, for a
+	top image the arm does not occlude (``TwinMujoco._clear_top_depth``; the DAgger shadow plan replays it too).
+	Phase "approach" throughout, like the ready moves: "return" would mark the frames as a bowl release for the
+	motion-health evaluator."""
+	q_rest = expert.q_start.copy()
+	q_rest[5] = expert.p.open_g
+	yield from expert._move(q_rest, expert._carry_secs(q_rest, expert.p.ready_move_s, 1.0), "approach")
+	yield from expert._hold(expert.p.final_hold_s, "approach")
+
+
 def stall_start(torques, limit, fps=FPS):
 	"""First frame of a continuous run of saturated arm-joint torque longer than STALL_SECONDS, else None."""
 	saturated = (np.abs(np.asarray(torques)[:, :5]) >= STALL_FRACTION * limit).any(axis=1)
@@ -1158,18 +1169,9 @@ class TwinMujoco:
 		if self._rest_view is not None and self._rest_view[1] == self.total_frames:
 			return self._rest_view[0], "prepare"
 		ex = self.expert
-
-		def clear_view():
-			# Phase "approach" throughout, like the ready moves: "return" would mark the frames as a bowl release
-			# for the motion-health evaluator.
-			q_rest = ex.q_start.copy()
-			q_rest[5] = ex.p.open_g
-			yield from ex._move(q_rest, ex._carry_secs(q_rest, ex.p.ready_move_s, 1.0), "approach")
-			yield from ex._hold(ex.p.final_hold_s, "approach")
-
 		# The image is taken between the two motions, outside any generator, so a student twin (which replaces
 		# generators by policy segments) takes it at the same frame with the same noise draw.
-		if self._execute(clear_view()):
+		if self._execute(clear_view_motion(ex)):
 			return None, None
 		depth = self._top_depth(self._rest_depth_rng)
 		if self._execute(ex._go_ready()):
