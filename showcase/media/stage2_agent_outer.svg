@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" width="1240" height="560" role="img" aria-labelledby="s2-outer-title s2-outer-desc">
+  <title id="s2-outer-title">阶段 2 外层架构：MCP 工具网关、任务编排与多进程服务</title>
+  <desc id="s2-outer-desc">展示外部调用端通过 MCP 双粒度工具协议接入异步任务队列、全局共享视觉检测进程与策略自动搜索，并将单局 LangGraph 状态机与本地 vLLM 打包调用。</desc>
+  <defs>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#706e68"/>
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#45c4d6"/>
+    </marker>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#49b36c"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e6a23c"/>
+    </marker>
+    <style>
+      .sans { font-family: "Inter", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif; }
+      .t-h { fill: #f3f2ee; font-size: 12.5px; font-weight: 600; }
+      .t-sm { fill: #a09e97; font-size: 10.5px; }
+      .t-xs { fill: #8c8a83; font-size: 10px; }
+      .t-cyan { fill: #45c4d6; font-size: 11.5px; font-weight: 600; }
+      .t-ok { fill: #49b36c; font-size: 11px; font-weight: 600; }
+      .t-amber { fill: #e6a23c; font-size: 11.5px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="1238" height="558" rx="14" fill="#111317" stroke="#2a2d34" stroke-width="1.2"/>
+
+  <!-- Top Row (y = 20..124) -->
+  <g id="outer-clients" transform="translate(22, 20)">
+    <rect x="0" y="0" width="348" height="104" rx="10" fill="#171a20" stroke="#2a2d34" stroke-width="1.3"/>
+    <text x="16" y="24" class="sans t-h">外部调用端与实时监控</text>
+    <text x="16" y="45" class="sans t-cyan" style="font-size:11px;">大模型客户端 · 脚本基线 · 实时回放看板</text>
+    <text x="16" y="66" class="sans t-sm">支持流式 HTTP 与标准输入输出双通道接入</text>
+    <text x="16" y="86" class="sans t-xs">按请求号提交作业，实时订阅状态通知与原始图像</text>
+  </g>
+
+  <path d="M 372 72 L 400 72" fill="none" stroke="#45c4d6" stroke-width="1.5" marker-start="url(#arr-cyan)" marker-end="url(#arr-cyan)"/>
+
+  <!-- MCP Gateway Outer Frame -->
+  <rect x="402" y="20" width="816" height="104" rx="10" fill="#171a20" stroke="#45c4d6" stroke-width="1.3"/>
+  <text x="418" y="41" class="sans t-cyan">MCP 标准化工具网关（双控制粒度 · 全链路防泄露过滤）</text>
+
+  <g id="outer-mcp-job" transform="translate(418, 50)">
+    <rect x="0" y="0" width="374" height="64" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
+    <text x="12" y="20" class="sans t-h" style="font-size:11.5px;">整局调度模式（8 工具）</text>
+    <text x="12" y="38" class="sans t-xs">列场景 · 启单局 · 策略搜索 · 查状态 · 等进度</text>
+    <text x="12" y="54" class="sans t-xs">取消任务 · 断点续跑 · 获取原始决策图像</text>
+  </g>
+
+  <g id="outer-mcp-step" transform="translate(804, 50)">
+    <rect x="0" y="0" width="398" height="64" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
+    <text x="12" y="20" class="sans t-h" style="font-size:11.5px;">分步操控模式（11 通用 + 感知专属）</text>
+    <text x="12" y="38" class="sans t-xs">实时抓拍 · 本体状态 · 腕扫 · 举底 · 恢复 · 分拣</text>
+    <text x="12" y="54" class="sans t-xs">写实/全知双模式切换 · 出站强审计严防真值泄露</text>
+  </g>
+
+  <!-- Connectors Top -> Middle (y = 124..156) -->
+  <path d="M 520 124 L 520 136 L 191 136 L 191 154" fill="none" stroke="#45c4d6" stroke-width="1.4" marker-end="url(#arr-cyan)"/>
+  <path d="M 960 124 L 960 144 L 620 144 L 620 154" fill="none" stroke="#45c4d6" stroke-width="1.4" marker-end="url(#arr-cyan)"/>
+  <path d="M 1049 124 L 1049 154" fill="none" stroke="#49b36c" stroke-width="1.4" marker-end="url(#arr-ok)"/>
+
+  <!-- Middle Row (y = 156..396) -->
+  <!-- Left: Async Queue & Worker Pool -->
+  <g id="outer-pool" transform="translate(22, 156)">
+    <rect x="0" y="0" width="338" height="240" rx="10" fill="#171a20" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="16" y="26" class="sans t-cyan">异步任务队列与多进程工作池</text>
+    <text x="16" y="50" class="sans t-sm">· SQLite 持久化作业表，相同请求号幂等去重</text>
+    <text x="16" y="72" class="sans t-sm">· 多工作进程并发跑局（支持 4–8 路并行）</text>
+    <text x="16" y="94" class="sans t-sm">· 服务重启自动将未竟任务标记为可恢复中断态</text>
+    <rect x="16" y="116" width="306" height="106" rx="8" fill="#1b1d21" stroke="#49b36c" stroke-width="1.2"/>
+    <text x="28" y="138" class="sans t-ok">全局共享单一 LoRA 视觉检测进程</text>
+    <text x="28" y="160" class="sans t-xs">驻留父进程，显存仅占约 590 MiB</text>
+    <text x="28" y="180" class="sans t-xs">通过请求队列统一服务所有工作进程</text>
+    <text x="28" y="200" class="sans t-xs">避免多进程重复加载与大模型争抢显存</text>
+  </g>
+
+  <path d="M 362 276 L 390 276" fill="none" stroke="#45c4d6" stroke-width="1.5" marker-start="url(#arr-cyan)" marker-end="url(#arr-cyan)"/>
+
+  <!-- Center: Packaged Inner Agent Core -->
+  <rect x="392" y="156" width="456" height="240" rx="12" fill="#171a20" stroke="#e6a23c" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <rect x="398" y="162" width="444" height="228" rx="9" fill="none" stroke="#45c4d6" stroke-width="1" stroke-opacity="0.65"/>
+
+  <g id="outer-pkg-head" transform="translate(412, 174)">
+    <rect x="0" y="0" width="248" height="28" rx="6" fill="none"/>
+    <text x="0" y="18" class="sans t-amber" style="font-size:12.5px;">内层单局智能体核心（打包视图）</text>
+  </g>
+  <g id="outer-pkg-badge" transform="translate(658, 173)">
+    <rect x="0" y="0" width="170" height="24" rx="12" fill="#182721" stroke="#45c4d6"/>
+    <text x="12" y="16" class="sans t-cyan" style="font-size:10.5px;">LangGraph × 本地 vLLM</text>
+  </g>
+
+  <text x="412" y="220" class="sans t-sm">输入：脱敏场景编号 · 视角/回退预算 · 感知模式</text>
+
+  <g id="outer-pill-1" transform="translate(412, 236)">
+    <rect x="0" y="0" width="122" height="46" rx="8" fill="#1b1d21" stroke="#45c4d6"/>
+    <text x="14" y="20" class="sans t-h" style="font-size:11px;">决策下一动作</text>
+    <text x="14" y="36" class="sans t-xs">受限枚举择优</text>
+  </g>
+  <line x1="534" y1="259" x2="546" y2="259" stroke="#706e68" stroke-width="1.4" marker-end="url(#arr-muted)"/>
+
+  <g id="outer-pill-2" transform="translate(548, 236)">
+    <rect x="0" y="0" width="144" height="46" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
+    <text x="12" y="20" class="sans t-h" style="font-size:11px;">执行技能与质检</text>
+    <text x="12" y="36" class="sans t-xs">腕扫 / 举底 / 打分</text>
+  </g>
+  <line x1="692" y1="259" x2="704" y2="259" stroke="#706e68" stroke-width="1.4" marker-end="url(#arr-muted)"/>
+
+  <g id="outer-pill-3" transform="translate(706, 236)">
+    <rect x="0" y="0" width="122" height="46" rx="8" fill="#1b1d21" stroke="#e6a23c"/>
+    <text x="14" y="20" class="sans t-h" style="font-size:11px;">时间旅行回溯</text>
+    <text x="14" y="36" class="sans t-xs">故障前快照重跑</text>
+  </g>
+
+  <text x="412" y="308" class="sans t-sm">输出：分拣结论 · 独立物理健康裁决 · 多分支轨迹档案</text>
+
+  <g id="outer-pkg-hint" transform="translate(412, 326)">
+    <rect x="0" y="0" width="416" height="46" rx="8" fill="#1b2229" stroke="#45c4d6" stroke-opacity="0.7"/>
+    <text x="16" y="28" class="sans t-cyan" style="font-size:11px;">↗ 切换上方「内层」视图，展开单局完整状态机与 vLLM 闭环</text>
+  </g>
+
+  <path d="M 850 276 L 878 276" fill="none" stroke="#49b36c" stroke-width="1.5" marker-end="url(#arr-ok)"/>
+
+  <!-- Right: Policy Search & Statistical Test -->
+  <g id="outer-search" transform="translate(880, 156)">
+    <rect x="0" y="0" width="338" height="240" rx="10" fill="#171a20" stroke="#49b36c" stroke-width="1.3"/>
+    <text x="16" y="26" class="sans t-ok" style="font-size:11.5px;">策略自动搜索与统计检验</text>
+    <text x="16" y="50" class="sans t-sm">· 在独立开发集逐轮减半筛选 54 组检测策略</text>
+    <text x="16" y="72" class="sans t-sm">· 维度：巡检顺序 × 腕视角 × 底视角 × 回退</text>
+    <text x="16" y="94" class="sans t-sm">· 默认基线策略始终保留至末轮同场比拼</text>
+    <rect x="16" y="116" width="306" height="106" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
+    <text x="28" y="138" class="sans t-h" style="font-size:11.5px;">严格配对显著性准入门槛</text>
+    <text x="28" y="160" class="sans t-xs">须在新场景集通过配对符号检验或帧数置信区间</text>
+    <text x="28" y="180" class="sans t-xs">未显著胜出则保留默认基线并归档原因</text>
+    <text x="28" y="200" class="sans t-xs">大模型仅输出参考性失败归因，不越权改策略</text>
+  </g>
+
+  <!-- Connectors Middle -> Bottom (y = 396..428) -->
+  <line x1="191" y1="396" x2="191" y2="426" stroke="#45c4d6" stroke-width="1.4" marker-end="url(#arr-cyan)"/>
+  <line x1="490" y1="396" x2="490" y2="426" stroke="#e6a23c" stroke-width="1.4" marker-end="url(#arr-amber)"/>
+  <line x1="730" y1="396" x2="730" y2="426" stroke="#45c4d6" stroke-width="1.4" marker-end="url(#arr-cyan)"/>
+  <line x1="1049" y1="396" x2="1049" y2="426" stroke="#49b36c" stroke-width="1.4" marker-end="url(#arr-ok)"/>
+
+  <!-- Bottom Support Rail (y = 428..506) -->
+  <g id="outer-vllm" transform="translate(22, 428)">
+    <rect x="0" y="0" width="574" height="78" rx="10" fill="#171a20" stroke="#e6a23c" stroke-width="1.3"/>
+    <text x="16" y="23" class="sans t-amber">本地 vLLM 推理服务（Qwen3.8-27B · 4 并发 + 前缀缓存）</text>
+    <text x="16" y="45" class="sans t-sm">面向所有并发工作进程提供 198 词元紧凑上下文下的 JSON Schema 受限决策</text>
+    <text x="16" y="64" class="sans t-xs">单次中位耗时 0.94 秒 · 4 并发吞吐 1.16 请求/秒（提速 3×）· 超时自动确定性兜底</text>
+  </g>
+
+  <g id="outer-sqlite" transform="translate(624, 428)">
+    <rect x="0" y="0" width="594" height="78" rx="10" fill="#171a20" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="16" y="23" class="sans t-cyan">SQLite 断点存档与 LeRobot 轨迹库</text>
+    <text x="16" y="45" class="sans t-sm">持久化作业状态、检查点快照、多分支视频与原始检测裁剪图像</text>
+    <text x="16" y="64" class="sans t-xs">严格过滤仅导出连续无回退的成功回合，供阶段 3 VLA 策略并行蒸馏训练</text>
+  </g>
+
+  <!-- Bottom Takeaway Strip (y = 520..548) -->
+  <g id="outer-footer" transform="translate(22, 520)">
+    <rect x="0" y="0" width="1196" height="28" rx="7" fill="#171a20" stroke="#2a2d34"/>
+    <text x="16" y="18" class="sans t-xs">外层系统：MCP 双粒度工具解耦调用方与物理引擎，SQLite 保障幂等与断点恢复，单路检测队列与并发策略搜索护航高效产数</text>
+  </g>
+</svg>

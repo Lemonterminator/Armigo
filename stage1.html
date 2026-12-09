@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>阶段1：脚本教师 · ARMIGO Digital Twin</title>
+  <meta name="description" content="SO-101 物理可验证数字孪生与 LLM 特权教师框架：面向合成机器人示范生成与视觉运动策略蒸馏的工程展示主页。">
+  <link rel="stylesheet" href="showcase/style.css?v=r20">
+  <script src="showcase/inventory-data.js?v=r20" defer></script>
+  <script src="showcase/site.js?v=r20" defer></script>
+  <script src="showcase/ik-lab.js?v=r20" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+  <header class="bar" aria-label="主导航">
+    <div class="bar-inner">
+      <a class="home" href="index.html" aria-label="返回主页">
+        <span class="home-dot" aria-hidden="true"></span>
+        <span>Armigo Twin</span>
+      </a>
+
+      <div class="view-tabs" role="navigation" aria-label="视图切换">
+        <a class="view-tab" href="index.html">主页</a>
+        <a class="view-tab" href="inventory.html">工程盘点</a>
+      </div>
+
+      <nav class="pills" aria-label="细节页导航">
+        <a class="pill" href="sim.html">物理仿真</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="defect.html">缺陷检测</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill is-active" href="stage1.html" aria-current="page">阶段1：脚本教师</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="stage2.html">阶段2：智能体</a>
+      </nav>
+
+      <div class="controls" aria-label="显示偏好（占位开关）">
+        <div class="seg" role="group" aria-label="语言切换" data-control="lang">
+          <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <div class="seg" role="group" aria-label="主题切换" data-control="theme">
+          <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">Dark</button>
+          <button type="button" class="seg-btn" data-theme="light" aria-pressed="false">Light</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="detail-main">
+    <div class="wrap detail-back"><a href="index.html#stage1-teacher">← 返回主页概览</a><span class="mono">完整细节 · 阶段1：脚本教师</span></div>
+    <section id="stage1-teacher" class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">03 · 阶段 1 · 脚本教师（特权闭环基线）</p>
+          <h2 class="sec-title">特权 3D 感知、确定性脚本闭环与防泄露隔离</h2>
+          <p class="sec-lead" id="stage1-lead"></p>
+        </div>
+
+        <!-- Sub-block A: Privileged Inputs vs Fail-Closed Anti-Leakage Boundary -->
+        <div id="stage1-contract" class="sim-subblock">
+          <div class="contract-grid">
+            <article class="panel contract-card is-cyan">
+              <div class="panel-head-inline">
+                <h3 class="subhead">允许读取的特权 3D 物理状态</h3>
+                <span class="mono tag-pill">隔离项：缺陷与答案</span>
+              </div>
+              <p class="muted-note">阶段 1 脚本教师仅可访问运动学几何与接触传感信号，严禁窥探缺陷标注与目标碗答案。</p>
+              <div class="contract-items" id="stage1-privileged"></div>
+            </article>
+
+            <article class="panel contract-card is-coral">
+              <div class="panel-head-inline">
+                <h3 class="subhead">零泄露硬隔离边界</h3>
+                <span class="mono tag-pill">可见性防作弊守卫</span>
+              </div>
+              <p class="muted-note">对隐藏缺陷字段、异常命名与预置碗位答案实施全链路拦截，一旦越权读取真值即中断规划，杜绝信息作弊。</p>
+              <div class="contract-items" id="stage1-blocked"></div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Sub-block B: Stage 1 Execution DAG -->
+        <div id="stage1-dag" class="sim-subblock">
+          <div class="panel stage1-dag-panel">
+            <div class="panel-head-inline">
+              <div>
+                <h3 class="subhead" id="stage1-dag-title">阶段 1 闭环执行有向无环图</h3>
+                <p class="muted-note" id="stage1-dag-caption"></p>
+              </div>
+              <div class="arch-actions">
+                <button type="button" class="small-btn" id="stage1-dag-zoom">放大查看</button>
+                <a class="small-btn" id="stage1-dag-raw" href="showcase/media/stage1_teacher_dag.svg?v=r9" target="_blank" rel="noopener">原图 ↗</a>
+              </div>
+            </div>
+            <div class="svg-dark-stage" id="stage1-dag-stage">
+              <img id="stage1-dag-img" src="showcase/media/stage1_teacher_dag.svg?v=r9" alt="阶段 1 闭环执行有向无环图" loading="lazy">
+            </div>
+          </div>
+
+          <div class="dag-callouts-grid" id="stage1-dag-callouts"></div>
+        </div>
+
+        <!-- Sub-block B2: Interactive 7-Phase Episode Timeline -->
+        <div id="stage1-timeline" class="sim-subblock"></div>
+
+        <!-- Sub-block C: Gripper Recovery, Before/After Video & 660-Episode Regression -->
+        <div id="stage1-recovery" class="sim-subblock">
+          <div class="panel stage1-recovery-card" id="stage1-gripper-recovery"></div>
+          <div id="stage1-case-compare" class="sim-subblock"></div>
+          <div class="stat-strip stage1-reg-strip" id="stage1-regression-stats" aria-label="660 回合回归实证指标"></div>
+          <p class="workflow-bridge stage1-bridge" id="stage1-bridge"></p>
+        </div>
+      </div>
+    </section>
+    <nav class="section detail-pager" aria-label="上一页 / 下一页">
+      <div class="wrap detail-pager-inner">
+        <a class="cta" href="defect.html">← 缺陷检测</a>
+        <a class="cta" href="index.html#stage1-teacher">返回主页概览</a>
+        <a class="cta cta-primary" href="stage2.html">阶段2：智能体 →</a>
+      </div>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>Armigo Twin</strong> · SO-101 物理可验证数字孪生主页
+      </div>
+      <div class="footer-links">
+        <a href="#top">返回顶部 ↑</a>
+        <a href="inventory.html">工程盘点台账</a>
+        <a href="README.md" target="_blank" rel="noopener">README.md</a>
+        <a href="graphify-out/graph.html" target="_blank" rel="noopener">代码知识图谱</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-head">
+        <div>
+          <h3 id="lightbox-title" class="lightbox-title">预览</h3>
+          <p id="lightbox-path" class="lightbox-path mono"></p>
+        </div>
+        <div class="lightbox-head-actions">
+          <a id="lightbox-open-tab" class="small-btn" href="#" target="_blank" rel="noopener" hidden>新标签页打开 ↗</a>
+          <button type="button" class="small-btn" id="lightbox-close" aria-label="关闭预览">关闭 (ESC)</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage"></div>
+      <p class="lightbox-summary" id="lightbox-summary"></p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

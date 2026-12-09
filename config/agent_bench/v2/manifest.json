@@ -89,6 +89,12 @@
       "layouts": 96,
       "sealed": false
     },
+    "collect_clutter_204": {
+      "sha256": "7a562df3ba329c942cbf22143daab637cb2a57754f58a5b5f9fe8a69b2cafe1d",
+      "cases": 204,
+      "layouts": 102,
+      "sealed": false
+    },
     "round_00_clutter_audited_60": {
       "sha256": "c346110a717cbbfa7748a03a33c44a3b5770903d7b016f51980490de89713e1a",
       "cases": 60,

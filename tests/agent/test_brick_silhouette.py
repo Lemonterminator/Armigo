@@ -151,7 +151,25 @@ def test_prefers_the_brick_nearest_the_prior_among_equal_fits():
 	if why is None:  # the two bricks touch in the band; the fit may also decline, but must not pick the far brick
 		assert np.linalg.norm(fix.pos_xy - xy) < 0.002
 	else:
-		assert why == "BAD_FIT"
+		assert why in ("BAD_FIT", "AMBIGUOUS")
+	off, _ = fit_silhouette(img, k, w2c, xy + [0.003, -0.004], yaw, SIZE, TOP_Z, gate_m=0.06, ambiguous=False)
+	if off is not None:
+		assert np.linalg.norm(off.pos_xy - xy) < 0.002
+
+
+def test_an_identical_brick_in_the_gate_is_ambiguous():
+	"""Two 2x2 bricks of the same colour 40 mm apart, prior between them: one frame cannot tell which is the brick."""
+	k, w2c, xy, yaw = _setup(yaw_deg=10.0)
+	sq = (0.0318, 0.0318, 0.0192)
+	twin = xy + [0.040, 0.0]
+	img = _draw_cuboid(_draw_cuboid(_table(), k, w2c, twin, yaw, size=sq), k, w2c, xy, yaw, size=sq)
+	prior = xy + [0.016, 0.004]  # nearer the brick, but 16 mm off as under camera drift
+	fix, why = fit_silhouette(img, k, w2c, prior, yaw, sq, TOP_Z)
+	assert fix is None and why == "AMBIGUOUS"
+	near, why = fit_silhouette(img, k, w2c, prior, yaw, sq, TOP_Z, ambiguous=False)
+	assert why is None and np.linalg.norm(near.pos_xy - xy) < 0.001  # without the check: nearest the prior
+	alone, why = fit_silhouette(_draw_cuboid(_table(), k, w2c, xy, yaw, size=sq), k, w2c, prior, yaw, sq, TOP_Z)
+	assert why is None and np.linalg.norm(alone.pos_xy - xy) < 0.001
 
 
 def test_rejects_steep_views_and_unknown_segmenters():

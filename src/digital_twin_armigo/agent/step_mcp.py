@@ -33,6 +33,7 @@ import numpy as np
 
 from ..inspection.oracle import assert_no_defect_leakage
 from ..mujoco_cell.inspection_views import capture_view
+from .grasp_skill import grasp_backend
 from .student_rollout import ExpertTracer
 from .twin_graph import Policy, decision
 from .twin_mujoco import PROFILE, blind_geometry, sample_case
@@ -384,6 +385,25 @@ class StepSession:
 			self.backend.student_grasp = False
 		return {"error": error, "held": self.backend.held is not None}
 
+	def grasp(self, backend: str = "expert") -> dict:
+		"""Grasp the brick on the table and lift it with ``backend`` (:mod:`.grasp_skill`). The outcome is read from
+		the gripper and the twin's own belief, not from the backend."""
+		self._check_open()
+		if self.placed:
+			raise ValueError("the brick is already placed")
+		if self.backend.held is not None:
+			raise ValueError("the brick is already in the gripper")
+		run = grasp_backend(backend)
+		error = self._run("grasp", run, self.backend)
+		reading = self.robot_state()
+		return {
+			"backend": backend,
+			"error": error,
+			"holding_brick": self.backend.held is not None,
+			"gripper_position_rad": reading["gripper_position_rad"],
+			"gripper_effort_frac": reading["gripper_effort_frac"],
+		}
+
 	def present_bottom(self) -> dict:
 		self._check_open()
 		if self.placed or not self.backend.can_present_bottom(self.policy):
@@ -657,6 +677,7 @@ TOOLS_COMMON = (
 	"capture",
 	"view_image",
 	"scan_wrist",
+	"grasp",
 	"present_bottom",
 	"recover",
 	"place",
@@ -732,6 +753,16 @@ def create_step_mcp(service: StepService, host="127.0.0.1", port=8766):
 			"""Grasp the brick on the table with the learned ACT policy and lift it (instead of the scripted grasp that
 			present_bottom / place would run). Locate the brick first (top view). Returns held and an error code."""
 			return await session_tool("act_grasp")(session_id)
+
+	@mcp.tool()
+	async def grasp(session_id: str, backend: str = "expert") -> dict[str, Any]:
+		"""Grasp the brick on the table and lift it. backend: expert (scripted). Returns the error code, if any, and
+		what the gripper reads (holding_brick, gripper position and effort). present_bottom and place grasp on their
+		own when nothing is held, so this is optional; call it to check the grasp before inspecting or carrying."""
+		session = service.session(session_id)
+		out = dict(await service.call(session.grasp, backend))
+		out["last_wrist_fix"] = session.last_wrist_fix()
+		return session._out(out)
 
 	@mcp.tool()
 	async def present_bottom(session_id: str) -> dict[str, Any]:

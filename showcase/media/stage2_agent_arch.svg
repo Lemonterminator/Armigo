@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 580" width="1240" height="580" role="img" aria-labelledby="stage2-arch-title stage2-arch-desc">
+  <title id="stage2-arch-title">阶段 2 智能体架构图：MCP 工具层、LangGraph 状态机与本地 vLLM 调度</title>
+  <desc id="stage2-arch-desc">展示 MCP 双粒度标准工具网关与零泄露防作弊审计、LangGraph 显式状态机（S1 至 S5、时间旅行回溯与 SQLite 持久化断点），以及本地 Qwen3.8-27B vLLM 紧凑上下文与 JSON Schema 枚举解码服务。</desc>
+  <defs>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#706e68"/>
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#45c4d6"/>
+    </marker>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#49b36c"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e6a23c"/>
+    </marker>
+    <marker id="arr-bad" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e5534b"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#f472b6"/>
+    </marker>
+    <style>
+      .sans { font-family: "Inter", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif; }
+      .t-h { fill: #f3f2ee; font-size: 12.5px; font-weight: 600; }
+      .t-sm { fill: #a09e97; font-size: 10.5px; }
+      .t-xs { fill: #8c8a83; font-size: 10px; }
+      .t-cyan { fill: #45c4d6; font-size: 11.5px; font-weight: 600; }
+      .t-ok { fill: #49b36c; font-size: 11px; font-weight: 600; }
+      .t-amber { fill: #e6a23c; font-size: 11.5px; font-weight: 600; }
+      .t-bad { fill: #e5534b; font-size: 11.5px; font-weight: 600; }
+      .t-rose { fill: #f472b6; font-size: 11px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="1238" height="578" rx="14" fill="#111317" stroke="#2a2d34" stroke-width="1.2"/>
+
+  <!-- Zone 1: Top Strip (y = 18..108) -->
+  <g id="box-mcp" transform="translate(24, 18)">
+    <rect x="0" y="0" width="636" height="90" rx="10" fill="#171a20" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="16" y="23" class="sans t-cyan">MCP 标准工具协议（双层控制粒度）</text>
+    <text x="16" y="43" class="sans t-h" style="font-size:11px;">作业级调度（启动回合、状态查询、断点续跑、策略搜索） + 单步级闭环（读相机、巡检、查底、分拣）</text>
+    <text x="16" y="62" class="sans t-sm">客户端与服务端完全解耦，支持写实视觉与全知物理双配置切换</text>
+    <text x="16" y="79" class="sans t-xs">实测 16/16 全通 · 中位仅 4 次工具调用完成一局</text>
+  </g>
+
+  <g id="box-leak-guard" transform="translate(680, 18)">
+    <rect x="0" y="0" width="536" height="90" rx="10" fill="#171a20" stroke="#e5534b" stroke-width="1.3"/>
+    <text x="16" y="23" class="sans t-bad">写实 / 全知双模式与出站防泄露审计</text>
+    <text x="16" y="43" class="sans t-h" style="font-size:11px;">写实模式严格隐藏三维真值坐标，仅通过传感器图像与本体角驱动</text>
+    <text x="16" y="62" class="sans t-sm">所有外发上下文与图像裁剪均经键名与文本正则强过滤，严禁缺陷真值侧漏</text>
+    <text x="16" y="79" class="sans t-xs">标准答案仅在终点验收结算时核对，不参与任何中途决策</text>
+  </g>
+
+  <!-- Feed from MCP down to S1 -->
+  <path d="M 82 108 L 82 146" fill="none" stroke="#45c4d6" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-cyan)"/>
+
+  <!-- Zone 2: Center-Left LangGraph Spine (y = 138..242) -->
+  <!-- S1 初始化就绪 -->
+  <g id="node-s1" transform="translate(24, 148)">
+    <rect x="0" y="0" width="116" height="86" rx="10" fill="#1b1d21" stroke="#2a2d34" stroke-width="1.2"/>
+    <text x="12" y="22" class="sans t-cyan">S1</text>
+    <text x="12" y="42" class="sans t-h">初始化就绪</text>
+    <text x="12" y="60" class="sans t-sm">标定与定位</text>
+    <text x="12" y="75" class="sans t-xs">归零就绪姿态</text>
+  </g>
+  <line x1="140" y1="191" x2="148" y2="191" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- S2 决策下一视点 -->
+  <g id="node-s2" transform="translate(150, 148)">
+    <rect x="0" y="0" width="126" height="86" rx="10" fill="#1b1d21" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-cyan">S2</text>
+    <text x="12" y="42" class="sans t-h">决策下一视点</text>
+    <text x="12" y="60" class="sans t-sm">腕扫 / 查底择优</text>
+    <text x="12" y="75" class="sans t-xs">LangGraph 路由</text>
+  </g>
+  <line x1="276" y1="191" x2="284" y2="191" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- S3 腕扫 / 举升查底 -->
+  <g id="node-s3" transform="translate(286, 148)">
+    <rect x="0" y="0" width="128" height="86" rx="10" fill="#1b1d21" stroke="#e6a23c" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-amber">S3</text>
+    <text x="12" y="42" class="sans t-h" style="font-size:12px;">腕扫/举升查底</text>
+    <text x="12" y="60" class="sans t-sm">执行采样动作</text>
+    <text x="12" y="75" class="sans t-xs">采集 RGB 裁剪</text>
+  </g>
+  <line x1="414" y1="191" x2="422" y2="191" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- S4 LoRA 视觉质检 -->
+  <g id="node-s4" transform="translate(424, 148)">
+    <rect x="0" y="0" width="128" height="86" rx="10" fill="#1b1d21" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-cyan">S4</text>
+    <text x="12" y="42" class="sans t-h">LoRA 视觉质检</text>
+    <text x="12" y="60" class="sans t-sm">共享单进程推理</text>
+    <text x="12" y="75" class="sans t-xs">输出异常分值</text>
+  </g>
+
+  <!-- Branch Decision -->
+  <path d="M 552 191 L 562 191 L 562 161 L 570 161" fill="none" stroke="#49b36c" stroke-width="1.5" marker-end="url(#arr-ok)"/>
+  <path d="M 552 191 L 562 191 L 562 219 L 570 219" fill="none" stroke="#f472b6" stroke-width="1.5" marker-end="url(#arr-rose)"/>
+
+  <g id="branch-green" transform="translate(572, 138)">
+    <rect x="0" y="0" width="118" height="46" rx="8" fill="#171a20" stroke="#49b36c" stroke-width="1.3"/>
+    <text x="11" y="19" class="sans t-ok">全六面正常</text>
+    <text x="11" y="36" class="sans t-h" style="font-size:11.5px;">放入绿色合格碗</text>
+  </g>
+
+  <g id="branch-pink" transform="translate(572, 196)">
+    <rect x="0" y="0" width="118" height="46" rx="8" fill="#171a20" stroke="#f472b6" stroke-width="1.3"/>
+    <text x="11" y="19" class="sans t-rose">检出表面缺陷</text>
+    <text x="11" y="36" class="sans t-h" style="font-size:11.5px;">放入粉色缺陷碗</text>
+  </g>
+
+  <!-- Converge to S5 -->
+  <path d="M 690 161 L 698 161 L 698 180 L 704 180" fill="none" stroke="#49b36c" stroke-width="1.5" marker-end="url(#arr-ok)"/>
+  <path d="M 690 219 L 698 219 L 698 202 L 704 202" fill="none" stroke="#f472b6" stroke-width="1.5" marker-end="url(#arr-rose)"/>
+
+  <g id="node-s5" transform="translate(706, 148)">
+    <rect x="0" y="0" width="120" height="86" rx="10" fill="#182721" stroke="#49b36c" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-ok">S5</text>
+    <text x="12" y="42" class="sans t-h">闭环验收归档</text>
+    <text x="12" y="60" class="sans t-sm">运动与分拣核验</text>
+    <text x="12" y="75" class="sans t-xs">写入多分支轨迹</text>
+  </g>
+
+  <!-- Lower Recovery Loop (y = 292..392) -->
+  <!-- Fault Attribution Box (right) -->
+  <path d="M 350 234 L 350 264 L 630 264 L 630 290" fill="none" stroke="#e5534b" stroke-width="1.5" marker-end="url(#arr-bad)"/>
+  <g id="box-fault" transform="translate(434, 292)">
+    <rect x="0" y="0" width="392" height="100" rx="10" fill="#171a20" stroke="#e5534b" stroke-width="1.3"/>
+    <text x="14" y="23" class="sans t-bad">技能失败与力矩饱和归因定位</text>
+    <text x="14" y="43" class="sans t-sm">基于夹爪接触力与位置追踪偏差实时检测堵转与放置偏离</text>
+    <text x="14" y="63" class="sans t-h" style="font-size:11px;">精准定位导致卡阻的起始控制段，规避原断点重跑再卡死</text>
+    <text x="14" y="84" class="sans t-xs">若视野预算耗尽仍无法确认，置为未知状态并安全退回桌面</text>
+  </g>
+
+  <!-- Arrow from Fault Attribution left to Time Travel Recovery -->
+  <line x1="434" y1="342" x2="416" y2="342" stroke="#e6a23c" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+
+  <!-- Time Travel Recovery Box (left) -->
+  <g id="box-timetravel" transform="translate(24, 292)">
+    <rect x="0" y="0" width="390" height="100" rx="10" fill="#171a20" stroke="#e6a23c" stroke-width="1.3"/>
+    <text x="14" y="23" class="sans t-amber">时间旅行回溯与有界保守变体</text>
+    <text x="14" y="43" class="sans t-sm">回退至故障发生前的安全物理快照，而非故障后断点</text>
+    <text x="14" y="63" class="sans t-h" style="font-size:11px;">叠加降速扫查 / 缓步移动 / 抬高越障变体（互不叠加）</text>
+    <text x="14" y="84" class="sans t-xs">分叉重跑并保留历史分支 · 16 局分拣由 12/16 升至 14/16</text>
+  </g>
+
+  <!-- Return arrow from Time Travel Recovery straight up to S2 -->
+  <path d="M 213 292 L 213 236" fill="none" stroke="#e6a23c" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+
+  <!-- Bottom Persistence Rail (y = 416..498) -->
+  <g id="box-sqlite" transform="translate(24, 416)">
+    <rect x="0" y="0" width="802" height="82" rx="10" fill="#171a20" stroke="#2a2d34" stroke-width="1.3"/>
+    <text x="16" y="24" class="sans t-cyan">SQLite 持久化状态断点与多分支轨迹审计库</text>
+    <text x="16" y="46" class="sans t-h" style="font-size:11px;">自动记录幂等请求、物理积分向量、控制光标、已采视角与时间轴分叉点，支持中断秒级续跑</text>
+    <text x="16" y="67" class="sans t-sm">多并行 Worker 进程通过父进程队列共享单路视觉检测常驻服务（约 590 MiB 显存），避免与大模型争抢显存</text>
+  </g>
+
+  <!-- Zone 3: Right Column — Local vLLM Inference Service (x = 854..1216, y = 132..498) -->
+  <rect x="854" y="132" width="362" height="366" rx="12" fill="#171a20" stroke="#e6a23c" stroke-width="1.4"/>
+  <text x="870" y="156" class="sans t-amber">本地 vLLM 推理服务（Qwen3.8-27B）</text>
+  <text x="870" y="174" class="sans t-xs">独立部署 · 连续批处理与前缀缓存 · 端口 8038</text>
+
+  <g id="vllm-card-1" transform="translate(870, 188)">
+    <rect x="0" y="0" width="330" height="66" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
+    <text x="12" y="21" class="sans t-h" style="font-size:12px;">极简语义上下文压缩</text>
+    <text x="12" y="39" class="sans t-xs">仅传已覆盖面、历史失败码、预算与候选摘要</text>
+    <text x="12" y="56" class="sans t-cyan" style="font-size:10.5px;">首步输入 1,643 → 198 词元（−88%）</text>
+  </g>
+
+  <g id="vllm-card-2" transform="translate(870, 264)">
+    <rect x="0" y="0" width="330" height="66" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
+    <text x="12" y="21" class="sans t-h" style="font-size:12px;">JSON Schema 枚举受限解码</text>
+    <text x="12" y="39" class="sans t-xs">强制输出落入合法动作枚举；超长裁剪旧视图</text>
+    <text x="12" y="56" class="sans t-sm">格式异常触发一次校验自修复</text>
+  </g>
+
+  <g id="vllm-card-3" transform="translate(870, 340)">
+    <rect x="0" y="0" width="330" height="66" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
+    <text x="12" y="21" class="sans t-h" style="font-size:12px;">前缀缓存 + 4 并发批处理</text>
+    <text x="12" y="39" class="sans t-xs">4 并发 P50 耗时 10.96 秒 → 3.20 秒（3.4×）</text>
+    <text x="12" y="56" class="sans t-ok" style="font-size:10.5px;">吞吐 1.16 请求/秒（3×）· 单次中位 0.94 秒</text>
+  </g>
+
+  <g id="vllm-card-4" transform="translate(870, 416)">
+    <rect x="0" y="0" width="330" height="66" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
+    <text x="12" y="21" class="sans t-h" style="font-size:12px;">异常确定性自动兜底</text>
+    <text x="12" y="39" class="sans t-xs">超时或非法响应零阻塞切换首项确定性默认策略</text>
+    <text x="12" y="56" class="sans t-ok" style="font-size:10.5px;">实测 22/22 决策采纳 · 0 次失败回退</text>
+  </g>
+
+  <!-- Clean Gutter-Routed Bidirectional Arrows linking S2 & Recovery to vLLM -->
+  <!-- S2 <-> vLLM via upper corridor y = 124 -> right lane x = 839 -> vLLM left edge (852, 221) -->
+  <path d="M 213 148 L 213 124 L 839 124 L 839 221 L 852 221" fill="none" stroke="#45c4d6" stroke-width="1.4" stroke-dasharray="4 3" marker-start="url(#arr-cyan)" marker-end="url(#arr-cyan)"/>
+  <!-- Time Travel Recovery <-> vLLM via clean 24px gutter y = 404 between row 3 (y<=392) and SQLite box (y>=416) -->
+  <path d="M 280 392 L 280 404 L 852 404" fill="none" stroke="#e6a23c" stroke-width="1.4" stroke-dasharray="4 3" marker-start="url(#arr-amber)" marker-end="url(#arr-amber)"/>
+
+  <!-- Bottom Summary Strip (y = 518..560) -->
+  <g id="box-stage2-footer" transform="translate(24, 518)">
+    <rect x="0" y="0" width="1192" height="42" rx="9" fill="#171a20" stroke="#2a2d34"/>
+    <text x="16" y="25" class="sans t-sm">阶段 2 核心突破：MCP 标准化工具解耦 + 本地 vLLM 结构化择优 + LangGraph 断点时间旅行 → 脱离特权三维坐标仍稳健完成抓取与分拣</text>
+  </g>
+</svg>
