@@ -10,7 +10,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv sync --frozen --extra agent --extra twin --extra catalog
+      # mujoco brings opencv-python: vla.dagger -> agent.twin_mujoco -> wrist_localize imports cv2 at module level.
+      - run: uv sync --frozen --extra agent --extra twin --extra catalog --extra mujoco
       - run: uv run --no-sync ruff check src tests
       - run: uv run --no-sync ruff format --check src tests
       - run: uv run --no-sync pytest tests/repo/test_repo_invariants.py tests/governance/test_wp2_guards.py tests/vla/test_vla_suites.py tests/experiments/test_precursors.py tests/experiments/test_triage.py tests/governance/test_gov_bronze.py tests/governance/test_gov_pairs.py tests/governance/test_gov_silver.py tests/governance/test_gov_gold.py -q
