@@ -16,8 +16,8 @@ from typing import Any
 import mujoco
 import numpy as np
 
-from digital_twin_armigo.constants import BOWL_R, DUPLO_2X2, DUPLO_2X3, DUPLO_2X4, SIM_ASSETS_DIR, SO101_MJCF_DIR
-from digital_twin_armigo.physics import brick_spec_for_size, load_physics_spec
+from digital_twin_armigo.core.constants import BOWL_R, DUPLO_2X2, DUPLO_2X3, DUPLO_2X4, SIM_ASSETS_DIR, SO101_MJCF_DIR
+from digital_twin_armigo.core.physics import brick_spec_for_size, load_physics_spec
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = ROOT / "results" / "bowl-experiments"
@@ -478,6 +478,9 @@ def _worker_init(cid: str) -> None:
 		sys.path.insert(0, src_dir)
 	if scripts_dir not in sys.path:
 		sys.path.insert(0, scripts_dir)
+	bench_dir = str(ROOT / "scripts" / "bench")
+	if bench_dir not in sys.path:
+		sys.path.insert(0, bench_dir)
 	from bowl_experiments import candidates
 
 	candidates.install(cid)
@@ -486,8 +489,8 @@ def _worker_init(cid: str) -> None:
 def _worker_run_matrix(task: tuple[str, int]) -> dict[str, Any]:
 	import bench_physics_expert as bp
 
-	from digital_twin_armigo.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
-	from digital_twin_armigo.physics import load_physics_spec
+	from digital_twin_armigo.core.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
+	from digital_twin_armigo.core.physics import load_physics_spec
 
 	cond_name, seed = task
 	all_conds = {c.name: c for c in (*SENSITIVITY_MATRIX, *HELD_OUT_PERTURBATIONS)}
@@ -500,7 +503,7 @@ def _worker_run_matrix(task: tuple[str, int]) -> dict[str, Any]:
 def _worker_run_layout(task: tuple[int, int]) -> dict[str, Any]:
 	import bench_physics_expert as bp
 
-	from digital_twin_armigo.physics import load_physics_spec
+	from digital_twin_armigo.core.physics import load_physics_spec
 
 	layout_seed, idx = task
 	top = bp.load_top_camera()
@@ -513,7 +516,7 @@ def _worker_run_layout(task: tuple[int, int]) -> dict[str, Any]:
 
 
 def _ensure_markers() -> None:
-	from digital_twin_armigo.constants import CELL_MARKERS
+	from digital_twin_armigo.core.constants import CELL_MARKERS
 	from digital_twin_armigo.mujoco_cell.scene import write_marker_textures
 
 	write_marker_textures(SO101_MJCF_DIR, set(CELL_MARKERS))
@@ -557,7 +560,7 @@ def g3_two_failing_conditions(cid: str, max_workers: int = 12) -> GateResult:
 
 def g4_full_regression(cid: str, summary_path: Path | None = None, max_workers: int = 12) -> GateResult:
 	"""G4: full 540 matrix/held-out + 120 layouts regression against baseline SUMMARY.json."""
-	from digital_twin_armigo.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
+	from digital_twin_armigo.core.benchmarks import HELD_OUT_PERTURBATIONS, SENSITIVITY_MATRIX
 
 	_ensure_markers()
 	baseline = json.loads((summary_path or BASELINE_SUMMARY_PATH).read_text(encoding="utf-8"))
@@ -642,8 +645,8 @@ def g5_engineering(cid: str, summary_path: Path | None = None) -> GateResult:
 	import bench_physics_expert as bp
 
 	from bowl_experiments import candidates
-	from digital_twin_armigo.benchmarks import SENSITIVITY_MATRIX
-	from digital_twin_armigo.physics import load_physics_spec
+	from digital_twin_armigo.core.benchmarks import SENSITIVITY_MATRIX
+	from digital_twin_armigo.core.physics import load_physics_spec
 
 	baseline = json.loads((summary_path or BASELINE_SUMMARY_PATH).read_text(encoding="utf-8"))
 	base_wall = float(baseline["episode_wall_s"])

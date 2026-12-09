@@ -32,7 +32,7 @@ if str(ROOT / "scripts/vla") not in sys.path:
 
 from sort_calib_handoff import collect_stratified_starts
 
-from digital_twin_armigo.inspection_scorer import default_sup_scorer
+from digital_twin_armigo.inspection.scorer import default_sup_scorer
 from digital_twin_armigo.vla.client_policy import extract_student_images
 from digital_twin_armigo.vla.contract import STUDENT_CAMERA_NAMES
 from digital_twin_armigo.vla.server import validate_predict_payload

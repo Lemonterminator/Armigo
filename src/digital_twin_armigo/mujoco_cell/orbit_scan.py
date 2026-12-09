@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from ..presentation import FACES
+from ..core.presentation import FACES
 from ._mj import mujoco
 from .cell import Cell
 from .ik import ik

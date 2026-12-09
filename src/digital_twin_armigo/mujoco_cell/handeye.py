@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..camera import CameraPose
+from ..core.camera import CameraPose
 from ._mj import mujoco
 
 CARD_IDS = (20, 21, 22, 23)  # clear of the cell markers (10, 11, 16, 17)

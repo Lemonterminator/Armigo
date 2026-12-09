@@ -1,7 +1,7 @@
 """One pure-physics episode on the MuJoCo cell: 240 Hz stepping, per-frame telemetry and the observation a policy reads.
 
 ``PhysicsEpisode`` owns the stepping and the per-frame telemetry the audited evaluator reads (the open-loop benchmark
-in ``scripts/bench_cross_engine.py`` replays its joint targets through it). :func:`observe` builds the per-frame
+in ``scripts/bench/bench_cross_engine.py`` replays its joint targets through it). :func:`observe` builds the per-frame
 observation dictionary a closed-loop policy consumes.
 """
 
@@ -11,8 +11,8 @@ import math
 
 import numpy as np
 
-from ..constants import FPS
-from ..physics import DEFAULT_PHYSICS, ActuatorCommandFilter, NonIdealityCfg
+from ..core.constants import FPS
+from ..core.physics import DEFAULT_PHYSICS, ActuatorCommandFilter, NonIdealityCfg
 from ._mj import mujoco
 from .cell import Cell
 

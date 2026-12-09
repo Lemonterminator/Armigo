@@ -23,7 +23,7 @@ if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
 from digital_twin_armigo.agent import perception as P
-from digital_twin_armigo.constants import BOWL_R
+from digital_twin_armigo.core.constants import BOWL_R
 
 
 def body_class(name: str, brick_name: str) -> str:

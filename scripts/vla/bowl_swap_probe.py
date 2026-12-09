@@ -36,7 +36,7 @@ if str(ROOT / "src") not in sys.path:
 
 from digital_twin_armigo.agent.student_rollout import StudentTwin
 from digital_twin_armigo.agent.twin_record import Segment
-from digital_twin_armigo.inspection_scorer import default_sup_scorer
+from digital_twin_armigo.inspection.scorer import default_sup_scorer
 from digital_twin_armigo.vla.client_policy import ChunkClientPolicy, RemoteChunkPredictor
 
 PROBE_VERSION = "bowl-swap-probe-v1"

@@ -3,10 +3,10 @@ import dataclasses
 import sys
 
 sys.path.insert(0, r"E:\digital_twin_armigo\src")
-sys.path.insert(0, r"E:\digital_twin_armigo\scripts")
+sys.path.insert(0, r"E:\digital_twin_armigo\scripts\bench")
 import bench_physics_expert as bp
 from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams
-from digital_twin_armigo.physics import load_physics_spec
+from digital_twin_armigo.core.physics import load_physics_spec
 
 spec = load_physics_spec()
 top = bp.load_top_camera()

@@ -891,7 +891,7 @@ def main(argv: list[str] | None = None) -> int:
 	if not cases:
 		raise ValueError("suite contains no episodes to evaluate")
 
-	from digital_twin_armigo.inspection_scorer import default_sup_scorer
+	from digital_twin_armigo.inspection.scorer import default_sup_scorer
 
 	if (args.record_act_rgb or args.pin_rgb_from is not None) and args.grasp_tail_mode is None:
 		raise ValueError("--record-act-rgb / --pin-rgb-from need --grasp-tail-mode")

@@ -27,11 +27,11 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 
-from ..inspection import assert_no_defect_leakage
+from ..inspection.oracle import assert_no_defect_leakage
 from ..mujoco_cell.inspection_views import capture_view
 from .grasp_skill import grasp_backend
 from .student_rollout import ExpertTracer
@@ -148,7 +148,15 @@ class StepSession:
 	"""One episode driven step by step. Not thread-safe: the server runs every session on one simulation thread."""
 
 	def __init__(
-		self, case, profile: str, scorer, path: Path, *, crop_size=256, bottom_threshold=None, act_policy=None
+		self,
+		case,
+		profile: Literal["omniscient", "realistic"],
+		scorer,
+		path: Path,
+		*,
+		crop_size: int = 256,
+		bottom_threshold=None,
+		act_policy=None,
 	):
 		if profile not in PROFILES:
 			raise ValueError(f"profile must be one of {PROFILES}")
@@ -618,7 +626,7 @@ class StepService:
 		if sum(s.result is None for s in self.sessions.values()) >= MAX_SESSIONS:
 			raise ValueError(f"at most {MAX_SESSIONS} open sessions: finish one first")
 		if self.scorer is None:
-			from ..inspection_scorer import default_sup_scorer
+			from ..inspection.scorer import default_sup_scorer
 
 			self.scorer = default_sup_scorer(self.detector)
 		sid = uuid.uuid4().hex

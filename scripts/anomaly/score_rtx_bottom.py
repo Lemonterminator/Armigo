@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from evaluate_bottom import counts
 
-from digital_twin_armigo.inspection_scorer import default_sup_scorer
+from digital_twin_armigo.inspection.scorer import default_sup_scorer
 
 
 def main():

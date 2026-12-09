@@ -13,8 +13,8 @@ Modules, lowest layer first:
 ``cli``          the ``fit-camera`` / ``layout-prior`` / ``simulate`` / ``render`` command line
 """
 
-from ..camera import CameraPose, camera_forward, look_from, project, table_point
-from ..constants import (
+from ..core.camera import CameraPose, camera_forward, look_from, project, table_point
+from ..core.constants import (
 	BOWL_H,
 	BOWL_R,
 	BRICK_COLOURS,
@@ -32,8 +32,8 @@ from ..constants import (
 	TOP_CROP,
 	TOP_FULL,
 )
-from ..depth import decode_height, layered_height_image
-from ..joints import normalized_to_rad, rad_to_normalized
+from ..core.depth import decode_height, layered_height_image
+from ..core.joints import normalized_to_rad, rad_to_normalized
 from .calibration import fit_camera, layout_prior
 from .cell import Cell
 from .cli import main

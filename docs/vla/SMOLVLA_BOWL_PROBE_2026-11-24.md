@@ -34,7 +34,7 @@ ACT fit30k、teacher 前缀、val2 前 4 个布局：4/4 到达探针，只用�
 ## 6. 训练记录
 
 - 第一次启动（`lerobot/smolvla_base` 初始化，批 16，CPU 增强）在 400 步时停掉，没有看任何结果。原因：每步 0.38 s，GPU 利用率约 45%，瓶颈是 DataLoader 里的逐样本增强（每样本约 75 ms，主要是 CPU 上生成高斯噪声和 HSV 转换）。
-- 改动：`train.py --gpu-augment`，worker 只解码，增强在 GPU 上按批做（`StudentImageAugmentor.augment_batch`，变换、参数分布和顺序与逐样本路径相同；`tests/test_vla_augment_batch.py` 验证逐张一致，CPU 路径逐位不变）。
+- 改动：`train.py --gpu-augment`，worker 只解码，增强在 GPU 上按批做（`StudentImageAugmentor.augment_batch`，变换、参数分布和顺序与逐样本路径相同；`tests/vla/test_vla_augment_batch.py` 验证逐张一致，CPU 路径逐位不变）。
 - 热启动：`C:/Users/Jiang/.gemini/antigravity/scratch/hackjunction/artifacts/training/sort-depth-v2-10k/checkpoints/best.ckpt`（global step 4120，35 回合，指令 “Pick up the brick and place it in the green/pink bowl.”，同样从 `smolvla_base` 训、VLM 冻结）。转换为 `C:/scratch/smolvla-probe/init-hackjunction-sortdepth-best/model.safetensors`：`model._model.*` → `model.*`，丢弃 4 个 snapflow 层和归一化缓冲；VLM 与 base 逐位相同，只有动作专家和投影层不同；状态投影 32 → 38 列，新列随机初始化。它的关节单位是 −100…100 归一化，我们是弧度，均按训练集统计量重新归一化。
 - 正式：`--steps 20000 --batch-size 32 --num-workers 16 --gpu-augment`，lr 1e-4，warmup 500，`--drop-unsupervised --takeover-weight 5`，输出 `C:/scratch/smolvla-probe/train-20k-warm`。冒烟 0.40 s/步（批 32），约 2.2 小时。探针用 `last` 权重。
 - 数据：`d_union_paired39` = 386 回合、422,302 帧（d_union 310 + 配对 38 对）。

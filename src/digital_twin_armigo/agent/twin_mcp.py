@@ -22,7 +22,7 @@ import numpy as np
 from langgraph.checkpoint.memory import InMemorySaver
 from mcp.server.fastmcp import Context, FastMCP, Image
 
-from ..inspection_scorer import default_sup_scorer
+from ..inspection.scorer import default_sup_scorer
 from .llm import DEFAULT_MODEL, OpenAICompatLLM
 from .student_rollout import ExpertTracer
 from .twin_graph import Policy, build_graph, search_policies

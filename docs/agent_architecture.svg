@@ -41,7 +41,7 @@
   <text x="35" y="572" class="todo">多半会保留默认策略</text>
 
   <rect x="20" y="670" width="280" height="96" rx="6" class="box" style="fill:#f1f1f1;stroke:#999;stroke-dasharray:4 3"/>
-  <text x="35" y="692" class="t" fill="#666">已归档 · archive/stage3_pose_graph/</text>
+  <text x="35" y="692" class="t" fill="#666">已移除 · 见 git 历史 (layout restructure 之前)</text>
   <text x="35" y="712" class="s">旧的 Stage-3 位姿菜单图（interrupt/resume）</text>
   <text x="35" y="728" class="s">它"校验后带错误重问一次"的做法</text>
   <text x="35" y="744" class="s">已并入 select_skill</text>

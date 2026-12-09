@@ -20,8 +20,8 @@ if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
 from digital_twin_armigo.agent.brick_pose_nn import BrickSegNet, peaks
-from digital_twin_armigo.constants import SO101_MJCF_DIR, TOP_CROP
-from digital_twin_armigo.joints import normalized_to_rad, rad_to_normalized
+from digital_twin_armigo.core.constants import SO101_MJCF_DIR, TOP_CROP
+from digital_twin_armigo.core.joints import normalized_to_rad, rad_to_normalized
 from digital_twin_armigo.mujoco_cell.cell import Cell
 from digital_twin_armigo.mujoco_cell.layout import sample_layout
 
@@ -105,7 +105,7 @@ def make_triptych(
 
 def _sim_cell() -> Cell:
 	raw = json.loads((ROOT / "config/sim/top_camera_joint.json").read_text(encoding="utf-8"))
-	from digital_twin_armigo.camera import CameraPose
+	from digital_twin_armigo.core.camera import CameraPose
 
 	layout = sample_layout(np.random.default_rng(0), CameraPose(**raw["camera"]), defective=False)
 	return Cell(layout, SO101_MJCF_DIR, dynamic_clutter=True, assisted_grasp=False)

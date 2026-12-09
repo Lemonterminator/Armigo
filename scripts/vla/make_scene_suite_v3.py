@@ -34,7 +34,7 @@ if str(ROOT / "src") not in sys.path:
 
 from digital_twin_armigo.agent import perception as pc
 from digital_twin_armigo.agent.twin_mujoco import INITIAL_Q, load_suite, sample_case
-from digital_twin_armigo.constants import BOWL_R, BRICK_COLOURS, DUPLO_2X4, SO101_MJCF_DIR, TOP_FULL
+from digital_twin_armigo.core.constants import BOWL_R, BRICK_COLOURS, DUPLO_2X4, SO101_MJCF_DIR, TOP_FULL
 from digital_twin_armigo.mujoco_cell import handeye as he
 from digital_twin_armigo.mujoco_cell.cell import Cell
 from digital_twin_armigo.mujoco_cell.grasp_geometry import Kinematics
@@ -1349,7 +1349,7 @@ def main(argv: list[str] | None = None) -> int:
 	)
 	scorer = None
 	if args.detector is not None:
-		from digital_twin_armigo.inspection_scorer import default_sup_scorer
+		from digital_twin_armigo.inspection.scorer import default_sup_scorer
 
 		scorer = default_sup_scorer(args.detector)
 	try:

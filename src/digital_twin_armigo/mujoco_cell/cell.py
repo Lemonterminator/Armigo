@@ -9,12 +9,12 @@ from typing import Self
 
 import numpy as np
 
-from ..camera import CameraPose
-from ..constants import JOINTS, TOP_CROP, TOP_FULL
-from ..depth import layered_height_image
-from ..physics import PhysicsSpec, brick_spec_for_size
-from ..presentation import FACES, face_frame
-from ..sensor_noise import D415NoiseCfg, degrade_depth_height, degrade_rgb
+from ..core.camera import CameraPose
+from ..core.constants import JOINTS, TOP_CROP, TOP_FULL
+from ..core.depth import layered_height_image
+from ..core.physics import PhysicsSpec, brick_spec_for_size
+from ..core.presentation import FACES, face_frame
+from ..core.sensor_noise import D415NoiseCfg, degrade_depth_height, degrade_rgb
 from ._mj import mujoco
 from .contact_dr import ContactDR, apply_contact_dr
 from .layout import Layout
@@ -539,7 +539,7 @@ class Cell:
 	def face_visibility(
 		self, camera: str, crop: tuple[int, int, int, int] | None = None, data=None
 	) -> dict[str, np.ndarray | int]:
-		"""Visible pixels per brick face (``faces``, shape (6,), :data:`~digital_twin_armigo.presentation.FACES` order)
+		"""Visible pixels per brick face (``faces``, shape (6,), :data:`~digital_twin_armigo.core.presentation.FACES` order)
 		and of the defect cross (``defect``) and the brick (``brick``) in ``camera``, occlusion by the arm included,
 		plus the brick's pixels with the arm removed (``brick_full``) and its pixel bounding box ``bbox`` (x, y, w, h in
 		the crop, or None). Needs a cell built with ``face_probes``. ``data`` renders another ``MjData`` of this model

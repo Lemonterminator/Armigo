@@ -9,8 +9,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..camera import project
-from ..constants import BOWL_R, BRICK_COLOURS, TOP_CROP, TOP_FULL
+from ..core.camera import project
+from ..core.constants import BOWL_R, BRICK_COLOURS, TOP_CROP, TOP_FULL
 from .layout import Layout, release_point
 from .palette import HELD_OUT_PAIRS, PALETTE, hue_gap, jitter_rgb
 

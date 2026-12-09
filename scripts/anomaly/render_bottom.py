@@ -47,7 +47,7 @@ def sample_jobs(n: int, seed_start: int, seed: int, p_2x4: float, p_defective: f
 	"""``n`` (index, fixture seed, defective, split) with the requested brick-size mix; fixture seeds are consumed in
 	order from ``seed_start``, skipping a seed whose brick size is not the one drawn for the layout."""
 	from digital_twin_armigo.agent.twin_mujoco import sample_case
-	from digital_twin_armigo.constants import DUPLO_2X4
+	from digital_twin_armigo.core.constants import DUPLO_2X4
 
 	rng = np.random.default_rng(seed)
 	jobs, s = [], seed_start

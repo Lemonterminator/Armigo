@@ -19,7 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from ..constants import FPS, TOP_CROP, TOP_FULL
+from ..core.constants import FPS, TOP_CROP, TOP_FULL
 from .twin_graph import TASK
 
 RERENDER_MANIFEST_SCHEMA = "armigo-deferred-video/v1"
@@ -261,14 +261,14 @@ def rerender_student_videos(
 		)
 
 	# Lazy imports so verification-only callers (e.g. lerobot-cuda) never need mujoco.
-	from ..benchmarks import SENSITIVITY_MATRIX
-	from ..constants import SO101_MJCF_DIR
-	from ..depth import layered_height_image
+	from ..core.benchmarks import SENSITIVITY_MATRIX
+	from ..core.constants import SO101_MJCF_DIR
+	from ..core.depth import layered_height_image
+	from ..core.physics import NonIdealityCfg, load_physics_spec
+	from ..core.sensor_noise import DEFAULT_D415_NOISE, degrade_depth_height
 	from ..mujoco_cell import Cell
 	from ..mujoco_cell._mj import mujoco
 	from ..mujoco_cell.episode import PhysicsEpisode
-	from ..physics import NonIdealityCfg, load_physics_spec
-	from ..sensor_noise import DEFAULT_D415_NOISE, degrade_depth_height
 	from .twin_mujoco import INITIAL_Q, sample_case
 	from .twin_record import Video
 

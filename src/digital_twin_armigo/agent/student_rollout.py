@@ -45,7 +45,7 @@ from typing import Any, Protocol
 
 import numpy as np
 
-from ..constants import FPS, PHASES
+from ..core.constants import FPS, PHASES
 from ..mujoco_cell.gripper_state import GripperMonitor, GripperMonitorParams, GripperState
 from .grasp_tail import GRASP_TAIL_MODES, GraspPlan, GraspTail, expert_tail
 from .twin_mujoco import INITIAL_Q, MAX_TOTAL_FRAMES, WRIST_MIN_PX, TwinMujoco
@@ -233,7 +233,7 @@ class _SegmentMixin:
 			return "simple", Segment("prepare", variant=v)
 		if name == "_go_ready":
 			return "simple", Segment("return_ready", variant=v)
-		if name == "clear_view":  # TwinMujoco._clear_top_depth: to rest for an unoccluded top image
+		if name == "clear_view_motion":  # twin_mujoco.clear_view_motion: to rest for an unoccluded top image
 			return "simple", Segment("prepare", {"mode": "clear_view"}, variant=v)
 		if name == "let_go":
 			return "simple", Segment("let_go", variant=v)

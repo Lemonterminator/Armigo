@@ -22,7 +22,7 @@ Subcommands
 	the actions and the layout. Only the presentation planner renders here (segmentation, to score defect views).
 ``render``
 	Replay the stored trajectories under random but plausible cameras and appearances, and write
-	``offline_pipeline``-style episodes (``index.json`` + ``*.npz``) that ``lerobot_export.py`` turns into LeRobot v3.
+	``offline_pipeline``-style episodes (``index.json`` + ``*.npz``) that ``digital_twin_armigo.vla.lerobot_export`` (``python -m``) turns into LeRobot v3.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..constants import REST_U, SO101_MJCF_DIR
+from ..core.constants import REST_U, SO101_MJCF_DIR
 from .calibration import fit_camera, layout_prior
 from .pipeline import _log_setup, render_views, simulate
 

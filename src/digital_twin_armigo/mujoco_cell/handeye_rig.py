@@ -13,7 +13,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..constants import HANDOFF_Q, SO101_MJCF_DIR, TOP_FULL
+from ..core.constants import HANDOFF_Q, SO101_MJCF_DIR, TOP_FULL
 from . import handeye as he
 from ._mj import mujoco
 from .cell import Cell

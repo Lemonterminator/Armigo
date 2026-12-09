@@ -181,7 +181,7 @@ def main():
 				(245, 245, 245),
 				2,
 			)
-			from digital_twin_armigo.constants import PHASES
+			from digital_twin_armigo.core.constants import PHASES
 
 			caption = []
 			if "phases" in trace:

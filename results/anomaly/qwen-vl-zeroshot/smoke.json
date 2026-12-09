@@ -1,0 +1,508 @@
+{
+ "summary": {
+  "model": "qwen3.8-vllm",
+  "thinking": false,
+  "prompt": "This is a close-up crop from a robot camera of a toy building brick on a table. Some bricks are defective: a thin black X (cross) mark is printed on one of their faces. The mark can be small, seen at an angle, or partly cut off. Is a black X mark visible anywhere on the brick in this image? Return JSON with one field 'label': 'cross_visible' or 'no_cross_visible'.",
+  "crossnet_threshold": 3.809375047683716,
+  "n_invalid": 0,
+  "latency_median_s": 1.455,
+  "all": {
+   "crossnet": {
+    "n_pos": 20,
+    "n_neg": 20,
+    "tp": 18,
+    "fp": 0,
+    "recall": 0.9,
+    "fpr": 0.0
+   },
+   "qwen": {
+    "n_pos": 20,
+    "n_neg": 20,
+    "tp": 13,
+    "fp": 0,
+    "recall": 0.65,
+    "fpr": 0.0
+   }
+  },
+  "by_camera": {
+   "top": {
+    "crossnet": {
+     "n_pos": 6,
+     "n_neg": 8,
+     "tp": 5,
+     "fp": 0,
+     "recall": 0.8333,
+     "fpr": 0.0
+    },
+    "qwen": {
+     "n_pos": 6,
+     "n_neg": 8,
+     "tp": 3,
+     "fp": 0,
+     "recall": 0.5,
+     "fpr": 0.0
+    }
+   },
+   "wrist_cam": {
+    "crossnet": {
+     "n_pos": 14,
+     "n_neg": 12,
+     "tp": 13,
+     "fp": 0,
+     "recall": 0.9286,
+     "fpr": 0.0
+    },
+    "qwen": {
+     "n_pos": 14,
+     "n_neg": 12,
+     "tp": 10,
+     "fp": 0,
+     "recall": 0.7143,
+     "fpr": 0.0
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "path": "png/0325_05_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "abnormal",
+   "defect_px": 73,
+   "seg": 16.25,
+   "crossnet": true,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 2.967
+  },
+  {
+   "path": "png/0101_26_top.png",
+   "camera": "top",
+   "label": "abnormal",
+   "defect_px": 42,
+   "seg": 18.125,
+   "crossnet": true,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 2.966
+  },
+  {
+   "path": "png/0385_11_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "abnormal",
+   "defect_px": 26,
+   "seg": 11.625,
+   "crossnet": true,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 2.965
+  },
+  {
+   "path": "png/0036_11_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "abnormal",
+   "defect_px": 7108,
+   "seg": 17.0,
+   "crossnet": true,
+   "qwen_label": "cross_visible",
+   "qwen": true,
+   "latency_s": 2.873
+  },
+  {
+   "path": "png/0017_17_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "abnormal",
+   "defect_px": 2715,
+   "seg": 18.5,
+   "crossnet": true,
+   "qwen_label": "cross_visible",
+   "qwen": true,
+   "latency_s": 2.636
+  },
+  {
+   "path": "png/0218_15_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "abnormal",
+   "defect_px": 1838,
+   "seg": 21.0,
+   "crossnet": true,
+   "qwen_label": "cross_visible",
+   "qwen": true,
+   "latency_s": 1.686
+  },
+  {
+   "path": "png/0118_33_top.png",
+   "camera": "top",
+   "label": "abnormal",
+   "defect_px": 92,
+   "seg": 13.75,
+   "crossnet": true,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 2.767
+  },
+  {
+   "path": "png/0166_25_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "abnormal",
+   "defect_px": 1434,
+   "seg": 20.75,
+   "crossnet": true,
+   "qwen_label": "cross_visible",
+   "qwen": true,
+   "latency_s": 1.685
+  },
+  {
+   "path": "png/0150_08_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "abnormal",
+   "defect_px": 2154,
+   "seg": 21.25,
+   "crossnet": true,
+   "qwen_label": "cross_visible",
+   "qwen": true,
+   "latency_s": 1.924
+  },
+  {
+   "path": "png/0208_05_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "abnormal",
+   "defect_px": 177,
+   "seg": 20.0,
+   "crossnet": true,
+   "qwen_label": "cross_visible",
+   "qwen": true,
+   "latency_s": 1.924
+  },
+  {
+   "path": "png/0137_14_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "abnormal",
+   "defect_px": 29,
+   "seg": -6.78125,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.522
+  },
+  {
+   "path": "png/0057_20_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "abnormal",
+   "defect_px": 2689,
+   "seg": 21.625,
+   "crossnet": true,
+   "qwen_label": "cross_visible",
+   "qwen": true,
+   "latency_s": 1.384
+  },
+  {
+   "path": "png/0315_01_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "abnormal",
+   "defect_px": 105,
+   "seg": 14.75,
+   "crossnet": true,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.452
+  },
+  {
+   "path": "png/0076_16_top.png",
+   "camera": "top",
+   "label": "abnormal",
+   "defect_px": 26,
+   "seg": -5.9375,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.452
+  },
+  {
+   "path": "png/0099_23_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "abnormal",
+   "defect_px": 1827,
+   "seg": 21.125,
+   "crossnet": true,
+   "qwen_label": "cross_visible",
+   "qwen": true,
+   "latency_s": 1.364
+  },
+  {
+   "path": "png/0171_25_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "abnormal",
+   "defect_px": 2466,
+   "seg": 21.5,
+   "crossnet": true,
+   "qwen_label": "cross_visible",
+   "qwen": true,
+   "latency_s": 1.365
+  },
+  {
+   "path": "png/0017_14_top.png",
+   "camera": "top",
+   "label": "abnormal",
+   "defect_px": 93,
+   "seg": 19.125,
+   "crossnet": true,
+   "qwen_label": "cross_visible",
+   "qwen": true,
+   "latency_s": 1.398
+  },
+  {
+   "path": "png/0086_10_top.png",
+   "camera": "top",
+   "label": "abnormal",
+   "defect_px": 153,
+   "seg": 14.3125,
+   "crossnet": true,
+   "qwen_label": "cross_visible",
+   "qwen": true,
+   "latency_s": 0.943
+  },
+  {
+   "path": "png/0219_30_top.png",
+   "camera": "top",
+   "label": "abnormal",
+   "defect_px": 83,
+   "seg": 18.75,
+   "crossnet": true,
+   "qwen_label": "cross_visible",
+   "qwen": true,
+   "latency_s": 1.404
+  },
+  {
+   "path": "png/0181_09_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "abnormal",
+   "defect_px": 1361,
+   "seg": 21.25,
+   "crossnet": true,
+   "qwen_label": "cross_visible",
+   "qwen": true,
+   "latency_s": 0.945
+  },
+  {
+   "path": "png/0013_02_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "normal",
+   "defect_px": 0,
+   "seg": -4.78125,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.454
+  },
+  {
+   "path": "png/0107_31_top.png",
+   "camera": "top",
+   "label": "normal",
+   "defect_px": 22,
+   "seg": -3.5625,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 0.999
+  },
+  {
+   "path": "png/0096_10_top.png",
+   "camera": "top",
+   "label": "normal",
+   "defect_px": 4,
+   "seg": -6.71875,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.461
+  },
+  {
+   "path": "png/0393_30_top.png",
+   "camera": "top",
+   "label": "normal",
+   "defect_px": 43,
+   "seg": -4.84375,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.456
+  },
+  {
+   "path": "png/0346_36_top.png",
+   "camera": "top",
+   "label": "normal",
+   "defect_px": 77,
+   "seg": -4.9375,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.025
+  },
+  {
+   "path": "png/0009_15_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "normal",
+   "defect_px": 2597,
+   "seg": -6.03125,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.467
+  },
+  {
+   "path": "png/0358_00_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "normal",
+   "defect_px": 15,
+   "seg": -6.1875,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.452
+  },
+  {
+   "path": "png/0254_03_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "normal",
+   "defect_px": 5,
+   "seg": -5.1875,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.442
+  },
+  {
+   "path": "png/0056_27_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "normal",
+   "defect_px": 14,
+   "seg": -5.28125,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.443
+  },
+  {
+   "path": "png/0157_03_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "normal",
+   "defect_px": 594,
+   "seg": -4.0,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.44
+  },
+  {
+   "path": "png/0014_11_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "normal",
+   "defect_px": 0,
+   "seg": -4.78125,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.45
+  },
+  {
+   "path": "png/0257_08_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "normal",
+   "defect_px": 18,
+   "seg": -4.5625,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.49
+  },
+  {
+   "path": "png/0143_14_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "normal",
+   "defect_px": 1433,
+   "seg": -5.1875,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.489
+  },
+  {
+   "path": "png/0162_12_top.png",
+   "camera": "top",
+   "label": "normal",
+   "defect_px": 13,
+   "seg": -4.65625,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.496
+  },
+  {
+   "path": "png/0254_18_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "normal",
+   "defect_px": 9,
+   "seg": -6.3125,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.484
+  },
+  {
+   "path": "png/0257_07_top.png",
+   "camera": "top",
+   "label": "normal",
+   "defect_px": 6,
+   "seg": -1.2265625,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.45
+  },
+  {
+   "path": "png/0204_02_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "normal",
+   "defect_px": 17,
+   "seg": -6.15625,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.458
+  },
+  {
+   "path": "png/0226_03_wrist_cam.png",
+   "camera": "wrist_cam",
+   "label": "normal",
+   "defect_px": 10,
+   "seg": -5.78125,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.011
+  },
+  {
+   "path": "png/0378_31_top.png",
+   "camera": "top",
+   "label": "normal",
+   "defect_px": 6,
+   "seg": -5.15625,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.418
+  },
+  {
+   "path": "png/0143_39_top.png",
+   "camera": "top",
+   "label": "normal",
+   "defect_px": 11,
+   "seg": -3.984375,
+   "crossnet": false,
+   "qwen_label": "no_cross_visible",
+   "qwen": false,
+   "latency_s": 1.707
+  }
+ ]
+}

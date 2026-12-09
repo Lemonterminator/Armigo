@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..constants import BOWL_R
+from ..core.constants import BOWL_R
 from .scoring import _brick_index, _layout_geometry, physical_outcome
 
 FPS = 30

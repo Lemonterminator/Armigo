@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 # NumPy only, so it imports in the Isaac Python without MuJoCo.
-from digital_twin_armigo.crop import square_crop
+from digital_twin_armigo.core.crop import square_crop
 
 WIDTH, HEIGHT = 640, 480
 PAD = 0.25

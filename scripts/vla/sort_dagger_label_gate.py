@@ -100,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
 	p.add_argument("--out", type=Path, required=True)
 	args = p.parse_args(argv)
 
-	from digital_twin_armigo.inspection_scorer import default_sup_scorer
+	from digital_twin_armigo.inspection.scorer import default_sup_scorer
 	from digital_twin_armigo.vla.sort_carry import DEFAULT_DETECTOR, close_twin, restore_held_start
 
 	twin, _ = restore_held_start(args.start_dir, default_sup_scorer(DEFAULT_DETECTOR), Path(tempfile.mkdtemp()) / "r", video=False)

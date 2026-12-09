@@ -62,7 +62,7 @@ packages = ["src/digital_twin_armigo"]
 "src/digital_twin_armigo/viewer/inventory.html" = "digital_twin_armigo/viewer/inventory.html"
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "tests"]
 testpaths = ["tests"]
 
 [tool.ruff]
@@ -70,6 +70,10 @@ line-length = 120
 target-version = "py312"
 # Archived one-off diagnostics kept next to their results; not maintained code.
 extend-exclude = ["results"]
+
+[tool.ruff.lint]
+select = ["E7", "E9", "F", "I", "W605"]
+ignore = ["E731", "E741"]
 
 [tool.ruff.format]
 indent-style = "tab"

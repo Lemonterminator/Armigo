@@ -6,8 +6,8 @@ import math
 
 import numpy as np
 
-from ..camera import CameraPose, look_from, project
-from ..constants import BOWL_H, BOWL_R, DUPLO_2X2, TOP_CROP, TOP_FULL
+from ..core.camera import CameraPose, look_from, project
+from ..core.constants import BOWL_H, BOWL_R, DUPLO_2X2, TOP_CROP, TOP_FULL
 
 
 def sample_top_camera(rng: np.random.Generator, nominal: CameraPose) -> CameraPose:

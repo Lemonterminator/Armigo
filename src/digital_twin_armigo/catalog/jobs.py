@@ -20,6 +20,7 @@ from digital_twin_armigo.runtime.snapshot import hash_tree
 
 from .store import Catalog, dumps, now
 
+EXPORTER_CODE_PATTERNS = ["catalog/*.py", "vla/lerobot_export.py", "runtime/canonical.py"]
 FORMATS = {"archive", "existing-video", "mujoco-video", "isaac-rtx", "lerobot", "rerun"}
 
 
@@ -194,7 +195,7 @@ class Jobs:
 					"files": [],
 					"exporter_code_sha256": hash_tree(
 						Path(__file__).resolve().parents[1],
-						["catalog/*.py", "lerobot_export.py", "runtime/canonical.py"],
+						EXPORTER_CODE_PATTERNS,
 					),
 				}
 				fmt = request["format"]
@@ -240,7 +241,7 @@ class Jobs:
 						if fmt == "rerun":
 							args = [
 								self.catalog.root / ".venv/Scripts/python.exe",
-								self.catalog.root / "scripts/catalog_record_mujoco.py",
+								self.catalog.root / "scripts/media/catalog_record_mujoco.py",
 								"--request",
 								requestfile,
 								"--out",

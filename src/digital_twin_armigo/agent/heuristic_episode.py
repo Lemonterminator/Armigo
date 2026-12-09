@@ -23,7 +23,7 @@ from typing import Any
 
 import numpy as np
 
-from ..inspection_scorer import AnomalyScorer
+from ..inspection.scorer import AnomalyScorer
 from ..mujoco_cell.inspection_planning import (
 	ViewCandidate,
 	best_closeup,

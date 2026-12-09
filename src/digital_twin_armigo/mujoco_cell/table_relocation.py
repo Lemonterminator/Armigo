@@ -23,7 +23,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..constants import FPS, TOP_FULL
+from ..core.constants import FPS, TOP_FULL
 from ._mj import mujoco
 from .cell import Cell
 from .ik import ik, ik_reach

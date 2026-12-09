@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from digital_twin_armigo.agent.twin_mujoco import sample_case
-from digital_twin_armigo.constants import BRICK_COLOURS, DUPLO_2X4
+from digital_twin_armigo.core.constants import BRICK_COLOURS, DUPLO_2X4
 
 FACES = 6
 BOTTOM_FACE = 5

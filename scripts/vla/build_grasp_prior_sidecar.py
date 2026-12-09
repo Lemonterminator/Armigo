@@ -30,10 +30,10 @@ V3_OPTS = {"scene": "v3", "split": "train", "cameras": "drift"}
 
 
 def _rest_z(layout, q: np.ndarray) -> float:
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell.episode import PhysicsEpisode
-	from digital_twin_armigo.physics import load_physics_spec
+	from digital_twin_armigo.core.physics import load_physics_spec
 
 	cell = Cell(
 		layout,

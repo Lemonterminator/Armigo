@@ -50,8 +50,8 @@ from digital_twin_armigo.agent.twin_mujoco import (
 	case_wrist_offset,
 	sample_case,
 )
-from digital_twin_armigo.camera import CameraPose
-from digital_twin_armigo.constants import SO101_MJCF_DIR
+from digital_twin_armigo.core.camera import CameraPose
+from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 from digital_twin_armigo.mujoco_cell.cell import Cell
 from digital_twin_armigo.mujoco_cell.grasp_geometry import Kinematics
 from digital_twin_armigo.mujoco_cell.handeye import camera_truth

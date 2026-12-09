@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from ..constants import FPS
+from ..core.constants import FPS
 
 if TYPE_CHECKING:
 	from ..mujoco_cell.grasp_geometry import Kinematics

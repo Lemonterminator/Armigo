@@ -89,6 +89,6 @@ A 与 r4 从 r1 iter-60 同时起步，用相同的公共执行器、探索及�
 
 ## Claude 的交付物
 
-在仓库提供可运行的实验入口、针对新切段/扰动/几何/超时路径的测试，以及一个索引到原始 rollout 的结果目录。复用已有测试，如 `tests/test_vla_g0_protocol.py`、`tests/test_step_mcp_contract.py`、`tests/test_grasp_loop.py`、`tests/test_vla_s5_perturb.py`、`tests/test_vla_grpo_driver.py`。先用少量种子核实实现，再开批量。原始视频和大权重可留在实验盘；结果索引要能定位对应文件。
+在仓库提供可运行的实验入口、针对新切段/扰动/几何/超时路径的测试，以及一个索引到原始 rollout 的结果目录。复用已有测试，如 `tests/vla/test_vla_g0_protocol.py`、`tests/agent/test_step_mcp_contract.py`、`tests/agent/test_grasp_loop.py`、`tests/vla/test_vla_s5_perturb.py`、`tests/vla/test_vla_grpo_driver.py`。先用少量种子核实实现，再开批量。原始视频和大权重可留在实验盘；结果索引要能定位对应文件。
 
 每一批至少交付运行命令与 manifest、逐布局结果表、基线独赢/候选独赢清单、门控判断及代表轨迹。每条结果记录 seed、场景/砖型、引擎与接触模式、后端和 checkpoint、扰动计划/实际值、关键事件帧、感知持有/真值、交接及终局结果、错误和回退原因。最终报告首页回答三个问题：静态抓取由谁负责？哪种扰动或失败现场值得调用 ACT？换用 ACT 的成功率、耗时及不确定性分别是多少？
