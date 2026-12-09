@@ -13,6 +13,7 @@ import numpy as np
 
 from ..core.constants import BOWL_R
 from ..mujoco_cell._mj import mujoco
+from ..mujoco_cell.cell import Cell
 from .student_rollout import (
 	ExpertTracer,
 	ReplayPolicy,
@@ -56,9 +57,10 @@ def _set_brick_physics_state(
 	ang_vel: np.ndarray | None = None,
 ) -> None:
 	"""Apply a physical brick pose/velocity change through MuJoCo state + ``mj_forward``. A cell with its own physics
-	engine (``set_brick_pose``: the Isaac mirror) teleports the brick there instead (at rest; velocities unsupported)."""
+	engine (one that overrides ``Cell.set_brick_pose``: the Isaac mirror) teleports the brick there instead (at rest;
+	velocities unsupported). The plain MuJoCo ``Cell.set_brick_pose`` cannot set velocities, so it is not used here."""
 	setter = getattr(cell, "set_brick_pose", None)
-	if setter is not None:
+	if setter is not None and getattr(type(cell), "set_brick_pose", None) is not Cell.set_brick_pose:
 		if lin_vel is not None or ang_vel is not None:
 			raise ValueError("this engine's brick teleport is at rest only")
 		setter(np.asarray(pos, dtype=np.float64), np.asarray(quat_xyzw, dtype=np.float64))

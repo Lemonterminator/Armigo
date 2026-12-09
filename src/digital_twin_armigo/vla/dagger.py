@@ -37,6 +37,7 @@ from ..agent.student_rollout import (
 from ..agent.twin_mujoco import (
 	MAX_TOTAL_FRAMES,
 	TwinMujoco,
+	clear_view_motion,
 	sample_case,
 	sweep,
 )
@@ -373,6 +374,9 @@ def build_shadow_segment_generator(
 	"""Build a realistic shadow motion generator for ``seg`` from believed state ONLY (never ground truth)."""
 	kind = seg.kind
 	p = expert.p
+	if kind == "prepare" and seg.params.get("mode") == "clear_view":
+		yield from clear_view_motion(expert)
+		return
 	if kind == "prepare":
 		yield from expert._hold(p.rest_s, "rest")
 		yield from expert._go_ready()
