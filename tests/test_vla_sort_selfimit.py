@@ -36,5 +36,7 @@ def test_keep_filter():
 	assert m._keep_self_episode(_pr()) is None
 	assert m._keep_self_episode(_pr(brick_lost=True)) == "drop"
 	assert m._keep_self_episode(_pr(success=False, outcome="timeout")) == "fail:timeout"
-	assert m._keep_self_episode(_pr(release={"settled_in_target": False, "settled_plate": "pink"})) == "release_miss:pink"
+	assert (
+		m._keep_self_episode(_pr(release={"settled_in_target": False, "settled_plate": "pink"})) == "release_miss:pink"
+	)
 	assert m._keep_self_episode(_pr(recorded_ready_frame=None)) == "no_recording"
