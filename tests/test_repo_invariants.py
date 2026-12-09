@@ -256,3 +256,47 @@ def test_ablation_failure_modes_enforced():
 		vla_contract.assert_no_forbidden_keys_recursive({"frames": [{"target_q": [0.0] * 6}]})
 	with pytest.raises(ValueError, match="top_full"):
 		vla_contract.assert_no_forbidden_keys_recursive({"images": {"top_full": "bad.mkv"}})
+
+
+def _module_exists(dotted: str) -> bool:
+	base = REPO / "src" / Path(*dotted.split("."))
+	return base.with_suffix(".py").is_file() or (base / "__init__.py").is_file()
+
+
+def _armigo_imports(path: Path):
+	"""Yield (lineno, dotted module) for every absolute or relative import of digital_twin_armigo in ``path``."""
+	tree = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
+	src = REPO / "src"
+	pkg = path.relative_to(src).parent.parts if path.is_relative_to(src) else ()
+	for node in ast.walk(tree):
+		if isinstance(node, ast.Import):
+			for alias in node.names:
+				if alias.name.split(".")[0] == "digital_twin_armigo":
+					yield node.lineno, alias.name
+		elif isinstance(node, ast.ImportFrom):
+			if node.level == 0:
+				parts = (node.module or "").split(".")
+			elif pkg:
+				parts = list(pkg[: len(pkg) - (node.level - 1)]) + (node.module.split(".") if node.module else [])
+			else:
+				continue
+			if parts[0] != "digital_twin_armigo":
+				continue
+			mod = ".".join(parts)
+			if node.module is None:
+				for alias in node.names:
+					sub = f"{mod}.{alias.name}"
+					yield node.lineno, sub if _module_exists(sub) else mod
+			else:
+				yield node.lineno, mod
+
+
+def test_package_imports_resolve():
+	missing = [
+		f"{path.relative_to(REPO).as_posix()}:{lineno}: {mod}"
+		for top in ("src", "scripts", "tests")
+		for path in sorted((REPO / top).rglob("*.py"))
+		for lineno, mod in _armigo_imports(path)
+		if not _module_exists(mod)
+	]
+	assert not missing, f"Imports of missing digital_twin_armigo modules: {missing}"
