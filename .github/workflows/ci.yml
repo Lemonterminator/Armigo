@@ -7,6 +7,10 @@ on:
 jobs:
   lint-and-fast-tests:
     runs-on: ubuntu-latest
+    env:
+      # No rendering in the fast set, and the runner has no libEGL: keep mujoco from loading a GL backend on import
+      # (mujoco_cell._mj defaults MUJOCO_GL to egl on Linux; an explicit value wins).
+      MUJOCO_GL: disable
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
