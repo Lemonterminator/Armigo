@@ -44,11 +44,11 @@ HIDDEN_GROUP = (
 def _render_layout(job: tuple[Path, Any, Path, int, list[dict]]) -> dict[str, Any]:
 	import cv2
 
-	from digital_twin_armigo.constants import SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 	from digital_twin_armigo.mujoco_cell import Cell
 	from digital_twin_armigo.mujoco_cell._mj import mujoco
 	from digital_twin_armigo.mujoco_cell.inspection_views import square_crop
-	from digital_twin_armigo.physics import load_physics_spec
+	from digital_twin_armigo.core.physics import load_physics_spec
 
 	pose_file, lay, out, image_size, rows = job
 	t0 = time.perf_counter()

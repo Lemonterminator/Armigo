@@ -68,7 +68,7 @@ class ProxyScorer:
 		self.thresholds = {}
 
 	def _call(self, op, camera, image=None):
-		from ..inspection_scorer import ScoreServerError
+		from ..inspection.scorer import ScoreServerError
 
 		self.next_id += 1
 		request_id = self.next_id

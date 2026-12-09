@@ -12,7 +12,7 @@ from ..experiments.contract import freeze_digest
 from ..experiments.scoring import score_episode
 from ..inventory import audit as inv_audit
 from .bronze import FILES, _commit
-from .pairs import OUTCOMES, flags, pair_key, pair_outcome, sensing_of, truth_compatible
+from .pairs import OUTCOMES, flags, infer_sensing, pair_key, pair_outcome, truth_compatible
 from .segments import case_split, is_sealed, seed_of_path_or_case
 
 __all__ = ["CHECKS", "QUARANTINE_CHECKS", "build_pairs", "build_silver", "pair_report", "reconcile_silver"]
@@ -59,15 +59,10 @@ def _seed_of(task: dict, row: dict) -> int | None:
 
 
 def _sensing_of(row: dict, episode: dict) -> str:
-	group = row.get("group")
-	if group:
-		return sensing_of(str(group))
-	prov = episode.get("provenance") or {}
-	exp = prov.get("experiment") or {}
-	s = exp.get("sensing") or prov.get("sensing")
-	if s in ("truth", "realistic"):
-		return str(s)
-	return "unknown"
+	try:
+		return infer_sensing(row, episode)
+	except ValueError:
+		return "unknown"
 
 
 def _check_complete(row: dict, _path: Path, _ctx: dict) -> tuple[bool, str | None]:

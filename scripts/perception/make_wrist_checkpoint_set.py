@@ -164,7 +164,7 @@ def run_case(job):
 	from digital_twin_armigo.agent.twin_mujoco import sample_case
 	from digital_twin_armigo.agent.twin_record import EpisodeTrace
 	from digital_twin_armigo.agent.wrist_localize import believed_wrist_from_cam, wrist_k
-	from digital_twin_armigo.inspection_scorer import FixedScorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer
 
 	class _Scorer(FixedScorer):
 		def close(self) -> None:

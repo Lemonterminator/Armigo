@@ -124,7 +124,7 @@ def _default_rollout(
 	replan_interval: int | None = None,
 	workers: int = 1,
 ) -> list[dict[str, Any]]:
-	from digital_twin_armigo.inspection_scorer import default_sup_scorer
+	from digital_twin_armigo.inspection.scorer import default_sup_scorer
 	from digital_twin_armigo.vla.client_policy import ChunkClientPolicy, RemoteChunkPredictor
 
 	del iter_idx
@@ -241,7 +241,7 @@ _WORKER: dict[str, Any] = {}
 def _rollout_worker_init(url: str, detector: str) -> None:
 	import atexit
 
-	from digital_twin_armigo.inspection_scorer import default_sup_scorer
+	from digital_twin_armigo.inspection.scorer import default_sup_scorer
 	from digital_twin_armigo.vla.client_policy import RemoteChunkPredictor
 
 	_WORKER["scorer"] = default_sup_scorer(Path(detector))

@@ -344,7 +344,7 @@ def extract_case_spec(
 
 
 def _build_scorer(scorer_spec: dict):
-	from digital_twin_armigo.inspection_scorer import FixedScorer, default_sup_scorer
+	from digital_twin_armigo.inspection.scorer import FixedScorer, default_sup_scorer
 
 	if scorer_spec.get("kind") == "sup":
 		return default_sup_scorer(scorer_spec["path"])

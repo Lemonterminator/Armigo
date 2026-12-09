@@ -93,6 +93,7 @@ class LearnerConfig:
 	# Early stop inside an update: stop optimising once the running mean approx_kl_old over the minibatches done so far
 	# exceeds this (0 = off).
 	kl_stop: float = 0.03
+	measure_post_update_kl: bool = False  # recompute projected KL(new || sampler) after the final optimizer step
 	ent_coef: float = 0.0
 	end_kl_coef: float = (
 		20.0  # KL(end_ref || end_new) on trained decisions: the frozen end head reads the trained encoder
@@ -119,6 +120,7 @@ class LearnerConfig:
 	algo: str = "grpo"
 	gamma: float = 1.0
 	gae_lambda: float = 0.95
+	seed_value_init: bool = False  # isolate value weights under the configured seed for paired PPO runs
 	value_lr: float = 1e-3
 	value_hidden: int = 256
 	value_epochs: int = 20
@@ -426,7 +428,9 @@ def plan_batch(
 		rewards = [e.reward for e in eps]
 		if len(eps) < 2:
 			plan.groups_too_small += 1
-		elif not is_informative([float(e.lifted) for e in eps], min_std, rewards=rewards, shaped_min_std=shaped_min_std):
+		elif not is_informative(
+			[float(e.lifted) for e in eps], min_std, rewards=rewards, shaped_min_std=shaped_min_std
+		):
 			plan.groups_zero_variance += 1
 		else:
 			plan.groups_informative += 1

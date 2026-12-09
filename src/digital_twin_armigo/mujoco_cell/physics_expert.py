@@ -1,7 +1,7 @@
 """Closed-loop pure-physics pick → show → handoff → place expert on the MuJoCo cell.
 
 ``ClosedLoopExpert`` reads privileged simulator state every frame and returns the next joint target; it acts only
-through that target, which goes through the same :class:`~digital_twin_armigo.physics.ActuatorCommandFilter` as the
+through that target, which goes through the same :class:`~digital_twin_armigo.core.physics.ActuatorCommandFilter` as the
 open-loop plan. The episode recorder lives in :mod:`.episode`, the jaw / grasp geometry in :mod:`.grasp_geometry` and
 the post-hoc diagnostics in :mod:`.episode_diagnostics`; their public names are re-exported here.
 
@@ -20,8 +20,8 @@ from typing import TYPE_CHECKING, Protocol
 
 import numpy as np
 
-from ..constants import BOWL_FLOOR_TOP_M, BOWL_R, FPS, HANDOFF_Q, PHASES
-from ..physics import NonIdealityCfg
+from ..core.constants import BOWL_FLOOR_TOP_M, BOWL_R, FPS, HANDOFF_Q, PHASES
+from ..core.physics import NonIdealityCfg
 from ._mj import mujoco
 from .cell import Cell
 from .episode import PHYSICS_HZ, SUBSTEPS, WARMUP_STEPS, PhysicsEpisode, jaw_env_contact_force, observe
@@ -30,7 +30,7 @@ from .grasp_geometry import Kinematics, jaw_pad_faces, jaw_sweep_low_point, quat
 from .gripper_state import GripperMonitor, GripperState
 
 if TYPE_CHECKING:
-	from ..inspection import InspectionResult
+	from ..inspection.oracle import InspectionResult
 
 InspectFn = Callable[[float, float, int], "InspectionResult"]
 """Inspection callback: (wrist flex rad, wrist roll deg, frame index) -> result for the current simulator state."""

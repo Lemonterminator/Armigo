@@ -15,17 +15,27 @@ from dataclasses import asdict, dataclass, fields, replace
 from functools import lru_cache
 from pathlib import Path
 from types import MappingProxyType
-from typing import ClassVar
+from typing import ClassVar, Literal
 
 import numpy as np
 
-from ..benchmarks import SENSITIVITY_MATRIX
-from ..camera import CameraPose, look_from
-from ..constants import BOWL_R, FPS, PHASES, REST_U, SO101_MJCF_DIR
-from ..experiments.contract import EVIDENCE, ORACLE_PARTS
-from ..inspection import assert_no_defect_leakage
-from ..joints import normalized_to_rad
-from ..metrics import evaluate_episode_health, motion_smoothness
+from ..core.benchmarks import SENSITIVITY_MATRIX
+from ..core.camera import CameraPose, look_from
+from ..core.constants import BOWL_R, FPS, PHASES, REST_U, SO101_MJCF_DIR
+from ..core.joints import normalized_to_rad
+from ..core.metrics import evaluate_episode_health, motion_smoothness
+from ..core.physics import NonIdealityCfg, load_physics_spec
+from ..experiments.contract import (
+	EVIDENCE,
+	ORACLE_PARTS,
+	EvidenceMode,
+	MotionVariant,
+	OraclePart,
+	SegmenterMode,
+	SensingMode,
+	Strategy,
+)
+from ..inspection.oracle import assert_no_defect_leakage
 from ..mujoco_cell import Cell
 from ..mujoco_cell._mj import mujoco
 from ..mujoco_cell.episode import PhysicsEpisode, observe
@@ -39,7 +49,6 @@ from ..mujoco_cell.physics_expert import MIN_JERK_PEAK_RATIO, ExpertParams, _min
 from ..mujoco_cell.scene_v3 import SPLITS, SceneV3, apply_scene_v3, draw_camera_v3, sample_scene_v3
 from ..mujoco_cell.table_relocation import RelocateExpert, RelocateParams, plan_bottom_view, plan_table_scan
 from ..mujoco_cell.visibility import workspace_visible
-from ..physics import NonIdealityCfg, load_physics_spec
 from .bowl_clearance import PerceivedBowlClearance, with_perceived_bowl_clearance
 from .grasp_loop import VARIANTS, GraspLoop
 from .perception import (
@@ -575,6 +584,17 @@ def sweep(expert, path, peak_speed, min_s, phase="approach", pause_s=None, on_pr
 				yield at(b), phase
 
 
+def clear_view_motion(expert):
+	"""The ``prepare`` segment with ``mode="clear_view"``: from the ready pose to rest (gripper open) and hold, for a
+	top image the arm does not occlude (``TwinMujoco._clear_top_depth``; the DAgger shadow plan replays it too).
+	Phase "approach" throughout, like the ready moves: "return" would mark the frames as a bowl release for the
+	motion-health evaluator."""
+	q_rest = expert.q_start.copy()
+	q_rest[5] = expert.p.open_g
+	yield from expert._move(q_rest, expert._carry_secs(q_rest, expert.p.ready_move_s, 1.0), "approach")
+	yield from expert._hold(expert.p.final_hold_s, "approach")
+
+
 def stall_start(torques, limit, fps=FPS):
 	"""First frame of a continuous run of saturated arm-joint torque longer than STALL_SECONDS, else None."""
 	saturated = (np.abs(np.asarray(torques)[:, :5]) >= STALL_FRACTION * limit).any(axis=1)
@@ -701,24 +721,24 @@ class TwinMujoco:
 		fault=None,
 		perturb=None,
 		on_frame=None,
-		smooth_carry=False,
-		sensing="truth",
-		strategy="A",
-		max_scored_views=None,
-		max_review_views=MAX_REVIEW_VIEWS,
-		boundary="belief_cell",
+		smooth_carry: bool = False,
+		sensing: SensingMode = "truth",
+		strategy: Strategy = "A",
+		max_scored_views: int | None = None,
+		max_review_views: int = MAX_REVIEW_VIEWS,
+		boundary: Literal["belief_cell", "legacy"] = "belief_cell",
 		cell_factory=None,
 		review_llm=None,
-		oracle=(),
-		motion="open",
-		belief_cameras="actual",
-		evidence="hold",
-		detector_latency_s=0.15,
-		segmenter="lab",
+		oracle: tuple[OraclePart, ...] | str = (),
+		motion: MotionVariant = "open",
+		belief_cameras: Literal["actual", "estimated"] = "actual",
+		evidence: EvidenceMode = "hold",
+		detector_latency_s: float = 0.15,
+		segmenter: SegmenterMode = "lab",
 		segmenter_onnx=None,
-		cell_markers=False,
-		ring_localise=False,
-		localise="top",
+		cell_markers: bool = False,
+		ring_localise: bool = False,
+		localise: Literal["top", "vote"] = "top",
 		perception_llm=None,
 		drift_alarm: bool = False,
 	):
@@ -1149,18 +1169,9 @@ class TwinMujoco:
 		if self._rest_view is not None and self._rest_view[1] == self.total_frames:
 			return self._rest_view[0], "prepare"
 		ex = self.expert
-
-		def clear_view():
-			# Phase "approach" throughout, like the ready moves: "return" would mark the frames as a bowl release
-			# for the motion-health evaluator.
-			q_rest = ex.q_start.copy()
-			q_rest[5] = ex.p.open_g
-			yield from ex._move(q_rest, ex._carry_secs(q_rest, ex.p.ready_move_s, 1.0), "approach")
-			yield from ex._hold(ex.p.final_hold_s, "approach")
-
 		# The image is taken between the two motions, outside any generator, so a student twin (which replaces
 		# generators by policy segments) takes it at the same frame with the same noise draw.
-		if self._execute(clear_view()):
+		if self._execute(clear_view_motion(ex)):
 			return None, None
 		depth = self._top_depth(self._rest_depth_rng)
 		if self._execute(ex._go_ready()):
@@ -1858,7 +1869,7 @@ class TwinMujoco:
 		elif not faces:
 			reason = "NO_READABLE_FACE"
 		else:
-			from ..inspection_scorer import ScoreServerError
+			from ..inspection.scorer import ScoreServerError
 
 			self.event("detector_started", camera=camera)
 			started = time.perf_counter()
@@ -2748,7 +2759,7 @@ class TwinMujoco:
 				error = self._wrist(previous, views) if node == "scan_wrist" else self._bottom(views)
 		except RuntimeError as exc:
 			# The scoring process can stop independently of simulation. Keep the physical state and trace.
-			from ..inspection_scorer import ScoreServerError
+			from ..inspection.scorer import ScoreServerError
 
 			if not isinstance(exc, ScoreServerError):
 				raise

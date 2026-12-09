@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from digital_twin_armigo.agent.twin_mcp import TwinService
 from digital_twin_armigo.agent.twin_mujoco import PROFILE, TwinMujoco, sample_case
 from digital_twin_armigo.agent.twin_record import EpisodeTrace, write_json
-from digital_twin_armigo.inspection_scorer import default_sup_scorer
+from digital_twin_armigo.inspection.scorer import default_sup_scorer
 
 
 def trial(service, seed, positive, path, rtx_source=None, split=None):

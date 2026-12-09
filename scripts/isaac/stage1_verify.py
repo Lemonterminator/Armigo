@@ -29,11 +29,11 @@ from scipy.spatial.transform import Rotation
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-from digital_twin_armigo.camera import as_pose, opengl_axes, project
-from digital_twin_armigo.constants import COARSE_MAX_M, JOINTS, TOP_CROP, TOP_FULL
-from digital_twin_armigo.depth import depth_plane_to_height, layered_height_image
-from digital_twin_armigo.joints import normalized_to_rad
-from digital_twin_armigo.physics import load_physics_spec
+from digital_twin_armigo.core.camera import as_pose, opengl_axes, project
+from digital_twin_armigo.core.constants import COARSE_MAX_M, JOINTS, TOP_CROP, TOP_FULL
+from digital_twin_armigo.core.depth import depth_plane_to_height, layered_height_image
+from digital_twin_armigo.core.joints import normalized_to_rad
+from digital_twin_armigo.core.physics import load_physics_spec
 
 _PHYS = load_physics_spec()
 

@@ -11,10 +11,10 @@ from pathlib import Path
 
 import numpy as np
 
-from ..camera import CameraPose, look_from, table_point
-from ..constants import BOWL_H, COARSE_MAX_M, PLANE_HEIGHT_M, PLANE_TILT_DEG, TOP_CROP
-from ..depth import decode_height
-from ..joints import normalized_to_rad
+from ..core.camera import CameraPose, look_from, table_point
+from ..core.constants import BOWL_H, COARSE_MAX_M, PLANE_HEIGHT_M, PLANE_TILT_DEG, TOP_CROP
+from ..core.depth import decode_height
+from ..core.joints import normalized_to_rad
 from .cell import Cell
 from .layout import Layout
 

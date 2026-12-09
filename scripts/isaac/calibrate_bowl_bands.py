@@ -61,10 +61,10 @@ def collect(args) -> int:
 
 	from digital_twin_armigo.agent.perception import depth_points
 	from digital_twin_armigo.agent.twin_mujoco import sample_case
-	from digital_twin_armigo.constants import BOWL_R, SO101_MJCF_DIR
+	from digital_twin_armigo.core.constants import BOWL_R, SO101_MJCF_DIR
 	from digital_twin_armigo.isaac_bridge import IsaacBridge
 	from digital_twin_armigo.isaac_bridge.mirror import IsaacMirrorCell
-	from digital_twin_armigo.physics import load_physics_spec
+	from digital_twin_armigo.core.physics import load_physics_spec
 
 	out: Path = args.out
 	(out / "samples").mkdir(parents=True, exist_ok=True)

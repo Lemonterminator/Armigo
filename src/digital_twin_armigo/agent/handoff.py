@@ -25,7 +25,7 @@ from typing import Any
 
 import numpy as np
 
-from ..constants import FPS
+from ..core.constants import FPS
 
 HANDOFF_VERSION = "handoff-v1"
 LIFTED_M = 0.03  # brick centre this far above its resting height counts as lifted (as agent/act_grasp.LIFTED_M)

@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
-from digital_twin_armigo.inspection_scorer import default_sup_scorer
+from digital_twin_armigo.inspection.scorer import default_sup_scorer
 from digital_twin_armigo.mujoco_cell.grasp_geometry import Kinematics
 from digital_twin_armigo.vla.client_policy import extract_student_images
 from digital_twin_armigo.vla.sort_carry import (

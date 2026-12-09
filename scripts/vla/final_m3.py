@@ -80,8 +80,8 @@ def _ensure_bridge(log_dir: Path) -> None:
 	raise RuntimeError("Isaac bridge did not start in three tries")
 
 
-def _trial(args: tuple) -> dict:
-	seed, cond, arm, out, url, engine = args
+def _trial(args: tuple, *, observer=None) -> dict:
+	seed, cond, arm, out, url, engine, followup, capture_policy = args
 	if engine == "mujoco":
 		os.environ["CUDA_VISIBLE_DEVICES"] = ""  # policy on the server; rendering is GL
 	import numpy as np
@@ -96,7 +96,7 @@ def _trial(args: tuple) -> dict:
 	case = make_case(seed)
 	cdir = out / cond / arm / f"case-{seed}"
 	row: dict = {"seed": seed, "condition": cond, "arm": arm, "engine": engine, "plan": plan.as_dict()}
-	policy = None
+	policy = capture = None
 	twin = trace = None
 	try:
 		if engine == "isaac":
@@ -104,7 +104,12 @@ def _trial(args: tuple) -> dict:
 		if arm == "candidate":
 			from digital_twin_armigo.vla.client_policy import ChunkClientPolicy, RemoteChunkPredictor
 
-			policy = ChunkClientPolicy(RemoteChunkPredictor(url, timeout_s=60.0), replan_interval=50)
+			if capture_policy:
+				from ppo_followup_probe import CapturingPredictor
+
+				capture = CapturingPredictor(url)
+			predictor = capture if capture is not None else RemoteChunkPredictor(url, timeout_s=60.0)
+			policy = ChunkClientPolicy(predictor, replan_interval=50)
 		twin, trace = _build_twin(
 			case,
 			cdir,
@@ -118,6 +123,8 @@ def _trial(args: tuple) -> dict:
 			cell_factory=_cell_factory(engine, cdir),
 		)
 		twin.student_grasp = arm == "candidate"
+		if observer is not None:
+			observer.attach(twin, policy)
 		z0, error = _run_prefix(twin)
 		row["prefix_error"] = error
 		if error:
@@ -127,6 +134,24 @@ def _trial(args: tuple) -> dict:
 		clock.reset(z0=z0)
 		twin.clock = clock
 		twin.perturb = shift
+		attempt_start = twin.ep.n_frames
+		if followup:
+			move_origin = np.array(twin.cell.brick_pos()[:2], dtype=np.float64)
+			if shift is not None:
+
+				def track_shift(twin, obs, phase):
+					event = shift(twin, obs, phase)
+					if event and event["stage"] == "fired":
+						# Snapshot the actual relocation before the next gripper command.
+						move_origin[:] = twin.cell.brick_pos()[:2]
+					return event
+
+				twin.perturb = track_shift
+		if capture is not None or observer is not None:
+			from digital_twin_armigo.agent.grasp_probe import CenteringProbe
+
+			centering = CenteringProbe()
+			twin.on_frame = centering
 		if cond == "bias":
 			twin.perceive_bias = plan
 		error = twin._grasp()
@@ -139,6 +164,34 @@ def _trial(args: tuple) -> dict:
 		first["grasp_seg_reason"] = h.get("grasp_seg_reason")
 		first["policy_faults"] = int(getattr(twin, "policy_faults", 0))
 		first["fallback"] = any(e.get("kind") == "policy_fault_regrasp" for e in twin.record.events)
+		if followup:
+			first.update(
+				attempt_start_frame=attempt_start,
+				moved_mm=float(np.linalg.norm(twin.cell.brick_pos()[:2] - move_origin) * 1000),
+				moved_reference="after_shift"
+				if shift is not None and shift.fired_frame is not None
+				else "before_attempt",
+				first_contact=h.get("first_contact"),
+				lift_start=h.get("lift_start"),
+				lift_end=h.get("lift_end"),
+				lift_seg_reason=h.get("lift_seg_reason"),
+			)
+		if capture is not None or observer is not None:
+			first["centering"] = centering.summary()
+			twin.on_frame = None
+		if observer is not None:
+			row.update(observer.finish(twin, clock, first, cdir))
+		if capture is not None:
+			capture.write(cdir / "policy_inputs.json.gz")
+			tel = twin.ep.telemetry()
+			start = first["grasp_start"] if first["grasp_start"] is not None else attempt_start
+			stop = first["end_frame"]
+			fields = ("q_cmd", "qpos", "tcp_pos", "brick_pos", "pinch_normal")
+			np.savez_compressed(
+				cdir / "first_telemetry.npz",
+				frame=np.arange(start, stop),
+				**{field: tel[field][start:stop] for field in fields},
+			)
 		row["first"] = first
 		row["shift"] = None if shift is None else shift.record
 		twin.perturb = None
@@ -162,18 +215,34 @@ def _trial(args: tuple) -> dict:
 				trace.finish(row, {"engine": engine, "case": list(case), "arm": arm})
 			except Exception as e:  # noqa: BLE001
 				row["trace_error"] = str(e)[:200]
+		if observer is not None:
+			observer.close(twin)
 	return row
 
 
 def main(argv: list[str] | None = None) -> int:
 	from eval_closed_loop import managed_policy_server
 
-	from digital_twin_armigo.vla.eval_seeds import FINAL_TEST_SEEDS, RL_PPO_DEV_RANGE, SPEEDACC_RECOVERY_RANGE
+	from digital_twin_armigo.vla.eval_seeds import (
+		FINAL_TEST_SEEDS,
+		PPO_FOLLOWUP_SEALED_SEEDS,
+		RL_PPO_DEV_RANGE,
+		SPEEDACC_RECOVERY_RANGE,
+	)
 
 	ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 	ap.add_argument("--out", type=Path, required=True)
-	ap.add_argument("--seeds", required=True, help="'final' (needs --confirm-final) or comma-separated dev seeds")
+	ap.add_argument(
+		"--seeds", required=True, help="'final', 'ppo-followup-final', 'rl-dev:COUNT' or comma-separated dev seeds"
+	)
 	ap.add_argument("--confirm-final", action="store_true")
+	ap.add_argument("--confirm-ppo-followup-final", action="store_true")
+	ap.add_argument(
+		"--followup-diagnostics", action="store_true", help="measure first-attempt movement and additional stage events"
+	)
+	ap.add_argument(
+		"--capture-policy", action="store_true", help="archive exact FP32 policy requests and first-attempt telemetry"
+	)
 	ap.add_argument("--engine", choices=("mujoco", "isaac"), default="mujoco")
 	ap.add_argument("--contact", choices=("soft", "rigid"), default="soft", help="Isaac contact model")
 	ap.add_argument("--arms", default=",".join(ARMS))
@@ -185,6 +254,12 @@ def main(argv: list[str] | None = None) -> int:
 		if not a.confirm_final:
 			ap.error("--seeds final is the sealed test: pass --confirm-final")
 		seeds = list(FINAL_TEST_SEEDS)
+	elif a.seeds == "ppo-followup-final":
+		if not a.confirm_ppo_followup_final or not a.followup_diagnostics or a.capture_policy:
+			ap.error(
+				"ppo-followup-final requires --confirm-ppo-followup-final and --followup-diagnostics, without policy capture"
+			)
+		seeds = list(PPO_FOLLOWUP_SEALED_SEEDS)
 	else:
 		if a.seeds.startswith("rl-dev:"):  # RL round 2026-11-30 development block, e.g. rl-dev:400
 			n = int(a.seeds.split(":", 1)[1])
@@ -201,6 +276,10 @@ def main(argv: list[str] | None = None) -> int:
 			os.environ.pop("ARMIGO_ISAAC_ALIGN", None)
 	workers = a.workers or (14 if a.engine == "mujoco" else 6)
 	arms, conds = a.arms.split(","), a.conditions.split(",")
+	if a.capture_policy and not (a.followup_diagnostics and arms == ["candidate"] and a.engine == "mujoco"):
+		ap.error("--capture-policy requires --followup-diagnostics, --arms candidate and --engine mujoco")
+	if a.followup_diagnostics and a.out.exists() and any(a.out.iterdir()):
+		ap.error("follow-up evaluation requires a fresh output directory")
 	a.out.mkdir(parents=True, exist_ok=True)
 	(a.out / "protocol.json").write_text(
 		json.dumps(
@@ -212,6 +291,9 @@ def main(argv: list[str] | None = None) -> int:
 				"arms": arms,
 				"conditions": conds,
 				"ckpt": str(a.ckpt),
+				**(
+					{"followup_diagnostics": True, "capture_policy": a.capture_policy} if a.followup_diagnostics else {}
+				),
 				"open_scale": OPEN_SCALE,
 				"retry": "scripted, fresh perception, one attempt",
 			},
@@ -232,8 +314,10 @@ def main(argv: list[str] | None = None) -> int:
 				res.parent.mkdir(parents=True, exist_ok=True)
 				part = res.with_name("partial.jsonl")
 				rows = []
+				trial_flags = (cond, arm, a.out, url, a.engine, a.followup_diagnostics, a.capture_policy)
+
 				with ProcessPoolExecutor(workers) as pool, part.open("w", encoding="utf-8") as fh:
-					for r in pool.map(_trial, [(s, cond, arm, a.out, url, a.engine) for s in seeds]):
+					for r in pool.map(_trial, ((seed, *trial_flags) for seed in seeds)):
 						rows.append(r)
 						fh.write(json.dumps(r, default=str) + "\n")
 						fh.flush()
@@ -242,9 +326,7 @@ def main(argv: list[str] | None = None) -> int:
 				bad = [i for i, r in enumerate(rows) if r.get("crash")]
 				if bad:  # infrastructure failures: one linked rerun, the original crash kept in the row
 					with ProcessPoolExecutor(min(workers, len(bad))) as pool:
-						again = list(
-							pool.map(_trial, [(rows[i]["seed"], cond, arm, a.out, url, a.engine) for i in bad])
-						)
+						again = list(pool.map(_trial, ((rows[i]["seed"], *trial_flags) for i in bad)))
 					for i, r in zip(bad, again, strict=True):
 						r["rerun_of_crash"] = rows[i]["crash"]
 						rows[i] = r

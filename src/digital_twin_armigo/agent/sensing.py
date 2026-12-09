@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..constants import FPS
+from ..core.constants import FPS
 
 GAP_RAD = 0.05  # gripper position above its command: the jaws are held open by something
 EFFORT_MIN = 0.5  # fraction of the gripper torque limit

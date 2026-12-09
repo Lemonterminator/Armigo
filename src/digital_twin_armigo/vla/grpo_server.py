@@ -475,14 +475,17 @@ class GRPOLearner:
 		if self.value is not None:
 			return
 		h = self.cfg.value_hidden
-		self.value = torch.nn.Sequential(
-			torch.nn.LayerNorm(in_dim),
-			torch.nn.Linear(in_dim, h),
-			torch.nn.GELU(),
-			torch.nn.Linear(h, h),
-			torch.nn.GELU(),
-			torch.nn.Linear(h, 1),
-		).to(self.dev)
+		with torch.random.fork_rng(devices=[], enabled=self.cfg.seed_value_init):
+			if self.cfg.seed_value_init:
+				torch.random.default_generator.manual_seed(self.cfg.seed)
+			self.value = torch.nn.Sequential(
+				torch.nn.LayerNorm(in_dim),
+				torch.nn.Linear(in_dim, h),
+				torch.nn.GELU(),
+				torch.nn.Linear(h, h),
+				torch.nn.GELU(),
+				torch.nn.Linear(h, 1),
+			).to(self.dev)
 		self.value_opt = torch.optim.AdamW(self.value.parameters(), lr=self.cfg.value_lr, weight_decay=1e-4)
 
 	def _value_predict(self, x: torch.Tensor) -> np.ndarray:
@@ -559,6 +562,7 @@ class GRPOLearner:
 		eps_old = torch.as_tensor(np.stack([d.eps for d in decs]), dtype=torch.float32, device=dev)
 		mu_old = torch.as_tensor(np.stack([d.mu_old for d in decs]), dtype=torch.float32, device=dev)
 		logp_old = torch.tensor([d.logp_old for d in decs], dtype=torch.float32, device=dev)
+		sampler_log_std = self.log_std.detach().clone() if cfg.measure_post_update_kl else None
 		basis = self.basis_batch([d.length for d in decs])  # (n, H, K)
 		row_mask = torch.zeros((n, self.horizon), dtype=torch.float32, device=dev)
 		for i, d in enumerate(decs):
@@ -649,6 +653,19 @@ class GRPOLearner:
 		seen = dmu[~torch.isnan(dmu).flatten(1).any(dim=1)]  # decisions visited at least once
 		d = grpo.summarize_abs(seen.cpu().numpy())
 		out["dmu_rms_rad"], out["dmu_p95_rad"] = d["rms"], d["p95"]
+		if sampler_log_std is not None:
+			with T.span("update/post_forward_kl"), torch.no_grad():
+				post_kl = []
+				for start in range(0, n, cfg.minibatch):
+					stop = min(n, start + cfg.minibatch)
+					mu_new, _ = act_chunk_mean(
+						self.model, minibatch(np.arange(start, stop)), bf16=self.bf16, with_end=False
+					)
+					delta = torch.einsum("bkh,bhd->bdk", proj[start:stop], mu_new - mu_old[start:stop])
+					post_kl.append(grpo.analytic_kl(delta, self.log_std, sampler_log_std))
+				values = torch.cat(post_kl)
+				out["kl_sampler_post_mean"] = float(values.mean())
+				out["kl_sampler_post_p95"] = float(torch.quantile(values, 0.95))
 		if dev.type == "cuda":
 			out["gpu_peak_mem_mib"] = torch.cuda.max_memory_allocated() / 2**20
 		return out

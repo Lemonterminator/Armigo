@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 import numpy as np
 
-from ..constants import TOP_CROP, TOP_FULL
+from ..core.constants import TOP_CROP, TOP_FULL
 from .contract import (
 	ACTION_DIM,
 	INITIAL_Q,

@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 
-from ..constants import BOWL_H, BOWL_R, FPS
+from ..core.constants import BOWL_H, BOWL_R, FPS
 from .contract import (
 	POLICY_FIELDS,
 	STATE_DIM,

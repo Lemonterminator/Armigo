@@ -63,7 +63,7 @@ def identity(ckpt: Path) -> dict:
 		"src/digital_twin_armigo/agent/twin_mujoco.py",
 		"src/digital_twin_armigo/mujoco_cell/cell.py",
 		"src/digital_twin_armigo/mujoco_cell/episode.py",
-		"src/digital_twin_armigo/physics.py",
+		"src/digital_twin_armigo/core/physics.py",
 	)
 	return {
 		"checkpoint_sha256": {name: sha256(ckpt / name) for name in names},

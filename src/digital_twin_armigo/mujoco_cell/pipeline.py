@@ -9,10 +9,10 @@ from pathlib import Path
 
 import numpy as np
 
-from ..camera import CameraPose, camera_forward, project
-from ..constants import BOWL_H, BOWL_R, CAMERA_SHAPES, FPS, PHASES, STATE_NAMES, TASKS, TOP_CROP
-from ..joints import normalized_to_rad, rad_to_normalized
-from ..presentation import FACES, camera_view_ok, show_points
+from ..core.camera import CameraPose, camera_forward, project
+from ..core.constants import BOWL_H, BOWL_R, CAMERA_SHAPES, FPS, PHASES, STATE_NAMES, TASKS, TOP_CROP
+from ..core.joints import normalized_to_rad, rad_to_normalized
+from ..core.presentation import FACES, camera_view_ok, show_points
 from ._mj import mujoco
 from .cell import Cell
 from .expert import (
@@ -307,7 +307,7 @@ def render_views(
 	"""Replay every successful simulated episode under ``views`` random plausible cameras and appearances.
 
 	Writes the ``offline_pipeline`` format (``index.json`` + one ``.npz`` per rendered episode), which
-	``lerobot_export.py --video --robot-type SO101_Follower`` turns into a dataset shaped like sort-depth-v2.
+	``python -m digital_twin_armigo.vla.lerobot_export --video --robot-type SO101_Follower`` turns into a dataset shaped like sort-depth-v2.
 	Each finished episode also gets a ``.json`` entry, so rerunning into the same ``out`` resumes an interrupted run.
 	An episode holds about 2 GB of frames in memory while it renders: keep ``workers`` times 2 GB below the RAM.
 	"""

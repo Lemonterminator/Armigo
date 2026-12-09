@@ -9,7 +9,7 @@ list is derived from ``observed_faces``.
 
 * :class:`FixedSequencePolicy` -- a hand-picked list (baseline, equivalent to static extra poses).
 * :class:`CoveragePolicy` -- greedy: the untried menu pose with the largest expected number of newly covered faces,
-  from a :class:`CoverageTable` measured on the pose grid of ``scripts/inspection_visibility.py``.
+  from a :class:`CoverageTable` measured on the pose grid of ``scripts/inspection/inspection_visibility.py``.
 * :class:`LLMShowPosePolicy` -- an LLM picks a ``pose_id`` from the same menu; output is strict JSON, validated
   deterministically (:func:`parse_choice`) with one repair attempt; on a second failure it stops (returns None).
 """
@@ -26,7 +26,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
-from ..inspection import DefectLeakageError, assert_no_defect_leakage
+from ..inspection.oracle import DefectLeakageError, assert_no_defect_leakage
 from .llm import ChatLLM, LLMError
 
 __all__ = [
