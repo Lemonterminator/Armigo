@@ -1,4 +1,4 @@
-"""Batched LeRobot video writes (src/digital_twin_armigo/lerobot_batched_video.py) give LeRobot's own dataset."""
+"""Batched LeRobot video writes (src/digital_twin_armigo/vla/lerobot_video.py) give LeRobot's own dataset."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def _frames(ep: int, n: int) -> list[np.ndarray]:
 def _write(root, batched: bool, lengths: list[int]):
 	from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
-	from digital_twin_armigo.lerobot_batched_video import create_dataset
+	from digital_twin_armigo.vla.lerobot_video import create_dataset
 
 	kw = {"repo_id": "local/t", "fps": 30, "root": root, "use_videos": True, "features": FEATURES}
 	kw["video_files_size_in_mb"] = 1
