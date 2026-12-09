@@ -4,7 +4,7 @@ Environments:
   - Repo ``.venv`` (numpy, av, pytest):
       ``E:/digital_twin_armigo/.venv/Scripts/python.exe -m pytest tests/vla/test_vla_sort_carry.py -v``
   - CUDA env ``E:/il/lerobot-cuda`` (torch, EndStepHead, SortCarryDataset):
-      ``$env:PYTHONPATH='src'; E:/il/lerobot-cuda/Scripts/python.exe tests/vla/test_vla_sort_carry.py``
+      ``$env:PYTHONPATH='src;tests'; E:/il/lerobot-cuda/Scripts/python.exe tests/vla/test_vla_sort_carry.py``
 """
 
 from __future__ import annotations

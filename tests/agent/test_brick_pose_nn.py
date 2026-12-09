@@ -8,7 +8,6 @@ from repo_paths import DATA_DIR
 from digital_twin_armigo.agent.brick_pose_nn import BrickSegNet, peaks, pose_from_keypoints
 from digital_twin_armigo.agent.wrist_localize import WristFix
 
-DATA_DIR = DATA_DIR
 SIZE = (0.032, 0.016, 0.0192)
 
 
