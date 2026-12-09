@@ -81,8 +81,11 @@ def build_request_noise(payload: Mapping[str, Any], horizon: int, max_action_dim
 class SortChunkPredictor:
 	"""Thread-safe ChunkPredictor with v3 zero_bowl enforcement and optional per-call ``noise_seed``."""
 
-	def __init__(self, model: SmolVLAWithEndHead, *, device: str, source_label: str) -> None:
+	def __init__(self, model: SmolVLAWithEndHead, *, device: str, source_label: str, runner: Any = None) -> None:
 		self.model = model
+		# Optional SmolVLAGraphRunner (``--cuda-graph``): same inputs/outputs as ``model.predict_chunk``, bitwise equal.
+		self.runner = runner
+		self._predict_chunk = runner.predict_chunk if runner is not None else model.predict_chunk
 		self.device = device
 		self.source_label = source_label
 		self.family = "smolvla"
@@ -106,6 +109,9 @@ class SortChunkPredictor:
 			"zero_bowl": True,
 			"input_contract": self.input_contract.to_dict(),
 			"precision": getattr(self.model, "eval_precision", "bf16"),
+			"cuda_graph": self.runner is not None,
+			"num_steps": int(self.model.policy.config.num_steps),
+			"compile": getattr(self.runner, "compile_mode", None),
 			"source": self.source_label,
 		}
 
@@ -130,7 +136,7 @@ class SortChunkPredictor:
 			}
 			batch["observation.state"] = torch.from_numpy(prepared["state"]).to(device=self.device).unsqueeze(0)
 			batch["task"] = [prepared["task"]]
-			actions_raw, probs_raw = self.model.predict_chunk(batch, noise=noise)
+			actions_raw, probs_raw = self._predict_chunk(batch, noise=noise)
 			actions = actions_raw[0].detach().cpu().numpy().astype(np.float64)
 			probs = probs_raw[0].detach().cpu().numpy().astype(np.float64)
 			pooled = self.model.last_pooled_prefix[0].detach().float().cpu().numpy() if payload.get("return_features") else None
@@ -163,8 +169,8 @@ class BatchedSortChunkPredictor(SortChunkPredictor):
 	CPU ``randn``), so batching never shares or reorders random draws between replicas.
 	"""
 
-	def __init__(self, model: SmolVLAWithEndHead, *, device: str, source_label: str, max_batch: int = 8, max_wait_ms: float = 5.0, pad_to_max: bool = False) -> None:
-		super().__init__(model, device=device, source_label=source_label)
+	def __init__(self, model: SmolVLAWithEndHead, *, device: str, source_label: str, max_batch: int = 8, max_wait_ms: float = 5.0, pad_to_max: bool = False, runner: Any = None) -> None:
+		super().__init__(model, device=device, source_label=source_label, runner=runner)
 		self.max_batch = int(max_batch)
 		self.max_wait_s = float(max_wait_ms) / 1000.0
 		# pad_to_max: always run a fixed batch shape (dummy copies of the first request fill the rest), so cuBLAS/cuDNN
@@ -206,7 +212,7 @@ class BatchedSortChunkPredictor(SortChunkPredictor):
 			}
 			batch["observation.state"] = torch.stack([torch.from_numpy(p["state"]) for p in prepared_list], 0).to(device=self.device)
 			batch["task"] = [p["task"] for p in prepared_list]
-			actions_raw, probs_raw = self.model.predict_chunk(batch, noise=torch.cat(noises, 0))
+			actions_raw, probs_raw = self._predict_chunk(batch, noise=torch.cat(noises, 0))
 			self.last_batch_pooled = self.model.last_pooled_prefix[:n_real].detach().float().cpu().numpy()
 			return (
 				actions_raw[:n_real].detach().float().cpu().numpy().astype(np.float64),
@@ -309,6 +315,29 @@ def load_sort_model(
 	return model, source
 
 
+def set_num_steps(model: SmolVLAWithEndHead, num_steps: int) -> None:
+	"""Override the flow Euler step count used by ``sample_actions`` (LeRobot reads ``config.num_steps``)."""
+	n = int(num_steps)
+	if n < 1:
+		raise ValueError(f"num_steps must be >= 1, got {n}")
+	model.num_steps = n
+	model.policy.config.num_steps = n
+	model.policy.model.config.num_steps = n
+
+
+def _warmup_runner(runner: Any, model: SmolVLAWithEndHead, bsz: int) -> None:
+	"""Capture (and compile) the graph for ``bsz`` with dummy inputs, so the first real request is not slow."""
+	from digital_twin_armigo.vla.sort_carry import SORT_INSTRUCTION_TEMPLATE
+
+	dev = model.action_mean.device
+	batch: dict[str, Any] = {cam: torch.zeros((bsz, *shp), device=dev) for cam, shp in model.camera_shapes.items()}
+	batch["observation.state"] = torch.zeros((bsz, STATE_DIM), device=dev)
+	batch["task"] = [SORT_INSTRUCTION_TEMPLATE.format(plate="green")] * bsz
+	with torch.inference_mode():
+		runner.predict_chunk(batch, noise=torch.zeros((bsz, model.horizon, int(model.policy.config.max_action_dim))))
+	torch.cuda.synchronize()
+
+
 def build_parser() -> argparse.ArgumentParser:
 	p = argparse.ArgumentParser(description=__doc__)
 	src = p.add_mutually_exclusive_group(required=True)
@@ -326,6 +355,10 @@ def build_parser() -> argparse.ArgumentParser:
 	p.add_argument("--max-wait-ms", type=float, default=5.0, help="batched server: max wait after the first queued request")
 	p.add_argument("--pad-to-max", action="store_true", help="batched server: run every batch at max-batch shape (reproducible)")
 	p.add_argument("--stats-file", type=Path, default=None, help="batched server: write batch-size histogram here on shutdown")
+	p.add_argument("--num-steps", type=int, default=None, help="override the flow-matching Euler steps (checkpoint default 10; changes numerics)")
+	p.add_argument("--compile", default=None, help="with --cuda-graph: torch.compile mode for sample_actions (needs Triton, e.g. 'default'); changes numerics")
+	p.add_argument("--warmup-batch", type=int, default=None, help="with --cuda-graph: capture this batch size before reporting ready (default: max-batch if --pad-to-max else 1)")
+	p.add_argument("--cuda-graph", action="store_true", help="replay predict_chunk as a CUDA graph per batch size (bitwise equal to eager, ~5x lower batch-1 latency)")
 	return p
 
 
@@ -340,10 +373,24 @@ def main(argv: list[str] | None = None) -> int:
 		precision=args.precision,
 	)
 	dev = str(model.action_mean.device)
+	if args.num_steps is not None:
+		set_num_steps(model, args.num_steps)
+	runner = None
+	if args.cuda_graph:
+		from digital_twin_armigo.vla.smolvla_cuda_graph import SmolVLAGraphRunner
+
+		runner = SmolVLAGraphRunner(model, compile_mode=args.compile)
+		wb = args.warmup_batch if args.warmup_batch is not None else (args.max_batch if args.pad_to_max else 1)
+		if wb > 0:
+			t_w = time.perf_counter()
+			_warmup_runner(runner, model, wb)
+			print(f"cuda graph captured for batch {wb} in {time.perf_counter() - t_w:.1f}s", flush=True)
+	elif args.compile:
+		raise SystemExit("--compile needs --cuda-graph")
 	if args.max_batch > 1:
-		predictor = BatchedSortChunkPredictor(model, device=dev, source_label=source, max_batch=args.max_batch, max_wait_ms=args.max_wait_ms, pad_to_max=args.pad_to_max)
+		predictor = BatchedSortChunkPredictor(model, device=dev, source_label=source, max_batch=args.max_batch, max_wait_ms=args.max_wait_ms, pad_to_max=args.pad_to_max, runner=runner)
 	else:
-		predictor = SortChunkPredictor(model, device=dev, source_label=source)
+		predictor = SortChunkPredictor(model, device=dev, source_label=source, runner=runner)
 	server = VLAPolicyServer(predictor, host=args.host, port=args.port, verbose=not args.quiet)
 	ready_payload = {
 		"ready": True,

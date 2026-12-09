@@ -440,6 +440,9 @@ def eval_policy(
 	max_batch: int = 8,
 	max_wait_ms: float = 5.0,
 	pad_to_max: bool = False,
+	server_extra_args: list[str] | None = None,
+	server_python: Path | None = None,
+	server_startup_timeout_s: float = 120.0,
 	noise_seed_salt: int = 0,
 	replan_interval: int | None = None,
 	end_threshold: float | None = None,
@@ -461,7 +464,11 @@ def eval_policy(
 		raise ValueError("noise_seed_salt assumes fewer than 500 replans per branch")
 	salt_off = int(noise_seed_salt) * 1000
 	out_dir.mkdir(parents=True, exist_ok=True)
-	server_info: dict[str, Any] = {"mode": server_mode}
+	server_info: dict[str, Any] = {"mode": server_mode, "extra_args": list(server_extra_args or [])}
+	_srv_kw: dict[str, Any] = {"startup_timeout_s": float(server_startup_timeout_s)}
+	if server_python is not None:
+		_srv_kw["lerobot_python"] = Path(server_python)
+		server_info["python"] = str(server_python)
 	height_m = float(proto["handoff_height_m"])
 	max_frames = int(proto["max_carry_frames"])
 	replan = int(replan_interval) if replan_interval is not None else int(proto["replan_interval"])
@@ -536,8 +543,10 @@ def eval_policy(
 						normalizer=normalizer,
 						init_seed=init_seed,
 						log_dir=out_dir / "server_log_batched",
+						**_srv_kw,
 						extra_args=["--max-batch", str(max_batch), "--max-wait-ms", str(max_wait_ms), "--stats-file", str(out_dir / "server_log_batched" / "batch_stats.json")]
-						+ (["--pad-to-max"] if pad_to_max else []),
+						+ (["--pad-to-max"] if pad_to_max else [])
+						+ list(server_extra_args or []),
 					)
 				)
 				urls = [url] * n_rep
@@ -550,6 +559,8 @@ def eval_policy(
 						normalizer=normalizer,
 						init_seed=init_seed,
 						log_dir=out_dir / f"server_log_r{r}",
+						**_srv_kw,
+						extra_args=list(server_extra_args or []),
 					)
 					for r in range(n_rep)
 				]
@@ -622,6 +633,8 @@ def eval_policy(
 					normalizer=normalizer,
 					init_seed=init_seed,
 					log_dir=out_dir / "server_log",
+					**_srv_kw,
+					extra_args=list(server_extra_args or []),
 				) as url,
 				make_sort_remote_predictor(url) as pred,
 				tempfile.TemporaryDirectory(prefix="armigo-eval-", ignore_cleanup_errors=True) as tmp,
@@ -834,6 +847,9 @@ def main(argv: list[str] | None = None) -> int:
 	p.add_argument("--noise-seed-salt", type=int, default=0, help="repeat k: independent flow noise (seeds +k*1000); 0 = original")
 	p.add_argument("--record-episodes", type=Path, default=None, help="self-imitation: render every frame and write kept branches (success, release in target) as sort episodes here; not an eval run")
 	p.add_argument("--pad-to-max", action="store_true", help="batched mode: fixed batch shape for run-to-run reproducibility")
+	p.add_argument("--server-python", type=Path, default=None, help="python of the policy-server env (default E:/il/lerobot-cuda)")
+	p.add_argument("--server-startup-timeout", type=float, default=120.0)
+	p.add_argument("--server-arg", action="append", default=[], help="extra argument for sort_policy_server.py (repeatable, e.g. --server-arg=--cuda-graph --server-arg=--num-steps=5)")
 	p.add_argument("--latent-actor", type=Path, default=None, help="DSRL: numpy actor .npz steering the first 6 flow-noise dims")
 	p.add_argument("--latent-mode", choices=("sample", "det"), default="sample")
 	p.add_argument("--latent-seed", type=int, default=0, help="DSRL: actor exploration seed (per branch derived)")
@@ -884,6 +900,9 @@ def main(argv: list[str] | None = None) -> int:
 			max_batch=args.max_batch,
 			max_wait_ms=args.max_wait_ms,
 			pad_to_max=args.pad_to_max,
+			server_extra_args=list(args.server_arg),
+			server_python=args.server_python,
+			server_startup_timeout_s=args.server_startup_timeout,
 			noise_seed_salt=args.noise_seed_salt,
 			replan_interval=args.replan_interval,
 			end_threshold=args.end_threshold,
