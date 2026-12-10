@@ -14,6 +14,7 @@ With ``--ref`` it compares them against a reference run (max/mean |Δaction|, en
 Variants (combinable):
   ``--cuda-graph``: ``SmolVLAGraphRunner`` (vla/smolvla_cuda_graph.py)
   ``--num-steps N``: override the flow Euler steps (L2; changes numerics)
+  ``--hoist-kv`` / ``--fuse-proj``: vla/smolvla_fast_expert.py patches of the denoise loop
 """
 
 from __future__ import annotations
@@ -143,6 +144,10 @@ def run(args: argparse.Namespace) -> None:
 		from digital_twin_armigo.vla.smolvla_cuda_graph import use_sdpa_attention
 
 		use_sdpa_attention(model)
+	if args.hoist_kv or args.fuse_proj:
+		from digital_twin_armigo.vla.smolvla_fast_expert import apply_fast_expert
+
+		print("fast expert:", apply_fast_expert(model, hoist_kv=args.hoist_kv, fuse_proj=args.fuse_proj), flush=True)
 	predict = model.predict_chunk
 	runner = None
 	if args.cuda_graph:
@@ -186,6 +191,8 @@ def run(args: argparse.Namespace) -> None:
 		"bf16_linears": bool(args.bf16_linears),
 		"compile": args.compile,
 		"sdpa": bool(args.sdpa),
+		"hoist_kv": bool(args.hoist_kv),
+		"fuse_proj": bool(args.fuse_proj),
 		"num_steps": int(model.policy.config.num_steps),
 		"torch": torch.__version__,
 		"gpu": torch.cuda.get_device_name(0),
@@ -254,6 +261,12 @@ def main() -> None:
 	)
 	r.add_argument(
 		"--bf16-linears", action="store_true", help="pre-cast fp32 nn.Linear weights inside the autocast region to bf16"
+	)
+	r.add_argument(
+		"--hoist-kv", action="store_true", help="compute the expert's cross-attention K/V once per prefix (bitwise)"
+	)
+	r.add_argument(
+		"--fuse-proj", action="store_true", help="one GEMM for expert q/k/v and gate/up (may change numerics)"
 	)
 	r.add_argument("--warmup", type=int, default=5)
 	r.add_argument("--batch8", action="store_true")

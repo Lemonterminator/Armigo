@@ -112,6 +112,7 @@ class SortChunkPredictor:
 			"cuda_graph": self.runner is not None,
 			"num_steps": int(self.model.policy.config.num_steps),
 			"compile": getattr(self.runner, "compile_mode", None),
+			"fast_expert": list(getattr(self.model, "fast_expert", [])),
 			"source": self.source_label,
 		}
 
@@ -359,6 +360,8 @@ def build_parser() -> argparse.ArgumentParser:
 	p.add_argument("--compile", default=None, help="with --cuda-graph: torch.compile mode for sample_actions (needs Triton, e.g. 'default'); changes numerics")
 	p.add_argument("--warmup-batch", type=int, default=None, help="with --cuda-graph: capture this batch size before reporting ready (default: max-batch if --pad-to-max else 1)")
 	p.add_argument("--cuda-graph", action="store_true", help="replay predict_chunk as a CUDA graph per batch size (bitwise equal to eager, ~5x lower batch-1 latency)")
+	p.add_argument("--hoist-kv", action="store_true", help="compute the flow expert's cross-attention K/V once per prefix instead of per denoise step (bitwise equal)")
+	p.add_argument("--fuse-proj", action="store_true", help="one GEMM for the expert's q/k/v and gate/up projections (fewer launches; changes numerics slightly)")
 	return p
 
 
@@ -375,6 +378,10 @@ def main(argv: list[str] | None = None) -> int:
 	dev = str(model.action_mean.device)
 	if args.num_steps is not None:
 		set_num_steps(model, args.num_steps)
+	if args.hoist_kv or args.fuse_proj:
+		from digital_twin_armigo.vla.smolvla_fast_expert import apply_fast_expert
+
+		model.fast_expert = apply_fast_expert(model, hoist_kv=args.hoist_kv, fuse_proj=args.fuse_proj)
 	runner = None
 	if args.cuda_graph:
 		from digital_twin_armigo.vla.smolvla_cuda_graph import SmolVLAGraphRunner
