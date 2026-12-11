@@ -32,12 +32,13 @@ This round reduced SmolVLA batch-1 inference latency on the RTX 5090 without cos
 | hoist-kv / fuse-proj | compile 18.65 → 16.77 ms | A | bitwise (fuse-proj: b ≥ 2) | accepted | 840bca4 |
 | `--compile` | ~17 ms with hoist / fuse | B | 332 vs 331 (iGPU era) | accepted | 6e802c6 |
 | `--fused-expert` (no compile) | 19.4 ms | B | DSRL 372 vs 373, CI lower bound > −2 pp | accepted; P1 alone −1 to −3 pp | `SMOLVLA_FUSED_EXPERT_RESULT_2026-12-10.md` |
-| S5 distilled student (10 → 5 steps) | ~13 ms expected (compile) | B, weights changed | dev400c DSRL 372 vs 373, −0.25 pp [−1.7, +1.2]; P1 alone 323 vs 333 / 339 | confirm400 running | step-distill branch, plan §11–12 |
-| fused + S5 + DSRL combined | — | B | not yet run | pending (dev400c, after confirm400) | — |
+| S5 distilled student (10 → 5 steps) | ~13 ms expected (compile) | B, weights changed | dev400c DSRL 372 vs 373, −0.25 pp [−1.7, +1.2]. confirm400 salts 0/1/3 pooled: 1117 vs 1121 / 1200, −0.33 pp, Newcombe [−1.11, +0.42]. P1 alone 323 vs 333 / 339 | **accepted** | 2e31b4f (`claude/smolvla-step-distill-8b3bf5`), plan §11–13 |
+| fused + S5 + DSRL combined | not measured | B | dev400c 369 vs DSRL 373: 2 / 6, −1.0 pp, Newcombe [−2.74, +0.60], bootstrap [−2.5, +0.25], p = 0.29. Against S5 + DSRL 372: 1 / 4, Newcombe [−2.25, +0.63] | **not accepted** (CI lower bound below −2 pp; not significantly worse either) | `F:/armigo/scratch/fused-s5-2026-12-11` |
 
 ## Defaults
 
 - **Server and eval default:** `--cuda-graph` plus binary transport.
   - `--fused-expert` needs the Triton env (`E:/il/lerobot-cuda-triton`).
   - `--compile` gives about the same latency. Pick one of the two.
-- **S5 student:** joins the default only after confirm400 passes. Combining it with `--fused-expert` also needs the combined dev400c gate.
+- **S5 student:** passed both gates and can serve as the deployed expert with P1's VLM, end head and DSRL actor, under `--cuda-graph`, which is what was gated. S5 with `--compile` has not been closed-loop tested.
+- **Do not combine S5 with `--fused-expert`.** That combination did not clear the gate: 369 vs 373 on one dev400c run. Each change passes alone, and the two small numeric shifts may stack. Settling it needs a confirm400 run over 3 salts, about 30 minutes; until then the two stay separate options.
