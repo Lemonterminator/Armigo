@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import json
+import os
 import sys
 import tempfile
 import time
@@ -46,6 +47,37 @@ from digital_twin_armigo.vla.sort_carry import (
 )
 
 _SCORER = None
+DEFAULT_CALIB_CACHE = "F:/scratch/calib_cache"
+DEFAULT_REQUIRE_RENDERER = "NVIDIA GeForce RTX 5090"
+GPU_BUSY_MEM_MIB = 4000
+GPU_BUSY_UTIL_PCT = 30
+
+
+def _gl_renderer_name() -> str:
+	"""GL_RENDERER of this process (MuJoCo renders can land on the AMD iGPU or the RTX 5090; outcomes differ)."""
+	from digital_twin_armigo.mujoco_cell.handeye_rig import _gl_renderer
+
+	return _gl_renderer()
+
+
+def _warn_if_gpu_busy() -> None:
+	"""Closed-loop results are bitwise reproducible only on an otherwise idle GPU (MuJoCo GL renders share it)."""
+	import subprocess
+
+	try:
+		out = subprocess.run(
+			["nvidia-smi", "--query-gpu=utilization.gpu,memory.used", "--format=csv,noheader,nounits"],
+			capture_output=True, text=True, timeout=10, check=True,
+		).stdout.strip().splitlines()[0]
+		util, mem = (float(x) for x in out.split(","))
+	except Exception:  # noqa: BLE001 - no nvidia-smi: nothing to check
+		return
+	if util >= GPU_BUSY_UTIL_PCT or mem >= GPU_BUSY_MEM_MIB:
+		print(
+			f"WARNING: GPU already busy before the eval (util {util:.0f} %, {mem:.0f} MiB used). Other GPU jobs make "
+			"closed-loop outcomes non-reproducible (2/48 identical vs 48/48 idle, 2026-12-10); pass --allow-shared-gpu to silence.",
+			flush=True,
+		)
 
 
 def _init_worker(detector_path: str) -> None:
@@ -55,6 +87,12 @@ def _init_worker(detector_path: str) -> None:
 	from digital_twin_armigo.inspection.scorer import default_sup_scorer
 
 	_SCORER = default_sup_scorer(Path(detector_path))
+	need = os.environ.get("ARMIGO_REQUIRE_GL_RENDERER", "")
+	if need and need not in _gl_renderer_name():
+		raise RuntimeError(
+			f"MuJoCo renders on {_gl_renderer_name()!r}, not {need!r}: renders differ between GPUs, so this run would not "
+			"be comparable with the baseline (pass --require-renderer '' to allow)"
+		)
 
 
 def _worker_scripted_layout(task: tuple[Any, ...]) -> dict[str, Any]:
@@ -303,6 +341,7 @@ def _worker_policy_shard(task: dict[str, Any]) -> tuple[list[dict[str, Any]], li
 		for count_i, (idx, start_dir_str, do_aa) in enumerate(items):
 			sdir = Path(start_dir_str)
 			row: dict[str, Any] = {"index": idx, "start_dir": start_dir_str}
+			row["gl_renderer"] = _gl_renderer_name()  # renders differ by GPU (iGPU vs 5090); record which one
 			for p_idx, plate in enumerate(SORT_PLATES):
 				twin, meta = restore_held_start(sdir, _SCORER, tmp_path / f"{idx}_{plate}", video=False)
 				seed = int(meta["case"][0])
@@ -786,6 +825,7 @@ def eval_policy(
 			"stop_commit_max_k": stop_commit_max_k,
 		},
 		"wall_s": wall_s,
+		"gl_renderers": sorted({str(r.get("gl_renderer")) for r in layout_rows}),
 		"noise_seed_salt": int(noise_seed_salt),
 		"record_episodes": str(record_episodes) if record_episodes is not None else None,
 		"server": server_info,
@@ -825,7 +865,7 @@ def main(argv: list[str] | None = None) -> int:
 	p.add_argument("--detector", type=Path, default=DEFAULT_DETECTOR)
 	p.add_argument("--out", type=Path, required=True)
 	p.add_argument("--workers", type=int, default=6)
-	p.add_argument("--replicas", type=int, default=4)
+	p.add_argument("--replicas", type=int, default=12, help="MuJoCo client processes (12: 8 is slower, 16 no faster; 2026-12-10)")
 	p.add_argument("--ood", action="store_true")
 	p.add_argument("--aa-repeat-n", type=int, default=32)
 	p.add_argument("--max-layouts", type=int, default=None)
@@ -835,7 +875,7 @@ def main(argv: list[str] | None = None) -> int:
 	p.add_argument("--ema-alpha", type=float, default=None)
 	p.add_argument("--ignore-frozen-inference", action="store_true")
 	p.add_argument("--record-trace", action="store_true", help="keep per-frame traces in layout_rows (DAgger student pass)")
-	p.add_argument("--server-mode", choices=("per-replica", "batched"), default="per-replica", help="batched: one shared server with dynamic batching")
+	p.add_argument("--server-mode", choices=("per-replica", "batched"), default="batched", help="batched: one shared server with dynamic batching (the eval contract)")
 	p.add_argument("--serial-server-start", action="store_true", help="per-replica mode: start servers one by one (old behaviour)")
 	p.add_argument("--max-batch", type=int, default=8)
 	p.add_argument("--max-wait-ms", type=float, default=5.0)
@@ -846,9 +886,13 @@ def main(argv: list[str] | None = None) -> int:
 	p.add_argument("--chunk-len", type=int, default=None, help="use only the first N actions of each chunk")
 	p.add_argument("--noise-seed-salt", type=int, default=0, help="repeat k: independent flow noise (seeds +k*1000); 0 = original")
 	p.add_argument("--record-episodes", type=Path, default=None, help="self-imitation: render every frame and write kept branches (success, release in target) as sort episodes here; not an eval run")
-	p.add_argument("--pad-to-max", action="store_true", help="batched mode: fixed batch shape for run-to-run reproducibility")
+	p.add_argument("--pad-to-max", action=argparse.BooleanOptionalAction, default=True, help="batched mode: fixed batch shape for run-to-run reproducibility (default on; a fixed shape is bitwise, other shapes change numerics)")
 	p.add_argument("--server-python", type=Path, default=None, help="python of the policy-server env (default E:/il/lerobot-cuda)")
 	p.add_argument("--server-startup-timeout", type=float, default=120.0)
+	p.add_argument("--cuda-graph", action=argparse.BooleanOptionalAction, default=True, help="serve with --cuda-graph (bitwise equal to eager, ~30%% less wall)")
+	p.add_argument("--calib-cache", default=DEFAULT_CALIB_CACHE, help="ARMIGO_CALIB_CACHE dir when the env var is unset (reuses identical hand-eye calibrations; bitwise). Empty string: off")
+	p.add_argument("--require-renderer", default=DEFAULT_REQUIRE_RENDERER, help="fail if a worker's GL_RENDERER does not contain this (2026-12-10: eval contract = RTX 5090). Empty string: off")
+	p.add_argument("--allow-shared-gpu", action="store_true", help="skip the warning when the GPU is already busy (contention breaks run-to-run reproducibility)")
 	p.add_argument("--server-arg", action="append", default=[], help="extra argument for sort_policy_server.py (repeatable, e.g. --server-arg=--cuda-graph --server-arg=--num-steps=5)")
 	p.add_argument("--latent-actor", type=Path, default=None, help="DSRL: numpy actor .npz steering the first 6 flow-noise dims")
 	p.add_argument("--latent-mode", choices=("sample", "det"), default="sample")
@@ -860,6 +904,15 @@ def main(argv: list[str] | None = None) -> int:
 	starts_root = args.starts_root if args.starts_root is not None else (args.scratch_root / "starts/dev128")
 	proto = json.loads(proto_path.read_text(encoding="utf-8"))
 	start_dirs, starts_summary = _load_starts(starts_root)
+
+	if args.calib_cache and not os.environ.get("ARMIGO_CALIB_CACHE"):
+		os.environ["ARMIGO_CALIB_CACHE"] = str(args.calib_cache)  # inherited by the spawned workers
+	os.environ["ARMIGO_REQUIRE_GL_RENDERER"] = str(args.require_renderer)  # checked in each spawned worker
+	if not args.allow_shared_gpu:
+		_warn_if_gpu_busy()
+	server_args = list(args.server_arg)
+	if args.cuda_graph and "--cuda-graph" not in server_args:
+		server_args.insert(0, "--cuda-graph")
 
 	if args.arm_type == "scripted":
 		eval_scripted(
@@ -900,7 +953,7 @@ def main(argv: list[str] | None = None) -> int:
 			max_batch=args.max_batch,
 			max_wait_ms=args.max_wait_ms,
 			pad_to_max=args.pad_to_max,
-			server_extra_args=list(args.server_arg),
+			server_extra_args=server_args,
 			server_python=args.server_python,
 			server_startup_timeout_s=args.server_startup_timeout,
 			noise_seed_salt=args.noise_seed_salt,
