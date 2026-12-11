@@ -127,3 +127,33 @@
 [data-theme="light"] .heat-veil-hint {
   color: var(--grey);
 }
+
+/* Inference optimization waterfall light mode */
+[data-theme="light"] .inf-track {
+  background: #e2e0d8;
+}
+[data-theme="light"] .inf-legend-item i.is-model,
+[data-theme="light"] .inf-seg-model {
+  background: #0284c7;
+}
+[data-theme="light"] .inf-legend-item i.is-io,
+[data-theme="light"] .inf-seg-io {
+  background: #b7791f;
+}
+[data-theme="light"] .inf-row.is-best {
+  background: linear-gradient(135deg, rgba(38, 135, 74, 0.1), var(--card));
+}
+[data-theme="light"] .inf-row.is-best .inf-seg-model {
+  background: #26874a;
+}
+[data-theme="light"] .inf-row.is-best .inf-row-val,
+[data-theme="light"] .inf-row-tag.is-ok {
+  color: #1d6b3a;
+}
+[data-theme="light"] .inf-row-tag.is-cyan {
+  color: #0369a1;
+}
+[data-theme="light"] .inf-budget-line,
+[data-theme="light"] .inf-legend-item i.is-budget {
+  border-left-color: #26874a;
+}

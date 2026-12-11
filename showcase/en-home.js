@@ -489,7 +489,67 @@ Object.assign(window.ARMIGO_EN, {
   "指令": "Command",
   "失败日志": "Logs",
   "因果归因": "Cause",
-  "门控迭代": "Gated"
+  "门控迭代": "Gated",
+
+  /* Inference optimization section (#inference-opt), nav, falsified & footer */
+  "推理": "Inference",
+  "四 · 策略跑得够快吗？": "4 · Is the policy fast enough?",
+  "SmolVLA 做到 92.75% 之后，如何把 195 ms 的端到端推理压进 30 fps（33.3 ms）实时预算？":
+    "After SmolVLA reaches 92.75%, how do we bring 195 ms end-to-end latency down into a 30 fps (33.3 ms) real-time budget?",
+  "第五层 · 推理加速与模型压缩": "Layer 5 · Inference optimization & compression",
+  "195 ms → 19.8 ms：先消启动开销，再做算子融合": "195 ms → 19.8 ms: remove launch overhead first, then fuse operators",
+  "451M 模型在单卡 RTX 5090 上并不是算不动，而是 84% 的时间耗在 Python 调度、kernel 启动和图像编码上。先把这些开销剥干净，再实测量化与蒸馏的边界。":
+    "On an RTX 5090 the 451M model is not compute-bound: 84% of wall time goes to Python dispatch, kernel launches and image encoding. Strip that overhead first, then measure where quantization and distillation actually pay off.",
+  "推理调优硬件与目标规格": "Inference optimization hardware and target spec",
+  "RTX 5090 · 30 fps 帧预算 33.3 ms": "RTX 5090 · 33.3 ms frame budget at 30 fps",
+  "端到端 19.8 ms（9.9× 加速）": "19.8 ms end to end (9.9× speedup)",
+  "Batch-1 HTTP 端到端时延阶梯（RTX 5090）": "Batch-1 HTTP end-to-end latency waterfall (RTX 5090)",
+  "每一步先过 200 条真实观测数值校验，再到 400 个预留布局上做配对闭环验收。":
+    "Every step is first checked numerically on 200 real observations, then gated with paired closed-loop runs on 400 reserved layouts.",
+  "时延分解图例": "Latency breakdown legend",
+  "模型计算": "Model compute",
+  "传输与编解码": "Transport & codecs",
+  "33.3 ms 实时线": "33.3 ms real-time line",
+  "SmolVLA 推理优化时延瀑布图": "SmolVLA inference optimization latency waterfall",
+  "基线": "Baseline",
+  "逐位一致": "Bitwise",
+  "+ Binary 帧传输": "+ Binary wire",
+  "闭环通过": "Gate passed",
+  "+ Fast Expert 融合": "+ Fast Expert fusion",
+  "闭环通过 · 0.6 帧": "Gate passed · 0.6 frame",
+  "四项核心优化原理": "Four core optimization principles",
+  "整图录放消除启动开销": "Whole-graph capture removes launch overhead",
+  "把 SigLIP 位置编码与常量彻底静态化，将 1.5 万次逐个发射录成一张静态计算图，185 → 34 ms，输出逐位不变。":
+    "Staticize SigLIP position ids and constants so 15k individual launches replay as one CUDA graph: 185 → 34 ms with bitwise-identical outputs.",
+  "02 · BINARY 帧": "02 · BINARY WIRE",
+  "原始字节零拷贝直传": "Zero-copy raw byte framing",
+  "用 64 B 对齐的二进制消息直接传输三路相机帧，避开 Base64/JSON 序列化与图像/视频编解码延迟，通信 14 → 1.7 ms。":
+    "Send the three camera frames in a 64 B-aligned binary message, bypassing Base64/JSON serialization and image/video codecs: transport drops 14 → 1.7 ms.",
+  "03 · 算子融合": "03 · OPERATOR FUSION",
+  "合并小矩阵与重复投影": "Fuse tiny GEMMs and hoist projections",
+  "Inductor 融合叠加跨步 K/V 缓存与 QKV/MLP 权重合并，端到端压至 19.8 ms；自研 Triton 融合核无编译达 19.4 ms（待复核）。":
+    "Inductor fusion plus hoisted cross-attn K/V and fused QKV/MLP bring e2e to 19.8 ms; a custom Triton fused expert hits 19.4 ms without compile (pending re-check).",
+  "04 · 压缩边界": "04 · COMPRESSION LIMITS",
+  "实测量化不划算，减步靠蒸馏": "Quantization loses at b1; step reduction needs distillation",
+  "Batch-1 小矩阵用 FP8 反慢、4-bit 误差大；直接减流步数会掉 5 pp，当前正冻结前缀训练 5 步轨迹蒸馏学生。":
+    "At batch 1, small-M FP8 is slower and 4-bit hurts accuracy; dropping flow steps directly loses 5 pp, so a 5-step trajectory student is training with the prefix frozen.",
+  "先用 profiler 看清瓶颈在调度而非算力，按「逐位一致 → 闭环非劣门禁」逐层落地；完整前后对比、协议拆解与量化实测见工程详情页。":
+    "Profiler data showed launch overhead—not FLOPs—was the bottleneck. Each layer cleared bitwise or closed-loop gates; full tables, protocol breakdowns and PTQ measurements live on the detail page.",
+  "推理与压缩工程详情 →": "Inference & compression details →",
+  "推理与压缩详情": "Inference & compression",
+
+  /* Extra falsified items */
+  "直接把流匹配从 10 步砍到 5 步会掉点": "Halving flow steps from 10 to 5 without distillation drops success",
+  "不做蒸馏直接减半去噪步数，开环只差 3.6 mrad，但 dev400c 闭环双指令成功率从 331 跌到 311（p = 0.0055）。10 步映射本身是策略的一部分，减步必须做轨迹蒸馏。":
+    "Cutting denoising steps in half without distillation shifts open-loop actions by only 3.6 mrad, yet dev400c dual-instruction success drops from 331 to 311 (p = 0.0055). The 10-step ODE map is part of the policy.",
+  "量化": "Quantization",
+  "RTX 5090 上 batch-1 量化并不加速": "Batch-1 quantization does not speed up RTX 5090",
+  "实测 7 种 PTQ 格式与真实 FP8 内核：4-bit 误差放大 3–15×；Action Expert（M = 50）小矩阵跑 FP8 反比 bf16 净慢 7.5 ms，batch-1 量化与 QAT 均不划算。":
+    "Measured 7 PTQ formats and real FP8 kernels: 4-bit increases error 3–15×, and small-M (M = 50) Action Expert GEMMs run 7.5 ms slower in FP8 than bf16, making batch-1 quantization and QAT counterproductive.",
+  "评测": "Eval",
+  "GPU 渲染器静默漂移会破坏逐局复现": "Silent GPU renderer drift breaks episode-level reproducibility",
+  "MuJoCo 渲染从 AMD iGPU 静默切到 RTX 5090 后，同配置的逐局完全一致率从 48/48 跌到 3/48。已加入渲染器校验与独占 5090 新基线（DSRL 373/400）。":
+    "When MuJoCo rendering silently shifted from the AMD iGPU to the RTX 5090, exact episode-level match dropped from 48/48 to 3/48. Added renderer assertions and exclusive-5090 baselines (DSRL 373/400)."
 });
 
 // Homepage media with Chinese HUD text baked in; English twins are <stem>_en.<ext>.
@@ -505,8 +565,8 @@ window.ARMIGO_EN_MEDIA = [
 /* TIMELINE-EN:BEGIN (generated by F:/scratch/showcase-media/gen_timeline.py) */
 Object.assign(window.ARMIGO_EN, {
   "历程": "Timeline",
-  "开发历程 · 2026-11-16 → 12-06": "Development log · 2026-11-16 → 12-06",
-  "三周八步：先让全知脚本跑通，再把它的零件一个个换掉": "Three weeks, eight steps: get the omniscient script working, then swap out its parts one by one",
+  "开发历程 · 2026-11-16 → 12-11": "Development log · 2026-11-16 → 12-11",
+  "四周九步：先让全知脚本跑通，再把它的零件一个个换掉": "Four weeks, nine steps: get the omniscient script working, then swap out its parts one by one",
   "每一行是一个开发阶段，按首页的四层归类；横轴是日期，圆点是当天的里程碑。从上往下，模块读到的仿真真值越来越少。点圆点看细节和出处。": "Each row is a development stage, grouped by the four layers on this page; the x-axis is the date and each dot is a milestone. Going down, each module reads less simulator truth. Click a dot for details and the source.",
   "开发时间线": "Development timeline",
   "图例": "Legend",
@@ -519,6 +579,7 @@ Object.assign(window.ARMIGO_EN, {
   "第 1 周": "WEEK 1",
   "第 2 周": "WEEK 2",
   "第 3 周": "WEEK 3",
+  "第 4 周": "WEEK 4",
   "全知脚本先跑通整条流水线，后面每一步都在它的骨架上替换一个零件：缺陷判断换成 CrossNet，决策换成 Qwen，位姿换成标定后的相机，最后抓取和放置换成只看像素的策略。": "The omniscient script gets the whole pipeline running first; every later step replaces one part on that skeleton: defect calls go to CrossNet, decisions to Qwen, poses to the calibrated camera, and finally grasping and placement to policies that see only pixels.",
   "第一层 · 数字孪生": "Layer 1 · Digital twin",
   "第二层 · 脚本教师": "Layer 2 · Script teacher",
@@ -612,5 +673,24 @@ Object.assign(window.ARMIGO_EN, {
   "DAgger 第 2 轮 −13.3 pp，用自己的成功回合做自我模仿 −16.75 / −24 pp。原因查清了：纠正示范和挑出来的成功回合都偏慢。": "DAgger round 2: −13.3 pp. Self-imitation on its own successes: −16.75 / −24 pp. Cause found: correction demos and the selected successes are both slow.",
   "DSRL 92.75%": "DSRL 92.75%",
   "P1 冻结不动，只在它的噪声空间学一个小 actor：82.2% → 92.75%，+10.6 pp，95% CI [8.25, 13.1]，n = 1,200。": "P1 stays frozen; a small actor learns only in its noise space: 82.2% → 92.75%, +10.6 pp, 95% CI [8.25, 13.1], n = 1,200.",
+  "第五层 · 推理与压缩": "Layer 5 · Inference & compression",
+  "SmolVLA 推理加速与压缩": "SmolVLA inference & compression",
+  "CUDA Graph · Binary 传输 · 算子融合 · 量化与蒸馏": "CUDA Graph · Binary wire · fusion · PTQ & distill",
+  "不改权重 → 蒸馏进行中": "weights frozen → distillation running",
+  "CUDA Graph + Compile": "CUDA Graph + Compile",
+  "静态化位置编码与常量后，CUDA Graph 将 batch-1 从 185 ms 降至 34.3 ms（400/400 全同）；Inductor 编译压至 19.7 ms（Tier B 通过）；裸减 5 步掉 5 pp 证伪。":
+    "After staticizing position ids and constants, CUDA Graph cuts batch-1 from 185 ms to 34.3 ms (400/400 identical); Inductor compile hits 19.7 ms (Tier B passed); raw 5-step reduction loses 5 pp.",
+  "Binary 帧传输": "Binary frame wire",
+  "AVF1 零拷贝二进制协议替代 JSON+Base64 传输三路相机帧，通信开销从 14.0 ms 降至 1.7 ms，330/330 逐位一致。":
+    "Zero-copy AVF1 binary protocol replaces JSON+Base64 for the 3 camera frames: transport drops from 14.0 ms to 1.7 ms, 330/330 bitwise identical.",
+  "PTQ 摸底与算子融合": "PTQ study & fusion",
+  "测完 7 种量化格式确认 batch-1 量化不划算；跨步 K/V 缓存（hoist-kv）与 QKV/MLP 合并（fuse-proj）把端到端压到 19.8 ms，dev400c 闭环通过。":
+    "Benchmarked 7 PTQ formats (batch-1 quantization not worth it); hoisted cross-attn K/V and fused QKV/MLP projections cut e2e to 19.8 ms and pass dev400c.",
+  "5090 评测基线修正": "5090 eval baselines",
+  "手眼标定缓存与 12 并发把 400 布局评测从 1,131 s 压至 549–556 s；同时排查并锁定 iGPU→5090 渲染器漂移，补齐独占 5090 新基线。":
+    "Calibration caching and 12 workers cut 400-layout eval wall time from 1,131 s to 549–556 s; diagnosed iGPU→5090 renderer drift and recorded exclusive-5090 baselines.",
+  "Triton 融合核与步数蒸馏": "Triton fused & step distill",
+  "自定义 5-kernel Triton Expert 无需 compile 达 19.4 ms（待 5090 同渲染器复核）；直接轨迹蒸馏 S=2 诊断完成（3.14 mrad），S=5 正在训练。":
+    "Custom 5-kernel Triton Expert hits 19.4 ms without compile (pending same-renderer 5090 re-check); S=2 trajectory distillation diagnosed (3.14 mrad) and S=5 is training."
 });
 /* TIMELINE-EN:END */

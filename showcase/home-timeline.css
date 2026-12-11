@@ -7,6 +7,7 @@
   --tl-l2: #e6a23c;
   --tl-l3: #49b36c;
   --tl-l4: #f472b6;
+  --tl-l5: #a78bfa;
   --tl-label-w: 248px;
   --tl-row-min: 64px;
 }
@@ -16,12 +17,14 @@
   --tl-l2: #b7791f;
   --tl-l3: #26874a;
   --tl-l4: #db2777;
+  --tl-l5: #7c3aed;
 }
 
 .tl-section [data-layer="1"] { --tl-c: var(--tl-l1); }
 .tl-section [data-layer="2"] { --tl-c: var(--tl-l2); }
 .tl-section [data-layer="3"] { --tl-c: var(--tl-l3); }
 .tl-section [data-layer="4"] { --tl-c: var(--tl-l4); }
+.tl-section [data-layer="5"] { --tl-c: var(--tl-l5); }
 
 /* Legend */
 .tl-legend {
