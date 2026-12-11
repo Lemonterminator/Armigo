@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 import numpy as np
 
 from ..core.constants import TOP_CROP, TOP_FULL
+from . import wire
 from .contract import (
 	ACTION_DIM,
 	INITIAL_Q,
@@ -30,6 +31,7 @@ from .server import (
 )
 
 DEFAULT_ASYNC_REPLAN_INTERVAL = 25
+TRANSPORTS: tuple[str, ...] = ("json", "binary")
 
 
 def extract_student_images(raw_images: Mapping[str, Any]) -> dict[str, np.ndarray]:
@@ -95,12 +97,18 @@ class RemoteChunkPredictor:
 		*,
 		timeout_s: float = 30.0,
 		image_encoding: str = "npy",
+		transport: str = "json",
 	) -> None:
 		parsed = urlsplit(url.strip())
 		if parsed.scheme != "http" or not parsed.hostname:
 			raise ValueError(f"unsupported server URL {url!r}; expected http://host:port")
 		if image_encoding not in ("npy", "png", "raw"):
 			raise ValueError(f"unsupported image_encoding {image_encoding!r}")
+		if transport not in TRANSPORTS:
+			raise ValueError(f"unsupported transport {transport!r}; expected one of {TRANSPORTS}")
+		# "binary": /predict sends raw frames + a JSON header (vla/wire.py) instead of base64 images in JSON;
+		# ``image_encoding`` then does not apply. Results are the same dict (lists of floats), bit for bit.
+		self.transport = transport
 		self.url = url.rstrip("/")
 		self._host = parsed.hostname
 		self._port = int(parsed.port or 80)
@@ -134,11 +142,18 @@ class RemoteChunkPredictor:
 				conn.close()
 
 	def _request_json(self, method: str, endpoint: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+		raw_body = json.dumps(body, allow_nan=False).encode("utf-8") if body is not None else None
+		return self._request(method, endpoint, raw_body, "application/json" if raw_body is not None else None)
+
+	def _request_binary(self, endpoint: str, body: Mapping[str, Any]) -> dict[str, Any]:
+		"""POST ``body`` on the binary transport: its ``np.ndarray`` values travel as raw bytes (vla/wire.py)."""
+		return self._request("POST", endpoint, wire.pack(body), wire.BINARY_CONTENT_TYPE)
+
+	def _request(self, method: str, endpoint: str, raw_body: bytes | None, content_type: str | None) -> dict[str, Any]:
 		if self._closed:
 			raise RuntimeError("RemoteChunkPredictor is closed")
 		path = f"{self._base_path}{endpoint}"
-		raw_body = json.dumps(body, allow_nan=False).encode("utf-8") if body is not None else None
-		headers = {"Content-Type": "application/json"} if raw_body is not None else {}
+		headers = {"Content-Type": content_type} if content_type is not None else {}
 
 		last_exc: Exception | None = None
 		for attempt in range(2):
@@ -156,10 +171,19 @@ class RemoteChunkPredictor:
 		else:  # pragma: no cover
 			raise RuntimeError(f"HTTP {method} {self.url}{endpoint} failed: {last_exc}")
 
-		try:
-			parsed = json.loads(resp_bytes.decode("utf-8"))
-		except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-			raise RuntimeError(f"invalid JSON from {self.url}{endpoint} (status {resp.status}): {exc}") from exc
+		resp_type = (resp.getheader("Content-Type") or "").split(";", 1)[0].strip().lower()
+		if resp_type == wire.BINARY_CONTENT_TYPE:
+			try:
+				parsed = wire.unpack_response(resp_bytes)
+			except (UnicodeDecodeError, ValueError) as exc:
+				raise RuntimeError(
+					f"invalid binary reply from {self.url}{endpoint} (status {resp.status}): {exc}"
+				) from exc
+		else:
+			try:
+				parsed = json.loads(resp_bytes.decode("utf-8"))
+			except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+				raise RuntimeError(f"invalid JSON from {self.url}{endpoint} (status {resp.status}): {exc}") from exc
 		if resp.status != 200:
 			detail = parsed.get("error") if isinstance(parsed, dict) else parsed
 			raise RuntimeError(f"server error HTTP {resp.status} from {endpoint}: {detail}")
@@ -191,6 +215,14 @@ class RemoteChunkPredictor:
 			wire_payload["grasp_prior"] = np.asarray(payload["grasp_prior"], dtype=np.float32).reshape(-1).tolist()
 		if payload.get("episode_id") is not None:  # GRPO learner: sample this prediction and keep it for the update
 			wire_payload["episode_id"] = int(payload["episode_id"])
+		return self._post_predict(wire_payload, payload)
+
+	def _post_predict(self, wire_payload: dict[str, Any], payload: Mapping[str, Any]) -> dict[str, Any]:
+		"""Attach the student camera frames to ``wire_payload`` and POST ``/predict`` on this client's transport."""
+		if self.transport == "binary":
+			for cam_name in STUDENT_CAMERA_NAMES:
+				wire_payload[cam_name] = np.asarray(payload[cam_name], dtype=np.uint8)
+			return self._request_binary("/predict", wire_payload)
 		for cam_name in STUDENT_CAMERA_NAMES:
 			wire_payload[cam_name] = encode_image(
 				np.asarray(payload[cam_name], dtype=np.uint8), encoding=self._image_encoding
