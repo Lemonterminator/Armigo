@@ -6,14 +6,14 @@
   <meta name="color-scheme" content="dark">
   <title>ARMIGO · 哪些决策交给 LLM，哪些动作值得训练？</title>
   <meta name="description" content="ARMIGO：开源 SO-101 机械臂的数字孪生分拣工位。读 3D 真值的脚本教师、本地 Qwen 观察决策、CrossNet 缺陷检测，到只看像素的 ACT / SmolVLA 策略，每一步都有固定种子的配对实验。">
-  <link rel="stylesheet" href="showcase/style.css?v=r24">
-  <link rel="stylesheet" href="showcase/home.css?v=r27">
-  <link rel="stylesheet" href="showcase/home-timeline.css?v=r2">
-  <link rel="stylesheet" href="showcase/home-light.css?v=r1">
-  <script src="showcase/en-home.js?v=r3"></script>
+  <link rel="stylesheet" href="showcase/style.css?v=r25">
+  <link rel="stylesheet" href="showcase/home.css?v=r28">
+  <link rel="stylesheet" href="showcase/home-timeline.css?v=r3">
+  <link rel="stylesheet" href="showcase/home-light.css?v=r2">
+  <script src="showcase/en-home.js?v=r4"></script>
   <script src="showcase/prefs.js?v=r2"></script>
   <script src="showcase/home-timeline.js?v=r2" defer></script>
-  <script src="showcase/home.js?v=r28" defer></script>
+  <script src="showcase/home.js?v=r29" defer></script>
 </head>
 <body class="home-page">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -29,6 +29,7 @@
         <a class="home-nav-link is-active" href="#top" data-nav="task">任务</a>
         <a class="home-nav-link" href="#timeline" data-nav="timeline">历程</a>
         <a class="home-nav-link" href="#architecture" data-nav="arch">架构</a>
+        <a class="home-nav-link" href="#inference-opt" data-nav="inference">推理</a>
         <a class="home-nav-link" href="#falsified" data-nav="falsified">证伪</a>
         <a class="home-nav-link" href="#collaborate" data-nav="collab">合作</a>
       </nav>
@@ -100,8 +101,8 @@
       <div class="wrap">
         <div class="beat-header">
           <div class="beat-header-main">
-            <p class="beat-eyebrow">开发历程 · 2026-11-16 → 12-06</p>
-            <h2 id="tl-heading" class="beat-title">三周八步：先让全知脚本跑通，再把它的零件一个个换掉</h2>
+            <p class="beat-eyebrow">开发历程 · 2026-11-16 → 12-11</p>
+            <h2 id="tl-heading" class="beat-title">四周九步：先让全知脚本跑通，再把它的零件一个个换掉</h2>
             <p class="beat-sub">每一行是一个开发阶段，按首页的四层归类；横轴是日期，圆点是当天的里程碑。从上往下，模块读到的仿真真值越来越少。点圆点看细节和出处。</p>
           </div>
         </div>
@@ -110,12 +111,13 @@
           <span class="tl-legend-item" data-layer="2"><i aria-hidden="true"></i>第二层 · 脚本教师</span>
           <span class="tl-legend-item" data-layer="3"><i aria-hidden="true"></i>第三层 · 感知与决策</span>
           <span class="tl-legend-item" data-layer="4"><i aria-hidden="true"></i>第四层 · 连续动作策略</span>
+          <span class="tl-legend-item" data-layer="5"><i aria-hidden="true"></i>第五层 · 推理与压缩</span>
           <span class="tl-legend-sep" aria-hidden="true"></span>
           <span class="tl-legend-item tl-priv is-truth">读仿真真值</span>
           <span class="tl-legend-item tl-priv is-sensor">只读传感器或学到的模型</span>
         </div>
         <div class="tl-scroll" tabindex="0" aria-label="开发时间线">
-          <div class="tl-grid" data-start="2026-11-16" data-end="2026-12-06">
+          <div class="tl-grid" data-start="2026-11-16" data-end="2026-12-11">
             <div class="tl-axis-row"><span class="tl-axis-corner mono">开发阶段</span><div class="tl-axis" aria-label="日期"></div></div>
             <div class="tl-row" data-layer="1" data-start="2026-11-16" data-end="2026-11-30">
               <div class="tl-label">
@@ -221,6 +223,20 @@
                 <button type="button" class="tl-ms" data-date="2026-12-06" data-target="tl-08-3" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">DSRL 92.75%</span></button>
               </div>
             </div>
+            <div class="tl-row" data-layer="5" data-start="2026-12-09" data-end="2026-12-11">
+              <div class="tl-label">
+                <span class="tl-num mono">09</span>
+                <span class="tl-label-text"><a class="tl-title" href="#inference-opt">SmolVLA 推理加速与压缩</a><span class="tl-sub">CUDA Graph · Binary 传输 · 算子融合 · 量化与蒸馏</span><span class="tl-priv is-sensor">不改权重 → 蒸馏进行中</span></span>
+              </div>
+              <div class="tl-lane">
+                <span class="tl-span" aria-hidden="true"></span>
+                <button type="button" class="tl-ms" data-date="2026-12-09" data-target="tl-09-0" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">CUDA Graph + Compile</span></button>
+                <button type="button" class="tl-ms" data-date="2026-12-09" data-target="tl-09-1" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">Binary 帧传输</span></button>
+                <button type="button" class="tl-ms" data-date="2026-12-10" data-target="tl-09-2" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">PTQ 摸底与算子融合</span></button>
+                <button type="button" class="tl-ms" data-date="2026-12-10" data-target="tl-09-3" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">5090 评测基线修正</span></button>
+                <button type="button" class="tl-ms" data-date="2026-12-11" data-target="tl-09-4" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">Triton 融合核与步数蒸馏</span></button>
+              </div>
+            </div>
           </div>
         </div>
         <p class="tl-hint">手机上可左右滑动</p>
@@ -257,6 +273,11 @@
           <article class="tl-card" id="tl-08-1" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-05</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">P1 ≈ 82%</h3><p class="tl-card-body">冻结的 P1 在 400 个预留布局、3 组噪声上，双指令成功率平均 82.2%；脚本教师 399 / 400。</p><p class="source-line">来源：<span class="mono">commit 64406a3</span></p></article>
           <article class="tl-card" id="tl-08-2" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-05</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">DAgger / 自模仿证伪</h3><p class="tl-card-body">DAgger 第 2 轮 −13.3 pp，用自己的成功回合做自我模仿 −16.75 / −24 pp。原因查清了：纠正示范和挑出来的成功回合都偏慢。</p><p class="source-line">来源：<span class="mono">commit 1cafa0d · 4ba9b5f</span></p></article>
           <article class="tl-card" id="tl-08-3" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-06</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">DSRL 92.75%</h3><p class="tl-card-body">P1 冻结不动，只在它的噪声空间学一个小 actor：82.2% → 92.75%，+10.6 pp，95% CI [8.25, 13.1]，n = 1,200。</p><p class="source-line">来源：<span class="mono">commit b42abdc</span></p></article>
+          <article class="tl-card" id="tl-09-0" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-09</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">CUDA Graph + Compile</h3><p class="tl-card-body">静态化位置编码与常量后，CUDA Graph 将 batch-1 从 185 ms 降至 34.3 ms（400/400 全同）；Inductor 编译压至 19.7 ms（Tier B 通过）；裸减 5 步掉 5 pp 证伪。</p><p class="source-line">来源：<span class="mono">commit 6e802c6 · SMOLVLA_LATENCY_RESULT_2026-12-09.md</span></p></article>
+          <article class="tl-card" id="tl-09-1" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-09</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">Binary 帧传输</h3><p class="tl-card-body">AVF1 零拷贝二进制协议替代 JSON+Base64 传输三路相机帧，通信开销从 14.0 ms 降至 1.7 ms，330/330 逐位一致。</p><p class="source-line">来源：<span class="mono">commit c741074 · SMOLVLA_TRANSPORT_RESULT_2026-12-09.md</span></p></article>
+          <article class="tl-card" id="tl-09-2" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-10</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">PTQ 摸底与算子融合</h3><p class="tl-card-body">测完 7 种量化格式确认 batch-1 量化不划算；跨步 K/V 缓存（hoist-kv）与 QKV/MLP 合并（fuse-proj）把端到端压到 19.8 ms，dev400c 闭环通过。</p><p class="source-line">来源：<span class="mono">commit 840bca4 · SMOLVLA_FAST_EXPERT_RESULT_2026-12-10.md</span></p></article>
+          <article class="tl-card" id="tl-09-3" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-10</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">5090 评测基线修正</h3><p class="tl-card-body">手眼标定缓存与 12 并发把 400 布局评测从 1,131 s 压至 549–556 s；同时排查并锁定 iGPU→5090 渲染器漂移，补齐独占 5090 新基线。</p><p class="source-line">来源：<span class="mono">eval-defaults-2026-12-10/RESULT.md</span></p></article>
+          <article class="tl-card" id="tl-09-4" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-11</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">Triton 融合核与步数蒸馏</h3><p class="tl-card-body">自定义 5-kernel Triton Expert 无需 compile 达 19.4 ms（待 5090 同渲染器复核）；直接轨迹蒸馏 S=2 诊断完成（3.14 mrad），S=5 正在训练。</p><p class="source-line">来源：<span class="mono">SMOLVLA_FUSED_EXPERT_RESULT_2026-12-10.md · SMOLVLA_STEP_DISTILL_PLAN_2026-12-10.md</span></p></article>
         </div>
         <p class="beat-takeaway tl-takeaway">全知脚本先跑通整条流水线，后面每一步都在它的骨架上替换一个零件：缺陷判断换成 CrossNet，决策换成 Qwen，位姿换成标定后的相机，最后抓取和放置换成只看像素的策略。</p>
       </div>
@@ -916,6 +937,124 @@
       </div>
     </section>
 
+    <!-- 第六层 · 推理加速与模型压缩 -->
+    <section id="inference-opt" class="beat-section" aria-labelledby="inference-opt-heading">
+      <div class="wrap">
+        <div class="beat-group-banner">
+          <span class="beat-group-q">四 · 策略跑得够快吗？</span>
+          <span class="beat-group-sub">SmolVLA 做到 92.75% 之后，如何把 195 ms 的端到端推理压进 30 fps（33.3 ms）实时预算？</span>
+        </div>
+
+        <div class="beat-header">
+          <div class="beat-header-main">
+            <p class="beat-eyebrow">第五层 · 推理加速与模型压缩</p>
+            <h2 id="inference-opt-heading" class="beat-title">195 ms → 19.8 ms：先消启动开销，再做算子融合</h2>
+            <p class="beat-sub">451M 模型在单卡 RTX 5090 上并不是算不动，而是 84% 的时间耗在 Python 调度、kernel 启动和图像编码上。先把这些开销剥干净，再实测量化与蒸馏的边界。</p>
+          </div>
+          <div class="model-spec" aria-label="推理调优硬件与目标规格">
+            <span class="model-spec-name mono">SmolVLA P1 + DSRL · 451M</span>
+            <span>RTX 5090 · 30 fps 帧预算 33.3 ms</span>
+            <span>端到端 19.8 ms（9.9× 加速）</span>
+          </div>
+        </div>
+
+        <div class="inf-panel">
+          <div class="inf-panel-head">
+            <div>
+              <h3 class="media-card-title">Batch-1 HTTP 端到端时延阶梯（RTX 5090）</h3>
+              <p class="inf-panel-sub">每一步先过 200 条真实观测数值校验，再到 400 个预留布局上做配对闭环验收。</p>
+            </div>
+            <div class="inf-legend" aria-label="时延分解图例">
+              <span class="inf-legend-item"><i class="is-model" aria-hidden="true"></i>模型计算</span>
+              <span class="inf-legend-item"><i class="is-io" aria-hidden="true"></i>传输与编解码</span>
+              <span class="inf-legend-item"><i class="is-budget" aria-hidden="true"></i>33.3 ms 实时线</span>
+            </div>
+          </div>
+
+          <div class="inf-waterfall" role="list" aria-label="SmolVLA 推理优化时延瀑布图">
+            <div class="inf-row" role="listitem">
+              <span class="inf-row-name">Eager bf16 + JSON</span>
+              <div class="inf-track">
+                <span class="inf-budget-line" style="left:16.65%" aria-hidden="true"></span>
+                <span class="inf-seg-model" style="width:90.45%"></span>
+                <span class="inf-seg-io" style="left:90.45%;width:7.0%"></span>
+              </div>
+              <span class="inf-row-val mono">195.2 ms</span>
+              <span class="inf-row-tag">基线</span>
+            </div>
+            <div class="inf-row" role="listitem">
+              <span class="inf-row-name">+ CUDA Graph</span>
+              <div class="inf-track">
+                <span class="inf-budget-line" style="left:16.65%" aria-hidden="true"></span>
+                <span class="inf-seg-model" style="width:16.7%"></span>
+                <span class="inf-seg-io" style="left:16.7%;width:6.9%"></span>
+              </div>
+              <span class="inf-row-val mono">47.7 ms</span>
+              <span class="inf-row-tag is-ok">逐位一致</span>
+            </div>
+            <div class="inf-row" role="listitem">
+              <span class="inf-row-name">+ Binary 帧传输</span>
+              <div class="inf-track">
+                <span class="inf-budget-line" style="left:16.65%" aria-hidden="true"></span>
+                <span class="inf-seg-model" style="width:16.7%"></span>
+                <span class="inf-seg-io" style="left:16.7%;width:0.85%"></span>
+              </div>
+              <span class="inf-row-val mono">35.2 ms</span>
+              <span class="inf-row-tag is-ok">逐位一致</span>
+            </div>
+            <div class="inf-row" role="listitem">
+              <span class="inf-row-name">+ torch.compile</span>
+              <div class="inf-track">
+                <span class="inf-budget-line" style="left:16.65%" aria-hidden="true"></span>
+                <span class="inf-seg-model" style="width:9.55%"></span>
+                <span class="inf-seg-io" style="left:9.55%;width:0.85%"></span>
+              </div>
+              <span class="inf-row-val mono">21.3 ms</span>
+              <span class="inf-row-tag is-cyan">闭环通过</span>
+            </div>
+            <div class="inf-row is-best" role="listitem">
+              <span class="inf-row-name">+ Fast Expert 融合</span>
+              <div class="inf-track">
+                <span class="inf-budget-line" style="left:16.65%" aria-hidden="true"></span>
+                <span class="inf-seg-model" style="width:8.95%"></span>
+                <span class="inf-seg-io" style="left:8.95%;width:0.85%"></span>
+              </div>
+              <span class="inf-row-val mono">19.8 ms</span>
+              <span class="inf-row-tag is-ok">闭环通过 · 0.6 帧</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="loop-strip" aria-label="四项核心优化原理">
+          <div class="loop-step">
+            <span class="loop-step-num">01 · CUDA GRAPH</span>
+            <strong>整图录放消除启动开销</strong>
+            <p>把 SigLIP 位置编码与常量彻底静态化，将 1.5 万次逐个发射录成一张静态计算图，185 → 34 ms，输出逐位不变。</p>
+          </div>
+          <div class="loop-step">
+            <span class="loop-step-num">02 · BINARY 帧</span>
+            <strong>原始字节零拷贝直传</strong>
+            <p>用 64 B 对齐的二进制消息直接传输三路相机帧，避开 Base64/JSON 序列化与图像/视频编解码延迟，通信 14 → 1.7 ms。</p>
+          </div>
+          <div class="loop-step">
+            <span class="loop-step-num">03 · 算子融合</span>
+            <strong>合并小矩阵与重复投影</strong>
+            <p>Inductor 融合叠加跨步 K/V 缓存与 QKV/MLP 权重合并，端到端压至 19.8 ms；自研 Triton 融合核无编译达 19.4 ms（待复核）。</p>
+          </div>
+          <div class="loop-step">
+            <span class="loop-step-num">04 · 压缩边界</span>
+            <strong>实测量化不划算，减步靠蒸馏</strong>
+            <p>Batch-1 小矩阵用 FP8 反慢、4-bit 误差大；直接减流步数会掉 5 pp，当前正冻结前缀训练 5 步轨迹蒸馏学生。</p>
+          </div>
+        </div>
+
+        <div class="beat-footer">
+          <p class="beat-takeaway">先用 profiler 看清瓶颈在调度而非算力，按「逐位一致 → 闭环非劣门禁」逐层落地；完整前后对比、协议拆解与量化实测见工程详情页。</p>
+          <a class="detail-link" href="inference.html">推理与压缩工程详情 →</a>
+        </div>
+      </div>
+    </section>
+
     <!-- 证伪记录 -->
     <section id="falsified" class="beat-section" aria-labelledby="falsified-heading">
       <div class="wrap">
@@ -968,6 +1107,30 @@
             </div>
             <span class="falsified-num mono">0.008 rad</span>
           </li>
+          <li class="falsified-item">
+            <span class="falsified-tag">推理</span>
+            <div>
+              <strong>直接把流匹配从 10 步砍到 5 步会掉点</strong>
+              <p>不做蒸馏直接减半去噪步数，开环只差 3.6 mrad，但 dev400c 闭环双指令成功率从 331 跌到 311（p = 0.0055）。10 步映射本身是策略的一部分，减步必须做轨迹蒸馏。</p>
+            </div>
+            <span class="falsified-num mono">−5.0 pp</span>
+          </li>
+          <li class="falsified-item">
+            <span class="falsified-tag">量化</span>
+            <div>
+              <strong>RTX 5090 上 batch-1 量化并不加速</strong>
+              <p>实测 7 种 PTQ 格式与真实 FP8 内核：4-bit 误差放大 3–15×；Action Expert（M = 50）小矩阵跑 FP8 反比 bf16 净慢 7.5 ms，batch-1 量化与 QAT 均不划算。</p>
+            </div>
+            <span class="falsified-num mono">+7.5 ms</span>
+          </li>
+          <li class="falsified-item">
+            <span class="falsified-tag is-eval">评测</span>
+            <div>
+              <strong>GPU 渲染器静默漂移会破坏逐局复现</strong>
+              <p>MuJoCo 渲染从 AMD iGPU 静默切到 RTX 5090 后，同配置的逐局完全一致率从 48/48 跌到 3/48。已加入渲染器校验与独占 5090 新基线（DSRL 373/400）。</p>
+            </div>
+            <span class="falsified-num mono">48 → 3/48</span>
+          </li>
         </ol>
       </div>
     </section>
@@ -1000,6 +1163,7 @@
         <a href="stage2.html">智能体详情</a>
         <a href="defect.html">感知详情</a>
         <a href="stage3.html">策略详情</a>
+        <a href="inference.html">推理与压缩详情</a>
         <a href="inventory.html">完整工程盘点</a>
         <a href="#top">返回顶部 ↑</a>
       </nav>

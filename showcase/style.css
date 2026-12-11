@@ -3558,3 +3558,56 @@ code {
   font-size: 11.5px;
   color: var(--faint);
 }
+
+/* Inference optimization detail bars (inference.html) */
+.inf-detail-track {
+  background: var(--paper);
+}
+
+.inf-detail-budget {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1.5px dashed var(--ok);
+  z-index: 2;
+}
+
+.inf-detail-model,
+.inf-detail-io {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.inf-detail-model {
+  left: 0;
+  background: var(--bar);
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+}
+
+.s3-bar-row.is-best .inf-detail-model {
+  background: var(--ok);
+}
+
+.inf-detail-io {
+  background: var(--warn);
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+}
+
+.inf-budget-note {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.audit-table.is-compact {
+  min-width: 0;
+  font-size: 12.5px;
+}
+
+.audit-table.is-compact th,
+.audit-table.is-compact td {
+  padding: 9px 10px;
+  white-space: normal;
+}

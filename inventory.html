@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <title>工程盘点台账 — ARMIGO: Digital Twin</title>
   <meta name="description" content="SO-101 积木分拣数字孪生 v1 全量工程盘点与实证台账：资产目录、跨引擎物理审计、手眼标定、PatchCore 缺陷检测、VLA Pilot 回放与架构图谱。">
-  <link rel="stylesheet" href="showcase/style.css?v=r24">
+  <link rel="stylesheet" href="showcase/style.css?v=r25">
   <script src="showcase/prefs.js?v=r2"></script>
   <script src="showcase/inventory-data.js" defer></script>
   <script src="showcase/site.js?v=r22" defer></script>
@@ -40,6 +40,8 @@
         <a class="pill" href="#replay" data-nav-target="replay">回放证据</a>
         <span class="sep" aria-hidden="true">·</span>
         <a class="pill" href="#architecture" data-nav-target="architecture">架构图谱</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="#inference-summary" data-nav-target="inference-summary">推理与压缩</a>
         <span class="sep" aria-hidden="true">·</span>
         <a class="pill" href="#open-source" data-nav-target="open-source">开源复现</a>
       </nav>
@@ -429,6 +431,52 @@
             </ul>
             <a class="cta cta-primary" href="graphify-out/graph.html" target="_blank" rel="noopener">打开 Graphify 图谱 ↗</a>
           </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inference Optimization & Compression Summary -->
+    <section id="inference-summary" class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">07b · 推理加速与模型压缩</p>
+          <h2 class="sec-title">SmolVLA 推理压至 19.8 ms（RTX 5090 · 0.6 × 30 fps 帧预算）</h2>
+          <p class="sec-lead">
+            在保持 DSRL 闭环成功率 92.75%（dev400c 372–373 / 400）的前提下，通过 CUDA Graph、零拷贝 AVF1 二进制传输、Inductor 与 Fast Expert 算子融合，将 batch-1 端到端延时从 195.2 ms 压至 19.8 ms，并完成 7 种量化格式 PTQ 实测与流步数蒸馏实验。
+          </p>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat-tile">
+            <span class="stat-tile-val">185 → 34.3 ms</span>
+            <span class="stat-tile-lbl">CUDA Graph 整图重放</span>
+            <span class="stat-tile-det">消除 1.5 万次启动开销，400/400 逐局全同</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val">14.0 → 1.7 ms</span>
+            <span class="stat-tile-lbl">AVF1 二进制帧传输</span>
+            <span class="stat-tile-det">零拷贝替代 Base64/JSON，330/330 逐位一致</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val">19.8 ms</span>
+            <span class="stat-tile-lbl">Compile + Fast Expert</span>
+            <span class="stat-tile-det">hoist-kv + fuse-proj，dev400c Tier B 通过</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-val">549–556 s</span>
+            <span class="stat-tile-lbl">dev400c 闭环墙钟时间</span>
+            <span class="stat-tile-det">标定缓存 + 12 workers + 5090 渲染校验（−51%）</span>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <div class="panel-head-inline">
+            <div>
+              <h3 class="subhead">已验证路径与压缩边界清单</h3>
+              <p class="muted-note">包含 CUDA Graph 前后对比、Binary 帧 vs 图像/视频编解码分析、Triton 融合核、PTQ 7 格式实测及流步数蒸馏详情。</p>
+            </div>
+            <a class="cta cta-primary" href="inference.html">打开推理与压缩完整工程详情 →</a>
+          </div>
         </div>
       </div>
     </section>

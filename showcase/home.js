@@ -247,6 +247,7 @@
       { key: "task", ids: ["top"] },
       { key: "timeline", ids: ["timeline"] },
       { key: "arch", ids: ["architecture", "physics-sim", "stage1-teacher", "stage2-agent", "defect-detect", "stage3-vla"] },
+      { key: "inference", ids: ["inference-opt"] },
       { key: "falsified", ids: ["falsified"] },
       { key: "collab", ids: ["collaborate"] },
     ];
