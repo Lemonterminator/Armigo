@@ -362,6 +362,7 @@ def build_parser() -> argparse.ArgumentParser:
 	p.add_argument("--cuda-graph", action="store_true", help="replay predict_chunk as a CUDA graph per batch size (bitwise equal to eager, ~5x lower batch-1 latency)")
 	p.add_argument("--hoist-kv", action="store_true", help="compute the flow expert's cross-attention K/V once per prefix instead of per denoise step (bitwise equal)")
 	p.add_argument("--fuse-proj", action="store_true", help="one GEMM for the expert's q/k/v and gate/up projections (fewer launches; changes numerics slightly)")
+	p.add_argument("--fused-expert", action="store_true", help="Triton layer-fused flow expert for the denoise steps (5 kernels per layer; needs Triton; changes numerics; not with --hoist-kv/--fuse-proj)")
 	return p
 
 
@@ -382,6 +383,11 @@ def main(argv: list[str] | None = None) -> int:
 		from digital_twin_armigo.vla.smolvla_fast_expert import apply_fast_expert
 
 		model.fast_expert = apply_fast_expert(model, hoist_kv=args.hoist_kv, fuse_proj=args.fuse_proj)
+	if args.fused_expert:
+		from digital_twin_armigo.vla.smolvla_fused_expert import apply_fused_expert
+
+		apply_fused_expert(model)
+		model.fast_expert = [*getattr(model, "fast_expert", []), "fused_expert"]
 	runner = None
 	if args.cuda_graph:
 		from digital_twin_armigo.vla.smolvla_cuda_graph import SmolVLAGraphRunner

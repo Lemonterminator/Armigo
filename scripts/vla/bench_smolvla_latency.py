@@ -148,6 +148,10 @@ def run(args: argparse.Namespace) -> None:
 		from digital_twin_armigo.vla.smolvla_fast_expert import apply_fast_expert
 
 		print("fast expert:", apply_fast_expert(model, hoist_kv=args.hoist_kv, fuse_proj=args.fuse_proj), flush=True)
+	if args.fused_expert:
+		from digital_twin_armigo.vla.smolvla_fused_expert import apply_fused_expert
+
+		apply_fused_expert(model)
 	predict = model.predict_chunk
 	runner = None
 	if args.cuda_graph:
@@ -193,6 +197,7 @@ def run(args: argparse.Namespace) -> None:
 		"sdpa": bool(args.sdpa),
 		"hoist_kv": bool(args.hoist_kv),
 		"fuse_proj": bool(args.fuse_proj),
+		"fused_expert": bool(args.fused_expert),
 		"num_steps": int(model.policy.config.num_steps),
 		"torch": torch.__version__,
 		"gpu": torch.cuda.get_device_name(0),
@@ -267,6 +272,9 @@ def main() -> None:
 	)
 	r.add_argument(
 		"--fuse-proj", action="store_true", help="one GEMM for expert q/k/v and gate/up (may change numerics)"
+	)
+	r.add_argument(
+		"--fused-expert", action="store_true", help="Triton layer-fused flow expert for denoise steps (changes numerics)"
 	)
 	r.add_argument("--warmup", type=int, default=5)
 	r.add_argument("--batch8", action="store_true")
