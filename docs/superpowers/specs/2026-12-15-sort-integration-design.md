@@ -8,7 +8,7 @@ Status: **approved 2026-12-15** (default scene for the acceptance run, 10 mm hig
 - Cause: for bricks closer than about 0.19 m to the base, the localisation ring drove the wrist camera mount into the shoulder housing.
   It is not damping or cable load: with that contact removed the stall is gone; with the contact kept and zero damping and friction it stays.
 - Fix: `ring_poses` keeps the longest run of views with 10 mm self-clearance, and `fuse_ring` fits the wrist mount error when the ring is cut short.
-- Rerun of the 192 round-3 drift episodes: strict success 168 → 177, brick in the right bowl 187 → 187, 148 episodes frame-identical.
+- Rerun of the 192 round-3 drift episodes: strict success 168 → 177, brick in the right bowl 188 → 188 (replay score), 148 episodes frame-identical.
 
 ## 2. Goal
 
@@ -129,6 +129,6 @@ script does the retries for the rest of the episode.
 
 ## 8. Risks
 
-- The result holds for green and pink bowls only. It is not comparable with the round-3 figure of 187 / 192, which is on v3 scenes; arm A gives the new reference.
+- The result holds for green and pink bowls only. It is not comparable with the round-3 figure of 188 / 192, which is on v3 scenes; arm A gives the new reference.
 - GPU load changes closed-loop outcomes on the 5090, so nothing else may use the GPU during the batch.
 - Simulated wrist roll goes to −157..+163°, while the real calibration covers ±84°, and cable resistance is not modelled. This does not affect the run but must be settled before any real-robot claim.
