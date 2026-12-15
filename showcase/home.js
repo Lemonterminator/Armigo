@@ -248,8 +248,8 @@
       { key: "timeline", ids: ["timeline"] },
       { key: "arch", ids: ["architecture", "physics-sim", "stage1-teacher", "stage2-agent", "defect-detect", "stage3-vla"] },
       { key: "inference", ids: ["inference-opt"] },
-      { key: "falsified", ids: ["falsified"] },
-      { key: "collab", ids: ["collaborate"] },
+      { key: "conclusion", ids: ["conclusion", "falsified"] },
+      { key: "collab", ids: ["contact"] },
     ];
 
     function setActive(key) {
