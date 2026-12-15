@@ -21,6 +21,8 @@ face index, as dev_suite_700001 does):
 - ``round_02_fresh_192``: 96 new clutter layouts (4100301–4100396), face-balanced, for the round-2 fresh-seed gate.
 - ``round_02b_fresh_192``: 96 new clutter layouts (4100401–4100496), face-balanced, for the round-2b fresh-seed gate.
 - ``round_03_fresh_192``: 96 new clutter layouts (4100501–4100596), face-balanced, for the round-3 fresh-seed gate (drift only).
+- ``e2e_smoke_16``: eight default-scene layouts (4300901–4300908) to try the policy arms before the acceptance run.
+- ``e2e_sort_800``: 400 default-scene layouts (4300001–4300400) for the SmolVLA placement acceptance run.
 - ``collect_clutter_204``: 102 fresh clutter layouts (4200001–4200102) for trajectory and failure collection.
 
 Seeds of the sealed suites are checked against every suite under config/ so a sealed layout never appeared before.
@@ -92,6 +94,8 @@ def build() -> dict[str, list]:
 		"round_02b_fresh_192": _clutter_cases(list(range(4_100_401, 4_100_497))),
 		"round_03_fresh_192": _clutter_cases(list(range(4_100_501, 4_100_597))),
 		"collect_clutter_204": _clutter_cases(list(range(4_200_001, 4_200_103))),
+		"e2e_smoke_16": _paired(list(range(4_300_901, 4_300_909))),
+		"e2e_sort_800": _paired(list(range(4_300_001, 4_300_401))),
 	}
 	loop_seeds = {c[0] for c in suites["loop_01_96"]}
 	assert len(loop_seeds) == 48
@@ -111,6 +115,8 @@ def build() -> dict[str, list]:
 		("round_02b_fresh_192", "unknown"),
 		("round_03_fresh_192", "unknown"),
 		("collect_clutter_204", "unknown"),
+		("e2e_smoke_16", "unknown"),
+		("e2e_sort_800", "unknown"),
 	):
 		seeds = {c[0] for c in suites[name]}
 		assert all(split_of(seed) == expected_split for seed in seeds), f"{name}: unexpected governance split"

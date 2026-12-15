@@ -95,6 +95,18 @@
       "layouts": 102,
       "sealed": false
     },
+    "e2e_smoke_16": {
+      "sha256": "dce4de3f3ca0cf18761c3beb3bbb68ef38030328c193bedf9009933a56b4efd1",
+      "cases": 16,
+      "layouts": 8,
+      "sealed": false
+    },
+    "e2e_sort_800": {
+      "sha256": "bff2a65627bc90909e583fd6fbb89afef45a48deb46ecd85cb20aef3e9d52039",
+      "cases": 800,
+      "layouts": 400,
+      "sealed": false
+    },
     "round_00_clutter_audited_60": {
       "sha256": "c346110a717cbbfa7748a03a33c44a3b5770903d7b016f51980490de89713e1a",
       "cases": 60,

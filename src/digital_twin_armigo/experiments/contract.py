@@ -67,6 +67,8 @@ EXPERIMENT_FIELDS = (
 	"calib_offset_mm",  # float/int injected calibration offset in mm (0 = none)
 	"localise",  # effective mode: top or vote
 	"drift_alarm",  # effective bool, including False for ablations
+	"grasp_policy",  # "script" or "act-r1" (ACT first, script after a failed grasp)
+	"placer",  # "script" or "smolvla" (policy carry with scripted takeover)
 	"segmenter",  # SEGMENTERS
 	"suite",  # suite file name
 	"suite_sha256",
