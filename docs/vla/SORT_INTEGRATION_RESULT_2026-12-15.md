@@ -34,4 +34,56 @@ Round-3 fresh seeds, drift, 192 episodes, same seeds before and after the wrist-
 
 ## 3. Acceptance run
 
-Not run yet. Section 7 of the design fixes the arms, seeds and gate.
+**The gate is passed.** With SmolVLA carrying the brick and the script as fallback (arm B), the agent does exactly as well as the scripted agent (arm A).
+
+Default scene (green and pink bowls), MuJoCo, 400 unused layouts × normal / defective = 800 episodes per arm. Code frozen at `7a4a6b0`, 2026-12-15,
+all 3200 episodes rendered on the RTX 5090, none lost to infrastructure errors. 95 % intervals are bootstrapped over layouts.
+
+| Arm | Camera | Strict success | Brick in the right bowl | Strict, without any takeover | Takeovers |
+| --- | --- | ---: | ---: | ---: | ---: |
+| A: script only | drift | 784 / 800 (98.0 %, 96.6–99.1) | 791 (98.9 %) | – | – |
+| **B: script grasp + SmolVLA** | drift | **784 / 800 (98.0 %, 96.6–99.1)** | 791 (98.9 %) | 723 (90.4 %) | 63 of 791 |
+| C: ACT grasp + SmolVLA | drift | 762 / 800 (95.2 %, 93.1–97.1) | 788 (98.5 %) | 714 (89.2 %) | 56 of 789 |
+| B0: as B | fixed | 791 / 800 (98.9 %, 98.0–99.6) | 794 (99.2 %) | 743 (92.9 %) | 49 of 794 |
+
+| Paired difference | Strict success | Brick in the right bowl | Strict lost / won |
+| --- | ---: | ---: | ---: |
+| **B − A (gate: lower bound ≥ −2 pp)** | **0.00 pp** | 0.00 pp | 0 / 0 |
+| C − A, and the same for C − B | −2.75 pp (−4.50 to −1.25) | −0.38 pp (−0.88 to 0.00) | 22 / 0 |
+| B − B0 (cost of the drift) | −0.88 pp (−2.38 to +0.38) | −0.38 pp (−1.62 to +0.62) | 13 / 6 |
+
+How to read these numbers:
+
+- **B − A has no interval from the bootstrap**, because not one of the 800 pairs differs (it prints 0 to 0). With 0 of 400 layouts differing, the exact
+  95 % bound on the share of layouts that could differ is 0.92 %, so the gate also holds under that bound.
+- **The equal score is not a copy.** In 40 sampled pairs the arms were identical up to the hand-over and different after it.
+- **Every brick that arm B brought to the placement step went into the right bowl**: 728 by SmolVLA alone, 63 by the script after a takeover.
+  All 16 strict failures of arm B come from before the placement.
+- **The takeover is needed.** SmolVLA did not finish 63 of 791 carries (8.0 %): 51 timeouts, 8 rejected release poses, 4 times ready over the wrong bowl.
+  Without the fallback, strict success would be about 90 %.
+- **The ACT grasp costs 2.75 pp.** 22 of its 792 grasps failed (14 dropped bricks, 8 without a clamp). The script recovered most of them: in 19 of the 22 lost
+  episodes the brick ends in the right bowl, but strict success counts a drop or a stall as a failure. The 22 episodes come from 12 layouts.
+- **Scope:** green and pink bowls only (section 1), simulation only.
+
+**Recommendation:** SmolVLA with the scripted fallback can be used for placement with green and pink bowls. Keep the scripted grasp. Both options stay off by default.
+
+## 4. The 16 failures shared by arms A and B
+
+| Cause | Episodes | Layouts |
+| --- | ---: | ---: |
+| Brick not found in the top view after the camera drift | 8 | 4 |
+| Torque stall: **the wrist camera mount hits the robot's own shoulder or upper arm** | 7 | 5 |
+| Target face not in view, label unknown | 1 | 1 |
+
+The torque stalls are the collision of section 2 in two movements that its fix did not cover. All 7 have self-contact in the joint record, and the brick still
+ends in the right bowl. The commanded poses themselves overlap the arm, by 9 to 21 mm in the episodes checked, so this is a planning error and not a control error:
+
+- **Grasp** (4 episodes, 2 layouts): the grasp planner does not check the gripper and camera against the arm.
+- **Extra side view, "review"** (3 episodes, 3 layouts): the planned view lies inside the arm. Why the scan planner's check does not stop it is not known yet.
+
+Not fixed here: the code was frozen for the run. Fixing it could raise arms A and B by at most 7 episodes (98.0 % → 98.9 %).
+
+## 5. Reproduce
+
+`scripts/experiments/e2e/run_arms.py --suite e2e_sort_800 --batch e2e-sort --arms A,B,C,B0 --workers 12` (3 h 43 min), then
+`scripts/experiments/e2e/report.py --batch e2e-sort`. Episodes: `E:/Armigo_data_v2_e2e/runs/e2e-sort/`; scores: `E:/Armigo_data_v2_e2e/reports/e2e-sort/`.
