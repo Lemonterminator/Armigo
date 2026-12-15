@@ -7,10 +7,10 @@
   <title>ARMIGO · 哪些决策交给 LLM，哪些动作值得训练？</title>
   <meta name="description" content="ARMIGO：开源 SO-101 机械臂的数字孪生分拣工位。读 3D 真值的脚本教师、本地 Qwen 观察决策、CrossNet 缺陷检测，到只看像素的 ACT / SmolVLA 策略，每一步都有固定种子的配对实验。">
   <link rel="stylesheet" href="showcase/style.css?v=r25">
-  <link rel="stylesheet" href="showcase/home.css?v=r28">
+  <link rel="stylesheet" href="showcase/home.css?v=r29">
   <link rel="stylesheet" href="showcase/home-timeline.css?v=r3">
   <link rel="stylesheet" href="showcase/home-light.css?v=r2">
-  <script src="showcase/en-home.js?v=r4"></script>
+  <script src="showcase/en-home.js?v=r5"></script>
   <script src="showcase/prefs.js?v=r2"></script>
   <script src="showcase/home-timeline.js?v=r2" defer></script>
   <script src="showcase/home.js?v=r29" defer></script>
@@ -925,13 +925,13 @@
                 <span class="delta-after">92.75%</span>
               </div>
               <p class="delta-label">同一布局绿盘、粉盘两条指令均成功的比例</p>
-              <p class="delta-scope">+10.6 pp，95% CI [8.25, 13.1]。MuJoCo 预留测试，400 个布局 × 3 个噪声种子（n = 1,200）。</p>
+              <p class="delta-scope">+10.6 pp，95% CI [8.25, 13.1]。MuJoCo 预留测试，绿、粉碗默认场景，400 个布局 × 3 个噪声种子（n = 1,200）。</p>
             </div>
           </article>
         </div>
 
         <div class="beat-footer">
-          <p class="beat-takeaway">只看像素的策略已经接近有特权的教师，但还没超过它。所以分工是：连续动作交给策略，看哪里、出错后怎么恢复，仍由上层显式编排。</p>
+          <p class="beat-takeaway">只看像素的策略已经接近有特权的教师，但还没超过它，而且只在训练过的范围里成立：92.75% 是绿、粉碗默认场景的成绩，换成没训练过的颜色，它大多去左边的碗。所以分工是：连续动作交给策略，看哪里、何时用策略、出错后怎么恢复，仍由上层显式编排。</p>
           <a class="detail-link" href="stage3.html">策略详情 →</a>
         </div>
       </div>
@@ -1100,6 +1100,14 @@
             <span class="falsified-num mono">−16.75 pp</span>
           </li>
           <li class="falsified-item">
+            <span class="falsified-tag">SmolVLA</span>
+            <div>
+              <strong>SmolVLA 没听懂新颜色，只是往左走</strong>
+              <p>把碗换成随机颜色，指令里写真实颜色名，第一次探针放对 41/48，我们以为它听得懂。后来发现抽样时每 8 个布局取 1 个，目标碗全在左边，这个数作废。换成左右都有的样本再测，遇到没训练过的颜色：目标碗在左放对 31/37，在右只有 1/36。</p>
+            </div>
+            <span class="falsified-num mono">1 / 36</span>
+          </li>
+          <li class="falsified-item">
             <span class="falsified-tag">渲染</span>
             <div>
               <strong>写实渲染不是精度的瓶颈</strong>
@@ -1135,9 +1143,33 @@
       </div>
     </section>
 
-    <!-- 收尾 · 合作邀请 -->
-    <section id="collaborate" class="closing-section" aria-labelledby="closing-heading">
+    <!-- 收尾 · 项目结论 + 合作邀请 -->
+    <section id="collaborate" class="closing-section" aria-labelledby="conclusion-heading">
       <div class="wrap">
+        <div class="closing-summary">
+          <div class="beat-header-main">
+            <p class="beat-eyebrow">项目结论</p>
+            <h2 id="conclusion-heading" class="beat-title">能定位的失败，改工具；连续的动作，交给策略</h2>
+            <p class="beat-sub">全知脚本先跑通，再逐个拿走特权，最后的分工是这样的：失败能归因到具体一步，就改那一步的工具；连续动作交给策略；何时用策略、出错怎么恢复，由上层编排。</p>
+            <p class="beat-sub">碗的颜色是最近的一个例子。SmolVLA 的能力限于训练过的颜色：绿、粉碗加相机漂移时放对 43/48，换成新颜色就退化成“去左边的碗”。脚本系统在随机颜色场景里放对碗 188/192，不需要重训。所以策略只该用在训练过的范围里，这个范围由上层来把关。</p>
+          </div>
+          <div class="twin-facts" aria-label="这两个成绩怎么读">
+            <div class="twin-fact">
+              <span class="twin-fact-k">两个数不能直接比</span>
+              <p>188/192 是全流程：找到积木、抓起、检查、放对碗。43/48 只算 SmolVLA 接过积木之后的搬运和放置，来自小样本探针，不是正式验收。</p>
+            </div>
+            <div class="twin-fact">
+              <span class="twin-fact-k">拿到的信息不一样</span>
+              <p>脚本系统每回合直接拿到碗的真实颜色。SmolVLA 只看相机画面、关节状态和指令。</p>
+            </div>
+            <div class="twin-fact">
+              <span class="twin-fact-k">“不需要重训”指什么</span>
+              <p>三轮迭代没有训练任何权重，但改过代码：第一轮为白碗、黑碗重写了碗的分割，整局成功率 75.7% → 96.5%。</p>
+            </div>
+          </div>
+          <p class="source-line">都是 MuJoCo 仿真里、相机带漂移时的成绩，没有真机结果。来源：<span class="mono">round-03-drift-20261127-5f36960</span> · <span class="mono">2026-12-15-sort-integration-design.md</span></p>
+        </div>
+
         <div class="closing-card">
           <p class="beat-eyebrow">合作起点 · 一起验证一个具体工位</p>
           <h2 id="closing-heading" class="closing-question">你们最近一次需要回到真机重采数据，是哪个动作出了问题？</h2>
