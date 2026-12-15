@@ -15,6 +15,7 @@ window.ARMIGO_EN = {
   "架构": "Architecture",
   "证伪": "Falsified",
   "合作": "Work with us",
+  "结论": "Conclusion",
   "工程详情 →": "Engineering details →",
   "显示偏好": "Display preferences",
   "中文": "中文",
@@ -383,7 +384,7 @@ window.ARMIGO_EN = {
   "策略详情 →": "Policy details →",
 
   /* Falsified */
-  "实验纪律 · 我们证伪过的想法": "Experimental discipline · ideas we falsified",
+  "项目结论 · 我们证伪过的想法": "Conclusion · ideas we falsified",
   "没成功的，也照实写下来": "What didn't work is written down too",
   "每个想法都先写好验收标准，再在固定种子上跑配对对照。下面这些没过线，原因也查清了。": "Every idea gets its acceptance criteria written first, then a paired test on fixed seeds. These did not pass, and we found out why.",
   "评测器": "Evaluator",
@@ -411,28 +412,54 @@ window.ARMIGO_EN = {
   /* Closing, footer */
   "项目结论":
     "What we conclude",
-  "能定位的失败，改工具；连续的动作，交给策略":
-    "If a failure can be located, fix the tool; leave continuous motion to the policy",
-  "全知脚本先跑通，再逐个拿走特权，最后的分工是这样的：失败能归因到具体一步，就改那一步的工具；连续动作交给策略；何时用策略、出错怎么恢复，由上层编排。":
-    "The omniscient script ran first, then we took its privileges away one by one. The split we ended up with: when a failure traces to a specific step, fix the tool for that step; continuous motion goes to a policy; when to use the policy and how to recover are decided by the orchestration above it.",
-  "碗的颜色是最近的一个例子。SmolVLA 的能力限于训练过的颜色：绿、粉碗加相机漂移时放对 43/48，换成新颜色就退化成“去左边的碗”。脚本系统在随机颜色场景里放对碗 188/192，不需要重训。所以策略只该用在训练过的范围里，这个范围由上层来把关。":
-    "Bowl colour is the latest example. SmolVLA is limited to the colours it trained on: 43/48 with green and pink bowls under camera drift, but on new colours it falls back to “go to the left bowl”. The scripted system puts the brick in the correct bowl 188/192 times in scenes with random bowl colours, with no retraining. So a policy should only be used inside the range it was trained on, and the orchestration has to guard that range.",
-  "这两个成绩怎么读":
-    "How to read these two scores",
-  "两个数不能直接比":
-    "The two numbers are not comparable",
-  "188/192 是全流程：找到积木、抓起、检查、放对碗。43/48 只算 SmolVLA 接过积木之后的搬运和放置，来自小样本探针，不是正式验收。":
-    "188/192 covers the whole task: find the brick, grasp it, inspect it, drop it in the correct bowl. 43/48 counts only the carry and placement after SmolVLA takes over the brick. It comes from a small probe, not a formal acceptance run.",
-  "拿到的信息不一样":
-    "They get different information",
-  "脚本系统每回合直接拿到碗的真实颜色。SmolVLA 只看相机画面、关节状态和指令。":
-    "The scripted system is given the true bowl colours every episode. SmolVLA sees only camera images, joint state and the instruction.",
-  "“不需要重训”指什么":
-    "What “no retraining” means",
-  "三轮迭代没有训练任何权重，但改过代码：第一轮为白碗、黑碗重写了碗的分割，整局成功率 75.7% → 96.5%。":
-    "No weights were trained in the three rounds, but code did change: round 1 rewrote the bowl segmentation for white and black bowls, taking full-episode success from 75.7% to 96.5%.",
-  "都是 MuJoCo 仿真里、相机带漂移时的成绩，没有真机结果。来源：":
-    "Both were measured in MuJoCo simulation under camera drift; there are no real-robot results. Source: ",
+  "按时间尺度分工，失败能归因，画面不是瓶颈":
+    "Split by time scale, trace the failure, and rendering is not the bottleneck",
+  "项目核心结论：不同的控制器，管不同的时间尺度":
+    "Core conclusion: different controllers, different time scales",
+  "脚本、LLM agent、状态机、ACT 和 SmolVLA 各自适合不同时间尺度的控制。要完成一个具体任务，把它们编排起来，比追求一个模型端到端泛化所有任务更现实。这是我们的判断，没有做成本对比。JEPA 这类世界模型如果落地，这个分工可能会变，我们也在等。":
+    "Scripts, an LLM agent, a state machine, ACT and SmolVLA each suit a different control time scale. For a specific task, orchestrating them is more realistic than chasing one model that generalises every task end to end. That is our judgement; we did not run a cost comparison. If world models such as JEPA land, this split may change, and we are waiting for them.",
+  "Harness learning 的核心优势：失败能归因，就不用训练":
+    "The core advantage of harness learning: if a failure can be traced, you don't need to train",
+  "三轮迭代没有训练任何权重，整局成功率 75.7% → 97.9%。做法是让 agent 读传感器的时间序列和报警，把失败归到具体一步，再改那一步的工具。比如第一轮为白碗、黑碗重写了碗的分割，75.7% → 96.5%。真机上每次失败都要人回看录像，这里 3D 回放只留作兜底。省了多少人工时间，我们没有统计。":
+    "The three rounds trained no weights, and full-episode success went from 75.7% to 97.9%. An agent reads the sensor time series and alarms, traces the failure to a specific step, and we fix the tool for that step. For example, round 1 rewrote the bowl segmentation for white and black bowls: 75.7% → 96.5%. On a real robot someone has to replay the footage after every failure; here the 3D replay is only a fallback. We did not measure how much human time this saves.",
+  "为什么不直接做模仿学习？训练集的偏置，就是它的天花板":
+    "Why not plain imitation learning? The bias of the training set is its ceiling",
+  "直接用 ACT 或 SmolVLA 做端到端，学到的是训练集的偏置。把目标碗对调，ACT 一次也没有跟着改（0 / 237）。SmolVLA 在训练过的绿、粉碗上可靠，带相机漂移放对 43/48；换成没训练过的颜色，它退化成“去左边的碗”，目标在左 31/37，在右只有 1/36。同样是碗的颜色问题，harness 这边的修法是重写碗的分割，整局成功率 75.7% → 96.5%。区别在于仿真里状态完全可观测：失败判定和归因用的是全知状态，每次失败都能落到具体一步，部分还能解释原因。策略是黑盒，错在哪里看不到，要改就得回头补数据重训，这一步我们没有做。所以 SmolVLA 只用在训练过的范围里，范围由上层把关。脚本系统直接拿到碗的真实颜色，随机颜色场景放对 188/192；它和 SmolVLA 的探针口径不同（整局对接过积木之后的搬运放置），数字不能直接比。":
+    "Training ACT or SmolVLA end to end learns the bias of the training set. Swap the target bowl and ACT never follows it (0 / 237). SmolVLA is reliable on the green and pink bowls it trained on, 43/48 under camera drift; on a colour it never saw it falls back to “go to the left bowl”: 31/37 when the target is on the left, only 1/36 on the right. For the same bowl-colour problem, the harness fix was to rewrite the bowl segmentation, taking full-episode success from 75.7% to 96.5%. The difference is that the simulator is fully observable: failures are judged and traced with the omniscient state, every failure lands on a specific step, and some can be explained. A policy is a black box. You cannot see where it went wrong, and fixing it means going back to collect data and retrain, a step we did not take. So SmolVLA is used only inside the range it trained on, and the layer above guards that range. The scripted system is handed the true bowl colour and places correctly 188/192 in random-colour scenes; its probe and SmolVLA's are measured differently (a full episode versus carry and placement after the brick is grasped), so the numbers cannot be compared directly.",
+  "外推到真机的依据：画面不是瓶颈":
+    "Why this can carry over to a real robot: rendering is not the bottleneck",
+  "换渲染器，输出变化都很小。冻结的 ACT 换成 Isaac RTX 画面，动作平均只变 0.008 rad。CrossNet 换到 Isaac，排序基本不变，只是阈值要按域重新标定。SmolVLA 的评测从 iGPU 渲染换成 RTX 5090 渲染，成功率 1,113 → 1,121（共 1,200 局）。所以我们预计拿真机数据继续训练时，起点不会被画面差异拖垮：训练稳定，收敛应该很快。这是估计，还没有真机结果。跨引擎真正拉开差距的是接触物理：同一批 400 个种子，脚本 395 → 383，ACT 383 → 374。":
+    "Changing the renderer changes the outputs very little. A frozen ACT shown Isaac RTX frames moves its actions by only 0.008 rad on average. CrossNet moved to Isaac keeps nearly the same ranking; only its threshold has to be recalibrated per domain. SmolVLA's evaluation went from iGPU rendering to RTX 5090 rendering and its successes moved from 1,113 to 1,121 (of 1,200 episodes). So we expect that when training continues on real-robot data, the starting point will not be dragged down by image differences: training should be stable and converge quickly. This is an estimate; there is no real-robot result yet. What actually opens the gap across engines is contact physics: on the same 400 seeds, the script goes 395 → 383 and ACT 383 → 374.",
+  "实验纪律：每个数都能重放，也能被推翻":
+    "Experiment discipline: every number can be replayed, and can be overturned",
+  "下面几条纪律花了不少力气，换来的是每个数字都能追到来源，也敢写出被推翻的结论。":
+    "These rules cost real effort. What they buy is that every number traces back to a source, and we can publish conclusions that were overturned.",
+  "固定种子，每局可重放":
+    "Fixed seeds, every episode replayable",
+  "分数变了，能指出是哪一处改动带来的。":
+    "When a score moves, we can point to the change that moved it.",
+  "每轮换一批没用过的种子，配对验收":
+    "A fresh batch of unused seeds each round, accepted in pairs",
+  "回归集零退化才合并。DSRL 的 +10.6 pp 来自 1,200 局配对，带 95% 置信区间。":
+    "A change merges only with zero regressions on the regression set. DSRL's +10.6 pp comes from 1,200 paired episodes, with a 95% confidence interval.",
+  "Isaac 只留作测试，不参与训练":
+    "Isaac is for testing only, never for training",
+  "MuJoCo 里看不到的接触差距，在 Isaac 里露出来：脚本 395 → 383。":
+    "A contact gap invisible in MuJoCo shows up in Isaac: script 395 → 383.",
+  "验收标准先写下，封存测试预注册":
+    "Acceptance criteria written first, sealed tests pre-registered",
+  "看到结果之后才改标准的空间被关掉了。":
+    "No room is left to move the bar after seeing the result.",
+  "锁定并记录渲染器":
+    "Pin and record the renderer",
+  "iGPU 静默切到 RTX 5090 后，逐局一致率从 48/48 跌到 3/48。有了校验，才能确认换渲染器不会改变成功率。":
+    "After the iGPU silently switched to the RTX 5090, episode-for-episode agreement fell from 48/48 to 3/48. With the check in place we could confirm that changing renderer does not change the success rate.",
+  "抽样错误当场作废":
+    "Sampling errors are voided on the spot",
+  "一次探针每 8 个布局只取 1 个，样本全落在同一类布局上，结果作废，改成左右均衡的样本。“证伪”一节列着 9 条被推翻的结论。":
+    "One probe took every 8th layout, so every sample fell into the same layout class. The result was voided and replaced with a left-right balanced sample. The “Falsified” section lists 9 overturned conclusions.",
+  "全部是仿真结果（MuJoCo 和 Isaac），没有真机结果。来源：":
+    "All results are from simulation (MuJoCo and Isaac); there are no real-robot results. Sources: ",
   "合作起点 · 一起验证一个具体工位": "Where to start · validate one concrete cell together",
   "你们最近一次需要回到真机重采数据，是哪个动作出了问题？": "The last time you had to go back to the real robot to recollect data, which motion was the problem?",
   "带一个能复现的失败案例和你们的通过标准来。先选一件能直接验证的事：仿真能不能复现它，换观察策略能不能补足证据，或者哪一段动作值得用示范来训练。第一次对话就定下一个任务和一次可比较的测试。":

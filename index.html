@@ -7,13 +7,13 @@
   <title>ARMIGO · 哪些决策交给 LLM，哪些动作值得训练？</title>
   <meta name="description" content="ARMIGO：开源 SO-101 机械臂的数字孪生分拣工位。读 3D 真值的脚本教师、本地 Qwen 观察决策、CrossNet 缺陷检测，到只看像素的 ACT / SmolVLA 策略，每一步都有固定种子的配对实验。">
   <link rel="stylesheet" href="showcase/style.css?v=r25">
-  <link rel="stylesheet" href="showcase/home.css?v=r29">
+  <link rel="stylesheet" href="showcase/home.css?v=r35">
   <link rel="stylesheet" href="showcase/home-timeline.css?v=r3">
   <link rel="stylesheet" href="showcase/home-light.css?v=r2">
-  <script src="showcase/en-home.js?v=r5"></script>
+  <script src="showcase/en-home.js?v=r9"></script>
   <script src="showcase/prefs.js?v=r2"></script>
   <script src="showcase/home-timeline.js?v=r2" defer></script>
-  <script src="showcase/home.js?v=r29" defer></script>
+  <script src="showcase/home.js?v=r31" defer></script>
 </head>
 <body class="home-page">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -30,8 +30,8 @@
         <a class="home-nav-link" href="#timeline" data-nav="timeline">历程</a>
         <a class="home-nav-link" href="#architecture" data-nav="arch">架构</a>
         <a class="home-nav-link" href="#inference-opt" data-nav="inference">推理</a>
-        <a class="home-nav-link" href="#falsified" data-nav="falsified">证伪</a>
-        <a class="home-nav-link" href="#collaborate" data-nav="collab">合作</a>
+        <a class="home-nav-link" href="#conclusion" data-nav="conclusion">结论</a>
+        <a class="home-nav-link" href="#contact" data-nav="collab">合作</a>
       </nav>
 
       <div class="home-bar-end">
@@ -1055,12 +1055,62 @@
       </div>
     </section>
 
-    <!-- 证伪记录 -->
+    <!-- 收尾 · 项目结论 + 合作邀请 -->
+    <section id="conclusion" class="beat-section" aria-labelledby="conclusion-heading">
+      <div class="wrap">
+        <div class="closing-summary">
+          <div class="beat-header-main">
+            <p class="beat-eyebrow">项目结论</p>
+            <h2 id="conclusion-heading" class="beat-title">按时间尺度分工，失败能归因，画面不是瓶颈</h2>
+          </div>
+          <ol class="conclusion-list">
+            <li class="conclusion-item">
+              <span class="conclusion-num mono">01</span>
+              <div>
+                <h3 class="conclusion-k">项目核心结论：不同的控制器，管不同的时间尺度</h3>
+                <p>脚本、LLM agent、状态机、ACT 和 SmolVLA 各自适合不同时间尺度的控制。要完成一个具体任务，把它们编排起来，比追求一个模型端到端泛化所有任务更现实。这是我们的判断，没有做成本对比。JEPA 这类世界模型如果落地，这个分工可能会变，我们也在等。</p>
+              </div>
+            </li>
+            <li class="conclusion-item">
+              <span class="conclusion-num mono">02</span>
+              <div>
+                <h3 class="conclusion-k">Harness learning 的核心优势：失败能归因，就不用训练</h3>
+                <p>三轮迭代没有训练任何权重，整局成功率 75.7% → 97.9%。做法是让 agent 读传感器的时间序列和报警，把失败归到具体一步，再改那一步的工具。比如第一轮为白碗、黑碗重写了碗的分割，75.7% → 96.5%。真机上每次失败都要人回看录像，这里 3D 回放只留作兜底。省了多少人工时间，我们没有统计。</p>
+              </div>
+            </li>
+            <li class="conclusion-item">
+              <span class="conclusion-num mono">03</span>
+              <div>
+                <h3 class="conclusion-k">为什么不直接做模仿学习？训练集的偏置，就是它的天花板</h3>
+                <p>直接用 ACT 或 SmolVLA 做端到端，学到的是训练集的偏置。把目标碗对调，ACT 一次也没有跟着改（0 / 237）。SmolVLA 在训练过的绿、粉碗上可靠，带相机漂移放对 43/48；换成没训练过的颜色，它退化成“去左边的碗”，目标在左 31/37，在右只有 1/36。同样是碗的颜色问题，harness 这边的修法是重写碗的分割，整局成功率 75.7% → 96.5%。区别在于仿真里状态完全可观测：失败判定和归因用的是全知状态，每次失败都能落到具体一步，部分还能解释原因。策略是黑盒，错在哪里看不到，要改就得回头补数据重训，这一步我们没有做。所以 SmolVLA 只用在训练过的范围里，范围由上层把关。脚本系统直接拿到碗的真实颜色，随机颜色场景放对 188/192；它和 SmolVLA 的探针口径不同（整局对接过积木之后的搬运放置），数字不能直接比。</p>
+              </div>
+            </li>
+            <li class="conclusion-item">
+              <span class="conclusion-num mono">04</span>
+              <div>
+                <h3 class="conclusion-k">外推到真机的依据：画面不是瓶颈</h3>
+                <p>换渲染器，输出变化都很小。冻结的 ACT 换成 Isaac RTX 画面，动作平均只变 0.008 rad。CrossNet 换到 Isaac，排序基本不变，只是阈值要按域重新标定。SmolVLA 的评测从 iGPU 渲染换成 RTX 5090 渲染，成功率 1,113 → 1,121（共 1,200 局）。所以我们预计拿真机数据继续训练时，起点不会被画面差异拖垮：训练稳定，收敛应该很快。这是估计，还没有真机结果。跨引擎真正拉开差距的是接触物理：同一批 400 个种子，脚本 395 → 383，ACT 383 → 374。</p>
+              </div>
+            </li>
+            <li class="conclusion-item">
+              <span class="conclusion-num mono">05</span>
+              <div>
+                <h3 class="conclusion-k">实验纪律：每个数都能重放，也能被推翻</h3>
+                <p>下面几条纪律花了不少力气，换来的是每个数字都能追到来源，也敢写出被推翻的结论。</p><ul class="discipline-list"><li><b>固定种子，每局可重放</b><span>分数变了，能指出是哪一处改动带来的。</span></li><li><b>每轮换一批没用过的种子，配对验收</b><span>回归集零退化才合并。DSRL 的 +10.6 pp 来自 1,200 局配对，带 95% 置信区间。</span></li><li><b>Isaac 只留作测试，不参与训练</b><span>MuJoCo 里看不到的接触差距，在 Isaac 里露出来：脚本 395 → 383。</span></li><li><b>验收标准先写下，封存测试预注册</b><span>看到结果之后才改标准的空间被关掉了。</span></li><li><b>锁定并记录渲染器</b><span>iGPU 静默切到 RTX 5090 后，逐局一致率从 48/48 跌到 3/48。有了校验，才能确认换渲染器不会改变成功率。</span></li><li><b>抽样错误当场作废</b><span>一次探针每 8 个布局只取 1 个，样本全落在同一类布局上，结果作废，改成左右均衡的样本。“证伪”一节列着 9 条被推翻的结论。</span></li></ul>
+              </div>
+            </li>
+          </ol>
+          <p class="source-line">全部是仿真结果（MuJoCo 和 Isaac），没有真机结果。来源：<span class="mono">round-03-drift-20261127-5f36960</span> · <span class="mono">2026-12-15-sort-integration-design.md</span> · <span class="mono">results/act_grasp_isaac_cross_engine_400_2026-11-28</span> · <span class="mono">eval-defaults-2026-12-10/RESULT.md</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 项目结论（下）· 证伪记录 -->
     <section id="falsified" class="beat-section" aria-labelledby="falsified-heading">
       <div class="wrap">
         <div class="beat-header">
           <div class="beat-header-main">
-            <p class="beat-eyebrow">实验纪律 · 我们证伪过的想法</p>
+            <p class="beat-eyebrow">项目结论 · 我们证伪过的想法</p>
             <h2 id="falsified-heading" class="beat-title">没成功的，也照实写下来</h2>
             <p class="beat-sub">每个想法都先写好验收标准，再在固定种子上跑配对对照。下面这些没过线，原因也查清了。</p>
           </div>
@@ -1143,34 +1193,11 @@
       </div>
     </section>
 
-    <!-- 收尾 · 项目结论 + 合作邀请 -->
-    <section id="collaborate" class="closing-section" aria-labelledby="conclusion-heading">
+    <!-- 合作邀请 -->
+    <section id="collaborate" class="closing-section" aria-labelledby="closing-heading">
       <div class="wrap">
-        <div class="closing-summary">
-          <div class="beat-header-main">
-            <p class="beat-eyebrow">项目结论</p>
-            <h2 id="conclusion-heading" class="beat-title">能定位的失败，改工具；连续的动作，交给策略</h2>
-            <p class="beat-sub">全知脚本先跑通，再逐个拿走特权，最后的分工是这样的：失败能归因到具体一步，就改那一步的工具；连续动作交给策略；何时用策略、出错怎么恢复，由上层编排。</p>
-            <p class="beat-sub">碗的颜色是最近的一个例子。SmolVLA 的能力限于训练过的颜色：绿、粉碗加相机漂移时放对 43/48，换成新颜色就退化成“去左边的碗”。脚本系统在随机颜色场景里放对碗 188/192，不需要重训。所以策略只该用在训练过的范围里，这个范围由上层来把关。</p>
-          </div>
-          <div class="twin-facts" aria-label="这两个成绩怎么读">
-            <div class="twin-fact">
-              <span class="twin-fact-k">两个数不能直接比</span>
-              <p>188/192 是全流程：找到积木、抓起、检查、放对碗。43/48 只算 SmolVLA 接过积木之后的搬运和放置，来自小样本探针，不是正式验收。</p>
-            </div>
-            <div class="twin-fact">
-              <span class="twin-fact-k">拿到的信息不一样</span>
-              <p>脚本系统每回合直接拿到碗的真实颜色。SmolVLA 只看相机画面、关节状态和指令。</p>
-            </div>
-            <div class="twin-fact">
-              <span class="twin-fact-k">“不需要重训”指什么</span>
-              <p>三轮迭代没有训练任何权重，但改过代码：第一轮为白碗、黑碗重写了碗的分割，整局成功率 75.7% → 96.5%。</p>
-            </div>
-          </div>
-          <p class="source-line">都是 MuJoCo 仿真里、相机带漂移时的成绩，没有真机结果。来源：<span class="mono">round-03-drift-20261127-5f36960</span> · <span class="mono">2026-12-15-sort-integration-design.md</span></p>
-        </div>
 
-        <div class="closing-card">
+        <div class="closing-card" id="contact">
           <p class="beat-eyebrow">合作起点 · 一起验证一个具体工位</p>
           <h2 id="closing-heading" class="closing-question">你们最近一次需要回到真机重采数据，是哪个动作出了问题？</h2>
           <p class="closing-body">
