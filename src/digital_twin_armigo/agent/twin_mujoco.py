@@ -88,6 +88,9 @@ SENSING = ("truth", "realistic")
 STRATEGIES = ("A", "B", "C")
 BOUNDARIES = ("belief_cell", "legacy")
 MAX_REVIEW_VIEWS = 2  # extra re-views per episode (strategies B and C)
+# Scripted release height of ``realistic`` (ExpertParams: 4 mm). The brick can slip 10-12 mm in the jaws during the
+# carry without the controller knowing; from 4 mm the script then presses it on the bowl floor until the arm stalls.
+REALISTIC_RELEASE_CLEARANCE_M = 0.014
 NEUTRAL_XY = (0.25, 0.0)  # constructor target of a realistic expert; every target it uses is set later
 RETRY_MOVED_M = 0.005  # a brick found this far from where it was believed has moved: its face numbering is lost
 RETRY_MOVED_DEG = 3.0
@@ -741,6 +744,7 @@ class TwinMujoco:
 		localise: Literal["top", "vote"] = "top",
 		perception_llm=None,
 		drift_alarm: bool = False,
+		placer=None,
 	):
 		if sensing not in SENSING:
 			raise ValueError(f"sensing must be one of {SENSING}")
@@ -774,6 +778,12 @@ class TwinMujoco:
 		if drift_alarm and localise != "vote":
 			raise ValueError("drift_alarm requires localise='vote'")
 		self.drift_alarm = bool(drift_alarm)
+		if placer is not None and sensing != "realistic":
+			raise ValueError("a policy placer is for realistic sensing")
+		# A learned carry for ``place`` (vla/sort_placer.SmolVLAPlacer); None: the script carries. ``placements`` logs
+		# each policy carry: its outcome and whether the script took over.
+		self.placer = placer
+		self.placements: list[dict] = []
 		self._recalibration_attempted = False
 		self.perception_llm = perception_llm
 		self._rest_view = None  # (top depth taken at rest in prepare, frame it stays valid at)
@@ -872,7 +882,10 @@ class TwinMujoco:
 			self.bowl_clearance = PerceivedBowlClearance(self.cell, self.bowls)
 			self.expert_type = with_perceived_bowl_clearance(self.expert_type, self.bowl_clearance)
 			self.expert_type = with_believed_brick_size(self.expert_type, self._believed_brick_size)
-		self.expert = self._make_expert(ExpertParams(), RelocateParams(do_bottom=False, do_scan=False))
+		params = ExpertParams()
+		if self.realistic:
+			params = replace(params, release_clearance_m=REALISTIC_RELEASE_CLEARANCE_M)
+		self.expert = self._make_expert(params, RelocateParams(do_bottom=False, do_scan=False))
 		self.node = ""
 		self.phases: list[int] = []
 		self.targets: list[np.ndarray] = []  # policy target per frame (before the command filter)
@@ -3141,7 +3154,13 @@ class TwinMujoco:
 			if not ex.lost:
 				yield from ex._go_home()
 
-		error = self._execute(release())
+		skip = None if self.placer is None else self.placer.skip_reason(self)
+		if skip is not None:
+			self.event("placer_skipped", reason=skip)
+		if self.placer is None or skip is not None:
+			error = self._execute(release())
+		else:
+			error = self._place_with_policy(self.target_bowl(label), q_lift)
 		if error or ex.lost:
 			return error or "BRICK_LOST"
 		self.held = None
@@ -3172,6 +3191,62 @@ class TwinMujoco:
 			return "PHYSICAL_HEALTH_FAILED"
 		return None
 
+	def _raise_pose(self):
+		"""The current arm pose lifted to the transfer height (or kept when already above it)."""
+		ex = self.expert
+		tcp = np.asarray(self.cell.tcp_pos(), dtype=np.float64)
+		q = ex._ik(np.array([tcp[0], tcp[1], max(tcp[2], ex.p.transfer_z_m)]), ex.last, float(ex.last[4]))
+		q[5] = ex.last[5]
+		return q
+
+	def _place_with_policy(self, slot, q_lift):
+		"""Carry with ``self.placer``; release on its accepted READY over ``slot``, else the script finishes a brick that
+		is still held. The generators are called ``release`` for the segment mapping (agent/student_rollout.py)."""
+		ex = self.expert
+
+		if np.max(np.abs(ex.last - q_lift)) > 0.01:
+
+			def release():
+				yield from ex._carry(ex._move(q_lift, ex._carry_secs(q_lift, ex.p.show_move_s), "show_move"))
+
+			error = self._execute(release())
+			if error or ex.lost:
+				return error or "BRICK_LOST"
+
+		out = self._policy_segment(slot)
+		outcome = out["outcome"]
+		self.event("policy_carry", **out)
+		if ex.lost or outcome == "brick_lost" or outcome.startswith("fault:"):
+			self.placements.append({"policy": outcome, "takeover": False})
+			return "BRICK_LOST" if not outcome.startswith("fault:") else outcome.split(":", 1)[1]
+		takeover = outcome != "ready_accepted"
+		self.placements.append({"policy": outcome, "takeover": takeover})
+		if not takeover:
+
+			def release():
+				yield from ex._open_and_retreat(float(ex.last[4]))
+				yield from ex._go_home()
+
+			return self._execute(release())
+
+		self.event("takeover", reason=outcome)
+		q_up = self._raise_pose()
+		if not self._straight_clear(ex.last, q_up, held=True):
+			return "TAKEOVER_PATH_BLOCKED"
+
+		def release():
+			yield from ex._carry(ex._move(q_up, ex._carry_secs(q_up, ex.p.show_move_s), "show_move"))
+			if not ex.lost:
+				yield from ex._place(q_up)
+			if not ex.lost:
+				yield from ex._go_home()
+
+		return self._execute(release())
+
+	def _policy_segment(self, slot):
+		"""The policy's frames; the segment-labelled twins wrap them in a ``carry_to_bowl`` segment."""
+		return self.placer.carry(self, slot)
+
 	def evaluate(self, label, views, failures):
 		# Ground truth enters only after the graph has selected and executed its final action.
 		expected = "defective" if self.layout.defective else "normal"
@@ -3194,6 +3269,7 @@ class TwinMujoco:
 			"rewinds": self.rewinds,
 			**({"perturbation_rewinds": self.perturbation_rewinds} if self.perturbation_rewinds else {}),
 			"retries": self.retries,
+			**({"placements": list(self.placements)} if self.placer is not None else {}),
 			"recovery_variants": list(self.recovery_variants),
 			"failures": failures,
 			"active_views": len(views),

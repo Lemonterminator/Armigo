@@ -963,6 +963,11 @@ class ClosedLoopExpert:
 		yield from self._carry(self._servo(np.array([rxy[0], rxy[1], z_tcp]), roll, "place", p.place_servo_tol_m))
 		if self.lost:
 			return
+		yield from self._open_and_retreat(roll)
+
+	def _open_and_retreat(self, roll: float):
+		"""Open the jaws where the arm is, let the brick settle, rise straight up."""
+		p = self.p
 		q_open = self.last.copy()
 		q_open[5] = p.open_g
 		yield from self._move(q_open, p.open_ramp_s, "place")

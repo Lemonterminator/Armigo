@@ -182,7 +182,19 @@ class _SegmentMixin:
 		self._scan_steps, self._scan_mode = steps, mode
 		return steps, mode, extra
 
-	def _segment_begin(self, seg: Segment) -> int:
+	def _policy_segment(self, slot):
+		self._segment_begin(
+			Segment("carry_to_bowl", {"bowl": self._bowl_name()}, variant=self._instruction_variant()), actor="smolvla"
+		)
+		out = None
+		try:
+			out = super()._policy_segment(slot)
+		finally:
+			self._segment_end("error" if out is None else out["outcome"])
+		return out
+
+	def _segment_begin(self, seg: Segment, actor: str | None = None) -> int:
+		"""``actor``: who moves the arm when it is not the twin's usual controller (a learned placer)."""
 		if self._open_segment is not None:
 			raise RuntimeError("a segment is already open")
 		row = {
@@ -191,6 +203,7 @@ class _SegmentMixin:
 			"instruction": seg.instruction,
 			"params": seg.params,
 			**({"variant": seg.variant} if seg.variant else {}),
+			**({"actor": actor} if actor else {}),
 			"start": self.ep.n_frames,
 			"segment": seg,
 		}
@@ -204,6 +217,7 @@ class _SegmentMixin:
 			instruction=seg.instruction,
 			params=seg.params,
 			**({"variant": seg.variant} if seg.variant else {}),
+			**({"actor": actor} if actor else {}),
 		)
 		return row["id"]
 
@@ -414,10 +428,10 @@ class ExpertTracer(_SegmentMixin, TwinMujoco):
 		super().__init__(*args, **kwargs)
 		self._segment_setup()
 
-	def _segment_begin(self, seg: Segment) -> int:
+	def _segment_begin(self, seg: Segment, actor: str | None = None) -> int:
 		if self._ou_noise is not None:
 			self._ou_noise.reset()
-		return super()._segment_begin(seg)
+		return super()._segment_begin(seg, actor)
 
 	def _segment_end(self, reason: str):
 		if self._open_segment is not None and self._open_segment["kind"] == "carry_to_bowl":
