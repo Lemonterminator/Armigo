@@ -58,12 +58,12 @@ The 45 / 45 health result comes from the same stratum; the acceptance run covers
 
 ### 5.1 Placer (`src/digital_twin_armigo/vla/sort_placer.py`)
 
-`SmolVLAPlacer(url, protocol, actor_path)` has one method, `carry_and_release(twin, slot) -> PlacerResult`.
+`SmolVLAPlacer(url, protocol, actor_path)` only carries: `skip_reason(twin)` says why the policy cannot take an episode, `carry(twin, slot)` runs it.
 
 - Scope guard: it is used only when the two target bowls are green and pink. Any other colour goes straight to the script, with a `placer_skipped` event.
 - It calls `run_policy_carry_and_hold(..., do_release=False)` with the deployed settings: P1, EMA 0.35, stop commit 15, DSRL `det`, replan every 10 frames, at most 420 frames.
-- It opens the jaws only when READY is accepted **and** the monitor sees the target bowl. The evaluation code also releases over the wrong bowl; the agent must not.
-- `PlacerResult`: `outcome`, `released`, `held`, frames, replans, latency.
+- `TwinMujoco` opens the jaws only when READY is accepted **and** the monitor sees the target bowl. The evaluation code also releases over the wrong bowl; the agent must not.
+- The result holds the outcome, frames, replans and latency, and becomes the `policy_carry` event.
 
 ### 5.2 `TwinMujoco.place()`
 
@@ -93,12 +93,14 @@ It applies to the scripted arm and to the takeover. Without it, part of SmolVLA'
 
 ### 5.5 ACT grasp (arm C)
 
-`TwinService` gets `grasp_policy="act-r1"`, which builds the existing `HybridTwin`. ACT does the first attempt of each grasp; after a grasp failure the
+`TwinService` builds `ActGraspTwin`, a small subclass of the existing `HybridTwin`. ACT does the first attempt of each grasp; after a grasp failure the
 script does the retries for the rest of the episode.
 
 ### 5.6 Runner
 
-`--placer smolvla --grasp act-r1` and the two server URLs go into `agent_options`, the group name and the provenance, so resume and pairing keep working.
+`--placer smolvla --grasp act-r1`. The file hashes of the policies (`config/agent_bench/v2/policies.json`) go into `agent_options`, the group name and the
+provenance, so resume and pairing keep working. The server addresses change between runs and stay out of the plan. An episode hit by a policy server
+error is marked `infra_failed` and runs again. `scripts/experiments/e2e/run_arms.py` starts the servers and runs the arms; `report.py` scores them.
 
 ## 6. Tests
 
