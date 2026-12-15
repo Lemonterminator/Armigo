@@ -138,6 +138,34 @@
           </div>
         </div>
 
+        <!-- Scope: bowl colours -->
+        <div class="sim-subblock">
+          <div class="panel">
+            <div class="panel-head-inline">
+              <div>
+                <h3 class="subhead">适用范围：只对训练过的绿、粉碗成立</h3>
+                <p class="muted-note">上面的 92.75% 是绿、粉碗默认场景的成绩，不能推广到任意颜色。2026-12-15 我们做了一次小样本探针：完整智能体照常找、抓、检查，到放置这一步把积木交给 SmolVLA + DSRL。碗换成随机颜色，指令里写真实颜色名。</p>
+              </div>
+              <span class="mono tag-pill">小样本探针 · 不是正式验收</span>
+            </div>
+            <div class="table-wrap" style="margin-top:14px">
+              <table class="audit-table">
+                <thead><tr><th>随机颜色场景，放对碗的次数</th><th>目标碗在左</th><th>目标碗在右</th></tr></thead>
+                <tbody>
+                  <tr><td>训练过的颜色（绿、粉）</td><td>9 / 9</td><td>8 / 13</td></tr>
+                  <tr><td>没训练过的颜色（蓝、黑、白、黄、橙、紫）</td><td>31 / 37</td><td><span class="status-badge is-bad">1 / 36</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul class="s3-list">
+              <li><span class="is-neg">新颜色词没有起作用：</span>不管指令说的是哪种新颜色，它大多去左边的碗：目标碗在左 31/37，在右只有 1/36。随机颜色场景加相机漂移，连同训练过的颜色合计 26/48。</li>
+              <li><span class="is-pos">训练过的颜色能用：</span>默认场景（绿、粉碗）加相机漂移，布局不做筛选，43/48。</li>
+              <li>这些数只算交接之后的搬运和放置，交接前就失败的局不计入。脚本系统在随机颜色场景加相机漂移下的 188/192 是全流程成绩，而且每回合直接拿到碗的真实颜色，两者不能直接比。</li>
+            </ul>
+            <p class="s3-source mono">2026-12-15-sort-integration-design.md 第 3 节 · MuJoCo · 表中合并相机漂移 48 局与固定相机 47 局 · 脚本系统：round-03-drift-20261127-5f36960</p>
+          </div>
+        </div>
+
         <!-- C: ACT grasp -->
         <div class="sim-subblock">
           <div class="s3-grid">
@@ -229,7 +257,7 @@
           <div class="stat-tile">
             <span class="stat-tile-val">92.75%</span>
             <span class="stat-tile-lbl">当前最好的分拣策略</span>
-            <span class="stat-tile-det">P1 + DSRL 确定性；是否采用待决定</span>
+            <span class="stat-tile-det">P1 + DSRL 确定性，绿、粉碗默认场景；是否采用待决定</span>
           </div>
           <div class="stat-tile">
             <span class="stat-tile-val">391–396 / 400</span>

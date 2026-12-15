@@ -1174,6 +1174,10 @@
   background: radial-gradient(700px 320px at 50% 100%, rgba(56, 189, 248, 0.08), transparent 70%);
 }
 
+.closing-summary {
+  margin-bottom: clamp(36px, 5vw, 60px);
+}
+
 .closing-card {
   max-width: 860px;
   margin-inline: auto;

@@ -376,9 +376,10 @@ window.ARMIGO_EN = {
     "SmolVLA's weights stay frozen. A small actor is trained in a MuJoCo closed loop to choose only the initial noise the model samples actions from (DSRL).",
   "SmolVLA 闭环强化学习前后对照结果": "SmolVLA before and after closed-loop RL",
   "同一布局绿盘、粉盘两条指令均成功的比例": "Share of layouts where both the green and the pink instruction succeed",
-  "+10.6 pp，95% CI [8.25, 13.1]。MuJoCo 预留测试，400 个布局 × 3 个噪声种子（n = 1,200）。": "+10.6 pp, 95% CI [8.25, 13.1]. MuJoCo held-out test, 400 layouts × 3 noise seeds (n = 1,200).",
-  "只看像素的策略已经接近有特权的教师，但还没超过它。所以分工是：连续动作交给策略，看哪里、出错后怎么恢复，仍由上层显式编排。":
-    "Pixel-only policies are close to the privileged teacher but have not beaten it. So the split is: continuous motion goes to the policy, while where to look and how to recover stay with the explicit orchestration above it.",
+  "+10.6 pp，95% CI [8.25, 13.1]。MuJoCo 预留测试，绿、粉碗默认场景，400 个布局 × 3 个噪声种子（n = 1,200）。":
+    "+10.6 pp, 95% CI [8.25, 13.1]. MuJoCo held-out test, default scene with green and pink bowls, 400 layouts × 3 noise seeds (n = 1,200).",
+  "只看像素的策略已经接近有特权的教师，但还没超过它，而且只在训练过的范围里成立：92.75% 是绿、粉碗默认场景的成绩，换成没训练过的颜色，它大多去左边的碗。所以分工是：连续动作交给策略，看哪里、何时用策略、出错后怎么恢复，仍由上层显式编排。":
+    "Pixel-only policies are close to the privileged teacher but have not beaten it, and they hold only inside the range they were trained on: 92.75% is the default scene with green and pink bowls, and on colours it never trained on the policy mostly heads for the left bowl. So the split is: continuous motion goes to the policy, while where to look, when to use the policy and how to recover stay with the explicit orchestration above it.",
   "策略详情 →": "Policy details →",
 
   /* Falsified */
@@ -398,12 +399,40 @@ window.ARMIGO_EN = {
   "成功样本自我模仿反而变差": "Imitating its own successes made it worse",
   "把 P1 自己成功的回合拿回来微调，两次分别下降 16.75 pp 和 24 pp。选进来的成功回合偏慢，模型跟着学慢了，超时变多。":
     "Fine-tuning P1 on its own successful episodes lost 16.75 pp and 24 pp in two runs. The selected successes were slow, the model learned to be slow, and timeouts went up.",
+  "SmolVLA 没听懂新颜色，只是往左走":
+    "SmolVLA did not understand new colours; it just went left",
+  "把碗换成随机颜色，指令里写真实颜色名，第一次探针放对 41/48，我们以为它听得懂。后来发现抽样时每 8 个布局取 1 个，目标碗全在左边，这个数作废。换成左右都有的样本再测，遇到没训练过的颜色：目标碗在左放对 31/37，在右只有 1/36。":
+    "We gave the bowls random colours and named the real colour in the instruction. The first probe got 41/48, so we thought it understood. Then we found the sampling had taken every 8th layout, which put every target bowl on the left, so that number is void. On a sample with targets on both sides, for colours it never trained on: 31/37 with the target on the left, only 1/36 with it on the right.",
   "渲染": "Rendering",
   "写实渲染不是精度的瓶颈": "Photorealistic rendering is not the accuracy bottleneck",
   "冻结的 ACT 在同一批教师状态下换成 Isaac RTX 画面，动作平均只变 0.008 rad，和教师的误差只多了 1.5 mrad。策略对画面真实度不敏感，精度问题出在分布偏移，不在渲染。":
     "Feeding a frozen ACT Isaac RTX frames on the same teacher states changed its actions by only 0.008 rad on average and its error against the teacher by 1.5 mrad. The policy is insensitive to realism; the accuracy problem is distribution shift, not rendering.",
 
   /* Closing, footer */
+  "项目结论":
+    "What we conclude",
+  "能定位的失败，改工具；连续的动作，交给策略":
+    "If a failure can be located, fix the tool; leave continuous motion to the policy",
+  "全知脚本先跑通，再逐个拿走特权，最后的分工是这样的：失败能归因到具体一步，就改那一步的工具；连续动作交给策略；何时用策略、出错怎么恢复，由上层编排。":
+    "The omniscient script ran first, then we took its privileges away one by one. The split we ended up with: when a failure traces to a specific step, fix the tool for that step; continuous motion goes to a policy; when to use the policy and how to recover are decided by the orchestration above it.",
+  "碗的颜色是最近的一个例子。SmolVLA 的能力限于训练过的颜色：绿、粉碗加相机漂移时放对 43/48，换成新颜色就退化成“去左边的碗”。脚本系统在随机颜色场景里放对碗 188/192，不需要重训。所以策略只该用在训练过的范围里，这个范围由上层来把关。":
+    "Bowl colour is the latest example. SmolVLA is limited to the colours it trained on: 43/48 with green and pink bowls under camera drift, but on new colours it falls back to “go to the left bowl”. The scripted system puts the brick in the correct bowl 188/192 times in scenes with random bowl colours, with no retraining. So a policy should only be used inside the range it was trained on, and the orchestration has to guard that range.",
+  "这两个成绩怎么读":
+    "How to read these two scores",
+  "两个数不能直接比":
+    "The two numbers are not comparable",
+  "188/192 是全流程：找到积木、抓起、检查、放对碗。43/48 只算 SmolVLA 接过积木之后的搬运和放置，来自小样本探针，不是正式验收。":
+    "188/192 covers the whole task: find the brick, grasp it, inspect it, drop it in the correct bowl. 43/48 counts only the carry and placement after SmolVLA takes over the brick. It comes from a small probe, not a formal acceptance run.",
+  "拿到的信息不一样":
+    "They get different information",
+  "脚本系统每回合直接拿到碗的真实颜色。SmolVLA 只看相机画面、关节状态和指令。":
+    "The scripted system is given the true bowl colours every episode. SmolVLA sees only camera images, joint state and the instruction.",
+  "“不需要重训”指什么":
+    "What “no retraining” means",
+  "三轮迭代没有训练任何权重，但改过代码：第一轮为白碗、黑碗重写了碗的分割，整局成功率 75.7% → 96.5%。":
+    "No weights were trained in the three rounds, but code did change: round 1 rewrote the bowl segmentation for white and black bowls, taking full-episode success from 75.7% to 96.5%.",
+  "都是 MuJoCo 仿真里、相机带漂移时的成绩，没有真机结果。来源：":
+    "Both were measured in MuJoCo simulation under camera drift; there are no real-robot results. Source: ",
   "合作起点 · 一起验证一个具体工位": "Where to start · validate one concrete cell together",
   "你们最近一次需要回到真机重采数据，是哪个动作出了问题？": "The last time you had to go back to the real robot to recollect data, which motion was the problem?",
   "带一个能复现的失败案例和你们的通过标准来。先选一件能直接验证的事：仿真能不能复现它，换观察策略能不能补足证据，或者哪一段动作值得用示范来训练。第一次对话就定下一个任务和一次可比较的测试。":
