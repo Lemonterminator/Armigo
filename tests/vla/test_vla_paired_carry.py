@@ -162,6 +162,7 @@ def test_place_and_evaluate_route_extra_bowl_and_emit_v3_metadata():
 			recovery_variants=(),
 			total_frames=5,
 			ep=SimpleNamespace(n_frames=5),
+			placer=None,
 			record=SimpleNamespace(events=[], audit=lambda d: None),
 			strategy="A",
 			scored_count=0,
