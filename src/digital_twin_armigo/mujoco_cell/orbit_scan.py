@@ -143,6 +143,22 @@ def _min_distance(m, d, a: Iterable[int], b: Iterable[int], cap: float) -> float
 	return best
 
 
+DISTAL_BODIES = ("gripper", "camera_mount", "moving_jaw_so101_v1")
+PROXIMAL_BODIES = ("base", "shoulder", "upper_arm")
+
+
+def self_clearance(cell: Cell, kin, qs: Iterable[np.ndarray], cap: float) -> float:
+	"""Smallest distance (m, capped at ``cap``) between the gripper with its wrist camera and the base, shoulder and
+	upper arm over the arm poses ``qs``, on the private kinematic data of ``kin``."""
+	distal, proximal = _body_geoms(cell, DISTAL_BODIES), _body_geoms(cell, PROXIMAL_BODIES)
+	best = cap
+	for q in qs:
+		kin.data.qpos[kin.qadr] = q
+		mujoco.mj_kinematics(kin.model, kin.data)
+		best = min(best, _min_distance(kin.model, kin.data, distal, proximal, best))
+	return best
+
+
 def _wrap(a: float) -> float:
 	return (a + math.pi) % (2 * math.pi) - math.pi
 
@@ -228,8 +244,7 @@ def plan_orbit_scan(
 	rot = cell.data.xmat[cell.brick_body].reshape(3, 3).copy()
 	top = top_face(pos, rot, cell.layout.brick_size if brick_size is None else brick_size)
 	brick, robot = _brick_geoms(cell), _robot_geoms(cell)
-	distal = _body_geoms(cell, ("gripper", "camera_mount", "moving_jaw_so101_v1"))
-	proximal = _body_geoms(cell, ("base", "shoulder", "upper_arm"))
+	distal, proximal = _body_geoms(cell, DISTAL_BODIES), _body_geoms(cell, PROXIMAL_BODIES)
 	poser = _Poser(cell, kin, params)
 	d = copy.copy(cell.data)
 	seeds = [np.asarray(q_seed, dtype=np.float64).copy()]

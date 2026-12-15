@@ -2259,18 +2259,18 @@ class TwinMujoco:
 	def _ring_localise(self) -> tuple[str | None, bool]:
 		"""Re-localise the perceived brick (x, y) from a ring of wrist views (:mod:`.wrist_ring`), then go back to
 		ready. The jaws hang straight down over the believed brick, the tips ``RING_TIP_M`` above its top face, and the
-		wrist roll turns the camera around it; each view is fitted with the silhouette segmenter and the median of the
-		fixes replaces the top-view position (kept when fewer than ``RING_MIN_FIXES`` views fit or the median is more
-		than ``RING_GATE_M`` from it). Yaw, height and size class stay as the top view read them. Returns a move
+		wrist roll turns the camera around it; each view is fitted with the silhouette segmenter and the fused fix
+		(:func:`.wrist_ring.fuse_ring`) replaces the top-view position (kept when fewer than ``RING_MIN_FIXES`` views
+		fit or the fused fix is more than ``RING_GATE_M`` from it). Yaw, height and size class stay as the top view read them. Returns a move
 		failure code (or None) and whether the ring correction was accepted."""
-		from .wrist_ring import RING_GATE_M, RING_MIN_FIXES, fuse_ring, ring_poses
+		from .wrist_ring import RING_GATE_M, RING_MIN_FIXES, fuse_ring, ring_poses, view_heading
 
 		ex, cell, est = self.expert, self.cell, self.brick_est
 		size = self._believed_brick_size()
 		top_z = float(est.pos[2] + size[2] / 2)
 		ex.kin.data.qpos[:] = cell.data.qpos
 		poses = ring_poses(ex, cell, est.pos[:2], top_z)
-		fixes, rejects = [], {}
+		fixes, headings, rejects = [], [], {}
 		for k, q in enumerate(poses):
 			fix, reason, error = self._wrist_view(est, q, k == 0, k + 1, len(poses))
 			if error:
@@ -2279,10 +2279,11 @@ class TwinMujoco:
 				rejects[reason] = rejects.get(reason, 0) + 1
 			else:
 				fixes.append(fix)
+				headings.append(view_heading(cell, ex.kin.data))
 		info: dict = {"poses": len(poses), "fixes": len(fixes), "rejects": rejects, "accepted": False}
 		before = float(np.linalg.norm(est.pos[:2] - cell.brick_pos()[:2]) * 1000)
 		if len(fixes) >= RING_MIN_FIXES:
-			xy = fuse_ring(fixes)
+			xy = fuse_ring(fixes, headings, len(poses))
 			step = float(np.linalg.norm(xy - est.pos[:2]))
 			info["innovation_xy_mm"] = round(step * 1000, 3)
 			info["spread_mm"] = round(float(np.linalg.norm(np.array([f.pos_xy for f in fixes]).std(0)) * 1000), 3)
