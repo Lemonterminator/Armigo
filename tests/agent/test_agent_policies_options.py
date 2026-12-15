@@ -57,6 +57,15 @@ def test_the_scripted_regrasp_inside_a_fault_is_not_an_act_attempt(monkeypatch):
 	assert actors == ["script"] and t.act_grasps == []
 
 
+def test_act_runs_with_the_clamp_wait_it_was_evaluated_with(monkeypatch):
+	"""Without it the policy's end head closes the grasp segment before the clamp is confirmed (5 of 14 grasps)."""
+	seen = {}
+	monkeypatch.setattr(HybridTwin, "__init__", lambda self, *a, **kw: seen.update(kw))
+	ActGraspTwin("layout", sensing="realistic")
+	assert (seen["clamp_wait"], seen["clamp_wait_empty_rad"]) == (True, 0.03)
+	assert ActGraspTwin.executor == "public" and ActGraspTwin.prior_source == "perceived"
+
+
 # -- service ------------------------------------------------------------------------------------------------------
 
 

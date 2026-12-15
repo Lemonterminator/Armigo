@@ -374,11 +374,13 @@ class ActGraspTwin(HybridTwin):
 
 	executor = "public"
 
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args, clamp_wait: bool = True, clamp_wait_empty_rad: float | None = 0.03, **kwargs):
+		"""The clamp wait is on as in the policy's evaluation (:func:`_build_twin`): its end head often fires a few
+		frames before the clamp is confirmed."""
 		self.act_grasps: list[dict] = []
 		self.act_failed = False
 		self._act_busy = False
-		super().__init__(*args, **kwargs)
+		super().__init__(*args, clamp_wait=clamp_wait, clamp_wait_empty_rad=clamp_wait_empty_rad, **kwargs)
 
 	def _grasp(self):
 		if self.act_failed or self._act_busy:  # busy: the scripted regrasp inside _policy_fault
