@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 600" width="1240" height="600" role="img" aria-labelledby="stage1-dag-title stage1-dag-desc">
+  <title id="stage1-dag-title">Flow of the closed-loop scripted teacher</title>
+  <desc id="stage1-dag-desc">True 3D state as input, hard isolation from defect truth, the main line of steps 01 to 07, the green and pink sorting branches, and recovery from jams, weak grips, unclear views and drops.</desc>
+  <defs>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#706e68"/>
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#45c4d6"/>
+    </marker>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#49b36c"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e6a23c"/>
+    </marker>
+    <marker id="arr-bad" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e5534b"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#f472b6"/>
+    </marker>
+    <style>
+      .sans { font-family: "Inter", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif; }
+      .t-h { fill: #f3f2ee; font-size: 12.5px; font-weight: 600; }
+      .t-sm { fill: #a09e97; font-size: 10.5px; }
+      .t-xs { fill: #8c8a83; font-size: 10px; }
+      .t-cyan { fill: #45c4d6; font-size: 11.5px; font-weight: 600; }
+      .t-ok { fill: #49b36c; font-size: 11px; font-weight: 600; }
+      .t-amber { fill: #e6a23c; font-size: 11.5px; font-weight: 600; }
+      .t-bad { fill: #e5534b; font-size: 11.5px; font-weight: 600; }
+      .t-rose { fill: #f472b6; font-size: 11px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="1238" height="598" rx="14" fill="#111317" stroke="#2a2d34" stroke-width="1.2"/>
+
+  <!-- Top Input Strip -->
+  <g id="box-privileged" transform="translate(24, 16)">
+    <rect x="0" y="0" width="630" height="86" rx="10" fill="#171a20" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="16" y="22" class="sans t-cyan">True 3D state as input (read-only geometry and forces)</text>
+    <text x="16" y="42" class="sans t-h" style="font-size:11px;">All joint angles · gripper 3D pose · brick position and speed · normal force on both fingers · motor effort</text>
+    <text x="16" y="60" class="sans t-sm">Centres of both bowls · clutter positions · clearance between arm and containers (read-only)</text>
+    <text x="16" y="76" class="sans t-xs">30 Hz closed-loop control → 240 Hz physics with continuous contact</text>
+  </g>
+
+  <g id="box-blocked-secrets" transform="translate(674, 16)">
+    <rect x="0" y="0" width="542" height="86" rx="10" fill="#171a20" stroke="#e5534b" stroke-width="1.3"/>
+    <text x="16" y="22" class="sans t-bad">Hard isolation (defect truth is off limits)</text>
+    <text x="16" y="42" class="sans t-h" style="font-size:11px;">Blocked: defective or not, defect face, defect pixels, preset target bowl, hidden labels</text>
+    <text x="16" y="60" class="sans t-sm">Blocked: asset names with defect marks, geometry probes and preset answers</text>
+    <text x="16" y="76" class="sans t-xs">Audited end to end → reading the truth raises an error and stops planning</text>
+  </g>
+
+  <!-- Feed lines from Top Left Input Strip down to spine -->
+  <path d="M 339 102 L 339 122 L 80 122 L 80 140" fill="none" stroke="#45c4d6" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-cyan)"/>
+  <path d="M 339 122 L 364 122 L 364 140" fill="none" stroke="#45c4d6" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-cyan)"/>
+
+  <!-- Main Horizontal Execution Spine (y = 126..254) -->
+  <!-- 01 静止预备 -->
+  <g id="node-01" transform="translate(24, 142)">
+    <rect x="0" y="0" width="114" height="90" rx="10" fill="#1b1d21" stroke="#2a2d34" stroke-width="1.2"/>
+    <text x="12" y="22" class="sans t-cyan">01</text>
+    <text x="12" y="42" class="sans t-h">Rest</text>
+    <text x="12" y="60" class="sans t-sm">Hold 0.3 s</text>
+    <text x="12" y="77" class="sans t-xs">Ready pose</text>
+  </g>
+  <line x1="138" y1="187" x2="148" y2="187" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 02 预扫描（可选） -->
+  <g id="node-02" transform="translate(150, 142)">
+    <rect x="0" y="0" width="130" height="90" rx="10" fill="#1b1d21" stroke="#2a2d34" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="12" y="22" class="sans t-sm">02 (optional)</text>
+    <text x="12" y="42" class="sans t-h">Pre-scan</text>
+    <text x="12" y="60" class="sans t-sm" style="font-size:9.4px">Table orbit / move closer</text>
+    <text x="12" y="77" class="sans t-xs">Top and four sides</text>
+  </g>
+  <line x1="280" y1="187" x2="290" y2="187" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 03 抓取规划与对位 -->
+  <g id="node-03" transform="translate(292, 142)">
+    <rect x="0" y="0" width="144" height="90" rx="10" fill="#1b1d21" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-cyan">03</text>
+    <text x="12" y="42" class="sans t-h">Plan and align</text>
+    <text x="12" y="60" class="sans t-sm">0.8 mm fine servo</text>
+    <text x="12" y="77" class="sans t-xs">Best clearance and angle</text>
+  </g>
+  <line x1="436" y1="187" x2="446" y2="187" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 04 闭合与夹紧 -->
+  <g id="node-04" transform="translate(448, 142)">
+    <rect x="0" y="0" width="144" height="90" rx="10" fill="#1b1d21" stroke="#e6a23c" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-amber">04</text>
+    <text x="12" y="42" class="sans t-h">Close and grip</text>
+    <text x="12" y="60" class="sans t-xs">≥1.5 N (4 frames)</text>
+    <text x="12" y="77" class="sans t-xs">Lift once proven steady</text>
+  </g>
+  <line x1="592" y1="187" x2="602" y2="187" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 05 垂直起吊 -->
+  <g id="node-05" transform="translate(604, 142)">
+    <rect x="0" y="0" width="122" height="90" rx="10" fill="#1b1d21" stroke="#2a2d34" stroke-width="1.2"/>
+    <text x="12" y="22" class="sans t-cyan">05</text>
+    <text x="12" y="42" class="sans t-h">Straight lift</text>
+    <text x="12" y="60" class="sans t-sm">6 cm off the table</text>
+    <text x="12" y="77" class="sans t-xs">No dragging</text>
+  </g>
+  <line x1="726" y1="187" x2="736" y2="187" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 06 举升翻面展示 -->
+  <g id="node-06" transform="translate(738, 142)">
+    <rect x="0" y="0" width="136" height="90" rx="10" fill="#1b1d21" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-cyan">06</text>
+    <text x="12" y="42" class="sans t-h" style="font-size:12.3px">Lift, turn and show</text>
+    <text x="12" y="60" class="sans t-sm">Shows bottom, face 5</text>
+    <text x="12" y="77" class="sans t-xs" style="font-size:9px">Checked from many angles</text>
+  </g>
+
+  <!-- Branch Decision -->
+  <path d="M 874 187 L 884 187 L 884 153 L 894 153" fill="none" stroke="#49b36c" stroke-width="1.6" marker-end="url(#arr-ok)"/>
+  <path d="M 874 187 L 884 187 L 884 221 L 894 221" fill="none" stroke="#f472b6" stroke-width="1.6" marker-end="url(#arr-rose)"/>
+
+  <!-- Upper Branch: 正常件 -> 绿色合格盘 -->
+  <g id="branch-normal" transform="translate(896, 126)">
+    <rect x="0" y="0" width="160" height="54" rx="9" fill="#171a20" stroke="#49b36c" stroke-width="1.4"/>
+    <text x="12" y="21" class="sans t-ok" style="font-size:10.5px">All six faces clean (normal)</text>
+    <text x="12" y="41" class="sans t-h" style="font-size:12px;">To the green bowl</text>
+  </g>
+
+  <!-- Lower Branch: 不良品 -> 粉色缺陷盘 -->
+  <g id="branch-defective" transform="translate(896, 194)">
+    <rect x="0" y="0" width="160" height="54" rx="9" fill="#171a20" stroke="#f472b6" stroke-width="1.4"/>
+    <text x="12" y="21" class="sans t-rose">Cross found (defective)</text>
+    <text x="12" y="41" class="sans t-h" style="font-size:12px;">To the pink bowl</text>
+  </g>
+
+  <!-- Converge to 07 越障放置与归位 -->
+  <path d="M 1056 153 L 1064 153 L 1064 158 L 1072 158" fill="none" stroke="#49b36c" stroke-width="1.5" marker-end="url(#arr-ok)"/>
+  <path d="M 1056 221 L 1064 221 L 1064 172 L 1072 172" fill="none" stroke="#f472b6" stroke-width="1.5" marker-end="url(#arr-rose)"/>
+
+  <g id="node-07" transform="translate(1074, 126)">
+    <rect x="0" y="0" width="138" height="72" rx="10" fill="#1b1d21" stroke="#2a2d34" stroke-width="1.3"/>
+    <text x="12" y="20" class="sans t-ok">07</text>
+    <text x="12" y="37" class="sans t-h" style="font-size:11.5px;">Place and go home</text>
+    <text x="12" y="54" class="sans t-xs">Release at 12 cm</text>
+    <text x="12" y="67" class="sans t-xs" style="font-size:9.9px">Still 6 frames → home</text>
+  </g>
+
+  <line x1="1143" y1="198" x2="1143" y2="210" stroke="#49b36c" stroke-width="1.5" marker-end="url(#arr-ok)"/>
+
+  <g id="node-sink" transform="translate(1074, 212)">
+    <rect x="0" y="0" width="138" height="42" rx="9" fill="#182721" stroke="#49b36c" stroke-width="1.3"/>
+    <text x="12" y="18" class="sans t-ok" style="font-size:10px;">Check and export</text>
+    <text x="12" y="34" class="sans t-h" style="font-size:9.5px;font-size:10.5px;">Two checks, archive</text>
+  </g>
+
+  <!-- Dedicated watchdog dashed rose rail in empty gutter (y = 278) -> down right lane (x = 1224) -> bottom watchdog box -->
+  <line x1="665" y1="232" x2="665" y2="278" stroke="#f472b6" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <line x1="772" y1="232" x2="772" y2="278" stroke="#f472b6" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <path d="M 1212 162 L 1224 162 L 1224 278" fill="none" stroke="#f472b6" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <path d="M 665 278 L 1224 278 L 1224 492 L 1206 492" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-rose)"/>
+
+  <!-- Recovery Gutter & Loops (y = 258..326 -> row y = 326..428) -->
+  <!-- 1. 夹爪卡滞自恢复 from 04 -->
+  <path d="M 498 232 L 498 324" fill="none" stroke="#e6a23c" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+  <g id="box-blocked" transform="translate(182, 326)">
+    <rect x="0" y="0" width="418" height="102" rx="10" fill="#171a20" stroke="#e6a23c" stroke-width="1.3"/>
+    <text x="14" y="23" class="sans t-amber">Recovery from a jammed gripper (four body signals)</text>
+    <text x="14" y="44" class="sans t-xs">Angle error &gt; 0.05 rad · speed &lt; 0.05 · effort ≥ 70% · brick force &lt; 0.5 N</text>
+    <text x="14" y="65" class="sans t-h" style="font-size:11px;">Back off 0.10 rad and lift → replan with a narrower opening</text>
+    <text x="14" y="86" class="sans t-xs">Openings: 0.85 → 0.70 → 0.55 → 0.40 rad (at most 2 retries)</text>
+  </g>
+  <!-- Return arrow from 卡滞自恢复 back to 03 抓取规划与对位 -->
+  <path d="M 364 326 L 364 234" fill="none" stroke="#e6a23c" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+
+  <!-- 遇卡超限终止 box on far left -->
+  <line x1="182" y1="377" x2="166" y2="377" stroke="#e5534b" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-bad)"/>
+  <g id="box-gripper-abort" transform="translate(24, 342)">
+    <rect x="0" y="0" width="140" height="70" rx="9" fill="#171a20" stroke="#e5534b" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="14" y="23" class="sans t-bad">Too many jams: stop</text>
+    <text x="14" y="43" class="sans t-h" style="font-size:11px;">No safe opening left</text>
+    <text x="14" y="60" class="sans t-xs">Return home safely</text>
+  </g>
+
+  <!-- 2. 夹紧超时重试 loop from 04 -->
+  <path d="M 558 232 L 558 298 L 656 298 L 656 324" fill="none" stroke="#e5534b" stroke-width="1.5" marker-end="url(#arr-bad)"/>
+  <g id="box-noclamp" transform="translate(618, 326)">
+    <rect x="0" y="0" width="254" height="102" rx="10" fill="#171a20" stroke="#e5534b" stroke-width="1.3"/>
+    <text x="14" y="23" class="sans t-bad">Retry after a weak grip</text>
+    <text x="14" y="44" class="sans t-sm">No firm grip after 45 frames</text>
+    <text x="14" y="65" class="sans t-h" style="font-size:10.5px;">Open, back up, realign (at most 2 times)</text>
+    <text x="14" y="86" class="sans t-xs">No lift after timeout → exit safely and go home</text>
+  </g>
+  <!-- Return arc in clean 18px lane (x=609) up into gutter y=260 -> 03 -->
+  <path d="M 630 326 L 630 310 L 609 310 L 609 260 L 402 260 L 402 234" fill="none" stroke="#e5534b" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-bad)"/>
+
+  <!-- 3. 未判别状态补视角追拍 loop from 06 -->
+  <path d="M 868 232 L 868 300 L 928 300 L 928 324" fill="none" stroke="#e6a23c" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+  <g id="box-unknown" transform="translate(890, 326)">
+    <rect x="0" y="0" width="322" height="102" rx="10" fill="#171a20" stroke="#e6a23c" stroke-width="1.3"/>
+    <text x="14" y="23" class="sans t-amber">Extra views when undecided</text>
+    <text x="14" y="44" class="sans t-sm">New angles chosen from the faces seen so far</text>
+    <text x="14" y="65" class="sans t-h" style="font-size:10.4px;font-size:11px;">Turns until six faces or a defect are seen</text>
+    <text x="14" y="86" class="sans t-xs">Still unclear when the budget ends → exit safely</text>
+  </g>
+  <!-- Return arc in clean 18px lane (x=881) back up to 06? Wait: node-06 ends at 874! Route up x=852 cleanly -->
+  <path d="M 904 326 L 904 312 L 852 312 L 852 234" fill="none" stroke="#e6a23c" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-amber)"/>
+
+  <!-- Bottom Row (y = 456..528): 全局几何可行性预筛 + 携带全程积木脱手实时看门狗 -->
+  <g id="box-feasibility" transform="translate(24, 456)">
+    <rect x="0" y="0" width="542" height="72" rx="10" fill="#171a20" stroke="#2a2d34" stroke-width="1.2"/>
+    <text x="16" y="27" class="sans t-cyan">Feasibility check and baseline regression</text>
+    <text x="16" y="51" class="sans t-xs">Drops impossible layouts → 660 episodes: 540/540 + 120/120 passed · 0 false alarms</text>
+  </g>
+
+  <g id="box-brick-lost" transform="translate(586, 456)">
+    <rect x="0" y="0" width="618" height="72" rx="10" fill="#171a20" stroke="#f472b6" stroke-width="1.3" stroke-dasharray="5 3"/>
+    <text x="16" y="27" class="sans t-rose">Drop watchdog for the whole carry (lift → show → move → place)</text>
+    <text x="16" y="51" class="sans t-xs">Either finger under 0.02 N on the brick for 10 frames in a row → counts as dropped, stop and go home</text>
+  </g>
+
+  <!-- Bottom Footer Strip -->
+  <g id="box-footer" transform="translate(24, 546)">
+    <rect x="0" y="0" width="1180" height="36" rx="8" fill="#171a20" stroke="#2a2d34"/>
+    <text x="16" y="22" class="sans t-sm">The teacher proves a reliable grasp, inspect and sort loop with true 3D state → next, depth and wrist cameras replace every true coordinate</text>
+  </g>
+</svg>

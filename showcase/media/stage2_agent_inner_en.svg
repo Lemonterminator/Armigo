@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" width="1240" height="560" role="img" aria-labelledby="s2-inner-title s2-inner-desc">
+  <title id="s2-inner-title">Inner layer: LangGraph state machine, rewind and local vLLM loop</title>
+  <desc id="s2-inner-desc">The explicit LangGraph steps 01 to 05 of one episode, torque and jam attribution, rewind to the state before a failure, the hard context guard and the local vLLM engine on the right.</desc>
+  <defs>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#706e68"/>
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#45c4d6"/>
+    </marker>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#49b36c"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e6a23c"/>
+    </marker>
+    <marker id="arr-bad" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e5534b"/>
+    </marker>
+    <style>
+      .sans { font-family: "Inter", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif; }
+      .t-h { fill: #f3f2ee; font-size: 12px; font-weight: 600; }
+      .t-sm { fill: #a09e97; font-size: 10.5px; }
+      .t-xs { fill: #8c8a83; font-size: 10px; }
+      .t-cyan { fill: #45c4d6; font-size: 11px; font-weight: 600; }
+      .t-ok { fill: #49b36c; font-size: 11px; font-weight: 600; }
+      .t-amber { fill: #e6a23c; font-size: 11px; font-weight: 600; }
+      .t-bad { fill: #e5534b; font-size: 11px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="1238" height="558" rx="14" fill="#111317" stroke="#2a2d34" stroke-width="1.2"/>
+
+  <!-- Horizontal 5-step LangGraph Spine (y = 26..158) -->
+  <!-- 01 -->
+  <g id="inner-01" transform="translate(22, 26)">
+    <rect x="0" y="0" width="150" height="132" rx="10" fill="#1b1d21" stroke="#2a2d34" stroke-width="1.2"/>
+    <text x="12" y="22" class="sans t-cyan">01</text>
+    <text x="12" y="42" class="sans t-h" style="font-size:11.1px">Start and safe snapshot</text>
+    <text x="12" y="64" class="sans t-xs">Arm ready / calibrated</text>
+    <text x="12" y="84" class="sans t-xs" style="font-size:9.9px">Brick on table, gripper open</text>
+    <text x="12" y="104" class="sans t-xs" style="font-size:9.7px">First safe physics checkpoint</text>
+  </g>
+  <line x1="172" y1="92" x2="182" y2="92" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 02 -->
+  <g id="inner-02" transform="translate(184, 26)">
+    <rect x="0" y="0" width="152" height="132" rx="10" fill="#1b1d21" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-cyan">02</text>
+    <text x="12" y="42" class="sans t-h">Choose action</text>
+    <text x="12" y="64" class="sans t-xs" style="font-size:8.7px">Pack a compact, clean summary</text>
+    <text x="12" y="84" class="sans t-xs">Ask the local vLLM engine</text>
+    <text x="12" y="104" class="sans t-xs" style="font-size:9.5px">Pick from the allowed actions</text>
+  </g>
+  <line x1="336" y1="92" x2="346" y2="92" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 03 -->
+  <g id="inner-03" transform="translate(348, 26)">
+    <rect x="0" y="0" width="156" height="132" rx="10" fill="#1b1d21" stroke="#e6a23c" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-amber">03</text>
+    <text x="12" y="42" class="sans t-h">Run the skill</text>
+    <text x="12" y="64" class="sans t-xs" style="font-size:8.8px">Wrist orbit, or lift for the bottom</text>
+    <text x="12" y="84" class="sans t-xs" style="font-size:9.5px">Collect raw crops of each view</text>
+    <text x="12" y="104" class="sans t-xs" style="font-size:9px">New checkpoint once it is down</text>
+  </g>
+  <line x1="504" y1="92" x2="514" y2="92" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 04 -->
+  <g id="inner-04" transform="translate(516, 26)">
+    <rect x="0" y="0" width="154" height="132" rx="10" fill="#1b1d21" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-cyan">04</text>
+    <text x="12" y="42" class="sans t-h">LoRA visual check</text>
+    <text x="12" y="64" class="sans t-xs">Shared queue, live scores</text>
+    <text x="12" y="84" class="sans t-xs">Stops early on a defect</text>
+    <text x="12" y="104" class="sans t-xs">Clean needs all six faces</text>
+  </g>
+  <line x1="670" y1="92" x2="680" y2="92" stroke="#706e68" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+  <!-- 05 -->
+  <g id="inner-05" transform="translate(682, 26)">
+    <rect x="0" y="0" width="152" height="132" rx="10" fill="#182721" stroke="#49b36c" stroke-width="1.3"/>
+    <text x="12" y="22" class="sans t-ok">05</text>
+    <text x="12" y="42" class="sans t-h">Sort, place and audit</text>
+    <text x="12" y="64" class="sans t-xs" style="font-size:9.4px">Defect to pink, clean to green</text>
+    <text x="12" y="84" class="sans t-xs" style="font-size:9px">Budget used up: leave on table</text>
+    <text x="12" y="104" class="sans t-xs">Health verdict, archive</text>
+  </g>
+
+  <!-- Loop back from 04 to 02 when more views needed (routed cleanly at y = 12 above spine!) -->
+  <path d="M 593 26 L 593 12 L 240 12 L 240 24" fill="none" stroke="#45c4d6" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-cyan)"/>
+
+  <!-- Middle Recovery & Time-Travel Loop (y = 204..346) -->
+  <!-- Fault Attribution (right) -->
+  <path d="M 426 158 L 426 184 L 645 184 L 645 202" fill="none" stroke="#e5534b" stroke-width="1.5" marker-end="url(#arr-bad)"/>
+  <g id="inner-attribution" transform="translate(456, 204)">
+    <rect x="0" y="0" width="378" height="142" rx="10" fill="#171a20" stroke="#e5534b" stroke-width="1.3"/>
+    <text x="14" y="25" class="sans t-bad">Torque stall and jam attribution</text>
+    <text x="14" y="49" class="sans t-sm">Watches gripper force, actuator saturation and position error</text>
+    <text x="14" y="73" class="sans t-h" style="font-size:11px;">Finds when torque went wrong and which skill caused it</text>
+    <text x="14" y="96" class="sans t-xs">Records failure code and frame; no blind rerun after a fault</text>
+    <text x="14" y="118" class="sans t-xs">Keeps the failed path, so both branches can be audited</text>
+  </g>
+
+  <!-- Arrow from Attribution left to Time-Travel -->
+  <line x1="456" y1="275" x2="434" y2="275" stroke="#e6a23c" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+
+  <!-- Time Travel Recovery (left) -->
+  <g id="inner-timetravel" transform="translate(22, 204)">
+    <rect x="0" y="0" width="410" height="142" rx="10" fill="#171a20" stroke="#e6a23c" stroke-width="1.3"/>
+    <text x="14" y="25" class="sans t-amber">Rewind and bounded recovery variants</text>
+    <text x="14" y="49" class="sans t-sm">Back to a safe checkpoint before the fault, new branch, return to 02</text>
+    <text x="14" y="73" class="sans t-h" style="font-size:11px;">Adds one careful variant (slower scan / gentle / soft place / higher)</text>
+    <text x="14" y="96" class="sans t-xs">Variants start from the first settings and never stack up</text>
+    <text x="14" y="118" class="sans t-xs">Evidence rolls back too; later actions need new pictures</text>
+  </g>
+
+  <!-- Return arrow from Time-Travel up to 02 -->
+  <path d="M 227 204 L 227 160" fill="none" stroke="#e6a23c" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+
+  <!-- Bottom Guard & Checkpoint Rail (y = 380..496) -->
+  <g id="inner-guard" transform="translate(22, 380)">
+    <rect x="0" y="0" width="372" height="116" rx="10" fill="#171a20" stroke="#e5534b" stroke-width="1.3"/>
+    <text x="14" y="25" class="sans t-bad">Hard guard on the context</text>
+    <text x="14" y="49" class="sans t-sm">Defect truth, mark geometry and face numbers never reach the LLM</text>
+    <text x="14" y="72" class="sans t-xs">Bad key names and asset names are blocked before sending</text>
+    <text x="14" y="94" class="sans t-xs">Only faces seen, score margins and budget remain (198 tokens)</text>
+  </g>
+
+  <g id="inner-checkpoint" transform="translate(414, 380)">
+    <rect x="0" y="0" width="420" height="116" rx="10" fill="#171a20" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="14" y="25" class="sans t-cyan">SQLite checkpoints and resume</text>
+    <text x="14" y="49" class="sans t-sm">Saves physics state, command filters, valid views and frame number</text>
+    <text x="14" y="72" class="sans t-xs">Rewind within an episode; after a crash, resume from the last checkpoint</text>
+    <text x="14" y="94" class="sans t-xs">Note: rewound or resumed episodes are never exported as training data</text>
+  </g>
+
+  <!-- Right Column: Local vLLM Decision Engine (x = 864..1218, y = 26..496) -->
+  <rect x="864" y="26" width="354" height="470" rx="12" fill="#171a20" stroke="#e6a23c" stroke-width="1.4"/>
+  <text x="880" y="52" class="sans t-amber" style="font-size:12.5px;">Local vLLM engine (Qwen3.8-27B)</text>
+  <text x="880" y="72" class="sans t-xs">Own server · continuous batching · port 8038</text>
+
+  <g id="inner-vllm-1" transform="translate(880, 92)">
+    <rect x="0" y="0" width="322" height="86" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
+    <text x="12" y="23" class="sans t-h">Minimal context</text>
+    <text x="12" y="45" class="sans t-xs">Faces seen or not, score margins, budget and faults</text>
+    <text x="12" y="67" class="sans t-cyan" style="font-size:10.5px;">First input 1,643 → 198 tokens (−88%)</text>
+  </g>
+
+  <g id="inner-vllm-2" transform="translate(880, 190)">
+    <rect x="0" y="0" width="322" height="86" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
+    <text x="12" y="23" class="sans t-h">JSON Schema choices</text>
+    <text x="12" y="45" class="sans t-xs">Only allowed skills; no made-up actions or values</text>
+    <text x="12" y="67" class="sans t-sm">Trims old views · repairs a bad format once</text>
+  </g>
+
+  <g id="inner-vllm-3" transform="translate(880, 288)">
+    <rect x="0" y="0" width="322" height="86" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
+    <text x="12" y="23" class="sans t-h">Prefix cache, 4 in parallel</text>
+    <text x="12" y="45" class="sans t-xs">Shared system prompt and batching, 3× throughput</text>
+    <text x="12" y="67" class="sans t-ok" style="font-size:10.5px;">P50 time 10.96 s → 3.20 s (4 in parallel)</text>
+  </g>
+
+  <g id="inner-vllm-4" transform="translate(880, 386)">
+    <rect x="0" y="0" width="322" height="86" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
+    <text x="12" y="23" class="sans t-h">Fixed fallback, never blocks</text>
+    <text x="12" y="45" class="sans t-xs">Timeout or bad format: first default policy is used</text>
+    <text x="12" y="67" class="sans t-ok" style="font-size:10.5px;">22/22 decisions accepted · 0 fallbacks</text>
+  </g>
+
+  <!-- Clean Gutter-Routed Bidirectional Arrows linking 02 & Time-Travel to vLLM -->
+  <!-- 02 <-> vLLM via upper corridor y = 170 -> right lane x = 849 -> vLLM (862, 135) -->
+  <path d="M 294 158 L 294 170 L 849 170 L 849 135 L 862 135" fill="none" stroke="#45c4d6" stroke-width="1.4" stroke-dasharray="4 3" marker-start="url(#arr-cyan)" marker-end="url(#arr-cyan)"/>
+  <!-- Time Travel <-> vLLM via clean 34px corridor y = 363 -> right lane x = 849 -> vLLM (862, 331) -->
+  <path d="M 310 346 L 310 363 L 849 363 L 849 331 L 862 331" fill="none" stroke="#e6a23c" stroke-width="1.4" stroke-dasharray="4 3" marker-start="url(#arr-amber)" marker-end="url(#arr-amber)"/>
+
+  <!-- Bottom Takeaway Strip (y = 516..546) -->
+  <g id="inner-footer" transform="translate(22, 516)">
+    <rect x="0" y="0" width="1196" height="30" rx="7" fill="#171a20" stroke="#2a2d34"/>
+    <text x="16" y="19" class="sans t-xs">In short: an explicit state machine runs observe, decide, act. Choices are limited by schema, truth is blocked, and faults are rewound.</text>
+  </g>
+</svg>

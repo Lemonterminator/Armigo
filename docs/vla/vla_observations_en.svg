@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 586" role="img" aria-labelledby="title description" xml:lang="zh-CN">
+  <title id="title">Multimodal policy input</title>
+  <desc id="description">Each inference takes the current pictures, a 36-number vector and the segment instruction.</desc>
+  <defs>
+  </defs>
+  <style>
+    text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #162840; }
+    .meta { font-size: 15px; font-weight: 700; fill: #435773; }
+    .title { font-size: 35px; font-weight: 700; }
+    .subtitle { font-size: 18px; fill: #435773; }
+    .section { font-size: 17px; font-weight: 700; fill: #435773; }
+    .label { font-size: 20px; font-weight: 700; }
+    .body { font-size: 17px; fill: #263b55; }
+    .small { font-size: 15px; fill: #435773; }
+    .note { font-size: 16px; fill: #435773; }
+    .link { font-size: 15px; font-weight: 700; fill: #1c528d; }
+    .card-link:hover rect, .card-link:focus rect { stroke: #1c528d; stroke-width: 2; }
+    .return-link:hover text, .return-link:focus text { text-decoration: underline; }
+  </style>
+  <rect x="0" y="0" width="1120" height="586" rx="0" fill="#f7f9fc"/>
+  <text x="48" y="39" class="meta">ARMIGO / 02 Policy input</text>
+  <text x="48" y="83" class="title">Multimodal policy input</text>
+  <text x="48" y="113" class="subtitle">Each inference takes the current pictures, a 36-number vector and the segment instruction.</text>
+  <a href="vla_architecture_en.svg" class="return-link" aria-label="Back to the overview">
+  <text x="1072" y="39" class="link" text-anchor="end">↖ Back to overview</text>
+  </a>
+  <text x="48" y="152" class="section">Three current pictures · 512 × 512 each</text>
+  <rect x="48" y="167" width="306" height="79" rx="12" fill="#e5f4f6" stroke="#d4dce7"/>
+  <text x="66" y="198" class="label">Fixed top RGB</text>
+  <text x="66" y="225" class="body">Crop of the work table</text>
+  <rect x="407" y="167" width="306" height="79" rx="12" fill="#e5f4f6" stroke="#d4dce7"/>
+  <text x="425" y="198" class="label">Top height map, 3 channels</text>
+  <text x="425" y="225" class="body">From noisy depth</text>
+  <rect x="766" y="167" width="306" height="79" rx="12" fill="#e5f4f6" stroke="#d4dce7"/>
+  <text x="784" y="198" class="label">Wrist RGB</text>
+  <text x="784" y="225" class="body">Close-up checks and alignment</text>
+  <text x="48" y="285" class="section">36-number vector</text>
+  <rect x="48" y="300" width="498" height="112" rx="12" fill="#e5f4f6" stroke="#d4dce7"/>
+  <text x="66" y="331" class="label">Robot state and control history · 19 numbers</text>
+  <text x="66" y="358" class="body">Current and previous joint angles, 6 each</text>
+  <text x="66" y="382" class="body">Previous joint targets 6, filtered gripper command 1</text>
+  <rect x="574" y="300" width="498" height="112" rx="12" fill="#e5f4f6" stroke="#d4dce7"/>
+  <text x="592" y="331" class="label">Structured segment condition · 17 numbers</text>
+  <text x="592" y="358" class="body">Segment type 12, target bowl 3, both one-hot</text>
+  <text x="592" y="382" class="body">View index and frame count in segment, 1 each</text>
+  <rect x="48" y="434" width="1024" height="77" rx="12" fill="#e5f4f6" stroke="#d4dce7"/>
+  <text x="66" y="465" class="label">Segment instruction</text>
+  <text x="66" y="492" class="body">e.g. “Move the held brick over the pink bowl and lower it.”</text>
+  <rect x="48" y="528" width="1024" height="47" rx="12" fill="#eff3f7"/>
+  <text x="66" y="556" class="note">Boundary · expert targets, planned waypoints, defect truth and diagnostics are never policy input.</text>
+</svg>

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 542" role="img" aria-labelledby="title description" xml:lang="zh-CN">
+  <title id="title">Armigo layered VLA architecture</title>
+  <desc id="description">Six-face inspection and sorting · distilling a vision-language-action policy</desc>
+  <defs>
+    <marker id="online-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#507195"/>
+    </marker>
+    <marker id="training-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#715caf"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #162840; }
+    .meta { font-size: 15px; font-weight: 700; fill: #435773; }
+    .title { font-size: 35px; font-weight: 700; }
+    .subtitle { font-size: 18px; fill: #435773; }
+    .section { font-size: 17px; font-weight: 700; fill: #435773; }
+    .label { font-size: 20px; font-weight: 700; }
+    .body { font-size: 17px; fill: #263b55; }
+    .small { font-size: 15px; fill: #435773; }
+    .note { font-size: 16px; fill: #435773; }
+    .link { font-size: 15px; font-weight: 700; fill: #1c528d; }
+    .card-link:hover rect, .card-link:focus rect { stroke: #1c528d; stroke-width: 2; }
+    .return-link:hover text, .return-link:focus text { text-decoration: underline; }
+  </style>
+  <rect x="0" y="0" width="1120" height="542" rx="0" fill="#f7f9fc"/>
+  <text x="48" y="39" class="meta">ARMIGO / Overview</text>
+  <text x="48" y="83" class="title">Armigo layered VLA architecture</text>
+  <text x="48" y="113" class="subtitle">Six-face inspection and sorting · distilling a vision-language-action policy</text>
+  <text x="48" y="154" class="section">Inspection and motion control, online</text>
+  <a href="vla_task_decision_en.svg" class="card-link" aria-label="Task decisions in detail">
+  <rect x="48" y="169" width="235" height="127" rx="12" fill="#eaf2ff" stroke="#d4dce7"/>
+  <text x="66" y="193" class="meta">01 ↗</text>
+  <text x="66" y="220" class="label">Task decisions</text>
+  <text x="66" y="247" class="body">Evidence from all views</text>
+  <text x="66" y="271" class="body" style="font-size:16.8px">Plans checks and recovery</text>
+  </a>
+  <path d="M287 233 H307" fill="none" stroke="#507195" stroke-width="2" stroke-linejoin="round" marker-end="url(#online-arrow)"/>
+  <a href="vla_observations_en.svg" class="card-link" aria-label="Policy input in detail">
+  <rect x="311" y="169" width="235" height="127" rx="12" fill="#e5f4f6" stroke="#d4dce7"/>
+  <text x="329" y="193" class="meta">02 ↗</text>
+  <text x="329" y="220" class="label">Policy input</text>
+  <text x="329" y="247" class="body" style="font-size:15.2px">Encodes pictures, robot state</text>
+  <text x="329" y="271" class="body">and segment condition</text>
+  </a>
+  <path d="M550 233 H570" fill="none" stroke="#507195" stroke-width="2" stroke-linejoin="round" marker-end="url(#online-arrow)"/>
+  <a href="vla_policy_models_en.svg" class="card-link" aria-label="Action policy in detail">
+  <rect x="574" y="169" width="235" height="127" rx="12" fill="#f0edfd" stroke="#d4dce7"/>
+  <text x="592" y="193" class="meta">03 ↗</text>
+  <text x="592" y="220" class="label">Action policy</text>
+  <text x="592" y="247" class="body">Produces joint actions</text>
+  <text x="592" y="271" class="body">and predicts the end step</text>
+  </a>
+  <path d="M813 233 H833" fill="none" stroke="#507195" stroke-width="2" stroke-linejoin="round" marker-end="url(#online-arrow)"/>
+  <a href="vla_segment_execution_en.svg" class="card-link" aria-label="Segment execution in detail">
+  <rect x="837" y="169" width="235" height="127" rx="12" fill="#e7f4ed" stroke="#d4dce7"/>
+  <text x="855" y="193" class="meta">04 ↗</text>
+  <text x="855" y="220" class="label">Segment execution</text>
+  <text x="855" y="247" class="body" style="font-size:16.6px">Runs joint targets at 30 Hz</text>
+  <text x="855" y="271" class="body">and reports end or error</text>
+  </a>
+  <path d="M954 298 V327 H165 V300" fill="none" stroke="#507195" stroke-width="2" stroke-linejoin="round" marker-end="url(#online-arrow)"/>
+  <rect x="395" y="314" width="330" height="26" rx="0" fill="#f7f9fc"/>
+  <text x="560" y="332" class="small" text-anchor="middle">Segment ended or failed · next decision</text>
+  <text x="48" y="378" class="section">Policy training, offline</text>
+  <text x="1072" y="378" class="small" text-anchor="end">Training produces the weights that the online action policy loads</text>
+  <a href="vla_imitation_training_en.svg" class="card-link" aria-label="Offline imitation training in detail">
+  <rect x="48" y="393" width="448" height="100" rx="12" fill="#f0edfd" stroke="#d4dce7"/>
+  <text x="66" y="417" class="meta">05 ↗</text>
+  <text x="66" y="444" class="label">Offline imitation training</text>
+  <text x="66" y="471" class="body">Expert demonstrations train the first policy</text>
+  </a>
+  <a href="vla_expert_takeover_en.svg" class="card-link" aria-label="Expert takeover in detail">
+  <rect x="624" y="393" width="448" height="100" rx="12" fill="#fbf0df" stroke="#d4dce7"/>
+  <text x="642" y="417" class="meta">06 ↗</text>
+  <text x="642" y="444" class="label">Expert takeover and data aggregation</text>
+  <text x="642" y="471" class="body" style="font-size:14.9px">Collects recoveries from closed-loop errors, then fine-tunes</text>
+  </a>
+  <path d="M500 443 H620" fill="none" stroke="#715caf" stroke-width="2" stroke-linejoin="round" marker-end="url(#training-arrow)"/>
+  <text x="560" y="431" class="small" text-anchor="middle">First policy</text>
+  <text x="48" y="522" class="small">Design blueprint · click a module for details</text>
+</svg>

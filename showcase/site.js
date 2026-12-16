@@ -1406,7 +1406,7 @@
       { key: "phi", label: "方位角 φ" },
       { key: "cam", label: "腕部相机 (X, Y)" },
       { key: "jaw", label: "夹爪旋转轴 (X, Y)" },
-      { key: "ecc", label: "旋转轴偏心距 ||jaw||" },
+      { key: "ecc", label: "夹爪轴偏离中心" },
       { key: "dist", label: "相机距砖面最近距离" }
     ];
     const telValNodes = {};

@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 940" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#555"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#c0392b"/></marker>
+    <style>
+      .box{fill:#fff;stroke:#555;stroke-width:1.2}
+      .t{font-weight:600}
+      .s{font-size:11px;fill:#444}
+      .e{stroke:#555;stroke-width:1.3;fill:none;marker-end:url(#a)}
+      .both{stroke:#555;stroke-width:1.3;fill:none;marker-end:url(#a);marker-start:url(#a)}
+      .d{stroke:#c0392b;stroke-width:1.3;fill:none;stroke-dasharray:5 3;marker-end:url(#r)}
+      .todo{font-size:11px;fill:#c46a00}
+    </style>
+  </defs>
+  <rect width="1180" height="940" fill="#fafafa"/>
+  <text x="20" y="30" font-size="18" font-weight="700">Armigo agent architecture (main, 2026-11-18)</text>
+  <text x="20" y="50" class="s">Solid lines: calls and data. Red dashes: LLM calls, only with --llm-url. Orange text: open problems.</text>
+
+  <!-- ===== 左列 ===== -->
+  <rect x="20" y="70" width="280" height="90" rx="6" class="box" style="fill:#eef5ff"/>
+  <text x="35" y="93" class="t">MCP client</text>
+  <text x="35" y="112" class="s">Claude or any MCP client</text>
+  <text x="35" y="128" class="s">stdio or streamable HTTP</text>
+  <text x="35" y="144" class="s">progress notices during wait_job</text>
+
+  <rect x="20" y="290" width="280" height="300" rx="8" fill="#f5f0fb" stroke="#7d3c98" stroke-width="1.5"/>
+  <text x="35" y="312" class="t" fill="#5b2c6f">Outer policy search · twin_search.py</text>
+  <text x="35" y="334" class="s">all 54 policies enter; successive</text>
+  <text x="35" y="350" class="s">halving removes some each round</text>
+  <text x="35" y="370" class="s">one round, one shared set of cases;</text>
+  <text x="35" y="386" class="s">the default stays to the last round</text>
+  <text x="35" y="406" class="s">the winner must beat it on new cases:</text>
+  <text x="35" y="422" class="s">sign test on success, bootstrap</text>
+  <text x="35" y="438" class="s">interval on frames; else keep default</text>
+  <text x="35" y="458" class="s">budget 1–8, at most</text>
+  <text x="35" y="474" class="s">50×(budget+1) episodes</text>
+  <text x="35" y="494" class="s">run_batch sends them to the pool</text>
+  <text x="35" y="514" class="s">Qwen only writes a failure report,</text>
+  <text x="35" y="530" class="s">it does not choose (same LLM client)</text>
+  <text x="35" y="556" class="todo">a small budget tests little and</text>
+  <text x="35" y="572" class="todo">mostly keeps the default</text>
+
+  <rect x="20" y="670" width="280" height="96" rx="6" class="box" style="fill:#f1f1f1;stroke:#999;stroke-dasharray:4 3"/>
+  <text x="35" y="692" class="t" fill="#666" style="font-size:11.6px">Removed · see git history (before the restructure)</text>
+  <text x="35" y="712" class="s">old Stage-3 pose menu (interrupt/resume)</text>
+  <text x="35" y="728" class="s">its “validate, then ask once more”</text>
+  <text x="35" y="744" class="s">now lives in select_skill</text>
+  <text x="35" y="760" class="s">default tests skip it</text>
+
+  <rect x="20" y="782" width="280" height="138" rx="8" fill="#eefaf6" stroke="#148f77" stroke-width="1.5"/>
+  <text x="35" y="804" class="t" fill="#0e6655">Smoothing for VLA · run --smooth-for-vla</text>
+  <text x="35" y="824" class="s">baseline first; rerun only if it succeeded, no rewind</text>
+  <text x="35" y="840" class="s">long lift / show / place moves become one steady</text>
+  <text x="35" y="856" class="s">motion without pauses in between</text>
+  <text x="35" y="872" class="s">same start, views and first/last command; accepted if</text>
+  <text x="35" y="888" class="s">the end differs ≤0.01 rad and 0.05 rad/s</text>
+  <text x="35" y="908" class="s">serial, main process. video4: 3/3 kept, pauses 38→22</text>
+
+  <!-- ===== 中列 ===== -->
+  <rect x="330" y="70" width="520" height="190" rx="8" fill="#f3f9f1" stroke="#3c8d40" stroke-width="1.5"/>
+  <text x="345" y="92" class="t" fill="#2d6a30">armigo-mcp server · FastMCP · twin_mcp.py</text>
+  <rect x="345" y="102" width="240" height="118" rx="6" class="box"/>
+  <text x="357" y="121" class="t">8 tools</text>
+  <text x="357" y="140" class="s">list_cases · get_observation</text>
+  <text x="357" y="156" class="s">start_episode</text>
+  <text x="357" y="172" class="s">start_policy_search</text>
+  <text x="357" y="188" class="s">job_status · wait_job</text>
+  <text x="357" y="204" class="s">cancel_job · resume_job</text>
+  <rect x="597" y="102" width="240" height="118" rx="6" class="box"/>
+  <text x="609" y="121" class="t">TwinService + JobStore</text>
+  <text x="609" y="140" class="s">jobs.sqlite holds jobs, progress, results</text>
+  <text x="609" y="156" class="s">request_id is idempotent, also after restart</text>
+  <text x="609" y="172" class="s" style="font-size:10.9px">unfinished jobs become interrupted on restart</text>
+  <text x="609" y="188" class="s">inner graph state is in graph.sqlite</text>
+  <text x="609" y="204" class="s">resume continues from the saved checkpoint</text>
+  <text x="345" y="244" class="todo">a killed worker’s job can only fail, not resume; two servers on one --out have no lock</text>
+
+  <rect x="330" y="290" width="520" height="84" rx="8" fill="#fff" stroke="#2471a3" stroke-width="1.2"/>
+  <text x="345" y="311" class="t" fill="#1a5276">Episode pool · twin_pool.py (--workers N)</text>
+  <text x="345" y="330" class="s">Spawned processes. One v6 detector in the parent (about 590 MiB VRAM); workers queue crops</text>
+  <text x="345" y="347" class="s">Cancel and progress go through jobs.sqlite; threads and processes behave the same</text>
+  <text x="345" y="364" class="s">On bench16, 8 workers are 3.5× faster with identical results per case</text>
+
+  <rect x="330" y="394" width="520" height="246" rx="8" fill="#eef7fb" stroke="#2471a3" stroke-width="1.5"/>
+  <text x="345" y="414" class="t" fill="#1a5276">Inner graph · twin_graph.py (once per episode)</text>
+  <rect x="350" y="434" width="100" height="34" rx="5" class="box"/><text x="372" y="456" class="t">prepare</text>
+  <rect x="500" y="434" width="130" height="34" rx="5" class="box" style="fill:#fff3cd"/><text x="522" y="456" class="t">choose_view</text>
+  <rect x="700" y="418" width="125" height="28" rx="5" class="box"/><text x="722" y="437" class="t">scan_wrist</text>
+  <rect x="700" y="456" width="125" height="28" rx="5" class="box"/><text x="707" y="475" class="t">present_bottom</text>
+  <rect x="350" y="500" width="100" height="34" rx="5" class="box" style="fill:#fff3cd"/><text x="374" y="522" class="t">recover</text>
+  <rect x="500" y="500" width="130" height="34" rx="5" class="box"/><text x="547" y="522" class="t">place</text>
+  <rect x="700" y="500" width="125" height="34" rx="5" class="box"/><text x="733" y="522" class="t">evaluate</text>
+  <path d="M450,451 L498,451" class="e"/>
+  <path d="M632,444 L698,433" class="both"/>
+  <path d="M632,460 L698,470" class="both"/>
+  <path d="M565,468 L565,498" class="e"/>
+  <path d="M630,517 L698,517" class="e"/>
+  <path d="M450,505 L512,470" class="e"/>
+  <path d="M400,534 L400,552 L762,552 L762,536" class="e"/>
+  <text x="345" y="574" class="s" style="font-size:10.6px">Every skill error goes to recover (edges not drawn). Yellow nodes may ask the LLM, from fixed options only.</text>
+  <text x="345" y="592" class="s">Context: faces seen, scores, failure codes, budget. First decision about 200 tokens (was 1,643).</text>
+  <text x="345" y="610" class="s">An invalid answer is asked once more with the error, then option one is used and the reason logged.</text>
+  <text x="345" y="628" class="s">decision(): any view over threshold = defective; six clean faces = normal; otherwise unknown.</text>
+
+  <rect x="330" y="670" width="520" height="250" rx="8" fill="#f4f4f4" stroke="#777"/>
+  <text x="345" y="692" class="t">TwinMujoco backend · twin_mujoco.py</text>
+  <text x="345" y="712" class="s">real friction grasp, judged by the audited evaluator</text>
+  <text x="345" y="728" class="s">checkpoint when brick is down and gripper open, also on disk</text>
+  <text x="345" y="744" class="s">rewind: checkpoint, or checkpoint + one of 5 bounded variants (e.g. slow_scan)</text>
+  <text x="345" y="760" class="s">default: the checkpoint before the torque stall. restore_state serves rewind and resume</text>
+  <text x="345" y="776" class="s">dev4 rule mode 2/4 → 4/4, bench16 12/16 → 14/16; healthy episodes keep the same frames</text>
+  <text x="345" y="800" class="t" fill="#0e6655">Motion smoothing</text>
+  <text x="345" y="820" class="s">target clipped to joint range first; return speed peak under 4.4 rad/s</text>
+  <text x="345" y="836" class="s">jerk RMS, peak and pauses per episode; bench16 median command jerk 22.95 → 5.55</text>
+  <text x="345" y="852" class="s">smooth reruns use ContinuousCarryExpert, and so does rewind</text>
+  <text x="345" y="874" class="todo">health check runs after placing; a jam while scanning costs about 1,500 extra frames</text>
+  <text x="345" y="890" class="todo">approach and scan still stop and go (1.4 s moves, 0.1 s pauses)</text>
+  <text x="345" y="906" class="todo">rest pose is outside the limits, so each start has a jerk peak of 112</text>
+
+  <!-- ===== 右列 ===== -->
+  <rect x="880" y="70" width="280" height="165" rx="8" fill="#fdf0ef" stroke="#c0392b" stroke-width="1.5"/>
+  <text x="895" y="92" class="t" fill="#962d22">vLLM (WSL)</text>
+  <text x="895" y="112" class="s">serve_armigo_qwen.sh, port 8038</text>
+  <text x="895" y="128" class="s">Qwen3.8-27B-NVFP4, context 4096</text>
+  <text x="895" y="144" class="s">4 parallel requests, prefix cache on</text>
+  <text x="895" y="160" class="s">still eager mode (saves VRAM)</text>
+  <text x="895" y="176" class="s">all settings via environment</text>
+  <text x="895" y="196" class="s">KV nvfp4, 1 image per request</text>
+  <text x="895" y="220" class="todo">no watchdog, no health check</text>
+
+  <rect x="880" y="420" width="280" height="120" rx="6" class="box"/>
+  <text x="895" y="442" class="t">LLM client · llm.py</text>
+  <text x="895" y="462" class="s">default 127.0.0.1:8038</text>
+  <text x="895" y="478" class="s">a JSON schema limits the answers,</text>
+  <text x="895" y="494" class="s">falls back to json_object</text>
+  <text x="895" y="510" class="s">counts tokens with /tokenize</text>
+  <text x="895" y="526" class="s">timeouts and HTTP errors apart</text>
+
+  <rect x="880" y="565" width="280" height="80" rx="6" class="box" style="fill:#fff8e8"/>
+  <text x="895" y="587" class="t">dashboard · port 8095</text>
+  <text x="895" y="607" class="s">follows events.jsonl or replays it</text>
+  <text x="895" y="623" class="s">v6 scores and branch timeline</text>
+
+  <rect x="880" y="670" width="280" height="250" rx="6" class="box"/>
+  <text x="895" y="692" class="t">Recording and export · twin_record.py</text>
+  <text x="895" y="712" class="s">episodes/&lt;job_id&gt;/: events.jsonl,</text>
+  <text x="895" y="728" class="s">replay.mp4, FFV1, key frames, checkpoints</text>
+  <text x="895" y="748" class="s">fallback reason, tokens and delay per decision</text>
+  <text x="895" y="768" class="s">export writes LeRobot 0.6,</text>
+  <text x="895" y="784" class="s">only successes without rewind</text>
+  <text x="895" y="808" class="s">smooth mode: carry_smoothing in report.json</text>
+  <text x="895" y="824" class="s">names the selected path per case</text>
+  <text x="895" y="840" class="s">rejected reruns stay in smoothed/,</text>
+  <text x="895" y="856" class="s">and export refuses them</text>
+  <text x="895" y="880" class="todo">export needs its own lerobot environment</text>
+  <text x="895" y="896" class="todo">(E:\il\lerobot), not in the project venv</text>
+
+  <!-- ===== 连线（互不交叉） ===== -->
+  <path d="M300,115 L328,115" class="e"/>
+  <path d="M330,250 L230,288" class="e"/>
+  <path d="M590,260 L590,288" class="e"/>
+  <text x="598" y="282" class="s">start_episode · resume_job</text>
+  <path d="M300,335 L328,335" class="e"/>
+  <path d="M590,374 L590,392" class="e"/>
+  <path d="M850,480 L878,480" class="d"/>
+  <path d="M1020,420 L1020,237" class="d"/>
+  <path d="M590,640 L590,668" class="e"/>
+  <path d="M850,740 L878,740" class="e"/>
+  <path d="M1020,670 L1020,647" class="e"/>
+  <path d="M300,850 L328,850" class="e"/>
+</svg>

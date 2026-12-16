@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" width="1240" height="560" role="img" aria-labelledby="mcp-omni-title mcp-omni-desc">
+  <title id="mcp-omni-title">Full-state mode · all MCP tools</title>
+  <desc id="mcp-omni-desc">Twelve MCP tools in four groups in full-state mode (11 shared and 1 that reads the true scene), with hard isolation from defect truth.</desc>
+  <defs>
+    <style>
+      .sans { font-family: "Inter", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif; }
+      .t-h { fill: #f3f2ee; font-size: 13px; font-weight: 600; }
+      .t-item { fill: #f3f2ee; font-size: 11.5px; font-weight: 600; }
+      .t-sm { fill: #a09e97; font-size: 11px; }
+      .t-xs { fill: #8c8a83; font-size: 10.5px; }
+      .t-cyan { fill: #45c4d6; font-size: 12px; font-weight: 600; }
+      .t-amber { fill: #e6a23c; font-size: 12.5px; font-weight: 600; }
+      .t-ok { fill: #49b36c; font-size: 12px; font-weight: 600; }
+      .t-coral { fill: #f07178; font-size: 12px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="1238" height="558" rx="14" fill="#111317" stroke="#2a2d34" stroke-width="1.2"/>
+
+  <!-- Top Header Strip (y = 18..82) -->
+  <g id="hdr-mode" transform="translate(22, 18)">
+    <rect x="0" y="0" width="586" height="64" rx="10" fill="#171a20" stroke="#e6a23c" stroke-width="1.4"/>
+    <text x="16" y="26" class="sans t-amber">Full-state mode · all MCP tools</text>
+    <text x="16" y="48" class="sans t-sm">11 shared tools + 1 scene-truth tool · 16/16 passed · median 4 skill calls</text>
+  </g>
+
+  <g id="hdr-guard" transform="translate(632, 18)">
+    <rect x="0" y="0" width="586" height="64" rx="10" fill="#171a20" stroke="#f07178" stroke-width="1.3"/>
+    <text x="16" y="26" class="sans t-coral">Defect truth is isolated (no peeking at answers)</text>
+    <text x="16" y="48" class="sans t-sm">Defective or not, face number and true label stay hidden until final scoring</text>
+  </g>
+
+  <!-- 2x2 Tool Category Grid (y = 102..498) -->
+  <!-- Top-Left: 01 会话与评测类（3 项） -->
+  <g id="cat-01" transform="translate(22, 102)">
+    <rect x="0" y="0" width="586" height="186" rx="11" fill="#171a20" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="18" y="28" class="sans t-cyan">01 Session and scoring (3)</text>
+    <line x1="18" y1="40" x2="568" y2="40" stroke="#2a2d34"/>
+
+    <text x="18" y="68" class="sans t-item">· List scenes</text>
+    <text x="148" y="68" class="sans t-sm">Scene IDs without the truth, task rules and available tools</text>
+
+    <text x="18" y="106" class="sans t-item">· Start a session</text>
+    <text x="148" y="106" class="sans t-sm">Sets up the physics and moves the arm to ready</text>
+
+    <text x="18" y="144" class="sans t-item">· Finish and score</text>
+    <text x="148" y="144" class="sans t-sm">Ends the session; scores sorting and physical health against the hidden truth</text>
+  </g>
+
+  <!-- Bottom-Left: 02 状态与视觉感知类（4 项通用） -->
+  <g id="cat-02" transform="translate(22, 308)">
+    <rect x="0" y="0" width="586" height="190" rx="11" fill="#171a20" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="18" y="28" class="sans t-cyan">02 State and vision (4 shared)</text>
+    <line x1="18" y1="40" x2="568" y2="40" stroke="#2a2d34"/>
+
+    <text x="18" y="66" class="sans t-item">· Session progress</text>
+    <text x="148" y="66" class="sans t-sm">Scores per view, faces cleared, verdict so far, budget and recovery options</text>
+
+    <text x="18" y="98" class="sans t-item">· Robot state</text>
+    <text x="148" y="98" class="sans t-sm">Joint angles, gripper opening, commands, motor effort and gripper pose</text>
+
+    <text x="18" y="130" class="sans t-item">· Take a picture</text>
+    <text x="148" y="130" class="sans t-sm">Colour from the top or wrist camera, with depth in millimetres</text>
+
+    <text x="18" y="162" class="sans t-item">· Look back</text>
+    <text x="148" y="162" class="sans t-sm">Fetches the full picture or the detector crop of a scored view</text>
+  </g>
+
+  <!-- Top-Right: 03 机械臂动作与恢复类（4 项） -->
+  <g id="cat-03" transform="translate(632, 102)">
+    <rect x="0" y="0" width="586" height="186" rx="11" fill="#171a20" stroke="#49b36c" stroke-width="1.3"/>
+    <text x="18" y="28" class="sans t-ok">03 Motion and recovery (4)</text>
+    <line x1="18" y1="40" x2="568" y2="40" stroke="#2a2d34"/>
+
+    <text x="18" y="66" class="sans t-item">· Wrist orbit</text>
+    <text x="158" y="66" class="sans t-sm">Wrist camera circles the top and four sides not yet cleared (faces 0–4)</text>
+
+    <text x="18" y="98" class="sans t-item">· Show the bottom</text>
+    <text x="158" y="98" class="sans t-sm">Lifts the brick to the top camera to check the bottom (face 5)</text>
+
+    <text x="18" y="130" class="sans t-item">· Recover (rewind)</text>
+    <text x="158" y="130" class="sans t-sm">Back to a snapshot before the fault, plus one careful variant</text>
+
+    <text x="18" y="162" class="sans t-item">· Sort by verdict</text>
+    <text x="158" y="162" class="sans t-sm">Defect to pink, clean to green, or left on the table when the budget ends</text>
+  </g>
+
+  <!-- Bottom-Right: 04 全知模式专属工具类（1 项） -->
+  <g id="cat-04" transform="translate(632, 308)">
+    <rect x="0" y="0" width="586" height="190" rx="11" fill="#171a20" stroke="#e6a23c" stroke-width="1.5"/>
+    <rect x="5" y="5" width="576" height="180" rx="8" fill="none" stroke="#e6a23c" stroke-width="1" stroke-opacity="0.45"/>
+    <text x="18" y="29" class="sans t-amber">04 Full-state mode only (1)</text>
+    <line x1="18" y1="41" x2="568" y2="41" stroke="#2a2d34"/>
+
+    <text x="18" y="66" class="sans t-item">· Read the true scene (direct physics access)</text>
+    <text x="28" y="88" class="sans t-sm">· Exact 3D pose and size of the brick · exact positions of both bowls</text>
+    <text x="28" y="109" class="sans t-sm">· Live contact force on the gripper · exact pixel area of each face in both cameras</text>
+
+    <rect x="18" y="124" width="550" height="50" rx="8" fill="#1f1b14" stroke="#e6a23c" stroke-opacity="0.55"/>
+    <text x="30" y="145" class="sans t-amber" style="font-size:11px;">Purpose: check that the tool set is complete and set an upper bound;</text>
+    <text x="30" y="163" class="sans t-sm">collisions and placement can be checked against simulation truth.</text>
+  </g>
+
+  <!-- Bottom Takeaway Strip (y = 514..544) -->
+  <g id="ftr-omni" transform="translate(22, 514)">
+    <rect x="0" y="0" width="1196" height="30" rx="7" fill="#171a20" stroke="#2a2d34"/>
+    <text x="16" y="19" class="sans t-sm">In short: 11 shared tools plus 1 truth tool test the upper bound, while the defect answer stays locked away.</text>
+  </g>
+</svg>

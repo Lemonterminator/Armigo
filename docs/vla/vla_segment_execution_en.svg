@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 592" role="img" aria-labelledby="title description" xml:lang="zh-CN">
+  <title id="title">Motion segments and closed-loop execution</title>
+  <desc id="description">The model outputs joint targets; the executor runs them within the segment and reports back.</desc>
+  <defs>
+    <marker id="online-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#507195"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #162840; }
+    .meta { font-size: 15px; font-weight: 700; fill: #435773; }
+    .title { font-size: 35px; font-weight: 700; }
+    .subtitle { font-size: 18px; fill: #435773; }
+    .section { font-size: 17px; font-weight: 700; fill: #435773; }
+    .label { font-size: 20px; font-weight: 700; }
+    .body { font-size: 17px; fill: #263b55; }
+    .small { font-size: 15px; fill: #435773; }
+    .note { font-size: 16px; fill: #435773; }
+    .link { font-size: 15px; font-weight: 700; fill: #1c528d; }
+    .card-link:hover rect, .card-link:focus rect { stroke: #1c528d; stroke-width: 2; }
+    .return-link:hover text, .return-link:focus text { text-decoration: underline; }
+  </style>
+  <rect x="0" y="0" width="1120" height="592" rx="0" fill="#f7f9fc"/>
+  <text x="48" y="39" class="meta">ARMIGO / 04 Segment execution</text>
+  <text x="48" y="83" class="title">Motion segments and closed-loop execution</text>
+  <text x="48" y="113" class="subtitle">The model outputs joint targets; the executor runs them within the segment and reports back.</text>
+  <a href="vla_architecture_en.svg" class="return-link" aria-label="Back to the overview">
+  <text x="1072" y="39" class="link" text-anchor="end">↖ Back to overview</text>
+  </a>
+  <rect x="48" y="150" width="306" height="115" rx="12" fill="#e7f4ed" stroke="#d4dce7"/>
+  <text x="66" y="181" class="label" style="font-size:17.7px">Produce actions in the segment</text>
+  <text x="66" y="208" class="body">From current input and condition</text>
+  <text x="66" y="232" class="body">SmolVLA refills in background</text>
+  <text x="66" y="256" class="body">ACT can produce actions in step</text>
+  <rect x="407" y="150" width="306" height="115" rx="12" fill="#e7f4ed" stroke="#d4dce7"/>
+  <text x="425" y="181" class="label">Run at 30 Hz</text>
+  <text x="425" y="208" class="body" style="font-size:16.9px">Denormalise, apply limits and filter</text>
+  <text x="425" y="232" class="body" style="font-size:16.7px">Track targets, watch grip and drops</text>
+  <text x="425" y="256" class="body">Stop at the predicted end step</text>
+  <rect x="766" y="150" width="306" height="115" rx="12" fill="#e7f4ed" stroke="#d4dce7"/>
+  <text x="784" y="181" class="label">Report and switch segment</text>
+  <text x="784" y="208" class="body">Report the end or an error</text>
+  <text x="784" y="232" class="body">Empty the old action queue</text>
+  <text x="784" y="256" class="body">Request actions for the new one</text>
+  <path d="M358 207 H403" fill="none" stroke="#507195" stroke-width="2" stroke-linejoin="round" marker-end="url(#online-arrow)"/>
+  <path d="M717 207 H762" fill="none" stroke="#507195" stroke-width="2" stroke-linejoin="round" marker-end="url(#online-arrow)"/>
+  <text x="48" y="309" class="section">12 segment types · default maximum frames in brackets</text>
+  <rect x="48" y="326" width="306" height="159" rx="12" fill="#eff3f7" stroke="#d4dce7"/>
+  <text x="66" y="357" class="label">Prepare, scan, grasp</text>
+  <text x="66" y="384" class="body">Wait and get in place (600)</text>
+  <text x="66" y="408" class="body">Scan with wrist camera (900)</text>
+  <text x="66" y="432" class="body">Back to ready pose (600)</text>
+  <text x="66" y="456" class="body">Approach and grip (1500)</text>
+  <rect x="407" y="326" width="306" height="159" rx="12" fill="#eff3f7" stroke="#d4dce7"/>
+  <text x="425" y="357" class="label">Inspect in hand, put back</text>
+  <text x="425" y="384" class="body">Lift straight up (600)</text>
+  <text x="425" y="408" class="body">Show bottom and hold (900)</text>
+  <text x="425" y="432" class="body">Back to lifted pose (600)</text>
+  <text x="425" y="456" class="body">Lower to the table (1200)</text>
+  <rect x="766" y="326" width="306" height="159" rx="12" fill="#eff3f7" stroke="#d4dce7"/>
+  <text x="784" y="357" class="label">Sort, place, recover</text>
+  <text x="784" y="384" class="body">Release on table (600)</text>
+  <text x="784" y="408" class="body">Carry to bowl, lower (1200)</text>
+  <text x="784" y="432" class="body">Release in bowl (900)</text>
+  <text x="784" y="456" class="body">Open in place on error (300)</text>
+  <rect x="48" y="508" width="1024" height="70" rx="12" fill="#e7f4ed"/>
+  <text x="66" y="536" class="note">Drop detection covers lifting, showing the bottom, returning, lowering and carrying.</text>
+  <text x="66" y="559" class="note">Action buffers are kept per segment; temporal ensembling uses one segment only.</text>
+</svg>
