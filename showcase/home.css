@@ -111,6 +111,88 @@
   background: var(--card);
 }
 
+/* Detail-page menu: every engineering page is one click away from the top bar. */
+.home-detail-menu {
+  position: relative;
+}
+
+.home-detail-menu > .home-detail-nav {
+  color: var(--ink);
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.home-detail-menu > .home-detail-nav::-webkit-details-marker {
+  display: none;
+}
+
+.home-detail-menu > .home-detail-nav::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: -3px 1px 0 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.home-detail-menu[open] > .home-detail-nav::after {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+
+.home-detail-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 8px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+}
+
+.home-detail-item {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  padding: 10px 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: background-color 0.16s ease;
+}
+
+.home-detail-item:hover,
+.home-detail-item:focus-visible {
+  background: var(--accent-soft);
+}
+
+.home-detail-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.home-detail-note {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--grey);
+}
+
+.home-detail-item.is-all {
+  grid-column: 1 / -1;
+  border: 1px solid var(--line);
+}
+
 /* Hero Section */
 .stage-hero {
   padding-top: clamp(36px, 4.5vw, 56px);
@@ -581,6 +663,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .media-card-title {
@@ -1362,10 +1445,6 @@
   .home-bar-inner {
     padding-block: 10px;
     gap: 10px;
-  }
-
-  .home-detail-nav {
-    display: none;
   }
 
   .home-nav-link {

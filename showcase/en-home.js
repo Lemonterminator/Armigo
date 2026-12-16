@@ -16,7 +16,23 @@ window.ARMIGO_EN = {
   "证伪": "Falsified",
   "合作": "Work with us",
   "结论": "Conclusion",
-  "工程详情 →": "Engineering details →",
+  "工程详情": "Details",
+  "技术入门": "Learn",
+  "从零了解这个项目用到的技术": "The techniques behind this project, from scratch",
+  "工程详情页面": "Engineering detail pages",
+  "碰撞、接触与跨引擎核对": "Collision, contact and cross-engine checks",
+  "缺陷检测": "Defect detection",
+  "黑叉检测与热力图": "Black-cross detection and heatmaps",
+  "阶段1：脚本教师": "Stage 1: scripted teacher",
+  "读 3D 真值跑通全流程": "Runs the full task from 3D ground truth",
+  "阶段2：智能体": "Stage 2: agent",
+  "本地 Qwen 观察与决策": "Local Qwen observes and decides",
+  "阶段3：VLA": "Stage 3: VLA",
+  "只看像素的 ACT / SmolVLA": "Pixels-only ACT / SmolVLA",
+  "推理与压缩": "Inference & compression",
+  "延迟、量化与步数蒸馏": "Latency, quantization and step distillation",
+  "工程盘点": "Engineering inventory",
+  "全部资产、实验与证据的总台账": "Full ledger of assets, experiments and evidence",
   "显示偏好": "Display preferences",
   "中文": "中文",
   "语言切换": "Language",
@@ -470,12 +486,6 @@ window.ARMIGO_EN = {
   "邮箱：": "Email: ",
   "· 开源 SO-101 数字孪生分拣工位": "· a digital-twin sorting cell for the open SO-101",
   "完整技术详情入口": "Full technical details",
-  "物理仿真详情": "Simulation details",
-  "脚本教师详情": "Scripted teacher details",
-  "智能体详情": "Agent details",
-  "感知详情": "Perception details",
-  "策略详情": "Policy details",
-  "完整工程盘点": "Full engineering inventory",
   "返回顶部 ↑": "Back to top ↑",
 };
 
@@ -583,8 +593,8 @@ Object.assign(window.ARMIGO_EN, {
     "Send the three camera frames in a 64 B-aligned binary message, bypassing Base64/JSON serialization and image/video codecs: transport drops 14 → 1.7 ms.",
   "03 · 算子融合": "03 · OPERATOR FUSION",
   "合并小矩阵与重复投影": "Fuse tiny GEMMs and hoist projections",
-  "Inductor 融合叠加跨步 K/V 缓存与 QKV/MLP 权重合并，端到端压至 19.8 ms；自研 Triton 融合核无编译达 19.4 ms（待复核）。":
-    "Inductor fusion plus hoisted cross-attn K/V and fused QKV/MLP bring e2e to 19.8 ms; a custom Triton fused expert hits 19.4 ms without compile (pending re-check).",
+  "Inductor 融合叠加跨步 K/V 缓存与 QKV/MLP 权重合并，端到端压至 19.8 ms；自研 Triton 融合核无编译达 19.4 ms，已通过验收。":
+    "Inductor fusion plus hoisted cross-attn K/V and fused QKV/MLP bring e2e to 19.8 ms; a custom Triton fused expert hits 19.4 ms without compile and is accepted.",
   "04 · 压缩边界": "04 · COMPRESSION LIMITS",
   "实测量化不划算，减步靠蒸馏": "Quantization loses at b1; step reduction needs distillation",
   "Batch-1 小矩阵用 FP8 反慢、4-bit 误差大；直接减流步数会掉 5 pp，当前正冻结前缀训练 5 步轨迹蒸馏学生。":
@@ -592,7 +602,6 @@ Object.assign(window.ARMIGO_EN, {
   "先用 profiler 看清瓶颈在调度而非算力，按「逐位一致 → 闭环非劣门禁」逐层落地；完整前后对比、协议拆解与量化实测见工程详情页。":
     "Profiler data showed launch overhead—not FLOPs—was the bottleneck. Each layer cleared bitwise or closed-loop gates; full tables, protocol breakdowns and PTQ measurements live on the detail page.",
   "推理与压缩工程详情 →": "Inference & compression details →",
-  "推理与压缩详情": "Inference & compression",
 
   /* Extra falsified items */
   "直接把流匹配从 10 步砍到 5 步会掉点": "Halving flow steps from 10 to 5 without distillation drops success",
@@ -746,7 +755,7 @@ Object.assign(window.ARMIGO_EN, {
   "手眼标定缓存与 12 并发把 400 布局评测从 1,131 s 压至 549–556 s；同时排查并锁定 iGPU→5090 渲染器漂移，补齐独占 5090 新基线。":
     "Calibration caching and 12 workers cut 400-layout eval wall time from 1,131 s to 549–556 s; diagnosed iGPU→5090 renderer drift and recorded exclusive-5090 baselines.",
   "Triton 融合核与步数蒸馏": "Triton fused & step distill",
-  "自定义 5-kernel Triton Expert 无需 compile 达 19.4 ms（待 5090 同渲染器复核）；直接轨迹蒸馏 S=2 诊断完成（3.14 mrad），S=5 正在训练。":
-    "Custom 5-kernel Triton Expert hits 19.4 ms without compile (pending same-renderer 5090 re-check); S=2 trajectory distillation diagnosed (3.14 mrad) and S=5 is training."
+  "自定义 5-kernel Triton Expert 无需 compile 达 19.4 ms，已通过验收；直接轨迹蒸馏 S=2 未过门槛（3.14 mrad），S=5 达 1.46 mrad，配合 DSRL 通过闭环验收（1,117 对 1,121 / 1,200）。":
+    "A custom 5-kernel Triton expert reaches 19.4 ms without compile and is accepted. Distilling to S=2 missed the gate (3.14 mrad); S=5 reaches 1.46 mrad and, with DSRL, passes closed loop (1,117 vs 1,121 of 1,200)."
 });
 /* TIMELINE-EN:END */

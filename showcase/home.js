@@ -587,8 +587,23 @@
     });
   }
 
+  /* 5. Detail-page menu: native <details>, plus close on outside click / Escape */
+  function initDetailMenu() {
+    const menu = document.getElementById("detail-menu");
+    if (!menu) return;
+    document.addEventListener("click", function (ev) {
+      if (menu.open && !menu.contains(ev.target)) menu.open = false;
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Escape" || !menu.open) return;
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initNavSpy();
+    initDetailMenu();
     initArchEvolutionTabs();
     initPairedVideoSync();
     initCrossnetViewer();
