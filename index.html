@@ -6,14 +6,14 @@
   <meta name="color-scheme" content="dark">
   <title>ARMIGO · 哪些决策交给 LLM，哪些动作值得训练？</title>
   <meta name="description" content="ARMIGO：开源 SO-101 机械臂的数字孪生分拣工位。读 3D 真值的脚本教师、本地 Qwen 观察决策、CrossNet 缺陷检测，到只看像素的 ACT / SmolVLA 策略，每一步都有固定种子的配对实验。">
-  <link rel="stylesheet" href="showcase/style.css?v=r25">
-  <link rel="stylesheet" href="showcase/home.css?v=r35">
+  <link rel="stylesheet" href="showcase/style.css?v=r27">
+  <link rel="stylesheet" href="showcase/home.css?v=r36">
   <link rel="stylesheet" href="showcase/home-timeline.css?v=r3">
-  <link rel="stylesheet" href="showcase/home-light.css?v=r2">
-  <script src="showcase/en-home.js?v=r9"></script>
+  <link rel="stylesheet" href="showcase/home-light.css?v=r3">
+  <script src="showcase/en-home.js?v=r11"></script>
   <script src="showcase/prefs.js?v=r2"></script>
   <script src="showcase/home-timeline.js?v=r2" defer></script>
-  <script src="showcase/home.js?v=r31" defer></script>
+  <script src="showcase/home.js?v=r32" defer></script>
 </head>
 <body class="home-page">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -35,7 +35,44 @@
       </nav>
 
       <div class="home-bar-end">
-        <a class="home-detail-nav" href="inventory.html">工程详情 →</a>
+        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
+        <details class="home-detail-menu" id="detail-menu">
+          <summary class="home-detail-nav">工程详情</summary>
+          <nav class="home-detail-panel" aria-label="工程详情页面">
+            <a class="home-detail-item is-all is-learn" href="learn.html">
+              <span class="home-detail-name">技术入门</span>
+              <span class="home-detail-note">从零了解这个项目用到的技术</span>
+            </a>
+            <a class="home-detail-item" href="sim.html">
+              <span class="home-detail-name">物理仿真</span>
+              <span class="home-detail-note">碰撞、接触与跨引擎核对</span>
+            </a>
+            <a class="home-detail-item" href="defect.html">
+              <span class="home-detail-name">缺陷检测</span>
+              <span class="home-detail-note">黑叉检测与热力图</span>
+            </a>
+            <a class="home-detail-item" href="stage1.html">
+              <span class="home-detail-name">阶段1：脚本教师</span>
+              <span class="home-detail-note">读 3D 真值跑通全流程</span>
+            </a>
+            <a class="home-detail-item" href="stage2.html">
+              <span class="home-detail-name">阶段2：智能体</span>
+              <span class="home-detail-note">本地 Qwen 观察与决策</span>
+            </a>
+            <a class="home-detail-item" href="stage3.html">
+              <span class="home-detail-name">阶段3：VLA</span>
+              <span class="home-detail-note">只看像素的 ACT / SmolVLA</span>
+            </a>
+            <a class="home-detail-item" href="inference.html">
+              <span class="home-detail-name">推理与压缩</span>
+              <span class="home-detail-note">延迟、量化与步数蒸馏</span>
+            </a>
+            <a class="home-detail-item is-all" href="inventory.html">
+              <span class="home-detail-name">工程盘点</span>
+              <span class="home-detail-note">全部资产、实验与证据的总台账</span>
+            </a>
+          </nav>
+        </details>
         <div class="controls" aria-label="显示偏好">
           <div class="seg" role="group" aria-label="语言切换" data-control="lang">
             <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
@@ -277,7 +314,7 @@
           <article class="tl-card" id="tl-09-1" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-09</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">Binary 帧传输</h3><p class="tl-card-body">AVF1 零拷贝二进制协议替代 JSON+Base64 传输三路相机帧，通信开销从 14.0 ms 降至 1.7 ms，330/330 逐位一致。</p><p class="source-line">来源：<span class="mono">commit c741074 · SMOLVLA_TRANSPORT_RESULT_2026-12-09.md</span></p></article>
           <article class="tl-card" id="tl-09-2" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-10</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">PTQ 摸底与算子融合</h3><p class="tl-card-body">测完 7 种量化格式确认 batch-1 量化不划算；跨步 K/V 缓存（hoist-kv）与 QKV/MLP 合并（fuse-proj）把端到端压到 19.8 ms，dev400c 闭环通过。</p><p class="source-line">来源：<span class="mono">commit 840bca4 · SMOLVLA_FAST_EXPERT_RESULT_2026-12-10.md</span></p></article>
           <article class="tl-card" id="tl-09-3" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-10</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">5090 评测基线修正</h3><p class="tl-card-body">手眼标定缓存与 12 并发把 400 布局评测从 1,131 s 压至 549–556 s；同时排查并锁定 iGPU→5090 渲染器漂移，补齐独占 5090 新基线。</p><p class="source-line">来源：<span class="mono">eval-defaults-2026-12-10/RESULT.md</span></p></article>
-          <article class="tl-card" id="tl-09-4" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-11</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">Triton 融合核与步数蒸馏</h3><p class="tl-card-body">自定义 5-kernel Triton Expert 无需 compile 达 19.4 ms（待 5090 同渲染器复核）；直接轨迹蒸馏 S=2 诊断完成（3.14 mrad），S=5 正在训练。</p><p class="source-line">来源：<span class="mono">SMOLVLA_FUSED_EXPERT_RESULT_2026-12-10.md · SMOLVLA_STEP_DISTILL_PLAN_2026-12-10.md</span></p></article>
+          <article class="tl-card" id="tl-09-4" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-11</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">Triton 融合核与步数蒸馏</h3><p class="tl-card-body">自定义 5-kernel Triton Expert 无需 compile 达 19.4 ms，已通过验收；直接轨迹蒸馏 S=2 未过门槛（3.14 mrad），S=5 达 1.46 mrad，配合 DSRL 通过闭环验收（1,117 对 1,121 / 1,200）。</p><p class="source-line">来源：<span class="mono">SMOLVLA_FUSED_EXPERT_RESULT_2026-12-10.md · SMOLVLA_STEP_DISTILL_PLAN_2026-12-10.md · SMOLVLA_LATENCY_ACCEPTANCE_2026-12-11.md</span></p></article>
         </div>
         <p class="beat-takeaway tl-takeaway">全知脚本先跑通整条流水线，后面每一步都在它的骨架上替换一个零件：缺陷判断换成 CrossNet，决策换成 Qwen，位姿换成标定后的相机，最后抓取和放置换成只看像素的策略。</p>
       </div>
@@ -1039,7 +1076,7 @@
           <div class="loop-step">
             <span class="loop-step-num">03 · 算子融合</span>
             <strong>合并小矩阵与重复投影</strong>
-            <p>Inductor 融合叠加跨步 K/V 缓存与 QKV/MLP 权重合并，端到端压至 19.8 ms；自研 Triton 融合核无编译达 19.4 ms（待复核）。</p>
+            <p>Inductor 融合叠加跨步 K/V 缓存与 QKV/MLP 权重合并，端到端压至 19.8 ms；自研 Triton 融合核无编译达 19.4 ms，已通过验收。</p>
           </div>
           <div class="loop-step">
             <span class="loop-step-num">04 · 压缩边界</span>
@@ -1217,13 +1254,14 @@
     <div class="wrap home-footer-inner">
       <div><strong>ARMIGO</strong> · 开源 SO-101 数字孪生分拣工位</div>
       <nav class="home-footer-links" aria-label="完整技术详情入口">
-        <a href="sim.html">物理仿真详情</a>
-        <a href="stage1.html">脚本教师详情</a>
-        <a href="stage2.html">智能体详情</a>
-        <a href="defect.html">感知详情</a>
-        <a href="stage3.html">策略详情</a>
-        <a href="inference.html">推理与压缩详情</a>
-        <a href="inventory.html">完整工程盘点</a>
+        <a href="sim.html">物理仿真</a>
+        <a href="stage1.html">阶段1：脚本教师</a>
+        <a href="stage2.html">阶段2：智能体</a>
+        <a href="defect.html">缺陷检测</a>
+        <a href="stage3.html">阶段3：VLA</a>
+        <a href="inference.html">推理与压缩</a>
+        <a href="inventory.html">工程盘点</a>
+        <a href="learn.html">技术入门</a>
         <a href="#top">返回顶部 ↑</a>
       </nav>
     </div>

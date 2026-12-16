@@ -1749,7 +1749,7 @@ code {
 
 @media (max-width: 960px) {
   .replay-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1825,6 +1825,10 @@ code {
   max-height: 480px;
   object-fit: contain;
   background: #090a0c;
+}
+
+.replay-info {
+  overflow-wrap: anywhere;
 }
 
 .replay-info-head {
@@ -3448,7 +3452,7 @@ code {
 
 @media (max-width: 900px) {
   .s3-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

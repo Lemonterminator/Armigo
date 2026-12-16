@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <title>推理与压缩 · ARMIGO Digital Twin</title>
   <meta name="description" content="SmolVLA 在 RTX 5090 上的推理加速与模型压缩工程详情：CUDA Graph、AVF1 二进制帧传输、算子融合、PTQ 量化实测与流步数蒸馏。">
-  <link rel="stylesheet" href="showcase/style.css?v=r26">
+  <link rel="stylesheet" href="showcase/style.css?v=r27">
   <script src="showcase/prefs.js?v=r2"></script>
   <script src="showcase/inventory-data.js?v=r21" defer></script>
   <script src="showcase/site.js?v=r22" defer></script>
@@ -25,6 +25,7 @@
       <div class="view-tabs" role="navigation" aria-label="视图切换">
         <a class="view-tab" href="index.html">主页</a>
         <a class="view-tab" href="inventory.html">工程盘点</a>
+        <a class="view-tab" href="learn.html">技术入门</a>
       </div>
 
       <nav class="pills" aria-label="细节页导航">
@@ -562,7 +563,7 @@
               </div>
 
               <div class="panel" style="background:var(--paper)">
-                <h4 class="subhead" style="font-size:15px">2. Scheme A：层融合 Triton Flow Expert（<code>--fused-expert</code> · 待复核）</h4>
+                <h4 class="subhead" style="font-size:15px">2. Scheme A：层融合 Triton Flow Expert（<code>--fused-expert</code> · 已验收）</h4>
                 <ul class="s3-list">
                   <li><strong>5 个自定义 Triton 核取代整层 16 层前向：</strong>
                     ① RMSNorm + QKV GEMM + RoPE（117 µs）；
@@ -572,7 +573,7 @@
                     ⑤ Split-K Down 投影 + 残差（89 µs）。
                   </li>
                   <li><strong>算子与速度：</strong>单步 Expert 从 2.67 ms 降至 <strong>0.58 ms</strong>（kernel 总计 560 µs，vs ~110 µs 带宽下限）。<strong>无需 <code>torch.compile</code></strong>（启动 ~1 s，免 46 s 编译）即可在 batch-1 做到 <strong>19.4 ms</strong>，且偏差仅 0.60 mrad、End-head 概率逐位一致。</li>
-                  <li><strong><span class="status-badge is-warn">待 5090 同渲染器复核</span>：</strong>首轮 dev400c（FX10 328 / DFX10 372）与 MuJoCo 渲染器从 AMD iGPU 切换至 RTX 5090 重合；改与 5090 新基线（P1 333 / 339，DSRL 373）配对后，DSRL 无损（3/4），P1 落在 5090 自身复现噪声带（6/400）内、未干净越过 −2 pp，需同渲染器双次复跑定论。</li>
+                  <li><strong><span class="status-badge is-ok">验收通过</span>：</strong>首轮 dev400c（FX10 328 / DFX10 372）与 MuJoCo 渲染器从 AMD iGPU 切换至 RTX 5090 重合；改与 5090 新基线（P1 333 / 339，DSRL 373）配对后，DSRL 无损（3/4），CI 下限高于 −2 pp，按“P1 + DSRL”口径通过。单看 P1 低 1–3 pp，落在 5090 自身的复现噪声附近，只记录、不作门槛。</li>
                 </ul>
               </div>
             </div>
@@ -612,12 +613,12 @@
                     <td class="mono">—</td>
                     <td class="mono">328/400</td>
                     <td class="mono">372/400</td>
-                    <td><span class="status-badge is-warn">暂定未决（待同 5090 渲染器复测）</span></td>
+                    <td><span class="status-badge is-ok">Tier B 通过（DSRL 372 对 5090 基线 373）</span></td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p class="s3-source mono">docs/vla/SMOLVLA_FAST_EXPERT_RESULT_2026-12-10.md · docs/vla/SMOLVLA_FUSED_EXPERT_RESULT_2026-12-10.md</p>
+            <p class="s3-source mono">docs/vla/SMOLVLA_FAST_EXPERT_RESULT_2026-12-10.md · docs/vla/SMOLVLA_FUSED_EXPERT_RESULT_2026-12-10.md · docs/vla/SMOLVLA_LATENCY_ACCEPTANCE_2026-12-11.md</p>
           </div>
         </div>
 
@@ -850,15 +851,15 @@
                   <h3 class="subhead">F · 流步数压缩：裸减证伪与轨迹蒸馏（L4）</h3>
                   <p class="muted-note">10 步 Euler ODE 映射本身同时服务 P1 与 DSRL 噪声 actor，不可直接减步。</p>
                 </div>
-                <span class="status-badge is-warn">S=5 训练中</span>
+                <span class="status-badge is-ok">S=5 已验收</span>
               </div>
               <ul class="s3-list">
                 <li><span class="is-neg">L2 裸减步数失败：</span>直接将推理步数 10 → 5 步，开环偏差 3.6 mrad，dev400c 闭环掉点 <strong>−5.0 pp</strong>（331 → 311，McNemar p = 0.0055），S3 与 DSRL 5 步随动取消。</li>
                 <li><strong>直接逐点轨迹蒸馏（<code>step_distill.py</code>）：</strong>冻结视觉、VLM、<code>state_proj</code> 与 End-Step Head（保证 DSRL 特征逐位不变），仅训练 99.8M Action Expert；按 50% 普通噪声 + 50% DSRL 潜变量池做 <code>final + seg</code> MSE 对齐 10 步教师轨迹。</li>
                 <li><strong>Run A（S=2，6,000 步 / 1h54m）：</strong>未蒸馏 2 步 12.8 mrad → <code>last-raw</code> 降至 <strong>3.14 mrad</strong>（DSRL 子集 3.08），但未达预注册 Tier 0 门禁（≤ 2.0 mrad）未进闭环；同时定位出 EMA 0.999 单调恶化（11 → 23.3 mrad）是因 <code>k/v</code> 与 MLP/<code>q/o</code> 更新方向不一致所致。</li>
-                <li><span class="is-pos">Run B2（S=5，4,000 步，EMA 关闭）：</span>正在独占 GPU 训练中，目标将 batch-1 模型压至 ~13.3 ms（−3.4 ms），并为后续 5 → 1 阶段提供高保真教师。</li>
+                <li><span class="is-pos">Run B2（S=5，4,000 步，EMA 关闭）：</span>开环误差 <strong>1.46 mrad</strong>，通过 Tier 0。配合原 DSRL actor，confirm400 为 1,117 对 1,121 / 1,200（−0.33 pp，95% CI [−1.11, +0.42]），验收通过。单用 S5、不配 DSRL 会低 2.5–4.0 pp，因此两者要一起用。模型延迟预计从 16.7 降到约 13.3 ms，开 compile 的组合还没有做闭环测试。</li>
               </ul>
-              <p class="s3-source mono">docs/vla/SMOLVLA_STEP_DISTILL_PLAN_2026-12-10.md</p>
+              <p class="s3-source mono">docs/vla/SMOLVLA_STEP_DISTILL_PLAN_2026-12-10.md · docs/vla/SMOLVLA_LATENCY_ACCEPTANCE_2026-12-11.md</p>
             </div>
 
             <div class="panel">
@@ -893,8 +894,8 @@
           </div>
           <div class="stat-tile">
             <span class="stat-tile-val">S=5 · Triton</span>
-            <span class="stat-tile-lbl">两项前沿待收口项</span>
-            <span class="stat-tile-det">5 步流蒸馏正在训练；Triton 融合核待 5090 同渲染器复测</span>
+            <span class="stat-tile-lbl">两项提速各自通过验收</span>
+            <span class="stat-tile-det">只能二选一：同时开启为 369 对 373，未过门槛</span>
           </div>
         </div>
       </div>
