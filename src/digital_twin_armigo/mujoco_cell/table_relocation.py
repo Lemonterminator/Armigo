@@ -29,6 +29,7 @@ from .cell import Cell
 from .ik import ik, ik_reach
 from .inspection_planning import ViewCandidate, greedy_face_cover, path_min_z
 from .inspection_views import HeldBrickPoser, capture_view
+from .orbit_scan import DISTAL_BODIES, PROXIMAL_BODIES, OrbitParams, _body_geoms, _min_distance
 from .physics_expert import ClosedLoopExpert, ExpertParams
 
 __all__ = [
@@ -99,11 +100,14 @@ def plan_table_scan(
 	down_tol_deg: float = 8.0,
 	min_z: float = 0.02,
 	restarts: int = 12,
+	self_clearance_m: float = OrbitParams.self_clearance_m,
 ) -> tuple[list[ViewCandidate], str]:
 	"""Hover poses over the brick (at its CURRENT simulated pose) whose wrist views cover the top and four side faces:
 	jaws straight down if that covers them ("vertical"), else the tilted sweep ("outside"); returns (views, mode),
-	the views in roll order. ``kin`` is the expert's private :class:`Kinematics` (IK runs there)."""
+	the views in roll order. Poses that bring the gripper or the wrist camera within ``self_clearance_m`` of the base,
+	shoulder or upper arm are left out. ``kin`` is the expert's private :class:`Kinematics` (IK runs there)."""
 	m = cell.model
+	distal, proximal = _body_geoms(cell, DISTAL_BODIES), _body_geoms(cell, PROXIMAL_BODIES)
 	d = copy.copy(cell.data)
 	bpos = cell.data.xpos[cell.brick_body].copy()
 	anchor = shoulder_anchor(cell)[:2]
@@ -149,6 +153,8 @@ def plan_table_scan(
 			mujoco.mj_kinematics(m, d)
 			mujoco.mj_camlight(m, d)
 			if cell.robot_min_z(d) < min_z:
+				continue
+			if _min_distance(m, d, distal, proximal, self_clearance_m) < self_clearance_m:
 				continue
 			v = capture_view(cell, "wrist_cam", data=d)
 			out.append(ViewCandidate(q.copy(), "wrist_cam", v.faces_px, v.brick_px, v.visible_fraction))

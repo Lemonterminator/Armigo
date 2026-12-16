@@ -44,7 +44,7 @@ from ..mujoco_cell.handeye_rig import calibrate_layout
 from ..mujoco_cell.inspection_planning import path_min_z
 from ..mujoco_cell.inspection_views import DETECTOR_PAD, capture_view, crop_counts, detector_crop
 from ..mujoco_cell.layout import sample_layout
-from ..mujoco_cell.orbit_scan import OrbitParams, plan_orbit_scan
+from ..mujoco_cell.orbit_scan import OrbitParams, plan_orbit_scan, self_clearance
 from ..mujoco_cell.physics_expert import MIN_JERK_PEAK_RATIO, ExpertParams, _min_jerk
 from ..mujoco_cell.scene_v3 import SPLITS, SceneV3, apply_scene_v3, draw_camera_v3, sample_scene_v3
 from ..mujoco_cell.table_relocation import RelocateExpert, RelocateParams, plan_bottom_view, plan_table_scan
@@ -351,6 +351,8 @@ def load_suite(path: Path) -> list[tuple]:
 def _pose(a, b) -> float:
 	return float(np.linalg.norm(np.asarray(a, dtype=np.float64)[:6] - np.asarray(b, dtype=np.float64)[:6]))
 
+
+SELF_CLEAR_STEP_RAD = 0.08  # joint step between the poses _self_clear checks along a move
 
 # Hover-scan settings of _scan_plan's fallback, reused for re-view candidates.
 TABLE_SCAN_MODES = (
@@ -1985,6 +1987,14 @@ class TwinMujoco:
 			low = path_min_z(self.cell, first, last, carried=held, brick_size=size)
 			return low >= 0.015 and self.expert._clearance(qs) >= 0
 
+	def _self_clear(self, first, last) -> bool:
+		"""The straight joint move from ``first`` to ``last`` keeps the gripper and the wrist camera off the base, shoulder
+		and upper arm by the orbit scan's margin. ``first``, where the arm already is, is not judged."""
+		margin = OrbitParams.self_clearance_m
+		n = max(1, math.ceil(float(np.max(np.abs(last - first))) / SELF_CLEAR_STEP_RAD))
+		qs = [first + k / n * (last - first) for k in range(1, n + 1)]
+		return self_clearance(self.cell, self.expert.kin, qs, margin) >= margin
+
 	def _park_held(self):
 		q_lift, roll = self.held
 		ex = self.expert
@@ -2572,7 +2582,10 @@ class TwinMujoco:
 			cand, path = row[1], row[2]
 			if any(_pose(cand.q, c[1].q) < 0.05 for c in chosen):
 				continue
-			if not all(self._straight_clear(a, b, held=held) for a, b in itertools.pairwise([ex.last, *path])):
+			moves = list(itertools.pairwise([ex.last, *path]))
+			if not all(self._straight_clear(a, b, held=held) for a, b in moves):
+				continue
+			if not held and not all(self._self_clear(a, b) for a, b in moves):
 				continue
 			chosen.append(row)
 			if len(chosen) == MAX_CANDIDATES:

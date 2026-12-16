@@ -28,6 +28,7 @@ from .episode import PHYSICS_HZ, SUBSTEPS, WARMUP_STEPS, PhysicsEpisode, jaw_env
 from .episode_diagnostics import EVALUATOR_RELEASE_DELTA_RAD, episode_diagnostics, show_hold_measured
 from .grasp_geometry import Kinematics, jaw_pad_faces, jaw_sweep_low_point, quat_xyzw_to_mat
 from .gripper_state import GripperMonitor, GripperState
+from .orbit_scan import self_clearance
 
 if TYPE_CHECKING:
 	from ..inspection.oracle import InspectionResult
@@ -119,7 +120,7 @@ class ExpertParams:
 	roll_align_min: float = 0.98  # cosine between jaw axis and brick axis a roll candidate must reach
 	roll_penalty_m_per_rad: float = 0.002  # candidate score penalty per radian of wrist roll (m of clearance)
 	clearance_cap_m: float = 0.02  # clearance beyond this does not improve a grasp candidate's score
-	min_grasp_clearance_m: float = 0.002  # candidates closer than this to bowls / clutter count as blocked
+	min_grasp_clearance_m: float = 0.002  # candidates closer than this to bowls / clutter / own arm count as blocked
 	clearance_sweep_samples: int = 6  # gripper angles checked for clearance over the closing sweep
 	grasp_refine_iters: int = 3  # target / pad-face refinement iterations for one grasp candidate
 	place_servo_tol_m: float = 0.003  # release-point error accepted before opening
@@ -415,7 +416,10 @@ class ClosedLoopExpert:
 		q_hover: np.ndarray,
 		open_g: float | None = None,
 	) -> dict:
-		"""Grasp target, joints and clearance for wrist roll ``roll`` pinching across brick axis ``axis``."""
+		"""Grasp target, joints and clearance for wrist roll ``roll`` pinching across brick axis ``axis``. The clearance
+		is the smaller of the distance to bowls / clutter and ``self_clearance_m``, that of the gripper and the wrist
+		camera to the robot's own base, shoulder and upper arm: close to the base one of the two jaw directions turns the
+		camera mount into the shoulder."""
 		p = self.p
 		g_open = p.open_g if open_g is None else float(open_g)
 		bpos = self.obs["brick_pos"]
@@ -452,7 +456,8 @@ class ClosedLoopExpert:
 			qg = q.copy()
 			qg[5] = g
 			sweep.append(qg)
-		clear = self._clearance([q_pre, *sweep])
+		self_clear = self_clearance(self.cell, self.kin, [q_pre, *sweep], p.clearance_cap_m)
+		clear = min(self._clearance([q_pre, *sweep]), self_clear)
 		jaw_gap = float(moving_face - fixed_face)
 		min_gap = 2.0 * half_w + p.pad_clearance_m + 2.0 * p.servo_tol_m + 0.004
 		return {
@@ -462,6 +467,7 @@ class ClosedLoopExpert:
 			"open_g": g_open,
 			"close_g": float(g_close),
 			"clearance_m": clear,
+			"self_clearance_m": self_clear,
 			"gap_ok": jaw_gap >= min_gap,
 			"ik_error_m": float(np.linalg.norm(pos - target)),
 			"info": {
@@ -509,7 +515,7 @@ class ClosedLoopExpert:
 
 		Candidates are the wrist rolls (local maxima over a scan of the roll range) that line the jaw axis up with
 		the brick's short axis (and, for a square brick, the other axis too), in either direction. Each is scored by
-		its clearance to bowls and clutter (capped) minus a small penalty on the roll magnitude.
+		its clearance to bowls, clutter and the robot's own arm (capped) minus a small penalty on the roll magnitude.
 		"""
 		p = self.p
 		g_open = p.open_g if open_g is None else float(open_g)
