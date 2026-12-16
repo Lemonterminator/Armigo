@@ -16,6 +16,7 @@ pytest.importorskip("mujoco")
 
 from digital_twin_armigo.agent.twin_mujoco import INITIAL_Q, TABLE_SCAN_MODES, TwinMujoco, sample_case
 from digital_twin_armigo.core.constants import SO101_MJCF_DIR
+from digital_twin_armigo.mujoco_cell import physics_expert
 from digital_twin_armigo.mujoco_cell._mj import mujoco
 from digital_twin_armigo.mujoco_cell.cell import Cell
 from digital_twin_armigo.mujoco_cell.orbit_scan import self_clearance
@@ -50,6 +51,18 @@ def test_a_cautious_bowl_margin_does_not_bring_back_the_grasp_on_the_arm(monkeyp
 	monkeypatch.setattr(ex, "_clearance", lambda qs: true_clearance(qs) - 0.0064)
 	_, _, q = ex._grasp_plan(open_g=ex._active_open_g)
 	assert self_clearance(cell, ex.kin, [q], 0.02) >= ex.p.min_grasp_clearance_m
+
+
+@pytest.mark.parametrize("case", [(4300185, True, 4), (4300125, True, 4)])
+def test_grasp_that_is_already_off_the_arm_is_not_replaced(case, monkeypatch):
+	"""More distance to the own arm than the minimum is worth nothing: turning the gripper round for it only moves the
+	tight fixed jaw to the other side of the brick (L4300185-D4 of 2026-12-16 came down on the brick that way)."""
+	cell, ex = _expert(case)
+	_, roll, q = ex._grasp_plan(open_g=ex._active_open_g)
+	cap = ex.p.clearance_cap_m
+	assert ex.p.min_grasp_clearance_m <= self_clearance(cell, ex.kin, [q], cap) < cap
+	monkeypatch.setattr(physics_expert, "self_clearance", lambda *a: cap)
+	assert ex._grasp_plan(open_g=ex._active_open_g)[1] == roll
 
 
 def test_grasp_away_from_the_base_is_scored_as_before():
