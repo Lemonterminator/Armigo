@@ -1,9 +1,13 @@
-/* SO-101 Inverse Kinematics & 5th-Order Min-Jerk Trajectory Lab (#stage2-ik-lab)
+/* SO-101 Inverse Kinematics & 5th-Order Min-Jerk Trajectory Lab (#ik-lab, on learn.html)
  * Self-contained planar sagittal kinematics + multi-seed DLS solver + SVG renderer.
  * Right-click (or drag green crosshair) = initial pose; Left-click = target pose.
  */
 (function () {
   "use strict";
+
+  function tr(zh) {
+    return window.ARMIGO_PREFS ? window.ARMIGO_PREFS.t(zh) : zh;
+  }
 
   const SVG_NS = "http://www.w3.org/2000/svg";
   const D2R = Math.PI / 180;
@@ -27,9 +31,9 @@
   const READY_Q = [11.5, -51.6, 85.9];
 
   const PRESETS = [
-    { id: "grasp", label: "桌面就地抓取", startR: 185, startZ: 68, r: 245, z: 22, lockVertical: true, targetPhi: -90 },
-    { id: "place", label: "越障投放粉碗", startR: 225, startZ: 28, r: 290, z: 35, lockVertical: true, targetPhi: -90 },
-    { id: "bottom", label: "举升展示底面", startR: 245, startZ: 24, r: 245, z: 225, lockVertical: false, targetPhi: -25 }
+    { id: "grasp", label: "抓桌上的积木", startR: 185, startZ: 68, r: 245, z: 22, lockVertical: true, targetPhi: -90 },
+    { id: "place", label: "越过碗边放下", startR: 225, startZ: 28, r: 290, z: 35, lockVertical: true, targetPhi: -90 },
+    { id: "bottom", label: "举起来看底面", startR: 245, startZ: 24, r: 245, z: 225, lockVertical: false, targetPhi: -25 }
   ];
 
   /* World <-> SVG coordinate mapping (viewBox 0 0 640 420)
@@ -560,7 +564,7 @@
   }
 
   function initIkLab() {
-    const root = document.getElementById("stage2-ik-lab");
+    const root = document.getElementById("ik-lab");
     if (!root) return;
 
     const svg = document.getElementById("ik-canvas");
@@ -631,7 +635,7 @@
       bgGroup.appendChild(svgEl("line", { x1: gx, y1: Y1, x2: gx, y2: zToY(0), stroke: "#1c2028", "stroke-width": "1" }));
       if (r % 100 === 0) {
         bgGroup.appendChild(
-          svgEl("text", { x: gx, y: zToY(-22), fill: "#706e68", "font-size": "9.5", "text-anchor": "middle", "font-family": "JetBrains Mono, Consolas, monospace" }, r + "mm")
+          svgEl("text", { x: gx, y: zToY(-22), fill: "#706e68", "font-size": "12", "text-anchor": "middle", "font-family": "JetBrains Mono, Consolas, monospace" }, r + "mm")
         );
       }
     }
@@ -640,7 +644,7 @@
       bgGroup.appendChild(svgEl("line", { x1: rToX(0), y1: gy, x2: X1, y2: gy, stroke: "#1c2028", "stroke-width": "1" }));
       if (z % 100 === 0) {
         bgGroup.appendChild(
-          svgEl("text", { x: rToX(-6), y: gy + 3, fill: "#706e68", "font-size": "9.5", "text-anchor": "end", "font-family": "JetBrains Mono, Consolas, monospace" }, z)
+          svgEl("text", { x: rToX(-6), y: gy + 3, fill: "#706e68", "font-size": "12", "text-anchor": "end", "font-family": "JetBrains Mono, Consolas, monospace" }, z)
         );
       }
     }
@@ -648,7 +652,7 @@
     /* Table surface z = 0 */
     bgGroup.appendChild(svgEl("line", { x1: X0, y1: zToY(0), x2: X1, y2: zToY(0), stroke: "#41454f", "stroke-width": "2" }));
     bgGroup.appendChild(
-      svgEl("text", { x: rToX(455), y: zToY(6), fill: "#a09e97", "font-size": "10", "text-anchor": "end" }, "桌面基准 z = 0 mm")
+      svgEl("text", { x: rToX(455), y: zToY(6), fill: "#a09e97", "font-size": "12.5", "text-anchor": "end" }, "桌面")
     );
 
     /* Dashed sorting bowl silhouette (r = 255..335 mm, height = 42 mm) */
@@ -664,9 +668,6 @@
         "stroke-width": "1.3",
         "stroke-dasharray": "4 3"
       })
-    );
-    bgGroup.appendChild(
-      svgEl("text", { x: bx1 + 8, y: byTop + 14, fill: "#f472b6", "font-size": "9.5", "text-anchor": "start" }, "分拣碗轮廓")
     );
 
     /* SO-101 base pedestal */
@@ -685,7 +686,7 @@
       })
     );
     bgGroup.appendChild(
-      svgEl("text", { x: (baseLeft + baseRight) / 2, y: zToY(48), fill: "#a09e97", "font-size": "10", "text-anchor": "middle" }, "SO-101 基座")
+      svgEl("text", { x: (baseLeft + baseRight) / 2, y: zToY(48), fill: "#a09e97", "font-size": "12.5", "text-anchor": "middle" }, "SO-101 基座")
     );
 
     svg.appendChild(bgGroup);
@@ -724,7 +725,7 @@
       const ring = svgEl("circle", { r: "14", fill: fillColor, stroke: strokeColor, "stroke-width": "1.6" });
       const ch = svgEl("line", { x1: -18, y1: 0, x2: 18, y2: 0, stroke: strokeColor, "stroke-width": "1.4" });
       const cv = svgEl("line", { x1: 0, y1: -18, x2: 0, y2: 18, stroke: strokeColor, "stroke-width": "1.4" });
-      const lbl = svgEl("text", { x: 16, y: -12, fill: "#f3f2ee", "font-size": "10", "font-family": "JetBrains Mono, Consolas, monospace" }, "");
+      const lbl = svgEl("text", { x: 16, y: -12, fill: "#f3f2ee", "font-size": "12.5", "font-family": "JetBrains Mono, Consolas, monospace" }, "");
       group.appendChild(ring);
       group.appendChild(ch);
       group.appendChild(cv);
@@ -759,13 +760,13 @@
     const diagIters = document.createElement("div");
     diagIters.className = "ik-diag-pill";
     const diagItersVal = document.createElement("strong");
-    diagIters.appendChild(document.createTextNode("迭代步数 "));
+    diagIters.appendChild(document.createTextNode("修正次数 "));
     diagIters.appendChild(diagItersVal);
 
     const diagErr = document.createElement("div");
     diagErr.className = "ik-diag-pill";
     const diagErrVal = document.createElement("strong");
-    diagErr.appendChild(document.createTextNode("末端残差 "));
+    diagErr.appendChild(document.createTextNode("还差 "));
     diagErr.appendChild(diagErrVal);
 
     const diagStatus = document.createElement("span");
@@ -832,8 +833,8 @@
 
       chartSvg.appendChild(svgEl("line", { x1: padL, y1: padT + plotH, x2: W - padR, y2: padT + plotH, stroke: "#2a2d34", "stroke-width": "1" }));
       chartSvg.appendChild(svgEl("line", { x1: padL, y1: padT, x2: padL, y2: padT + plotH, stroke: "#2a2d34", "stroke-width": "1" }));
-      chartSvg.appendChild(svgEl("text", { x: padL, y: H - 7, fill: "#706e68", "font-size": "9.5", "font-family": "JetBrains Mono, Consolas, monospace" }, "τ = 0.0"));
-      chartSvg.appendChild(svgEl("text", { x: W - padR, y: H - 7, fill: "#706e68", "font-size": "9.5", "text-anchor": "end", "font-family": "JetBrains Mono, Consolas, monospace" }, "τ = 1.0 (2.2s)"));
+      chartSvg.appendChild(svgEl("text", { x: padL, y: H - 7, fill: "#706e68", "font-size": "12", "font-family": "JetBrains Mono, Consolas, monospace" }, "τ = 0.0"));
+      chartSvg.appendChild(svgEl("text", { x: W - padR, y: H - 7, fill: "#706e68", "font-size": "12", "text-anchor": "end", "font-family": "JetBrains Mono, Consolas, monospace" }, "τ = 1.0 (2.2s)"));
 
       const N = 80;
       function mapPt(tau, normY) {
@@ -877,14 +878,14 @@
       chartSvg.appendChild(svgEl("polyline", { points: mjPts.join(" "), fill: "none", stroke: "#45c4d6", "stroke-width": "2.3" }));
 
       chartSvg.appendChild(svgEl("line", { x1: padL, y1: 11, x2: padL + 16, y2: 11, stroke: "#706e68", "stroke-width": "1.7", "stroke-dasharray": "4 3" }));
-      chartSvg.appendChild(svgEl("text", { x: padL + 20, y: 14, fill: "#a09e97", "font-size": "9.5" }, activeCurveMode === "pos" ? "线性位移" : "线性速度(起止阶跃)"));
+      chartSvg.appendChild(svgEl("text", { x: padL + 20, y: 14, fill: "#a09e97", "font-size": "12" }, activeCurveMode === "pos" ? tr("匀速走") : tr("匀速走")));
 
       chartSvg.appendChild(svgEl("line", { x1: padL + 132, y1: 11, x2: padL + 148, y2: 11, stroke: "#45c4d6", "stroke-width": "2.3" }));
-      chartSvg.appendChild(svgEl("text", { x: padL + 152, y: 14, fill: "#f3f2ee", "font-size": "9.5" }, activeCurveMode === "pos" ? "五次最小加加速度" : "五次平滑速度"));
+      chartSvg.appendChild(svgEl("text", { x: padL + 152, y: 14, fill: "#f3f2ee", "font-size": "12" }, activeCurveMode === "pos" ? tr("平滑走") : tr("平滑走")));
 
       if (activeCurveMode === "vel_jerk") {
         chartSvg.appendChild(svgEl("line", { x1: padL + 244, y1: 11, x2: padL + 260, y2: 11, stroke: "#e6a23c", "stroke-width": "1.6", "stroke-dasharray": "3 2" }));
-        chartSvg.appendChild(svgEl("text", { x: padL + 264, y: 14, fill: "#e6a23c", "font-size": "9.5" }, "有界加加速度"));
+        chartSvg.appendChild(svgEl("text", { x: padL + 264, y: 14, fill: "#e6a23c", "font-size": "12" }, tr("平滑走的加加速度")));
       }
 
       playheadEl = svgEl("line", {
@@ -1039,7 +1040,7 @@
       startCross.ring.setAttribute("fill", startOut ? "rgba(229, 83, 75, 0.16)" : "rgba(73, 179, 108, 0.16)");
       startCross.ch.setAttribute("stroke", startColor);
       startCross.cv.setAttribute("stroke", startColor);
-      startCross.lbl.textContent = "起点 (" + Math.round(startR) + ", " + Math.round(startZ) + ") mm";
+      startCross.lbl.textContent = tr("起点") + " (" + Math.round(startR) + ", " + Math.round(startZ) + ") mm";
 
       /* Cyan Target Crosshair */
       const tx = rToX(targetR);
@@ -1050,7 +1051,7 @@
       targetCross.ring.setAttribute("fill", targetOut ? "rgba(229, 83, 75, 0.16)" : "rgba(69, 196, 214, 0.14)");
       targetCross.ch.setAttribute("stroke", targetColor);
       targetCross.cv.setAttribute("stroke", targetColor);
-      targetCross.lbl.textContent = "目标 (" + Math.round(targetR) + ", " + Math.round(targetZ) + ") mm";
+      targetCross.lbl.textContent = tr("目标") + " (" + Math.round(targetR) + ", " + Math.round(targetZ) + ") mm";
 
       if (activeOut) {
         const focusX = activeFocus === "start" ? sx : tx;
@@ -1065,7 +1066,7 @@
       }
 
       /* Diagnostics & Joint Limit Gauges */
-      diagItersVal.textContent = res.iters + " 步";
+      diagItersVal.textContent = String(res.iters);
       diagErrVal.textContent = res.posErr.toFixed(1) + " mm";
 
       let nearLimit = false;
@@ -1081,16 +1082,15 @@
         g.marker.style.left = clamp(pct, 2, 98).toFixed(1) + "%";
       });
 
-      const prefix = activeFocus === "start" ? "起点" : activeFocus === "anim" ? "轨迹" : "目标";
-      if (activeOut) {
+            if (activeOut) {
         diagStatus.className = "status-badge is-bad";
-        diagStatus.textContent = prefix + "超出工作空间 · 最近逼近误差 " + res.posErr.toFixed(1) + " mm";
+        diagStatus.textContent = tr("够不着，停在最近的姿势");
       } else if (nearLimit) {
         diagStatus.className = "status-badge is-warn";
-        diagStatus.textContent = prefix + "已收敛（接近限位）";
+        diagStatus.textContent = tr("够得着，有关节快到极限");
       } else {
         diagStatus.className = "status-badge is-ok";
-        diagStatus.textContent = prefix + "已收敛";
+        diagStatus.textContent = tr("够得着");
       }
     }
 
@@ -1099,7 +1099,7 @@
       animRaf = null;
       animTau = -1;
       updatePlayhead();
-      if (playBtn) playBtn.textContent = "播放越障轨迹";
+      if (playBtn) playBtn.textContent = tr("播放动作");
     }
 
     function playObstacleTrajectory() {
@@ -1114,7 +1114,7 @@
         return;
       }
 
-      if (playBtn) playBtn.textContent = "轨迹播放中...";
+      if (playBtn) playBtn.textContent = tr("播放中……");
       const durationMs = 2200;
       const qTraj = activeTraj.qTraj;
       animStartTs = 0;
@@ -1129,7 +1129,7 @@
           displayResult = targetResult;
           renderScene();
           updatePlayhead();
-          if (playBtn) playBtn.textContent = "播放越障轨迹";
+          if (playBtn) playBtn.textContent = tr("播放动作");
           return;
         }
         const u = minJerkS(tau);
@@ -1154,7 +1154,7 @@
       if (lockBtn) {
         lockBtn.classList.toggle("is-active", lockVertical);
         lockBtn.setAttribute("aria-pressed", lockVertical ? "true" : "false");
-        lockBtn.textContent = lockVertical ? "锁定垂直夹爪：开" : "锁定垂直夹爪：关";
+        lockBtn.textContent = lockVertical ? tr("夹爪朝下：开") : tr("夹爪朝下：关");
       }
     }
 
@@ -1285,6 +1285,14 @@
     renderCurveChart();
     updatePlannedArc();
     renderScene();
+    if (playBtn) playBtn.textContent = tr("播放动作");
+    if (window.ARMIGO_PREFS) window.ARMIGO_PREFS.refresh(root);
+    document.addEventListener("armigo:langchange", function () {
+      stopTrajectoryAnim();
+      syncControlButtons();
+      renderCurveChart();
+      renderScene();
+    });
   }
 
   document.addEventListener("DOMContentLoaded", initIkLab);

@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>感知与智能体 · ARMIGO</title>
+  <meta name="description" content="相机怎么标定，六个面怎么看全，检测器和 Qwen 各管什么，以及三轮工具迭代怎么把整局成功率从 75.7% 提到 97.9%。">
+  <link rel="stylesheet" href="showcase/style.css?v=r29">
+  <link rel="stylesheet" href="showcase/home.css?v=r37">
+  <link rel="stylesheet" href="showcase/home-light.css?v=r3">
+  <link rel="stylesheet" href="showcase/learn.css?v=r8">
+  <link rel="stylesheet" href="showcase/detail.css?v=r4">
+  <script src="showcase/en-agent.js?v=r4"></script>
+  <script src="showcase/prefs.js?v=r4"></script>
+  <script src="showcase/inventory-data.js?v=r23" defer></script>
+  <script src="showcase/site.js?v=r23" defer></script>
+  <script src="showcase/detail.js?v=r2" defer></script>
+</head>
+<body class="home-page learn-page detail-page">
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+  <header class="bar" aria-label="主导航">
+    <div class="home-bar-inner">
+      <a class="home-brand" href="index.html" aria-label="ARMIGO 返回主页">
+        <span class="home-brand-dot" aria-hidden="true"></span>
+        <span>ARMIGO</span>
+      </a>
+
+      <nav class="home-nav" aria-label="本页章节">
+        <a class="home-nav-link" href="#calibration" data-spy>标定</a>
+        <a class="home-nav-link" href="#views" data-spy>看六面</a>
+        <a class="home-nav-link" href="#detector" data-spy>检测</a>
+        <a class="home-nav-link" href="#decide" data-spy>决策</a>
+        <a class="home-nav-link" href="#rounds" data-spy>三轮迭代</a>
+      </nav>
+
+      <div class="home-bar-end">
+        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
+        <details class="home-detail-menu" id="detail-menu">
+          <summary class="home-detail-nav">工程详情</summary>
+          <nav class="home-detail-panel" aria-label="工程详情页面">
+            <a class="home-detail-item is-all is-learn" href="learn.html">
+              <span class="home-detail-name">技术入门</span>
+              <span class="home-detail-note">从零了解这个项目用到的技术</span>
+            </a>
+            <a class="home-detail-item" href="sim.html">
+              <span class="home-detail-name">仿真与教师</span>
+              <span class="home-detail-note">双引擎、接触和脚本教师</span>
+            </a>
+            <a class="home-detail-item" href="agent.html" aria-current="page">
+              <span class="home-detail-name">感知与智能体</span>
+              <span class="home-detail-note">标定、检测、决策和三轮迭代</span>
+            </a>
+            <a class="home-detail-item" href="policy.html">
+              <span class="home-detail-name">策略学习</span>
+              <span class="home-detail-note">只看像素的 ACT 和 SmolVLA</span>
+            </a>
+            <a class="home-detail-item" href="inference.html">
+              <span class="home-detail-name">推理优化</span>
+              <span class="home-detail-note">从 195 ms 到 19.8 ms</span>
+            </a>
+          </nav>
+        </details>
+        <div class="controls" aria-label="显示偏好">
+          <div class="seg" role="group" aria-label="语言切换" data-control="lang">
+            <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+            <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
+          </div>
+          <div class="seg" role="group" aria-label="主题切换" data-control="theme">
+            <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">Dark</button>
+            <button type="button" class="seg-btn" data-theme="light" aria-pressed="false">Light</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="top" class="dt-hero">
+      <div class="wrap">
+        <p class="dt-page">感知与智能体</p>
+        <h1 class="dt-title">只改工具，不训练权重，整局成功率从 75.7% 到 97.9%</h1>
+        <p class="dt-sub">相机找到积木和碗，检测器给每一面打分，智能体决定下一步看哪里。每次失败都能追到具体一步，所以可以一类一类地修。</p>
+        <dl class="dt-nums">
+          <div><dt>整局分拣成功率</dt><dd>75.7% → 97.9%</dd><p>三轮迭代，每轮换一批新布局，测试条件不完全相同</p></div>
+          <div><dt>可见黑叉的召回率</dt><dd>90.4%</dd><p>正常画面误报 2.0%</p></div>
+          <div><dt>Qwen 单次决策</dt><dd>0.94 s</dd><p>本地运行，单路中位数，22 次决策</p></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 1 标定 -->
+    <section id="calibration" class="dt-sec">
+      <div class="wrap">
+        <div class="dt-head">
+          <h2>先算准相机在哪，像素才能变成坐标</h2>
+          <p>智能体读不到仿真里的真实位置，只有相机画面和关节读数。所以开工前先标定，中途相机被碰歪了要能自己发现。</p>
+        </div>
+        <div class="dt-split">
+          <figure class="dt-media">
+            <video controls muted loop playsinline preload="metadata" width="960" height="640" poster="showcase/media/stage2_handeye_calib.png?v=r14" src="showcase/media/stage2_handeye_calib.mp4?v=r14" aria-label="机械臂夹着标定板摆出 40 个姿态，解出顶视相机的位置"></video>
+            <figcaption>机械臂夹着标定板摆 40 个姿态，右上角是顶视相机看到的画面。这一次解出的相机位置误差 0.63 mm、0.12°。</figcaption>
+          </figure>
+          <ol class="dt-steps">
+            <li><strong>开工前标定</strong><p>260 个布局上，相机位置误差中位数 1.92 mm，九成在 3.94 mm 以内。</p></li>
+            <li><strong>中途发现漂移</strong><p>腕部复核的修正量超过 6.5 mm，或桌面高度差超过 3 mm，就报警并重新标定。</p></li>
+            <li><strong>抓取前再看一圈</strong><p>相机漂移时，顶视图给出的积木位置会偏 15 mm。腕部相机绕着看 8 个角度后，误差降到 0.7 mm（中位数，60 个漂移布局里找对积木的 43 个）。</p></li>
+          </ol>
+        </div>
+        <details class="learn-mid">
+          <summary><span class="mid-badge">深度探究</span><span class="mid-title">解出的外参矩阵和采样画面</span></summary>
+          <div class="mid-body">
+            <div class="dt-split is-even">
+              <div>
+                <h4>相机到机械臂基座的变换</h4>
+                <div class="dt-matrix mono" role="img" aria-label="4×4 变换矩阵，左三列是旋转，右一列是平移，单位米">
+                  <span>-0.3059</span><span>0.8537</span><span>-0.4215</span><b>0.6320</b>
+                  <span>0.9521</span><span>0.2755</span><span>-0.1328</span><b>0.1790</b>
+                  <span>0.0028</span><span>-0.4419</span><span>-0.8970</span><b>0.5127</b>
+                  <span>0</span><span>0</span><span>0</span><b>1</b>
+                </div>
+                <p class="mid-p">左三列是旋转，最右列是平移，单位米。先用 Park–Martin 方法求初值，再用最小二乘迭代 5 步，重投影误差 1.16 像素。输入里加了 0.1° 的关节噪声和 0.5° 的零点偏差。</p>
+              </div>
+              <figure class="dt-media">
+                <button type="button" class="dt-zoom" data-zoom="results/handeye-sim/poses40/images/poses-seed900001.jpg"><img src="results/handeye-sim/poses40/images/poses-seed900001.jpg" alt="顶视相机拍到的标定板姿态" loading="lazy"></button>
+                <figcaption>另一组标定的采样画面。标定全程不读仿真真值，标定完桌上的标记会撤掉。</figcaption>
+              </figure>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 2 六面 -->
+    <section id="views" class="dt-sec">
+      <div class="wrap">
+        <div class="dt-head">
+          <h2>五个面绕着看，底面举起来看</h2>
+          <p>黑叉可能在任意一面。顶面和四个侧面，腕部相机绕一圈就能看到；底面贴着桌子，只能抓起来给外面的相机看。</p>
+        </div>
+        <div class="dt-pair">
+          <figure class="dt-media">
+            <video controls muted loop playsinline preload="metadata" width="960" height="640" poster="showcase/media/wrist_orbit_side_defect.png" aria-label="腕部相机绕积木一圈，侧面的黑叉转进画面"><source src="showcase/media/wrist_orbit_side_defect.mp4" type="video/mp4"></video>
+            <figcaption><strong>绕一圈。</strong>右上角是腕部相机的画面，侧面的黑叉会慢慢转进来。</figcaption>
+          </figure>
+          <figure class="dt-media">
+            <video controls muted loop playsinline preload="metadata" width="960" height="640" poster="showcase/media/motion_bottom_check.png" src="showcase/media/motion_bottom_check.mp4" aria-label="机械臂把积木举到外部相机前检查底面"></video>
+            <figcaption><strong>举起来。</strong>外部相机离基座 0.567 m，底面大约占 7,650 个像素。</figcaption>
+          </figure>
+        </div>
+
+        <div class="dt-compare">
+          <h3>绕着看，比悬停着看清楚一倍多</h3>
+          <table class="dt-table">
+            <thead><tr><th>同一组 16 局</th><th>悬停扫描</th><th>环绕扫描</th></tr></thead>
+            <tbody>
+              <tr><td>正常积木最不清楚的侧面，中位像素数</td><td>897</td><td><b>2,114</b></td></tr>
+              <tr><td>中途退回重来的次数</td><td>2</td><td><b>0</b></td></tr>
+              <tr><td>总仿真帧数</td><td>26,375</td><td><b>20,864</b></td></tr>
+              <tr><td>分拣正确</td><td>14 / 16</td><td>14 / 16</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="dt-lab" id="defect-detect">
+          <div class="dt-lab-head">
+            <div>
+              <h3>拖一拖：相机绕圈时，夹爪该怎么走</h3>
+              <p>相机装在夹爪轴外侧 57 mm。方形积木原地自转就行；长条积木要让夹爪轴也跟着挪，相机才能和每个侧面保持差不多的距离。</p>
+            </div>
+            <div class="tab-pills" id="orbit-mode-tabs" role="tablist" aria-label="积木形状"></div>
+          </div>
+          <div class="orbit-sim-grid">
+            <div class="orbit-canvas-wrap">
+              <svg id="orbit-svg" class="orbit-svg" viewBox="-115 -95 230 190" role="img" aria-label="俯视图：相机轨迹、夹爪轴轨迹和积木"></svg>
+              <div class="orbit-controls-row">
+                <label for="orbit-phi-range">方位角 φ</label>
+                <input type="range" id="orbit-phi-range" min="0" max="360" value="35" aria-label="环扫方位角">
+                <span class="mono orbit-phi-val" id="orbit-phi-val">35°</span>
+                <button type="button" class="small-btn" id="orbit-play-btn" aria-pressed="false">自动播放</button>
+              </div>
+            </div>
+            <div class="orbit-telemetry-wrap">
+              <div class="orbit-legend">
+                <span><i class="legend-dot is-cyan"></i>腕部相机</span>
+                <span><i class="legend-dot is-amber"></i>夹爪轴</span>
+                <span><i class="legend-dot is-brick"></i>积木</span>
+              </div>
+              <div class="mini-stat-grid orbit-metrics" id="orbit-telemetry"></div>
+              <p class="muted-note orbit-mode-note" id="orbit-mode-note"></p>
+            </div>
+          </div>
+          <div class="dt-pair">
+            <figure class="dt-media">
+              <video controls muted loop playsinline preload="metadata" width="960" height="640" poster="showcase/media/motion_orbit_direct.png" src="showcase/media/motion_orbit_direct.mp4" aria-label="2×2 积木：夹爪原地自转，相机走圆"></video>
+              <figcaption>2×2 积木：夹爪原地自转，相机走一个圆。</figcaption>
+            </figure>
+            <figure class="dt-media">
+              <video controls muted loop playsinline preload="metadata" width="960" height="640" poster="showcase/media/motion_orbit_eccentric.png" src="showcase/media/motion_orbit_eccentric.mp4" aria-label="2×4 积木：夹爪轴走小回路，相机走椭圆"></video>
+              <figcaption>2×4 积木：夹爪轴走一个小回路（橙色），相机走椭圆（青色）。</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <details class="learn-mid">
+          <summary><span class="mid-badge">深度探究</span><span class="mid-title">积木太远看不全时，先搬近再看</span></summary>
+          <div class="mid-body">
+            <p class="mid-p">在桌面上取 260 个位置逐个试：56 个能垂直扫，32 个要倾斜着扫，30 个要先搬近，54 个够不到，88 个落在碗里不用管。</p>
+            <div class="dt-pair">
+              <figure class="dt-media is-paper">
+                <button type="button" class="dt-zoom" data-zoom="showcase/media/decision_map_bowls.png"><img src="showcase/media/decision_map_bowls.png" alt="可达性地图，叠加两只碗的轮廓" loading="lazy"></button>
+                <figcaption>每个点是一个积木位置，虚线是两只碗。</figcaption>
+              </figure>
+              <figure class="dt-media is-paper">
+                <button type="button" class="dt-zoom" data-zoom="results/scan-zone/decision_map.png"><img src="results/scan-zone/decision_map.png" alt="可达性地图原图" loading="lazy"></button>
+                <figcaption>测试脚本输出的原图。</figcaption>
+              </figure>
+            </div>
+            <p class="mid-p">搬运时积木至少抬高 3 cm，并且每 1 cm 算一次直线轨迹。这样途中甩掉积木的次数从 40 次里的 12 次降到 5 次。0.30–0.34 m 的位置 22 次全部成功；超过 0.36 m 只成功 3/9，所以 0.36 m 是建议上限。</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 3 检测器 -->
+    <section id="detector" class="dt-sec">
+      <div class="wrap">
+        <div class="dt-head">
+          <h2>检测器只回答一个问题：这一面有没有黑叉</h2>
+          <p>CrossNet 看一张裁剪图，给出一个分数和一张位置热图，分数超过 0 就算有缺陷。下面四组都是它的真实输出。</p>
+        </div>
+        <div class="dt-heat">
+          <figure>
+            <div><img src="showcase/media/crossnet_side_subtle_rgb.png" alt="侧面黑叉，斜角只露出一部分" loading="lazy"><img src="showcase/media/crossnet_side_subtle_heat.png" alt="对应的缺陷热图" loading="lazy"></div>
+            <figcaption>侧面，斜着只看到一部分<b class="is-bad">+2.57</b></figcaption>
+          </figure>
+          <figure>
+            <div><img src="showcase/media/crossnet_side_clear_rgb.png" alt="侧面黑叉近景" loading="lazy"><img src="showcase/media/crossnet_side_clear_heat.png" alt="对应的缺陷热图" loading="lazy"></div>
+            <figcaption>侧面，近景<b class="is-bad">+2.06</b></figcaption>
+          </figure>
+          <figure>
+            <div><img src="showcase/media/crossnet_top_clear_rgb.png" alt="顶面黑叉" loading="lazy"><img src="showcase/media/crossnet_top_clear_heat.png" alt="对应的缺陷热图" loading="lazy"></div>
+            <figcaption>顶面<b class="is-bad">+2.20</b></figcaption>
+          </figure>
+          <figure>
+            <div><img src="showcase/media/crossnet_normal_rgb.png" alt="没有缺陷的积木" loading="lazy"><img src="showcase/media/crossnet_normal_heat.png" alt="没有缺陷时的热图" loading="lazy"></div>
+            <figcaption>正常积木<b class="is-ok">−1.10</b></figcaption>
+          </figure>
+        </div>
+
+        <div class="dt-split is-even">
+          <div>
+            <h3>为什么不用现成的异常检测</h3>
+            <p class="dt-p">PatchCore 只学正常积木长什么样。黑叉一小，或者积木在俯视画面里太小，它就漏得厉害。CrossNet 直接用带标注的黑叉训练。</p>
+            <div class="dt-bars" role="img" aria-label="单张画面召回率：PatchCore 俯视 9.6%，腕部 42.4%；CrossNet 90.4%">
+              <div><span>PatchCore · 俯视</span><i style="--w:9.6%"></i><b>9.6%</b></div>
+              <div><span>PatchCore · 腕部</span><i style="--w:42.4%"></i><b>42.4%</b></div>
+              <div class="is-ours"><span>CrossNet</span><i style="--w:90.4%"></i><b>90.4%</b></div>
+            </div>
+            <p class="dt-note">单张画面的召回率。两个模型用的测试集不同，只能看量级。同一批 24 局闭环里，标签正确数是 15 对 24。</p>
+          </div>
+          <div>
+            <h3>闭环暴露了一个漏洞：底面</h3>
+            <p class="dt-p">训练集里从来没有底面的黑叉。一跑闭环，正常的 2×4 积木底面有三根圆管，经常被当成缺陷。补了 2,400 张底面画面后重训，误报没有了。</p>
+            <table class="dt-table">
+              <thead><tr><th>智能体拍到的底面</th><th>补训前</th><th>补训后</th></tr></thead>
+              <tbody>
+                <tr><td>正常底面误报</td><td>26 / 47</td><td><b>0 / 47</b></td></tr>
+                <tr><td>黑叉检出</td><td>46 / 47</td><td><b>47 / 47</b></td></tr>
+                <tr><td>16 局闭环分拣正确</td><td>14 / 16</td><td><b>16 / 16</b></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <details class="learn-mid">
+          <summary><span class="mid-badge">深度探究</span><span class="mid-title">黑叉是怎么随机生成的</span></summary>
+          <div class="mid-body">
+            <p class="mid-p">叉可以出现在任意一面。两道笔画的夹角在 65° 到 115° 之间，笔画最宽 3.2 mm，长度和交点随机。整个叉的外框至少占这一面的四分之一，并且不碰到边缘。</p>
+            <div class="dt-four">
+              <figure class="dt-media"><button type="button" class="dt-zoom" data-zoom="showcase/media/brick_normal_clean.png"><img src="showcase/media/brick_normal_clean.png" alt="正常积木" loading="lazy"></button><figcaption>正常</figcaption></figure>
+              <figure class="dt-media"><button type="button" class="dt-zoom" data-zoom="showcase/media/brick_defect_top.png"><img src="showcase/media/brick_defect_top.png" alt="顶面黑叉" loading="lazy"></button><figcaption>顶面</figcaption></figure>
+              <figure class="dt-media"><button type="button" class="dt-zoom" data-zoom="showcase/media/brick_defect_side.png"><img src="showcase/media/brick_defect_side.png" alt="侧面黑叉" loading="lazy"></button><figcaption>侧面</figcaption></figure>
+              <figure class="dt-media"><button type="button" class="dt-zoom" data-zoom="showcase/media/brick_defect_bottom.png"><img src="showcase/media/brick_defect_bottom.png" alt="底面黑叉" loading="lazy"></button><figcaption>底面</figcaption></figure>
+            </div>
+            <figure class="dt-media">
+              <button type="button" class="dt-zoom" data-zoom="showcase/media/defect_cross_var_grid.png"><img src="showcase/media/defect_cross_var_grid.png" alt="八个随机种子生成的黑叉" loading="lazy"></button>
+              <figcaption>八个随机种子，覆盖三种尺寸和不同的面。</figcaption>
+            </figure>
+          </div>
+        </details>
+
+        <details class="learn-mid">
+          <summary><span class="mid-badge">深度探究</span><span class="mid-title">网络结构和全部对照结果</span></summary>
+          <div class="mid-body">
+            <figure class="dt-media is-dark">
+              <button type="button" class="dt-zoom" data-zoom="showcase/media/crossnet_architecture.svg"><img src="showcase/media/crossnet_architecture.svg" alt="CrossNet 结构图" loading="lazy"></button>
+              <figcaption>主干是预训练的 Wide ResNet-50-2，权重冻结，只训练插进去的 LoRA 和两个头：一个判断整张图，一个标出位置。</figcaption>
+            </figure>
+            <div class="dt-scroll">
+              <table class="dt-table">
+                <thead><tr><th>方案</th><th>画面</th><th>AUROC</th><th>召回</th><th>误报</th></tr></thead>
+                <tbody>
+                  <tr><td>PaDiM</td><td>俯视</td><td>0.500</td><td>6.1%</td><td>4.5%</td></tr>
+                  <tr><td>PatchCore，5 类缺陷</td><td>腕部</td><td>0.828</td><td>45.5%</td><td>5.2%</td></tr>
+                  <tr><td>PatchCore，只测黑叉</td><td>俯视</td><td>0.696</td><td>9.6%</td><td>0.8%</td></tr>
+                  <tr><td>PatchCore，只测黑叉</td><td>腕部</td><td>0.815</td><td>42.4%</td><td>1.6%</td></tr>
+                  <tr><td>CrossNet，256 px</td><td>两者合计</td><td>0.952</td><td>87.1%</td><td>1.7%</td></tr>
+                  <tr class="is-ours"><td>CrossNet，384 px，位置头</td><td>两者合计</td><td>0.954</td><td>90.4%</td><td>2.0%</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="mid-p">前四行和后两行用的是不同的测试集。按整块积木算，把多张画面的最高分合起来，304 块缺陷积木全部检出，但 84 块正常积木里也有 26 块至少一张画面过线。</p>
+          </div>
+        </details>
+        <p class="dt-next">想看 Qwen 直接看图的效果？<a href="index.html#defect-detect">主页有同一批画面的对照 →</a></p>
+      </div>
+    </section>
+
+    <!-- 4 决策 -->
+    <section id="decide" class="dt-sec">
+      <div class="wrap">
+        <div class="dt-head">
+          <h2>Qwen 选下一步看哪里，不碰关节</h2>
+          <p>大模型拿到的是一小段文字：看过哪些面、每面多少分、还剩几次机会。它只能从列好的选项里挑一个，动作由脚本执行。</p>
+        </div>
+
+        <ol class="dt-loop">
+          <li><strong>观察</strong><p>相机拍照，CrossNet 打分</p></li>
+          <li class="is-hot"><strong>选择</strong><p>规则或 Qwen 从合法选项里挑一个</p></li>
+          <li><strong>执行</strong><p>脚本走轨迹，盯着力矩和位置</p></li>
+          <li><strong>存档</strong><p>存下这一刻，出错时退回来重选</p></li>
+        </ol>
+
+        <div class="dt-story">
+          <h3>一次分歧：Qwen 选对了，规则选错了</h3>
+          <div class="dt-split is-even">
+            <div>
+              <p class="dt-p">第二次腕部扫描时机械臂顶住了，力矩拉满。系统可以退回存档重来，选项有三个：存档 1、存档 0、停止。</p>
+              <p class="dt-p">规则默认退到最近的存档 1。可那一刻机械臂已经开始顶住，重来还是失败。Qwen 选了更早的存档 0，两局都分拣成功。</p>
+              <p class="dt-p">我们把“退到卡住之前”写进规则，规则也能做对了。在另外 16 局的基准里，修改前后两者的成败都完全一样。所以在这个任务上，Qwen 目前不比写好的规则更强。</p>
+            </div>
+            <div class="dt-choice">
+              <div class="is-bad"><span>规则</span><b>存档 1</b><em>已经开始卡住，再次失败</em></div>
+              <div class="is-ok"><span>Qwen</span><b>存档 0</b><em>卡住之前，分拣成功</em></div>
+              <p class="dt-note">开发集第 0 局和第 1 局。<a href="results/agent-bench/summary/llm_disagreement.json" target="_blank" rel="noopener">每次分歧的原始记录 ↗</a></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="dt-split is-even">
+          <div>
+            <h3>同一组 16 局，怎么从 12 做到 16</h3>
+            <div class="dt-bars" role="img" aria-label="16 局基准分拣正确数：12，14，16">
+              <div><span>起点</span><i style="--w:75%"></i><b>12 / 16</b></div>
+              <div><span>退到卡住之前的存档</span><i style="--w:87.5%"></i><b>14 / 16</b></div>
+              <div class="is-ours"><span>检测器补训底面</span><i style="--w:100%"></i><b>16 / 16</b></div>
+            </div>
+            <p class="dt-note">规则策略的结果。前两行换成 Qwen，也是 12 和 14。</p>
+          </div>
+          <div>
+            <h3>让本地模型快起来，先精简上下文</h3>
+            <table class="dt-table">
+              <thead><tr><th>Qwen3.8-27B，单张 RTX 5090</th><th>改之前</th><th>改之后</th></tr></thead>
+              <tbody>
+                <tr><td>同一个决策的输入长度</td><td>1,643 词元</td><td><b>198 词元</b></td></tr>
+                <tr><td>单路决策延迟，中位数</td><td>约 2.7 s</td><td><b>0.94 s</b></td></tr>
+                <tr><td>4 路并发吞吐</td><td>0.38 次/秒</td><td><b>1.16 次/秒</b></td></tr>
+                <tr><td>回答合法、被采纳</td><td>19 / 19</td><td>22 / 22</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <details class="learn-mid">
+          <summary><span class="mid-badge">深度探究</span><span class="mid-title">系统结构：外层调度和内层状态机</span></summary>
+          <div class="mid-body">
+            <div class="dt-tabs" data-tabs>
+              <div class="tab-pills" role="tablist" aria-label="架构图切换">
+                <button type="button" class="tab-pill is-active" role="tab" aria-selected="true" data-tab="outer">外层：调度</button>
+                <button type="button" class="tab-pill" role="tab" aria-selected="false" data-tab="inner">内层：一局怎么跑</button>
+                <button type="button" class="tab-pill" role="tab" aria-selected="false" data-tab="full">早期总图</button>
+              </div>
+              <figure class="dt-media is-dark" data-panel="outer">
+                <button type="button" class="dt-zoom" data-zoom="showcase/media/stage2_agent_outer.svg?v=r11"><img src="showcase/media/stage2_agent_outer.svg?v=r11" alt="外层架构图：MCP 网关、任务队列、检测进程和策略搜索" loading="lazy"></button>
+                <figcaption>外面的程序通过 MCP 提交任务。多局并行时共用一个检测进程，约占 590 MiB 显存。</figcaption>
+              </figure>
+              <figure class="dt-media is-dark" data-panel="inner" hidden>
+                <button type="button" class="dt-zoom" data-zoom="showcase/media/stage2_agent_inner.svg?v=r11"><img src="showcase/media/stage2_agent_inner.svg?v=r11" alt="内层架构图：LangGraph 状态机和本地 vLLM" loading="lazy"></button>
+                <figcaption>一局就是一张 LangGraph 状态图。出错时退回存档，另开一条分支，失败的那条也保留下来。</figcaption>
+              </figure>
+              <figure class="dt-media is-paper" data-panel="full" hidden>
+                <button type="button" class="dt-zoom" data-zoom="docs/agent_architecture.svg"><img src="docs/agent_architecture.svg" alt="早期的智能体总架构图" loading="lazy"></button>
+                <figcaption>第一版设计图，留作对照。</figcaption>
+              </figure>
+            </div>
+          </div>
+        </details>
+
+        <details class="learn-mid">
+          <summary><span class="mid-badge">深度探究</span><span class="mid-title">MCP 工具清单：全知模式和真实感知模式</span></summary>
+          <div class="mid-body">
+            <div class="dt-tabs" data-tabs>
+              <div class="tab-pills" role="tablist" aria-label="感知模式切换">
+                <button type="button" class="tab-pill is-active" role="tab" aria-selected="true" data-tab="real">真实感知</button>
+                <button type="button" class="tab-pill" role="tab" aria-selected="false" data-tab="omni">全知</button>
+              </div>
+              <figure class="dt-media is-dark" data-panel="real">
+                <button type="button" class="dt-zoom" data-zoom="showcase/media/stage2_mcp_realistic.svg?v=r13"><img src="showcase/media/stage2_mcp_realistic.svg?v=r13" alt="真实感知模式的 MCP 工具" loading="lazy"></button>
+                <figcaption>11 项通用工具，加 3 项视觉定位工具。读不到仿真里的真实坐标。</figcaption>
+              </figure>
+              <figure class="dt-media is-dark" data-panel="omni" hidden>
+                <button type="button" class="dt-zoom" data-zoom="showcase/media/stage2_mcp_omniscient.svg?v=r13"><img src="showcase/media/stage2_mcp_omniscient.svg?v=r13" alt="全知模式的 MCP 工具" loading="lazy"></button>
+                <figcaption>11 项通用工具，加 1 项读取真实位置的工具，用来验证上限。缺陷答案在两种模式下都看不到。</figcaption>
+              </figure>
+            </div>
+          </div>
+        </details>
+        <p class="dt-next">不熟悉这些名词？技术入门里有 <a href="learn.html#mcp">MCP</a>、<a href="learn.html#langgraph">LangGraph</a> 和 <a href="learn.html#vllm">vLLM</a> 的讲解。</p>
+      </div>
+    </section>
+
+    <!-- 5 三轮迭代 -->
+    <section id="rounds" class="dt-sec">
+      <div class="wrap">
+        <div class="dt-head">
+          <h2>三轮迭代，每轮只修最大的一类失败</h2>
+          <p>先把失败归类，找出最多的那一类，修好工具代码，再过三道事先写好的关：失败库要修好七成以上，原来成功的不能变差，新布局上不能退步。</p>
+        </div>
+
+        <article class="dt-round">
+          <div class="dt-round-text">
+            <p class="dt-round-k">第 1 轮 · 找不到碗</p>
+            <h3>白碗在画面里没有那么白</h3>
+            <p>140 局失败里有 120 局是没找到碗。检测器要求亮度超过 200 才算白色，可渲染出来的白碗大多只有 160 到 245。阈值放到 140，并按碗沿的高度取边，这类失败归零。</p>
+            <dl>
+              <div><dt>新布局成功率</dt><dd>75.7% → 96.5%</dd></div>
+              <div><dt>失败局数，共 576 局</dt><dd>140 → 20</dd></div>
+            </dl>
+          </div>
+          <div class="dt-round-pics">
+            <figure><button type="button" class="dt-zoom" data-zoom="showcase/media/round1_white_bowl_before.png"><img src="showcase/media/round1_white_bowl_before.png" alt="修改前，只有碗边一小条被认成白色" loading="lazy"></button><figcaption>改之前，认出 845 个像素</figcaption></figure>
+            <figure><button type="button" class="dt-zoom" data-zoom="showcase/media/round1_white_bowl_after.png"><img src="showcase/media/round1_white_bowl_after.png" alt="修改后，整只碗都被认出来" loading="lazy"></button><figcaption>改之后，认出 20,468 个像素</figcaption></figure>
+          </div>
+        </article>
+
+        <article class="dt-round">
+          <div class="dt-round-text">
+            <p class="dt-round-k">第 2 轮 · 抓空</p>
+            <h3>机械臂自己挡住了积木</h3>
+            <p>就绪姿势的机械臂会盖住近处的积木。图里的 2×4 积木被读成 40 mm 长，实际露全后是 66 mm，位置因此偏了 14.7 mm。现在一发现遮挡，就退回休息姿势再拍一张，误差降到 1.9 mm。</p>
+            <p>第一版没有通过：它打乱了后面的随机噪声，723 局里有 4 局变差。让补拍用单独的噪声后，723 局全部不变，才合并。</p>
+            <dl>
+              <div><dt>新布局成功率</dt><dd>94.1% → 97.7%</dd></div>
+              <div><dt>失败局数，共 576 局</dt><dd>34 → 13</dd></div>
+            </dl>
+          </div>
+          <div class="dt-round-pics">
+            <figure><button type="button" class="dt-zoom" data-zoom="showcase/media/round2_arm_ready.png"><img src="showcase/media/round2_arm_ready.png" alt="就绪姿势下，夹爪挡住蓝色积木的一半" loading="lazy"></button><figcaption>就绪姿势：蓝色积木被挡住一截</figcaption></figure>
+            <figure><button type="button" class="dt-zoom" data-zoom="showcase/media/round2_arm_rest.png"><img src="showcase/media/round2_arm_rest.png" alt="退回休息姿势后，整块积木都露出来" loading="lazy"></button><figcaption>休息姿势：整块都看得到</figcaption></figure>
+          </div>
+        </article>
+
+        <article class="dt-round">
+          <div class="dt-round-text">
+            <p class="dt-round-k">第 3 轮 · 漏报相机漂移</p>
+            <h3>复核失败，也是一种警报</h3>
+            <p>相机被碰歪后，腕部复核有时会因为拟合太差而作废。原来的代码把作废当成没事，6 到 30 mm 的漂移就漏过去了。现在复核作废也会触发重新标定。</p>
+            <dl>
+              <div><dt>新布局成功率</dt><dd>97.4% → 97.9%</dd></div>
+              <div><dt>失败局数，共 192 局</dt><dd>5 → 4</dd></div>
+            </dl>
+          </div>
+          <div class="dt-round-pics">
+            <figure><button type="button" class="dt-zoom" data-zoom="showcase/media/round3_camera_fixed.png"><img src="showcase/media/round3_camera_fixed.png" alt="相机在原位时的画面" loading="lazy"></button><figcaption>相机在原位</figcaption></figure>
+            <figure><button type="button" class="dt-zoom" data-zoom="showcase/media/round3_camera_drift.png"><img src="showcase/media/round3_camera_drift.png" alt="同一布局，相机被碰歪后的画面" loading="lazy"></button><figcaption>同一布局，相机被碰歪</figcaption></figure>
+          </div>
+        </article>
+
+        <div class="dt-read">
+          <h3>这些数字该怎么读</h3>
+          <ul>
+            <li>每轮都换新布局，所以上一轮的终点和下一轮的起点对不上，比如 96.5% 和 94.1%。</li>
+            <li>前两轮合并了三种相机条件。第 3 轮只测相机漂移，提升不显著：置信区间是 0 到 1.6 个百分点。</li>
+            <li>三轮的下一步选择都用规则，没有调用 Qwen。提升来自工具代码。</li>
+            <li>全部在 MuJoCo 仿真里完成，还没有上真机。</li>
+          </ul>
+        </div>
+
+        <details class="learn-mid">
+          <summary><span class="mid-badge">深度探究</span><span class="mid-title">三道关的完整结果</span></summary>
+          <div class="mid-body">
+            <div class="dt-scroll">
+              <table class="dt-table">
+                <thead><tr><th>轮次</th><th>失败库修好</th><th>原来成功的变差</th><th>新布局提升（95% 区间）</th><th>结论</th></tr></thead>
+                <tbody>
+                  <tr><td>第 1 轮</td><td>27 / 30</td><td>0 / 140</td><td>+20.8 pp [14.1, 28.3]</td><td>合并</td></tr>
+                  <tr><td>第 2 轮，第一版</td><td>18 / 22</td><td>4 / 723</td><td>+3.1 pp [0.5, 6.1]</td><td>拒绝</td></tr>
+                  <tr><td>第 2 轮，第二版</td><td>18 / 22</td><td>0 / 723</td><td>+3.6 pp [0.9, 6.9]</td><td>合并</td></tr>
+                  <tr><td>第 3 轮</td><td>6 / 7</td><td>0 / 428</td><td>+0.5 pp [0.0, 1.6]</td><td>合并</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="mid-p">通过标准：失败库修好 70% 以上；变差的最多多出 1 局；新布局提升的区间下限不低于 −2 个百分点。标准都在开跑前写定。</p>
+            <p class="mid-p">第 3 轮之后还剩 4 局失败，原因相同：一个面都还没看，智能体就提前停了。</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="dt-sec dt-end">
+      <div class="wrap">
+        <details class="dt-src">
+          <summary>数据出处</summary>
+          <p>标定：<span class="mono">showcase/media/stage2_handeye_calib.json</span>、<span class="mono">results/handeye-sim</span>。环绕扫描：<span class="mono">results/orbit-scan</span>。检测：<span class="mono">results/anomaly/sup-res/report-r384.json</span>、<span class="mono">results/anomaly/sup-v7bot</span>。决策：<span class="mono">results/agent-bench/summary</span>。三轮迭代：<span class="mono">round-01-bowl-20261126-1a1ca84</span>、<span class="mono">round-02b-grasp-20261127-8902081</span>、<span class="mono">round-03-drift-20261127-5f36960</span>。</p>
+        </details>
+        <nav class="dt-pager" aria-label="上一页和下一页">
+          <a href="sim.html"><span>上一页</span><strong>仿真与教师</strong></a>
+          <a href="policy.html"><span>下一页</span><strong>策略学习</strong></a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="dt-dialog" id="zoom-dialog" aria-label="放大图片">
+    <button type="button" class="small-btn" data-close>关闭</button>
+    <img alt="">
+    <p></p>
+  </dialog>
+</body>
+</html>

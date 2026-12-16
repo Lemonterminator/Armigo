@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" width="1240" height="560" role="img" aria-labelledby="mcp-real-title mcp-real-desc">
+  <title id="mcp-real-title">Realistic mode · all MCP tools</title>
+  <desc id="mcp-real-desc">Fourteen MCP tools in four groups in realistic mode (11 shared and 3 for calibration and localisation), with two guards on the output.</desc>
+  <defs>
+    <style>
+      .sans { font-family: "Inter", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif; }
+      .t-h { fill: #f3f2ee; font-size: 13px; font-weight: 600; }
+      .t-item { fill: #f3f2ee; font-size: 11.5px; font-weight: 600; }
+      .t-sm { fill: #a09e97; font-size: 11px; }
+      .t-xs { fill: #8c8a83; font-size: 10.5px; }
+      .t-cyan { fill: #45c4d6; font-size: 12px; font-weight: 600; }
+      .t-amber { fill: #e6a23c; font-size: 12.5px; font-weight: 600; }
+      .t-ok { fill: #49b36c; font-size: 12.5px; font-weight: 600; }
+      .t-coral { fill: #f07178; font-size: 12px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="1238" height="558" rx="14" fill="#111317" stroke="#2a2d34" stroke-width="1.2"/>
+
+  <!-- Top Header Strip (y = 18..82) -->
+  <g id="hdr-mode" transform="translate(22, 18)">
+    <rect x="0" y="0" width="586" height="64" rx="10" fill="#171a20" stroke="#49b36c" stroke-width="1.4"/>
+    <text x="16" y="26" class="sans t-ok">Realistic mode · all MCP tools</text>
+    <text x="16" y="48" class="sans t-sm">11 shared tools + 3 vision tools · 16/16 passed · median 4 skill calls</text>
+  </g>
+
+  <g id="hdr-guard" transform="translate(632, 18)">
+    <rect x="0" y="0" width="586" height="64" rx="10" fill="#171a20" stroke="#f07178" stroke-width="1.3"/>
+    <text x="16" y="26" class="sans t-coral">Two output audits (no physics or defect truth)</text>
+    <text x="16" y="48" class="sans t-sm">Blocks simulation keys and defect truth, to match what a real robot can sense</text>
+  </g>
+
+  <!-- 2x2 Tool Category Grid (y = 102..498) -->
+  <!-- Top-Left: 01 会话与评测类（3 项） -->
+  <g id="cat-01" transform="translate(22, 102)">
+    <rect x="0" y="0" width="586" height="186" rx="11" fill="#171a20" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="18" y="28" class="sans t-cyan">01 Session and scoring (3)</text>
+    <line x1="18" y1="40" x2="568" y2="40" stroke="#2a2d34"/>
+
+    <text x="18" y="68" class="sans t-item">· List scenes</text>
+    <text x="158" y="68" class="sans t-sm">Scene IDs without the truth, task rules and realistic tools</text>
+
+    <text x="18" y="106" class="sans t-item" style="font-size:11px">· Start (with calibration)</text>
+    <text x="158" y="106" class="sans t-sm">Calibrates the camera and finds the bowls, then moves the arm to ready</text>
+
+    <text x="18" y="144" class="sans t-item">· Finish and score</text>
+    <text x="158" y="144" class="sans t-sm">Ends the session; scores sorting and physical health against the hidden truth</text>
+  </g>
+
+  <!-- Bottom-Left: 02 状态与视觉感知类（4 项通用） -->
+  <g id="cat-02" transform="translate(22, 308)">
+    <rect x="0" y="0" width="586" height="190" rx="11" fill="#171a20" stroke="#45c4d6" stroke-width="1.3"/>
+    <text x="18" y="28" class="sans t-cyan">02 State and vision (4 shared)</text>
+    <line x1="18" y1="40" x2="568" y2="40" stroke="#2a2d34"/>
+
+    <text x="18" y="66" class="sans t-item">· Session progress</text>
+    <text x="148" y="66" class="sans t-sm">Only faces seen in pictures, score margins, budget and in-place recovery</text>
+
+    <text x="18" y="98" class="sans t-item">· Robot state</text>
+    <text x="148" y="98" class="sans t-sm">Joint angles, opening, motor effort (no true contact) and gripper pose</text>
+
+    <text x="18" y="130" class="sans t-item" style="font-size:10.8px">· Take a picture (noisy)</text>
+    <text x="148" y="130" class="sans t-sm">Top or wrist colour, with depth in mm and realistic noise</text>
+
+    <text x="18" y="162" class="sans t-item">· Look back</text>
+    <text x="148" y="162" class="sans t-sm">Fetches the full picture or the detector crop of a scored view</text>
+  </g>
+
+  <!-- Top-Right: 03 机械臂动作与恢复类（4 项） -->
+  <g id="cat-03" transform="translate(632, 102)">
+    <rect x="0" y="0" width="586" height="186" rx="11" fill="#171a20" stroke="#49b36c" stroke-width="1.3"/>
+    <text x="18" y="28" class="sans t-ok" style="font-size:12px;">03 Motion and recovery (4)</text>
+    <line x1="18" y1="40" x2="568" y2="40" stroke="#2a2d34"/>
+
+    <text x="18" y="66" class="sans t-item">· Wrist orbit</text>
+    <text x="158" y="66" class="sans t-sm">Wrist camera scans top and sides around the estimated brick pose</text>
+
+    <text x="18" y="98" class="sans t-item">· Show the bottom</text>
+    <text x="158" y="98" class="sans t-sm">Confirms the grip by motor effort, then shows the bottom to the top camera</text>
+
+    <text x="18" y="130" class="sans t-item">· Recover (in place)</text>
+    <text x="158" y="130" class="sans t-sm">No going back in time; recovery starts from the current physical state</text>
+
+    <text x="18" y="162" class="sans t-item">· Sort by verdict</text>
+    <text x="158" y="162" class="sans t-sm">Places at the bowl found by vision, then checks the result by camera</text>
+  </g>
+
+  <!-- Bottom-Right: 04 真实感知专属工具类（3 项） -->
+  <g id="cat-04" transform="translate(632, 308)">
+    <rect x="0" y="0" width="586" height="190" rx="11" fill="#171a20" stroke="#49b36c" stroke-width="1.5"/>
+    <rect x="5" y="5" width="576" height="180" rx="8" fill="none" stroke="#49b36c" stroke-width="1" stroke-opacity="0.45"/>
+    <text x="18" y="29" class="sans t-ok">04 Realistic mode only (3 · replace simulation truth)</text>
+    <line x1="18" y1="41" x2="568" y2="41" stroke="#2a2d34"/>
+
+    <text x="18" y="65" class="sans t-item">· Camera calibration</text>
+    <text x="158" y="65" class="sans t-sm">Camera intrinsics and the estimated pose relative to the robot base</text>
+
+    <text x="18" y="91" class="sans t-item">· Find the brick</text>
+    <text x="158" y="91" class="sans t-sm">3D position from the latest noisy top depth picture</text>
+
+    <text x="18" y="117" class="sans t-item">· Find the bowls</text>
+    <text x="158" y="117" class="sans t-sm">Positions of the green and pink bowls from the camera picture</text>
+
+    <rect x="18" y="132" width="550" height="42" rx="8" fill="#231618" stroke="#f07178" stroke-opacity="0.65"/>
+    <text x="30" y="157" class="sans t-coral" style="font-size:11px;">Blocked completely: the true scene (exact coordinates, contact truth and pixel areas)</text>
+  </g>
+
+  <!-- Bottom Takeaway Strip (y = 514..544) -->
+  <g id="ftr-real" transform="translate(22, 514)">
+    <rect x="0" y="0" width="1196" height="30" rx="7" fill="#171a20" stroke="#2a2d34"/>
+    <text x="16" y="19" class="sans t-sm">In short: 3 vision tools replace the simulation truth, 16/16 pass, and the sensing matches a real arm.</text>
+  </g>
+</svg>

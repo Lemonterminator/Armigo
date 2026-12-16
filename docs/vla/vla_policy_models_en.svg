@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 660" role="img" aria-labelledby="title description" xml:lang="zh-CN">
+  <title id="title">Segment-conditioned action policies</title>
+  <desc id="description">Both models share the pictures, the number vector and the segment interface.</desc>
+  <defs>
+    <marker id="online-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#507195"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #162840; }
+    .meta { font-size: 15px; font-weight: 700; fill: #435773; }
+    .title { font-size: 35px; font-weight: 700; }
+    .subtitle { font-size: 18px; fill: #435773; }
+    .section { font-size: 17px; font-weight: 700; fill: #435773; }
+    .label { font-size: 20px; font-weight: 700; }
+    .body { font-size: 17px; fill: #263b55; }
+    .small { font-size: 15px; fill: #435773; }
+    .note { font-size: 16px; fill: #435773; }
+    .link { font-size: 15px; font-weight: 700; fill: #1c528d; }
+    .card-link:hover rect, .card-link:focus rect { stroke: #1c528d; stroke-width: 2; }
+    .return-link:hover text, .return-link:focus text { text-decoration: underline; }
+  </style>
+  <rect x="0" y="0" width="1120" height="660" rx="0" fill="#f7f9fc"/>
+  <text x="48" y="39" class="meta">ARMIGO / 03 Action policy</text>
+  <text x="48" y="83" class="title">Segment-conditioned action policies</text>
+  <text x="48" y="113" class="subtitle">Both models share the pictures, the number vector and the segment interface.</text>
+  <a href="vla_architecture_en.svg" class="return-link" aria-label="Back to the overview">
+  <text x="1072" y="39" class="link" text-anchor="end">↖ Back to overview</text>
+  </a>
+  <rect x="48" y="150" width="498" height="160" rx="12" fill="#f0edfd" stroke="#d4dce7"/>
+  <text x="66" y="174" class="meta">Multimodal encoding</text>
+  <text x="66" y="201" class="label">SmolVLA · main policy</text>
+  <text x="66" y="228" class="body">Frozen SigLIP turns three pictures into 192 visual tokens</text>
+  <text x="66" y="252" class="body" style="font-size:16.2px">The 36 numbers become 1 state token beside the text tokens</text>
+  <text x="66" y="276" class="body">SmolVLM2-500M fuses vision, language and state</text>
+  <text x="66" y="300" class="body">About 450 million parameters in total</text>
+  <rect x="574" y="150" width="498" height="160" rx="12" fill="#eaf2ff" stroke="#d4dce7"/>
+  <text x="592" y="174" class="meta">Vision and state encoding</text>
+  <text x="592" y="201" class="label">ACT · comparison policy</text>
+  <text x="592" y="228" class="body">One ResNet-18 per picture extracts spatial features</text>
+  <text x="592" y="252" class="body">Fused with projected features of the 36 numbers</text>
+  <text x="592" y="276" class="body">A conditional VAE encodes the path during training</text>
+  <path d="M297 314 V333" fill="none" stroke="#507195" stroke-width="2" stroke-linejoin="round" marker-end="url(#online-arrow)"/>
+  <path d="M823 314 V333" fill="none" stroke="#507195" stroke-width="2" stroke-linejoin="round" marker-end="url(#online-arrow)"/>
+  <rect x="48" y="337" width="498" height="133" rx="12" fill="#f0edfd" stroke="#d4dce7"/>
+  <text x="66" y="368" class="label">Conditional flow-matching network</text>
+  <text x="66" y="395" class="body">Self-attention within actions, cross-attention to input</text>
+  <text x="66" y="419" class="body">About 10 Euler steps from noise to joint targets</text>
+  <text x="66" y="443" class="body">Predicts 50 steps · about 1.67 s</text>
+  <rect x="574" y="337" width="498" height="133" rx="12" fill="#eaf2ff" stroke="#d4dce7"/>
+  <text x="592" y="368" class="label">Parallel Transformer decoder</text>
+  <text x="592" y="395" class="body">The latent variable is zero at inference</text>
+  <text x="592" y="419" class="body">One forward pass gives the whole joint sequence</text>
+  <text x="592" y="443" class="body">Predicts 100 steps · about 3.33 s</text>
+  <path d="M297 474 V499" fill="none" stroke="#507195" stroke-width="2" stroke-linejoin="round" marker-end="url(#online-arrow)"/>
+  <path d="M823 474 V499" fill="none" stroke="#507195" stroke-width="2" stroke-linejoin="round" marker-end="url(#online-arrow)"/>
+  <rect x="48" y="503" width="1024" height="125" rx="12" fill="#eff3f7" stroke="#d4dce7"/>
+  <text x="66" y="534" class="label">Shared output · action sequence and end step</text>
+  <text x="66" y="561" class="body">Each action is 6 absolute joint targets (radians). The horizon H depends on the model.</text>
+  <text x="66" y="585" class="body">A parallel end-step head pools the fused features into H + 2 classes.</text>
+  <text x="66" y="609" class="body">0 = stop now, 1 to H = stop after that many steps, H + 1 = continue past this sequence.</text>
+</svg>

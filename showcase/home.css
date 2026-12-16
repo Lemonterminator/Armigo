@@ -1959,3 +1959,55 @@
 }
 .closing-summary .beat-title { text-wrap: balance; }
 .closing-summary, .closing-card { scroll-margin-top: 72px; }
+
+/* "Run it yourself" under the contact buttons */
+.closing-run {
+  margin-top: 28px;
+  padding-top: 20px;
+  text-align: left;
+  border-top: 1px solid var(--line);
+}
+
+.closing-run summary {
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.closing-run p {
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--grey);
+}
+
+.closing-run a {
+  color: var(--accent);
+}
+
+.closing-run ol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.closing-run li span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+
+.closing-run code {
+  display: block;
+  padding: 12px 14px;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.6;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}

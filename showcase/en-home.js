@@ -3,6 +3,33 @@
  * Untranslated keys are listed in the console when EN is active.
  */
 window.ARMIGO_EN = {
+  "第 1 周": "WEEK 1",
+  "第 2 周": "WEEK 2",
+  "第 3 周": "WEEK 3",
+  "第 4 周": "WEEK 4",
+  "仿真与教师": "Simulation & teacher",
+  "双引擎、接触和脚本教师": "Two engines, contact and the scripted teacher",
+  "感知与智能体": "Perception & agent",
+  "标定、检测、决策和三轮迭代": "Calibration, detection, decisions and three rounds",
+  "策略学习": "Policy learning",
+  "只看像素的 ACT 和 SmolVLA": "Pixels-only ACT and SmolVLA",
+  "推理优化": "Inference",
+  "从 195 ms 到 19.8 ms": "From 195 ms to 19.8 ms",
+  "ACT 与脚本的对照": "ACT vs the script",
+  "脚本 · 同样靠相机定位": "Script · also located by camera",
+  "换到 Isaac PhysX：ACT 374，脚本 383。遥测显示 ACT 的失败多出在对中：xy 误差 3–10 mm，脚本不超过 2 mm，PhysX 的硬接触会把没夹正的积木推走。": "In Isaac PhysX: ACT 374, script 383. Telemetry shows ACT mostly fails at centring: 3–10 mm xy error against at most 2 mm for the script, and PhysX's stiff contact pushes an off-centre brick away.",
+  "只看像素的策略已经接近脚本，但还没超过它，而且只在训练过的范围里成立：92.75% 是绿、粉碗默认场景的成绩，换成没训练过的颜色，它大多去左边的碗。所以分工是：连续动作交给策略，看哪里、何时用策略、出错后怎么恢复，仍由上层显式编排。": "Pixel-only policies are close to the script but have not beaten it, and they hold only inside the range they were trained on: 92.75% is the default scene with green and pink bowls, and on colours it never trained on the policy mostly heads for the left bowl. So the split is: continuous motion goes to the policy, while where to look, when to use the policy and how to recover stay with the explicit orchestration above it.",
+  "三轮 harness 迭代后的整局成功率。每轮换一批没用过的种子做配对验收，所以三轮的测试条件不完全相同。": "Full-task success after three harness rounds. Each round is accepted on a fresh set of paired seeds, so test conditions differ slightly between rounds.",
+  "400 个预留种子上，脚本抓取成功 395 次，积木位置由相机算出。这是后面 ACT 学生要追的成绩。": "On 400 reserved seeds the scripted grasp succeeds 395 times, with the brick located by camera. This is the mark the ACT student chases.",
+  "想先自己跑一遍？": "Want to run it yourself first?",
+  "需要": "You need",
+  "和 Python 3.12。在仓库根目录依次运行：": "and Python 3.12. From the repository root, run:",
+  "安装依赖": "Install the dependencies",
+  "在 MuJoCo 里跑 3 局": "Run 3 episodes in MuJoCo",
+  "打开本地实验台账，地址是 127.0.0.1:8765": "Open the local experiment ledger at 127.0.0.1:8765",
+  "Isaac 的脚本在": "The Isaac scripts are in",
+  "，另外需要 NVIDIA 显卡和 Isaac Lab。三维模型在": "; they also need an NVIDIA GPU and Isaac Lab. The 3D models are in",
+  "。": ".",
   /* Head, bar, hero */
   "ARMIGO · 哪些决策交给 LLM，哪些动作值得训练？": "ARMIGO · Which decisions go to an LLM, and which motions are worth training?",
   "ARMIGO：开源 SO-101 机械臂的数字孪生分拣工位。读 3D 真值的脚本教师、本地 Qwen 观察决策、CrossNet 缺陷检测，到只看像素的 ACT / SmolVLA 策略，每一步都有固定种子的配对实验。":
@@ -20,19 +47,9 @@ window.ARMIGO_EN = {
   "技术入门": "Learn",
   "从零了解这个项目用到的技术": "The techniques behind this project, from scratch",
   "工程详情页面": "Engineering detail pages",
-  "碰撞、接触与跨引擎核对": "Collision, contact and cross-engine checks",
   "缺陷检测": "Defect detection",
-  "黑叉检测与热力图": "Black-cross detection and heatmaps",
-  "阶段1：脚本教师": "Stage 1: scripted teacher",
-  "读 3D 真值跑通全流程": "Runs the full task from 3D ground truth",
-  "阶段2：智能体": "Stage 2: agent",
-  "本地 Qwen 观察与决策": "Local Qwen observes and decides",
-  "阶段3：VLA": "Stage 3: VLA",
   "只看像素的 ACT / SmolVLA": "Pixels-only ACT / SmolVLA",
   "推理与压缩": "Inference & compression",
-  "延迟、量化与步数蒸馏": "Latency, quantization and step distillation",
-  "工程盘点": "Engineering inventory",
-  "全部资产、实验与证据的总台账": "Full ledger of assets, experiments and evidence",
   "显示偏好": "Display preferences",
   "中文": "中文",
   "语言切换": "Language",
@@ -43,8 +60,6 @@ window.ARMIGO_EN = {
     "A black cross may be hidden on any face of the brick. The arm has to find it, then drop the brick in the right bowl.",
   "两项核心结果": "Two headline results",
   "不训练任何权重 · 只改工具": "No weights trained · tools only",
-  "三轮 harness 迭代后的整局成功率。每轮在一批没用过的种子上做配对验收，回归集零退化才合并。":
-    "Full-episode success after three harness iterations. Each round was accepted on a fresh batch of seeds with a paired comparison, and merged only with zero regressions.",
   "训练策略 · 冻结 SmolVLA": "Trained policy · frozen SmolVLA",
   "噪声空间强化学习（DSRL）把双指令分拣从 82.2% 提到 92.75%，95% CI [8.25, 13.1]，n = 1,200。":
     "Noise-space RL (DSRL) lifts dual-instruction sorting from 82.2% to 92.75%, 95% CI [8.25, 13.1], n = 1,200.",
@@ -380,12 +395,8 @@ window.ARMIGO_EN = {
   "ACT 策略闭环演示：纯视觉与关节状态输入完成抓取并稳定抬起": "ACT closed-loop demo: from pixels and joint state only, it grasps and lifts steadily",
   "从教师示范学抓取段，再用 GRPO 在 MuJoCo 闭环里微调：看腕部画面和关节状态，对准、闭合、稳定抬起。":
     "Learns the grasp segment from teacher demos, then is fine-tuned with GRPO in a MuJoCo closed loop: it uses the wrist view and joint state to align, close and lift steadily.",
-  "ACT 与特权教师的对照": "ACT vs the privileged teacher",
   "ACT · 只看像素": "ACT · pixels only",
-  "教师 · 读 3D 真值": "Teacher · reads 3D truth",
   "400 个预留种子中成功抬起的次数": "Successful lifts on 400 held-out seeds",
-  "换到 Isaac PhysX：ACT 374，教师 383。遥测显示 ACT 的失败多出在对中：xy 误差 3–10 mm，教师不超过 2 mm，PhysX 的硬接触会把没夹正的积木推走。":
-    "In Isaac PhysX: ACT 374, teacher 383. Telemetry shows ACT mostly fails at centring: 3–10 mm xy error against at most 2 mm for the teacher, and PhysX's stiff contact pushes an off-centre brick away.",
   "SmolVLA · 按指令分拣": "SmolVLA · sort on instruction",
   "同布局双指令验证": "Both instructions, same layout",
   "SmolVLA 加闭环强化学习演示：同一布局下分别按绿盘与粉盘指令完成分拣": "SmolVLA with closed-loop RL: on the same layout, it sorts to the green plate and then to the pink plate on instruction",
@@ -395,8 +406,6 @@ window.ARMIGO_EN = {
   "同一布局绿盘、粉盘两条指令均成功的比例": "Share of layouts where both the green and the pink instruction succeed",
   "+10.6 pp，95% CI [8.25, 13.1]。MuJoCo 预留测试，绿、粉碗默认场景，400 个布局 × 3 个噪声种子（n = 1,200）。":
     "+10.6 pp, 95% CI [8.25, 13.1]. MuJoCo held-out test, default scene with green and pink bowls, 400 layouts × 3 noise seeds (n = 1,200).",
-  "只看像素的策略已经接近有特权的教师，但还没超过它，而且只在训练过的范围里成立：92.75% 是绿、粉碗默认场景的成绩，换成没训练过的颜色，它大多去左边的碗。所以分工是：连续动作交给策略，看哪里、何时用策略、出错后怎么恢复，仍由上层显式编排。":
-    "Pixel-only policies are close to the privileged teacher but have not beaten it, and they hold only inside the range they were trained on: 92.75% is the default scene with green and pink bowls, and on colours it never trained on the policy mostly heads for the left bowl. So the split is: continuous motion goes to the policy, while where to look, when to use the policy and how to recover stay with the explicit orchestration above it.",
   "策略详情 →": "Policy details →",
 
   /* Falsified */
@@ -641,10 +650,6 @@ Object.assign(window.ARMIGO_EN, {
   "里程碑详情": "Milestone details",
   "手机上可左右滑动": "Swipe sideways on a phone",
   "开发阶段": "Stage",
-  "第 1 周": "WEEK 1",
-  "第 2 周": "WEEK 2",
-  "第 3 周": "WEEK 3",
-  "第 4 周": "WEEK 4",
   "全知脚本先跑通整条流水线，后面每一步都在它的骨架上替换一个零件：缺陷判断换成 CrossNet，决策换成 Qwen，位姿换成标定后的相机，最后抓取和放置换成只看像素的策略。": "The omniscient script gets the whole pipeline running first; every later step replaces one part on that skeleton: defect calls go to CrossNet, decisions to Qwen, poses to the calibrated camera, and finally grasping and placement to policies that see only pixels.",
   "第一层 · 数字孪生": "Layer 1 · Digital twin",
   "第二层 · 脚本教师": "Layer 2 · Script teacher",
@@ -671,7 +676,6 @@ Object.assign(window.ARMIGO_EN, {
   "示范评分与导出": "Demo grading & export",
   "评分器逐帧记录接触，按积木各面的对称性对齐；批量 rollout 自动校验，合格的示范导出为训练数据。": "A grader logs contacts per frame and aligns brick faces by symmetry; batched rollouts are checked automatically and passing demos are exported as training data.",
   "教师 395 / 400": "Teacher 395 / 400",
-  "400 个预留种子上，脚本抓取成功 395 次。这是后面 ACT 学生要追的上限。": "On 400 reserved seeds the scripted grasp succeeds 395 times. This is the ceiling the ACT student chases.",
   "CrossNet 缺陷检测": "CrossNet defect detector",
   "PatchCore 基线 → LoRA 双头后训练": "PatchCore baseline → LoRA two-head fine-tune",
   "像素 → 缺陷分数": "pixels → defect score",

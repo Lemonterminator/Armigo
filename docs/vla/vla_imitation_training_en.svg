@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" role="img" aria-labelledby="title description" xml:lang="zh-CN">
+  <title id="title">Offline imitation training</title>
+  <desc id="description">Builds training windows from demonstrations and trains actions and end step together.</desc>
+  <defs>
+    <marker id="training-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#715caf"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #162840; }
+    .meta { font-size: 15px; font-weight: 700; fill: #435773; }
+    .title { font-size: 35px; font-weight: 700; }
+    .subtitle { font-size: 18px; fill: #435773; }
+    .section { font-size: 17px; font-weight: 700; fill: #435773; }
+    .label { font-size: 20px; font-weight: 700; }
+    .body { font-size: 17px; fill: #263b55; }
+    .small { font-size: 15px; fill: #435773; }
+    .note { font-size: 16px; fill: #435773; }
+    .link { font-size: 15px; font-weight: 700; fill: #1c528d; }
+    .card-link:hover rect, .card-link:focus rect { stroke: #1c528d; stroke-width: 2; }
+    .return-link:hover text, .return-link:focus text { text-decoration: underline; }
+  </style>
+  <rect x="0" y="0" width="1120" height="620" rx="0" fill="#f7f9fc"/>
+  <text x="48" y="39" class="meta">ARMIGO / 05 Offline imitation training</text>
+  <text x="48" y="83" class="title">Offline imitation training</text>
+  <text x="48" y="113" class="subtitle">Builds training windows from demonstrations and trains actions and end step together.</text>
+  <a href="vla_architecture_en.svg" class="return-link" aria-label="Back to the overview">
+  <text x="1072" y="39" class="link" text-anchor="end">↖ Back to overview</text>
+  </a>
+  <rect x="48" y="150" width="306" height="120" rx="12" fill="#f0edfd" stroke="#d4dce7"/>
+  <text x="66" y="181" class="label">Checks and time alignment</text>
+  <text x="66" y="208" class="body">Align pictures, joints and actions</text>
+  <text x="66" y="232" class="body">Record segment, text, end reason</text>
+  <text x="66" y="256" class="body">Count steps left for every frame</text>
+  <rect x="407" y="150" width="306" height="120" rx="12" fill="#f0edfd" stroke="#d4dce7"/>
+  <text x="425" y="181" class="label" style="font-size:19.7px">Cut and pad action windows</text>
+  <text x="425" y="208" class="body" style="font-size:16.6px">Cut at segment ends and takeovers</text>
+  <text x="425" y="232" class="body">Pad with the last valid action</text>
+  <text x="425" y="256" class="body" style="font-size:15.9px">Mask padded steps and blind frames</text>
+  <rect x="766" y="150" width="306" height="120" rx="12" fill="#f0edfd" stroke="#d4dce7"/>
+  <text x="784" y="181" class="label">End-step labels</text>
+  <text x="784" y="208" class="body" style="font-size:15px">Steps left in the frame’s own segment</text>
+  <text x="784" y="232" class="body" style="font-size:15.3px">Zero-step samples keep their segment</text>
+  <text x="784" y="256" class="body" style="font-size:15.5px">Aborted and blind frames are masked</text>
+  <path d="M358 210 H403" fill="none" stroke="#715caf" stroke-width="2" stroke-linejoin="round" marker-end="url(#training-arrow)"/>
+  <path d="M717 210 H762" fill="none" stroke="#715caf" stroke-width="2" stroke-linejoin="round" marker-end="url(#training-arrow)"/>
+  <text x="48" y="312" class="section">Joint training objective</text>
+  <rect x="48" y="327" width="498" height="113" rx="12" fill="#f0edfd" stroke="#d4dce7"/>
+  <text x="66" y="358" class="label">Action loss</text>
+  <text x="66" y="385" class="body">SmolVLA · flow-matching velocity error on valid positions</text>
+  <text x="66" y="409" class="body">ACT · masked L1 loss plus 10× KL term</text>
+  <rect x="574" y="327" width="498" height="113" rx="12" fill="#f0edfd" stroke="#d4dce7"/>
+  <text x="592" y="358" class="label">End-step loss</text>
+  <text x="592" y="385" class="body" style="font-size:14.7px">Weighted cross-entropy, raising rare end classes inside the window</text>
+  <text x="592" y="409" class="body">If the end lies beyond the window, the class is H + 1</text>
+  <rect x="48" y="463" width="1024" height="47" rx="12" fill="#f0edfd"/>
+  <text x="66" y="491" class="note">Total loss = action loss + λ × end-step loss. λ starts at about 0.1.</text>
+  <rect x="48" y="530" width="1024" height="70" rx="12" fill="#eff3f7"/>
+  <text x="66" y="558" class="note">A boundary frame is the end of one segment and the start of the next.</text>
+  <text x="66" y="581" class="note">Labels follow the segment; zero-step ends are extra samples with the old instruction.</text>
+</svg>

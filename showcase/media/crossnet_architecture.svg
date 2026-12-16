@@ -41,7 +41,7 @@
     <text x="16" y="46" class="mono t-sub">Input Crop</text>
     <rect x="16" y="64" width="130" height="44" rx="8" fill="#15171a" stroke="#2a2d34"/>
     <text x="26" y="83" class="mono t-dim">[B, 3, 256, 256]</text>
-    <text x="26" y="100" class="mono t-sub">or [B, 3, 384, 384]</text>
+    <text x="26" y="100" class="mono t-sub" style="font-size:10px;">or [B, 3, 384, 384]</text>
     <text x="16" y="132" class="sans t-sub">ImageNet 归一化</text>
     <text x="16" y="150" class="mono t-sub">top / wrist_cam</text>
     <text x="16" y="168" class="mono t-frz">uint8 → float32</text>
@@ -55,7 +55,7 @@
     <rect x="0" y="0" width="262" height="318" rx="12" fill="#1b1d21" stroke="#3a404d" stroke-width="1.3"/>
     <text x="16" y="28" class="sans t-h">骨干网络 wide_resnet50_2</text>
     <rect x="16" y="38" width="230" height="24" rx="6" fill="#20242c" stroke="#3a404d"/>
-    <text x="26" y="54" class="mono t-frz">Base Conv + BatchNorm Frozen (eval)</text>
+    <text x="26" y="54" class="mono t-frz" style="font-size:10px;">Base Conv + BatchNorm Frozen (eval)</text>
 
     <!-- layer2 -->
     <rect x="16" y="76" width="230" height="96" rx="9" fill="#15171a" stroke="#2c6f52" stroke-width="1.2"/>
@@ -70,7 +70,7 @@
     <text x="28" y="226" class="mono t-sub">rank=8, α=16, scale=2.0</text>
     <text x="28" y="246" class="mono t-dim">f3: [B, 1024, H/16, W/16]</text>
     <rect x="28" y="258" width="206" height="28" rx="6" fill="#1b1d21" stroke="#2a2d34"/>
-    <text x="38" y="276" class="mono t-sub">Bilinear Upsample → [H/8, W/8]</text>
+    <text x="38" y="276" class="mono t-sub" style="font-size:10.5px;">Bilinear Upsample → [H/8, W/8]</text>
   </g>
 
   <!-- Arrows 2 -> 3 -->
@@ -81,7 +81,7 @@
   <g transform="translate(510, 128)">
     <rect x="0" y="0" width="208" height="234" rx="12" fill="#1b1d21" stroke="#2c6f52" stroke-width="1.3"/>
     <text x="16" y="28" class="sans t-h">多尺度特征融合</text>
-    <text x="16" y="46" class="mono t-sub">Stride-8 Fusion (self.reduce)</text>
+    <text x="16" y="46" class="mono t-sub" style="font-size:10.5px;">Stride-8 Fusion (self.reduce)</text>
 
     <rect x="16" y="64" width="176" height="44" rx="8" fill="#15171a" stroke="#2a2d34"/>
     <text x="26" y="83" class="mono t-dim">Concat(f2, ↑f3)</text>
@@ -107,8 +107,8 @@
   <g transform="translate(756, 82)">
     <rect x="0" y="0" width="248" height="152" rx="12" fill="#1b1d21" stroke="#4ec98b" stroke-width="1.5"/>
     <text x="16" y="26" class="sans t-h">Head 1 · 图像分类头 (cls)</text>
-    <text x="16" y="45" class="mono t-dim">Global MaxPool ⊕ MeanPool → [B, 512]</text>
-    <text x="16" y="64" class="mono t-sub">Linear(512 → 2) · [normal, defective]</text>
+    <text x="16" y="45" class="mono t-dim" style="font-size:9.8px;">Global MaxPool ⊕ MeanPool → [B, 512]</text>
+    <text x="16" y="64" class="mono t-sub" style="font-size:9.8px;">Linear(512 → 2) · [normal, defective]</text>
     <rect x="16" y="78" width="216" height="28" rx="6" fill="#15171a" stroke="#2a2d34"/>
     <text x="26" y="96" class="mono t-sub">Loss: 2-way Cross-Entropy</text>
     <rect x="16" y="114" width="216" height="26" rx="6" fill="#182721" stroke="#2c6f52"/>
@@ -119,7 +119,7 @@
   <g transform="translate(756, 256)">
     <rect x="0" y="0" width="248" height="154" rx="12" fill="#1b1d21" stroke="#4ec98b" stroke-width="1.5"/>
     <text x="16" y="26" class="sans t-h">Head 2 · Patch 分割头 (seg)</text>
-    <text x="16" y="45" class="mono t-dim">1×1 Conv(256→1) → [B, 1, H/8, W/8]</text>
+    <text x="16" y="45" class="mono t-dim" style="font-size:10px;">1×1 Conv(256→1) → [B, 1, H/8, W/8]</text>
     <text x="16" y="64" class="mono t-sub">8×8 池化缺陷掩码监督 (masks/)</text>
     <rect x="16" y="78" width="216" height="28" rx="6" fill="#15171a" stroke="#2a2d34"/>
     <text x="26" y="96" class="mono t-sub">Loss: BCE(pos_weight=8) + Dice</text>

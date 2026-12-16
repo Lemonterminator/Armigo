@@ -6,12 +6,13 @@
   <meta name="color-scheme" content="dark">
   <title>技术入门 · ARMIGO Digital Twin</title>
   <meta name="description" content="用一个机械臂分拣项目，讲清楚仿真、逆运动学、缺陷检测、智能体、机器人策略训练和推理加速里的常见技术。">
-  <link rel="stylesheet" href="showcase/style.css?v=r27">
-  <link rel="stylesheet" href="showcase/learn.css?v=r7">
-  <script src="showcase/en-learn.js?v=r7"></script>
-  <script src="showcase/prefs.js?v=r2"></script>
+  <link rel="stylesheet" href="showcase/style.css?v=r29">
+  <link rel="stylesheet" href="showcase/learn.css?v=r8">
+  <script src="showcase/en-learn.js?v=r8"></script>
+  <script src="showcase/prefs.js?v=r4"></script>
   <script src="showcase/learn.js?v=r7" defer></script>
   <script src="showcase/learn-demos.js?v=r7" defer></script>
+  <script src="showcase/ik-lab.js?v=r22" defer></script>
 </head>
 <body class="learn-page" id="top">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -26,7 +27,7 @@
 
       <div class="view-tabs" role="navigation" aria-label="视图切换">
         <a class="view-tab" href="index.html">主页</a>
-        <a class="view-tab" href="inventory.html">工程盘点</a>
+        <a class="view-tab" href="sim.html">工程详情</a>
         <a class="view-tab is-active" href="learn.html" aria-current="page">技术入门</a>
       </div>
 
@@ -240,7 +241,7 @@
             <div class="learn-us">
               <h4>在 ARMIGO 里</h4>
               <p>这是我们的主引擎：造示范、训练策略、日常评测都在这里。脚本教师在 400 个预留种子上抓取成功 395 次。</p>
-              <a class="learn-go" href="sim.html"><span>看双引擎对照</span> →</a>
+              <a class="learn-go" href="sim.html#engines"><span>看双引擎对照</span> →</a>
             </div>
             <div class="learn-more">
               <h4>继续学</h4>
@@ -316,7 +317,7 @@
             <div class="learn-us">
               <h4>在 ARMIGO 里</h4>
               <p>Isaac 只当考场，从不参与训练。同一批 400 个种子换过去后，脚本从 395 降到 383，ACT 从 383 降到 374。</p>
-              <a class="learn-go" href="sim.html"><span>看双引擎对照</span> →</a>
+              <a class="learn-go" href="sim.html#engines"><span>看双引擎对照</span> →</a>
             </div>
             <div class="learn-more">
               <h4>继续学</h4>
@@ -392,7 +393,7 @@
             <div class="learn-us">
               <h4>在 ARMIGO 里</h4>
               <p>我们先用几何公式给出初值，再用阻尼最小二乘修正。轨迹做平滑后，中位加加速度从 11.0 降到 6.4 rad/s³。</p>
-              <a class="learn-go" href="stage2.html#stage2-ik-lab"><span>打开现有的 IK 实验室</span> →</a>
+              <a class="learn-go" href="#ik-lab-mid"><span>打开完整的 IK 实验</span> →</a>
             </div>
             <div class="learn-more">
               <h4>继续学</h4>
@@ -467,6 +468,43 @@
               </section>
             </div>
           </details>
+          <details class="learn-mid" id="ik-lab-mid">
+            <summary><span class="mid-badge">动手试</span><span class="mid-title">完整的 IK 实验：从起点走到目标，中途越过碗边</span></summary>
+            <div class="mid-body" id="ik-lab">
+              <p class="mid-p">点一下或拖动，移动青色的目标点。绿色的起点可以直接拖，也可以用右键点。手臂会算出每个关节的角度，再规划一条平滑的路线。</p>
+              <div class="ik-toolbar" role="toolbar" aria-label="实验控制">
+                <div class="tab-pills" id="ik-presets" role="group" aria-label="选一个动作"></div>
+                <button type="button" class="tab-pill is-active" id="ik-lock-btn" aria-pressed="true">夹爪朝下：开</button>
+                <button type="button" class="small-btn ik-play-btn" id="ik-play-btn">播放动作</button>
+              </div>
+              <div class="ik-lab-grid">
+                <div class="ik-canvas-col">
+                  <svg id="ik-canvas" class="ik-canvas" viewBox="0 0 640 420" role="img" aria-label="机械臂侧视图，起点和目标点都可以拖动"></svg>
+                  <div class="ik-canvas-legend">
+                    <span><i class="legend-dot is-emerald"></i>起点</span>
+                    <span><i class="legend-dot is-cyan"></i>目标</span>
+                    <span><i class="legend-dot is-workspace"></i>够得着的范围</span>
+                    <span><i class="legend-dot is-rose"></i>碗的轮廓</span>
+                  </div>
+                </div>
+                <div class="ik-readout-col">
+                  <div class="ik-diag-strip" id="ik-diagnostics" aria-live="polite"></div>
+                  <div class="ik-subpanel">
+                    <h4 class="ik-subpanel-title">关节角度，离极限还有多远</h4>
+                    <div class="ik-gauges-list" id="ik-joint-gauges"></div>
+                  </div>
+                  <div class="ik-subpanel">
+                    <div class="ik-curve-head">
+                      <h4 class="ik-subpanel-title">平滑走和匀速走的差别</h4>
+                      <div class="tab-pills ik-curve-tabs" id="ik-curve-tabs" role="group" aria-label="选择曲线"><button type="button" class="tab-pill" data-curve="pos" aria-pressed="false">位置</button><button type="button" class="tab-pill" data-curve="vel" aria-pressed="false">速度</button><button type="button" class="tab-pill is-active" data-curve="vel_jerk" aria-pressed="true">速度和加加速度</button></div>
+                    </div>
+                    <svg id="ik-curve-svg" class="ik-curve-svg" viewBox="0 0 420 165" role="img" aria-label="两种走法的曲线对比"></svg>
+                    <p class="muted-note ik-bench-foot">匀速走在起步和停下时会猛抖。加加速度是加速度变化的快慢，越小越平稳。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
         </article>
         <div class="learn-demo" id="demo-ik">
           <p class="learn-tag">动手试试</p>
@@ -511,7 +549,7 @@
             <div class="learn-us">
               <h4>在 ARMIGO 里</h4>
               <p>它是我们的第一版基线，不需要缺陷样本就能上手。但小黑叉几乎全漏：单视图 AUROC 0.798，召回率 32.7%。</p>
-              <a class="learn-go" href="defect.html"><span>看缺陷检测</span> →</a>
+              <a class="learn-go" href="agent.html#detector"><span>看缺陷检测</span> →</a>
             </div>
             <div class="learn-more">
               <h4>继续学</h4>
@@ -629,7 +667,7 @@
             <div class="learn-us">
               <h4>在 ARMIGO 里</h4>
               <p>可见缺陷召回率 90.4%，正常画面误报 2.0%。同样跑 24 局完整流程，CrossNet 全对，PatchCore 对 15 局。</p>
-              <a class="learn-go" href="defect.html"><span>看 CrossNet 架构</span> →</a>
+              <a class="learn-go" href="agent.html#detector"><span>看 CrossNet 架构</span> →</a>
             </div>
             <div class="learn-more">
               <h4>继续学</h4>
@@ -747,7 +785,7 @@
             <div class="learn-us">
               <h4>在 ARMIGO 里</h4>
               <p>一张 RTX 5090 上跑 Qwen3.8-27B，决策延迟中位数 1.0 秒（n = 54）。</p>
-              <a class="learn-go" href="stage2.html"><span>看智能体</span> →</a>
+              <a class="learn-go" href="agent.html"><span>看智能体</span> →</a>
             </div>
             <div class="learn-more">
               <h4>继续学</h4>
@@ -884,7 +922,7 @@
             <div class="learn-us">
               <h4>在 ARMIGO 里</h4>
               <p>机械臂的动作都包成 MCP 工具，比如腕扫、举起来看底面。全知模式下有 11 项通用工具和 1 项场景真值工具。</p>
-              <a class="learn-go" href="stage2.html#stage2-mcp-tools"><span>看全部工具</span> →</a>
+              <a class="learn-go" href="agent.html#decide"><span>看全部工具</span> →</a>
             </div>
             <div class="learn-more">
               <h4>继续学</h4>
@@ -998,7 +1036,7 @@
             <div class="learn-us">
               <h4>在 ARMIGO 里</h4>
               <p>观测、选择、执行、反馈四步构成一个环。Qwen 只在分叉点上做选择，不输出关节角。</p>
-              <a class="learn-go" href="stage2.html#stage2-arch"><span>看状态机</span> →</a>
+              <a class="learn-go" href="agent.html#decide"><span>看状态机</span> →</a>
             </div>
             <div class="learn-more">
               <h4>继续学</h4>
@@ -1354,7 +1392,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
             <div class="learn-us">
               <h4>在 ARMIGO 里</h4>
               <p>ACT 负责抓取：400 局成功 383 局，脚本教师是 395 局。把目标碗对调，它一次也没跟着改（0 / 237），所以放置交给了 SmolVLA。</p>
-              <a class="learn-go" href="stage3.html"><span>看 ACT 抓取</span> →</a>
+              <a class="learn-go" href="policy.html#act"><span>看 ACT 抓取</span> →</a>
             </div>
             <div class="learn-more">
               <h4>继续学</h4>
@@ -1480,7 +1518,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
             <div class="learn-us">
               <h4>在 ARMIGO 里</h4>
               <p>它按指令把积木放进绿碗或粉碗。换成没训练过的颜色，指令就不太管用了：它大多去左边的碗。</p>
-              <a class="learn-go" href="stage3.html"><span>看 SmolVLA 分拣</span> →</a>
+              <a class="learn-go" href="policy.html#smolvla"><span>看 SmolVLA 分拣</span> →</a>
             </div>
             <div class="learn-more">
               <h4>继续学</h4>
@@ -1596,7 +1634,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
             <div class="learn-us">
               <h4>在 ARMIGO 里</h4>
               <p>两个策略都从这里起步。ACT 第一版在 200 局里成功 162 局。</p>
-              <a class="learn-go" href="stage1.html"><span>看示范怎么来</span> →</a>
+              <a class="learn-go" href="sim.html#teacher"><span>看示范怎么来</span> →</a>
             </div>
             <div class="learn-more">
               <h4>继续学</h4>
@@ -1722,7 +1760,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
             <div class="learn-us">
               <h4>在 ARMIGO 里</h4>
               <p>我们拿失败的布局再练 ACT，结果和起点持平，策略输出只移动了约 0.3°。</p>
-              <a class="learn-go" href="stage3.html"><span>看实验结果</span> →</a>
+              <a class="learn-go" href="policy.html#act"><span>看实验结果</span> →</a>
             </div>
             <div class="learn-more">
               <h4>继续学</h4>
@@ -1821,7 +1859,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
             <div class="learn-us">
               <h4>在 ARMIGO 里</h4>
               <p>同一个初始场景抓好几次，组成一组。ACT 在 400 局上从 365 提到 383，是目前推荐的抓取版本。</p>
-              <a class="learn-go" href="stage3.html"><span>看实验结果</span> →</a>
+              <a class="learn-go" href="policy.html#act"><span>看实验结果</span> →</a>
             </div>
             <div class="learn-more">
               <h4>继续学</h4>
@@ -1958,7 +1996,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
             <div class="learn-us">
               <h4>在 ARMIGO 里</h4>
               <p>这是我们目前最好的分拣结果：双指令成功率从 82.2% 提到 92.75%（n = 1,200，绿、粉碗默认场景）。</p>
-              <a class="learn-go" href="stage3.html"><span>看 DSRL 细节</span> →</a>
+              <a class="learn-go" href="policy.html#smolvla"><span>看 DSRL 细节</span> →</a>
             </div>
             <div class="learn-more">
               <h4>继续学</h4>
@@ -3095,7 +3133,10 @@ action = static_out.clone()</code></pre>
       <div class="footer-links">
         <a href="#top">返回顶部 ↑</a>
         <a href="index.html">主页</a>
-        <a href="inventory.html">工程盘点</a>
+        <a href="sim.html">仿真与教师</a>
+        <a href="agent.html">感知与智能体</a>
+        <a href="policy.html">策略学习</a>
+        <a href="inference.html">推理优化</a>
       </div>
     </div>
   </footer>

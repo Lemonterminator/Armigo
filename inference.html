@@ -4,939 +4,102 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>推理与压缩 · ARMIGO Digital Twin</title>
-  <meta name="description" content="SmolVLA 在 RTX 5090 上的推理加速与模型压缩工程详情：CUDA Graph、AVF1 二进制帧传输、算子融合、PTQ 量化实测与流步数蒸馏。">
-  <link rel="stylesheet" href="showcase/style.css?v=r27">
-  <script src="showcase/prefs.js?v=r2"></script>
-  <script src="showcase/inventory-data.js?v=r21" defer></script>
-  <script src="showcase/site.js?v=r22" defer></script>
-  <script src="showcase/ik-lab.js?v=r21" defer></script>
+  <title>推理优化 · ARMIGO</title>
+  <meta name="description" content="SmolVLA 的推理延迟怎么从 195 ms 降到 19.8 ms：先找到时间花在哪里，再录图、改传输、合并计算。哪些方法没用，也写在这里。">
+  <link rel="stylesheet" href="showcase/style.css?v=r29">
+  <link rel="stylesheet" href="showcase/home.css?v=r37">
+  <link rel="stylesheet" href="showcase/home-light.css?v=r3">
+  <link rel="stylesheet" href="showcase/learn.css?v=r8">
+  <link rel="stylesheet" href="showcase/detail.css?v=r4">
+  <script src="showcase/en-inference.js?v=r1"></script>
+  <script src="showcase/prefs.js?v=r4"></script>
+  <script src="showcase/detail.js?v=r2" defer></script>
 </head>
-<body>
+<body class="home-page learn-page detail-page">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
 
   <header class="bar" aria-label="主导航">
-    <div class="bar-inner">
-      <a class="home" href="index.html" aria-label="返回主页">
-        <span class="home-dot" aria-hidden="true"></span>
-        <span>Armigo Twin</span>
+    <div class="home-bar-inner">
+      <a class="home-brand" href="index.html" aria-label="ARMIGO 返回主页">
+        <span class="home-brand-dot" aria-hidden="true"></span>
+        <span>ARMIGO</span>
       </a>
 
-      <div class="view-tabs" role="navigation" aria-label="视图切换">
-        <a class="view-tab" href="index.html">主页</a>
-        <a class="view-tab" href="inventory.html">工程盘点</a>
-        <a class="view-tab" href="learn.html">技术入门</a>
-      </div>
-
-      <nav class="pills" aria-label="细节页导航">
-        <a class="pill" href="sim.html">物理仿真</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill" href="defect.html">缺陷检测</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill" href="stage1.html">阶段1：脚本教师</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill" href="stage2.html">阶段2：智能体</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill" href="stage3.html">阶段3：VLA</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill is-active" href="inference.html" aria-current="page">推理与压缩</a>
+      <nav class="home-nav" aria-label="本页章节">
+        <a class="home-nav-link" href="#inf-overview" data-spy>瓶颈</a>
+        <a class="home-nav-link" href="#inf-cuda-graph" data-spy>录图</a>
+        <a class="home-nav-link" href="#inf-transport" data-spy>传输</a>
+        <a class="home-nav-link" href="#inf-fusion" data-spy>合并</a>
+        <a class="home-nav-link" href="#inf-quant" data-spy>压缩</a>
       </nav>
 
-      <div class="controls" aria-label="显示偏好">
-        <div class="seg" role="group" aria-label="语言切换" data-control="lang">
-          <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
-          <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
-        </div>
-        <div class="seg" role="group" aria-label="主题切换" data-control="theme">
-          <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">Dark</button>
-          <button type="button" class="seg-btn" data-theme="light" aria-pressed="false">Light</button>
+      <div class="home-bar-end">
+        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
+        <details class="home-detail-menu" id="detail-menu">
+          <summary class="home-detail-nav">工程详情</summary>
+          <nav class="home-detail-panel" aria-label="工程详情页面">
+            <a class="home-detail-item is-all is-learn" href="learn.html">
+              <span class="home-detail-name">技术入门</span>
+              <span class="home-detail-note">从零了解这个项目用到的技术</span>
+            </a>
+            <a class="home-detail-item" href="sim.html">
+              <span class="home-detail-name">仿真与教师</span>
+              <span class="home-detail-note">双引擎、接触和脚本教师</span>
+            </a>
+            <a class="home-detail-item" href="agent.html">
+              <span class="home-detail-name">感知与智能体</span>
+              <span class="home-detail-note">标定、检测、决策和三轮迭代</span>
+            </a>
+            <a class="home-detail-item" href="policy.html">
+              <span class="home-detail-name">策略学习</span>
+              <span class="home-detail-note">只看像素的 ACT 和 SmolVLA</span>
+            </a>
+            <a class="home-detail-item" href="inference.html" aria-current="page">
+              <span class="home-detail-name">推理优化</span>
+              <span class="home-detail-note">从 195 ms 到 19.8 ms</span>
+            </a>
+          </nav>
+        </details>
+        <div class="controls" aria-label="显示偏好">
+          <div class="seg" role="group" aria-label="语言切换" data-control="lang">
+            <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+            <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
+          </div>
+          <div class="seg" role="group" aria-label="主题切换" data-control="theme">
+            <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">Dark</button>
+            <button type="button" class="seg-btn" data-theme="light" aria-pressed="false">Light</button>
+          </div>
         </div>
       </div>
     </div>
   </header>
 
-  <main id="main-content" class="detail-main">
-    <div class="wrap detail-back"><a href="index.html#inference-opt">← 返回主页概览</a><span class="mono">完整细节 · 推理加速与模型压缩</span></div>
-
-    <section id="inference-detail" class="section">
-      <div class="wrap">
-        <div class="sec-head">
-          <p class="eyebrow">06 · 部署工程 · 推理调优与模型压缩</p>
-          <h2 class="sec-title">SmolVLA 推理加速与压缩：从 195 ms 到 19.8 ms 的逐层拆解</h2>
-          <p class="sec-lead">
-            对象为 SmolVLA P1（451M 参数，16 层 VLM + 0.75× Action Expert，3 路相机输入，10 步 Euler 流匹配）及 P1 + DSRL 确定性策略，硬件为单张 RTX 5090（torch 2.11+cu130，控制周期 30 fps = 33.3 ms）。所有修改先过 200 条真实观测的开环数值比对，再在 dev400c（400 个预留布局，双指令配对，−2 pp 非劣门禁）上验真。
-          </p>
-        </div>
-
-        <!-- A: Diagnosis & End-to-End Waterfall -->
-        <div id="inf-overview" class="sim-subblock">
-          <div class="panel">
-            <div class="panel-head-inline">
-              <div>
-                <h3 class="subhead">A · 瓶颈诊断与端到端阶梯加速总览（Batch 1）</h3>
-                <p class="muted-note">
-                  Profiler 显示 Eager bf16 单次前向耗时 184.7 ms（HTTP 端到端 195.2 ms），但 GPU 实际算子执行总时间只有 <strong>33.8 ms（占比 16%）</strong>，其余全耗在 <strong>15,685 次 kernel 启动</strong>（每次约 11 µs CPU 发射开销）与 JSON/Base64 图像编码上。Batch 8（248.6 ms）与 Batch 1 相差不大，进一步印证了典型的 launch-bound 特征。
-                </p>
-              </div>
-              <span class="mono tag-pill">RTX 5090 · 30 fps 预算 33.3 ms</span>
-            </div>
-
-            <div class="s3-bars inf-detail-bars" role="list" aria-label="Batch-1 HTTP 端到端时延阶梯对比">
-              <div class="s3-bar-row" role="listitem">
-                <span class="s3-bar-name">Eager bf16 + JSON<small>15,685 kernels · 线上基线</small></span>
-                <span class="s3-bar-track inf-detail-track">
-                  <span class="inf-detail-budget" style="left:16.65%" title="33.3 ms (30 fps)"></span>
-                  <span class="inf-detail-model" style="width:90.45%" title="模型 180.9 ms"></span>
-                  <span class="inf-detail-io" style="left:90.45%;width:7.0%" title="传输 14.0 ms"></span>
-                </span>
-                <span class="s3-bar-val">195.2 ms</span>
-              </div>
-              <div class="s3-bar-row" role="listitem">
-                <span class="s3-bar-name">+ CUDA Graph<small>整图重放 · 400/400 逐局全同</small></span>
-                <span class="s3-bar-track inf-detail-track">
-                  <span class="inf-detail-budget" style="left:16.65%" title="33.3 ms (30 fps)"></span>
-                  <span class="inf-detail-model" style="width:16.7%" title="模型 33.4 ms"></span>
-                  <span class="inf-detail-io" style="left:16.7%;width:6.9%" title="传输 13.8 ms"></span>
-                </span>
-                <span class="s3-bar-val">47.7 ms</span>
-              </div>
-              <div class="s3-bar-row" role="listitem">
-                <span class="s3-bar-name">+ Binary 帧传输（AVF1）<small>330/330 逐位一致 · 传输 −88%</small></span>
-                <span class="s3-bar-track inf-detail-track">
-                  <span class="inf-detail-budget" style="left:16.65%" title="33.3 ms (30 fps)"></span>
-                  <span class="inf-detail-model" style="width:16.7%" title="模型 33.4 ms"></span>
-                  <span class="inf-detail-io" style="left:16.7%;width:0.85%" title="传输 1.7 ms"></span>
-                </span>
-                <span class="s3-bar-val">35.2 ms</span>
-              </div>
-              <div class="s3-bar-row" role="listitem">
-                <span class="s3-bar-name">+ torch.compile（default）<small>4,566 kernels · Tier B 闭环通过</small></span>
-                <span class="s3-bar-track inf-detail-track">
-                  <span class="inf-detail-budget" style="left:16.65%" title="33.3 ms (30 fps)"></span>
-                  <span class="inf-detail-model" style="width:9.55%" title="模型 19.1 ms"></span>
-                  <span class="inf-detail-io" style="left:9.55%;width:0.85%" title="传输 1.7 ms"></span>
-                </span>
-                <span class="s3-bar-val">21.3 ms</span>
-              </div>
-              <div class="s3-bar-row is-best" role="listitem">
-                <span class="s3-bar-name">+ Fast Expert（hoist + fuse）<small>模型 17.9 / 16.8 ms · 0.60 帧</small></span>
-                <span class="s3-bar-track inf-detail-track">
-                  <span class="inf-detail-budget" style="left:16.65%" title="33.3 ms (30 fps)"></span>
-                  <span class="inf-detail-model" style="width:8.95%" title="模型 17.9 ms"></span>
-                  <span class="inf-detail-io" style="left:8.95%;width:0.85%" title="传输 1.7 ms"></span>
-                </span>
-                <span class="s3-bar-val">19.8 ms</span>
-              </div>
-            </div>
-            <p class="inf-budget-note mono">竖虚线 = 33.3 ms（30 fps 单帧预算） · 蓝/绿段 = 服务端模型推理 · 琥珀段 = HTTP / 序列化开销（比例尺 0–200 ms）</p>
-
-            <div class="vbar-card">
-              <div class="vbar-head">
-                <div>
-                  <h4 class="vbar-title">服务端各变体时延对比（不含 HTTP，200 真实样本，ms）</h4>
-                  <p class="vbar-sub">比例尺 0–260 ms；虚线为 33.3 ms（30 fps 单帧预算）。</p>
-                </div>
-                <div class="vbar-legend" aria-label="图例">
-                  <span class="vbar-leg-item"><i style="background:var(--c-blue)" aria-hidden="true"></i>b1 p50</span>
-                  <span class="vbar-leg-item"><i style="background:var(--c-green)" aria-hidden="true"></i>GPU Kernel 耗时</span>
-                  <span class="vbar-leg-item"><i style="background:var(--c-amber)" aria-hidden="true"></i>b8 p50</span>
-                  <span class="vbar-leg-item"><i class="is-refline" aria-hidden="true"></i>33.3 ms 实时线</span>
-                </div>
-              </div>
-              <div class="vbar-scroll">
-                <div class="vbar-inner has-ref" style="--minw:740px;--cols:6;--bw:20px;--bgap:12px;--ggap:12px;--vfs:10px">
-                  <div class="vbar-plot" style="--plot-h:220px">
-                    <div class="vbar-gridlines" aria-hidden="true">
-                      <span style="bottom:25%"></span>
-                      <span style="bottom:50%"></span>
-                      <span style="bottom:75%"></span>
-                      <div class="vbar-refline" style="bottom:12.8%"><span class="vbar-reflabel">33.3 ms</span></div>
-                    </div>
-                    <div class="vbar-groups" role="list" aria-label="各服务端变体时延柱状图">
-                      <div class="vbar-group" role="listitem" title="Eager bf16: b1 184.7 ms, GPU 33.8 ms, b8 248.6 ms">
-                        <div class="vbar-bars">
-                          <span class="vbar-col" style="--h:71.0%;--col-c:var(--c-blue)"><span class="vbar-val">184.7</span></span>
-                          <span class="vbar-col" style="--h:13.0%;--col-c:var(--c-green)"><span class="vbar-val">33.8</span></span>
-                          <span class="vbar-col" style="--h:95.6%;--col-c:var(--c-amber)"><span class="vbar-val">248.6</span></span>
-                        </div>
-                      </div>
-                      <div class="vbar-group" role="listitem" title="CUDA Graph: b1 34.3 ms, GPU 33.1 ms, b8 95.6 ms">
-                        <div class="vbar-bars">
-                          <span class="vbar-col" style="--h:13.2%;--col-c:var(--c-blue)"><span class="vbar-val">34.3</span></span>
-                          <span class="vbar-col" style="--h:12.7%;--col-c:var(--c-green)"><span class="vbar-val">33.1</span></span>
-                          <span class="vbar-col" style="--h:36.8%;--col-c:var(--c-amber)"><span class="vbar-val">95.6</span></span>
-                        </div>
-                      </div>
-                      <div class="vbar-group" role="listitem" title="CUDA Graph + bf16 预转: b1 33.5 ms, GPU 31.8 ms, b8 94.6 ms">
-                        <div class="vbar-bars">
-                          <span class="vbar-col" style="--h:12.9%;--col-c:var(--c-blue)"><span class="vbar-val">33.5</span></span>
-                          <span class="vbar-col" style="--h:12.2%;--col-c:var(--c-green)"><span class="vbar-val">31.8</span></span>
-                          <span class="vbar-col" style="--h:36.4%;--col-c:var(--c-amber)"><span class="vbar-val">94.6</span></span>
-                        </div>
-                      </div>
-                      <div class="vbar-group" role="listitem" title="CUDA Graph + SDPA: b1 37.0 ms, GPU 36.2 ms, b8 95.4 ms">
-                        <div class="vbar-bars">
-                          <span class="vbar-col" style="--h:14.2%;--col-c:var(--c-blue)"><span class="vbar-val">37.0</span></span>
-                          <span class="vbar-col" style="--h:13.9%;--col-c:var(--c-green)"><span class="vbar-val">36.2</span></span>
-                          <span class="vbar-col" style="--h:36.7%;--col-c:var(--c-amber)"><span class="vbar-val">95.4</span></span>
-                        </div>
-                      </div>
-                      <div class="vbar-group" role="listitem" title="compile (default): b1 19.7 ms, GPU 19.1 ms, b8 64.2 ms">
-                        <div class="vbar-bars">
-                          <span class="vbar-col" style="--h:7.6%;--col-c:var(--c-blue)"><span class="vbar-val">19.7</span></span>
-                          <span class="vbar-col" style="--h:7.3%;--col-c:var(--c-green)"><span class="vbar-val">19.1</span></span>
-                          <span class="vbar-col" style="--h:24.7%;--col-c:var(--c-amber)"><span class="vbar-val">64.2</span></span>
-                        </div>
-                      </div>
-                      <div class="vbar-group" role="listitem" title="compile (max-autotune): b1 17.0 ms, GPU 16.5 ms, b8 57.2 ms">
-                        <div class="vbar-bars">
-                          <span class="vbar-col" style="--h:6.5%;--col-c:var(--c-blue)"><span class="vbar-val">17.0</span></span>
-                          <span class="vbar-col" style="--h:6.3%;--col-c:var(--c-green)"><span class="vbar-val">16.5</span></span>
-                          <span class="vbar-col" style="--h:22.0%;--col-c:var(--c-amber)"><span class="vbar-val">57.2</span></span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="vbar-xlabels">
-                    <div class="vbar-xlabel">Eager bf16<small>基线</small></div>
-                    <div class="vbar-xlabel">CUDA Graph<small class="is-ok">5.4× · 逐位</small></div>
-                    <div class="vbar-xlabel">Graph + bf16 预转<small class="is-ok">5.5× · 逐位</small></div>
-                    <div class="vbar-xlabel">Graph + SDPA<small class="is-bad">反慢放弃</small></div>
-                    <div class="vbar-xlabel">compile (default)<small class="is-ok">9.4× · Tier B</small></div>
-                    <div class="vbar-xlabel">compile (max-auto)<small>10.9× · 184 s</small></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="vbar-card">
-              <div class="vbar-head">
-                <div>
-                  <h4 class="vbar-title">单次推理 CUDA Kernel 启动次数（Kernels / 次）</h4>
-                  <p class="vbar-sub">Inductor 算子融合把启动次数从 15.7k 压到 4.1k–4.6k（−71% ~ −74%）；SDPA 因额外浮点掩码算子反而增至 16.8k。</p>
-                </div>
-                <div class="vbar-legend" aria-label="图例">
-                  <span class="vbar-leg-item"><i style="background:var(--c-violet)" aria-hidden="true"></i>未融合（15k）</span>
-                  <span class="vbar-leg-item"><i style="background:var(--c-red)" aria-hidden="true"></i>SDPA 负向（16.8k）</span>
-                  <span class="vbar-leg-item"><i style="background:var(--c-green)" aria-hidden="true"></i>Inductor 融合（4.1k–4.6k）</span>
-                </div>
-              </div>
-              <div class="vbar-scroll">
-                <div class="vbar-inner" style="--minw:580px;--cols:6;--bw:34px;--ggap:12px">
-                  <div class="vbar-plot" style="--plot-h:170px">
-                    <div class="vbar-gridlines" aria-hidden="true">
-                      <span style="bottom:33.3%"></span>
-                      <span style="bottom:66.7%"></span>
-                    </div>
-                    <div class="vbar-groups" role="list" aria-label="CUDA Kernel 启动次数柱状图">
-                      <div class="vbar-group" role="listitem"><div class="vbar-bars"><span class="vbar-col" style="--h:87.1%;--col-c:var(--c-violet)"><span class="vbar-val">15,685</span></span></div></div>
-                      <div class="vbar-group" role="listitem"><div class="vbar-bars"><span class="vbar-col" style="--h:86.4%;--col-c:var(--c-violet)"><span class="vbar-val">15,554</span></span></div></div>
-                      <div class="vbar-group" role="listitem"><div class="vbar-bars"><span class="vbar-col" style="--h:83.3%;--col-c:var(--c-violet)"><span class="vbar-val">14,992</span></span></div></div>
-                      <div class="vbar-group" role="listitem"><div class="vbar-bars"><span class="vbar-col" style="--h:93.3%;--col-c:var(--c-red)"><span class="vbar-val">16,786</span></span></div></div>
-                      <div class="vbar-group" role="listitem"><div class="vbar-bars"><span class="vbar-col" style="--h:25.4%;--col-c:var(--c-green)"><span class="vbar-val">4,566</span></span></div></div>
-                      <div class="vbar-group" role="listitem"><div class="vbar-bars"><span class="vbar-col" style="--h:22.9%;--col-c:var(--c-green)"><span class="vbar-val">4,128</span></span></div></div>
-                    </div>
-                  </div>
-                  <div class="vbar-xlabels">
-                    <div class="vbar-xlabel">Eager bf16</div>
-                    <div class="vbar-xlabel">CUDA Graph</div>
-                    <div class="vbar-xlabel">Graph + bf16 预转</div>
-                    <div class="vbar-xlabel">Graph + SDPA</div>
-                    <div class="vbar-xlabel">compile (default)<small class="is-ok">−71%</small></div>
-                    <div class="vbar-xlabel">compile (max-auto)<small class="is-ok">−74%</small></div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="vbar-meta-grid" aria-label="各变体数值校验与闭环门禁摘要">
-                <div class="vbar-meta-card">
-                  <div class="vbar-meta-top"><strong>Eager bf16</strong><span class="status-badge is-info">基线 P1 331 / DSRL 371</span></div>
-                  <p>b1 p99 <span class="mono">190.7 ms</span>；参考输出（fp32 <span class="mono">191.4 ms</span>，mean <span class="mono">1.53 mrad</span>）。</p>
-                </div>
-                <div class="vbar-meta-card">
-                  <div class="vbar-meta-top"><strong>CUDA Graph</strong><span class="status-badge is-ok">Tier A · P1 400/400 全同</span></div>
-                  <p>b1 p99 <span class="mono">35.4 ms</span>；actions / end_probs / features 全项逐位一致。</p>
-                </div>
-                <div class="vbar-meta-card">
-                  <div class="vbar-meta-top"><strong>Graph + bf16 预转</strong><span class="status-badge is-ok">Tier A 等价</span></div>
-                  <p>b1 p99 <span class="mono">34.4 ms</span>；逐位一致，微幅减少类型转换开销。</p>
-                </div>
-                <div class="vbar-meta-card">
-                  <div class="vbar-meta-top"><strong>Graph + SDPA 注意力</strong><span class="status-badge is-bad">负向放弃</span></div>
-                  <p>b1 p99 <span class="mono">38.0 ms</span>；mean <span class="mono">1.20 mrad</span>，加性浮点掩码反慢 2.7 ms。</p>
-                </div>
-                <div class="vbar-meta-card">
-                  <div class="vbar-meta-top"><strong>compile（default）</strong><span class="status-badge is-ok">Tier B 通过（+0.12 pp）</span></div>
-                  <p>b1 p99 <span class="mono">20.4 ms</span>；mean <span class="mono">1.50 mrad</span>（= bf16 舍入水平），启动编译 46 s。</p>
-                </div>
-                <div class="vbar-meta-card">
-                  <div class="vbar-meta-top"><strong>compile（max-autotune）</strong><span class="status-badge is-warn">编译过久，按需启用</span></div>
-                  <p>b1 p99 <span class="mono">17.2 ms</span>；mean <span class="mono">1.55 mrad</span>，启动编译耗时 184 s。</p>
-                </div>
-              </div>
-            </div>
-            <p class="s3-source mono">docs/vla/SMOLVLA_LATENCY_RESULT_2026-12-09.md · docs/vla/VLA_INFERENCE_LATENCY_PLAN_2026-12-09.md</p>
-          </div>
-        </div>
-
-        <!-- B: CUDA Graph Before / After -->
-        <div id="inf-cuda-graph" class="sim-subblock">
-          <div class="panel">
-            <div class="panel-head-inline">
-              <div>
-                <h3 class="subhead">B · CUDA Graph 前后对比与整图静态化改造</h3>
-                <p class="muted-note">
-                  仅捕获 10 步去噪循环已可把去噪从 150.9 ms 压到 21.7 ms（7× 提速，逐位一致），但要消除整个 <code>predict_chunk</code>（含视觉、语言前缀与 End-Step Head）的发射开销，必须清除 LeRobot 与 SigLIP 中导致 CPU-GPU 同步或动态分配的 4 个动态点（<code>smolvla_cuda_graph.py</code>）。
-                </p>
-              </div>
-              <span class="mono tag-pill">5.4× 加速 · 零数值漂移</span>
-            </div>
-
-            <div class="s3-flow" aria-label="CUDA Graph 整图捕获四项静态化改造">
-              <div class="s3-flow-step">
-                <span class="mono">01 · SIGLIP 位置编码</span>
-                <strong>冻结 position_ids</strong>
-                原实现每步执行 <code>bucketize</code> + 布尔索引散射，触发 host-device 同步；改为对固定 512 网格在初始化时求值一次并缓存在 GPU。
-              </div>
-              <div class="s3-flow-step">
-                <span class="mono">02 · SIGLIP 掩码</span>
-                <strong>静态 patch_attention_mask</strong>
-                将相机补齐后的 512×512 注意力掩码与特征位置掩码预计算为静态张量，避免每步在 CPU 生成后再搬运到 GPU。
-              </div>
-              <div class="s3-flow-step">
-                <span class="mono">03 · LEROBOT 常量</span>
-                <strong>消除每步 list 构图</strong>
-                把 LeRobot <code>embed_suffix</code> 与采样循环中每次用 Python list 现构造的张量常量、图像特殊 token id 提前驻留到设备端。
-              </div>
-              <div class="s3-flow-step">
-                <span class="mono">04 · 静态输入缓冲</span>
-                <strong>按 Batch Size 分图重放</strong>
-                按固定 batch size 预分配静态图像/语言 token/噪声缓冲区，通过 <code>copy_()</code> 覆写后触发单张 <code>CUDAGraph.replay()</code>。
-              </div>
-            </div>
-
-            <div class="s3-grid" style="margin-top:16px">
-              <div class="vbar-card">
-                <div class="vbar-head">
-                  <div>
-                    <h4 class="vbar-title">模型与去噪耗时：改造前 vs 改造后（ms）</h4>
-                    <p class="vbar-sub">去掉 CPU 发射间隔后，Batch-1 贴合 GPU Kernel 耗时（33.1 ms）。</p>
-                  </div>
-                  <div class="vbar-legend" aria-label="图例">
-                    <span class="vbar-leg-item"><i style="background:var(--c-muted)" aria-hidden="true"></i>改造前（Eager bf16）</span>
-                    <span class="vbar-leg-item"><i style="background:var(--c-green)" aria-hidden="true"></i>改造后（CUDA Graph）</span>
-                  </div>
-                </div>
-                <div class="vbar-plot" style="--plot-h:200px;--cols:4;--bw:22px;--bgap:6px;--ggap:8px">
-                  <div class="vbar-gridlines" aria-hidden="true">
-                    <span style="bottom:25%"></span>
-                    <span style="bottom:50%"></span>
-                    <span style="bottom:75%"></span>
-                  </div>
-                  <div class="vbar-groups" role="list" aria-label="CUDA Graph 前后模型耗时柱状对比">
-                    <div class="vbar-group" role="listitem">
-                      <div class="vbar-bars">
-                        <span class="vbar-col" style="--h:71.0%;--col-c:var(--c-muted)"><span class="vbar-val">184.7</span></span>
-                        <span class="vbar-col" style="--h:13.2%;--col-c:var(--c-green)"><span class="vbar-val">34.3</span></span>
-                      </div>
-                    </div>
-                    <div class="vbar-group" role="listitem">
-                      <div class="vbar-bars">
-                        <span class="vbar-col" style="--h:58.0%;--col-c:var(--c-muted)"><span class="vbar-val">150.9</span></span>
-                        <span class="vbar-col" style="--h:8.3%;--col-c:var(--c-green)"><span class="vbar-val">21.7</span></span>
-                      </div>
-                    </div>
-                    <div class="vbar-group" role="listitem">
-                      <div class="vbar-bars">
-                        <span class="vbar-col" style="--h:95.6%;--col-c:var(--c-muted)"><span class="vbar-val">248.6</span></span>
-                        <span class="vbar-col" style="--h:36.8%;--col-c:var(--c-green)"><span class="vbar-val">95.6</span></span>
-                      </div>
-                    </div>
-                    <div class="vbar-group" role="listitem">
-                      <div class="vbar-bars">
-                        <span class="vbar-col" style="--h:13.0%;--col-c:var(--c-muted)"><span class="vbar-val">33.8</span></span>
-                        <span class="vbar-col" style="--h:12.7%;--col-c:var(--c-green)"><span class="vbar-val">33.1</span></span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="vbar-xlabels" style="--cols:4;--ggap:8px">
-                  <div class="vbar-xlabel">Batch-1 p50<small class="is-ok">5.4×（−81.4%）</small></div>
-                  <div class="vbar-xlabel">10 步去噪<small class="is-ok">7.0×（Δ=0.0）</small></div>
-                  <div class="vbar-xlabel">Batch-8 p50<small class="is-ok">2.6×（−61.5%）</small></div>
-                  <div class="vbar-xlabel">GPU Kernel<small>算子时间不变</small></div>
-                </div>
-              </div>
-
-              <div class="vbar-card">
-                <div class="vbar-head">
-                  <div>
-                    <h4 class="vbar-title">dev400c 400 布局闭环评测墙钟时间（s）</h4>
-                    <p class="vbar-sub">相同 12 workers 评测下，图推理直接省下 ~30% 整轮耗时。</p>
-                  </div>
-                  <div class="vbar-legend" aria-label="图例">
-                    <span class="vbar-leg-item"><i style="background:var(--c-muted)" aria-hidden="true"></i>改造前（Eager）</span>
-                    <span class="vbar-leg-item"><i style="background:var(--c-blue)" aria-hidden="true"></i>改造后（CUDA Graph）</span>
-                  </div>
-                </div>
-                <div class="vbar-plot" style="--plot-h:200px;--cols:2;--bw:34px;--bgap:12px;--ggap:16px">
-                  <div class="vbar-gridlines" aria-hidden="true">
-                    <span style="bottom:33.3%"></span>
-                    <span style="bottom:66.7%"></span>
-                  </div>
-                  <div class="vbar-groups" role="list" aria-label="CUDA Graph 前后闭环评测墙钟对比">
-                    <div class="vbar-group" role="listitem">
-                      <div class="vbar-bars">
-                        <span class="vbar-col" style="--h:89.4%;--col-c:var(--c-muted)"><span class="vbar-val">1,610 s</span></span>
-                        <span class="vbar-col" style="--h:62.8%;--col-c:var(--c-blue)"><span class="vbar-val">1,131 s</span></span>
-                      </div>
-                    </div>
-                    <div class="vbar-group" role="listitem">
-                      <div class="vbar-bars">
-                        <span class="vbar-col" style="--h:92.8%;--col-c:var(--c-muted)"><span class="vbar-val">1,671 s</span></span>
-                        <span class="vbar-col" style="--h:62.3%;--col-c:var(--c-blue)"><span class="vbar-val">1,121 s</span></span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="vbar-xlabels" style="--cols:2;--ggap:16px">
-                  <div class="vbar-xlabel">P1 闭环（331 → 331/400）<small class="is-ok">−29.8%（400/400 全同）</small></div>
-                  <div class="vbar-xlabel">DSRL 闭环（371 → 372/400）<small class="is-ok">−32.9%（p = 1.0）</small></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="table-wrap" style="margin-top:16px">
-              <table class="audit-table">
-                <thead>
-                  <tr>
-                    <th>CUDA Graph 指标与验证结论</th>
-                    <th>改造前（Eager bf16）</th>
-                    <th>改造后（CUDA Graph）</th>
-                    <th>验证结论</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Batch-1 模型时延 p50 / p99</td>
-                    <td class="mono">184.7 / 190.7 ms</td>
-                    <td class="mono"><strong>34.3 / 35.4 ms</strong></td>
-                    <td><strong>5.4× 加速</strong>，墙钟时间贴合 GPU Kernel 耗时（33.1 ms），证明原瓶颈纯属 launch 开销</td>
-                  </tr>
-                  <tr>
-                    <td>10 步去噪循环（固定前缀）</td>
-                    <td class="mono">150.9 ms</td>
-                    <td class="mono"><strong>21.7 ms</strong></td>
-                    <td><strong>7.0× 加速</strong>；单图捕获全 10 步与分步重放耗时一致，max |Δ| = 0.0</td>
-                  </tr>
-                  <tr>
-                    <td>开环 200 真实样本比对</td>
-                    <td>参考输出</td>
-                    <td><strong>逐位完全相等</strong></td>
-                    <td>actions、end_step_probs、pooled_prefix 三项全同（Tier A）</td>
-                  </tr>
-                  <tr>
-                    <td>dev400c 闭环配对验收</td>
-                    <td class="mono">P1 331 / DSRL 371</td>
-                    <td class="mono"><strong>P1 331 / DSRL 372</strong></td>
-                    <td>P1 与 Eager <strong>400/400 布局逐局完全一致</strong>（结局、ready 帧、调用次数全同）；DSRL 24/24 逐位复现</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <ul class="s3-list">
-              <li><span class="is-neg">SDPA 替换未采用：</span>把自定义注意力替换为 <code>F.scaled_dot_product_attention</code> 后，为保证掩码精度必须传入加性浮点掩码，路由到 mem-efficient 内核反而多出掩码算子，b1 从 34.3 ms 升至 37.0 ms。</li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- C: Binary Wire vs JSON/Base64 vs Video/Image Codecs -->
-        <div id="inf-transport" class="sim-subblock">
-          <div class="panel">
-            <div class="panel-head-inline">
-              <div>
-                <h3 class="subhead">C · Binary 帧传输（对比 JSON / Base64 与图像 / 视频编解码）</h3>
-                <p class="muted-note">
-                  当模型计算从 185 ms 降到 19–34 ms 后，原本被掩盖的 <strong>~14 ms HTTP 通信开销</strong>膨胀成端到端延迟的 30–43%。单次 <code>/predict</code> 请求携带三路 uint8 相机图（两路 416×512 + 一路 480×640，共 2.2 MB 原始字节），JSON 路径需先 base64 编码成 2.9 MB 字符串再序列化，成为最大通信瓶颈。
-                </p>
-              </div>
-              <span class="mono tag-pill">vla/wire.py · AVF1 协议 · −88% 通信耗时</span>
-            </div>
-
-            <div class="s3-grid" style="margin-top:14px">
-              <div class="panel" style="background:var(--paper)">
-                <h4 class="subhead" style="font-size:15px">空模型（Null Server）传输开销拆解</h4>
-                <div class="table-wrap" style="margin-top:10px">
-                  <table class="audit-table is-compact">
-                    <thead>
-                      <tr><th>传输环节（2.2 MB 三路 uint8 帧）</th><th>JSON + Base64</th><th>Binary（AVF1）</th></tr>
-                    </thead>
-                    <tbody>
-                      <tr><td>客户端帧编码 / 打包</td><td class="mono">4.7 ms（base64）</td><td class="mono" rowspan="4" style="vertical-align:middle">打包+解包+HWC→CHW<br>合计 <strong>1.2 ms</strong></td></tr>
-                      <tr><td>客户端 <code>json.dumps</code>（2.9 MB）</td><td class="mono">3.5 ms</td></tr>
-                      <tr><td>服务端 <code>json.loads</code></td><td class="mono">1.9 ms</td></tr>
-                      <tr><td>服务端 base64 解码 + HWC→CHW</td><td class="mono">3.3 ms</td></tr>
-                      <tr><td>Loopback Socket + HTTP 解析</td><td class="mono">≈ 1.6 ms</td><td class="mono">≈ 0.6 ms（已开 <code>TCP_NODELAY</code>）</td></tr>
-                      <tr><td><strong>Null-Model 往返 p50</strong></td><td class="mono"><strong>14.7–15.1 ms</strong></td><td class="mono"><span class="status-badge is-ok">1.8 ms（−88%）</span></td></tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div class="panel" style="background:var(--paper)">
-                <h4 class="subhead" style="font-size:15px">技术选型：为何选原始 Binary 帧，而非图像/视频编解码或 SHM？</h4>
-                <ul class="s3-list">
-                  <li><strong>协议格式（<code>application/x-armigo-arrays</code>）：</strong><code>b"AVF1" | u32 hdr_len | 小段 JSON 头 | 64B 对齐原始数组块</code>。服务端直接读入 <code>bytearray</code> 并切片为零拷贝 NumPy 视图，复用同一套 <code>validate_predict_payload</code>（防禁用相机、契约检查）与安全校验（拒绝 pickle/object dtype）。</li>
-                  <li><strong>对比有损图像/视频编解码（JPEG / H.264 / HEVC）：</strong>有损编码会改写像素比特，直接破坏 Tier A 逐位一致性与策略输入分布；而视频编码器依赖 GOP 帧间缓存，与“单步观察 → 策略决策 → 物理执行”的按需 RPC 模式不匹配。</li>
-                  <li><strong>对比无损图像编码（PNG）：</strong>对三路 2.2 MB 图像做 CPU zlib 压缩/解压的耗时远高于本机 loopback 直传 2.2 MB 原始像素（全打包+解包+转置+回传仅 1.2 ms）。</li>
-                  <li><strong>对比共享内存（Shared Memory）：</strong>Binary 协议已把开销压到 1.7–1.8 ms，其中约 0.6 ms 为回环传输，共享内存理论可省空间不足 1 ms，暂不引入跨进程内存回收复杂度。</li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="table-wrap" style="margin-top:16px">
-              <table class="audit-table">
-                <thead>
-                  <tr>
-                    <th>真实 SmolVLA 服务模式（Batch 1，N = 100 交替测试）</th>
-                    <th>JSON 往返 p50</th>
-                    <th>Binary 往返 p50（p90）</th>
-                    <th>传输额外开销</th>
-                    <th>开销占比变化</th>
-                    <th>逐位一致性</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Eager bf16</td>
-                    <td class="mono">195.2 ms</td>
-                    <td class="mono"><strong>184.8 ms</strong>（201.2）</td>
-                    <td class="mono">14.0 → <strong>1.9 ms</strong></td>
-                    <td class="mono">7% → 1%</td>
-                    <td>110/110 全同</td>
-                  </tr>
-                  <tr>
-                    <td><code>--cuda-graph</code></td>
-                    <td class="mono">47.7 ms</td>
-                    <td class="mono"><strong>35.2 ms</strong>（39.2）</td>
-                    <td class="mono">13.8 → <strong>1.7 ms</strong></td>
-                    <td class="mono">29% → 5%</td>
-                    <td>110/110 全同</td>
-                  </tr>
-                  <tr>
-                    <td><code>--cuda-graph --compile=default</code></td>
-                    <td class="mono">34.1 ms</td>
-                    <td class="mono"><strong>21.3 ms</strong>（23.2）</td>
-                    <td class="mono">14.1 → <strong>1.7 ms</strong></td>
-                    <td class="mono">42% → <strong>8%</strong></td>
-                    <td>110/110 全同</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p class="s3-source mono">docs/vla/SMOLVLA_TRANSPORT_RESULT_2026-12-09.md · 客户端通过 ARMIGO_VLA_TRANSPORT=binary 启用，默认保持 JSON 向后兼容</p>
-          </div>
-        </div>
-
-        <!-- D: Operator Fusion & Expert Kernels -->
-        <div id="inf-fusion" class="sim-subblock">
-          <div class="panel">
-            <div class="panel-head-inline">
-              <div>
-                <h3 class="subhead">D · 算子融合与 Expert 优化（torch.compile · Fast Expert · Triton 融合核）</h3>
-                <p class="muted-note">
-                  图内分段计时表明，10 步 Action Expert 去噪占去 batch-1 算子时间的大头：每步约 267 个小 kernel（约 115 个 M=50 的细碎 GEMM + 逐元素算子）。我们沿三条递进路径消除冗余发射与内存往返。
-                </p>
-              </div>
-              <span class="mono tag-pill">16.8 ms 模型 · Triton 单步 0.58 ms</span>
-            </div>
-
-            <div class="s3-grid" style="margin-top:14px">
-              <div class="panel" style="background:var(--paper)">
-                <h4 class="subhead" style="font-size:15px">1. torch.compile + Fast Expert（已通过闭环门禁）</h4>
-                <ul class="s3-list">
-                  <li><strong><code>--compile=default</code>（Inductor + triton-windows）：</strong>自动融合归一化、激活与逐元素算子，总 kernel 数从 15,685 压到 4,566，batch-1 模型时间从 34.3 → <strong>19.7 ms</strong>，dev400c 800 对样本合并 Δ = +0.12 pp（95% CI [−1.24, +1.49]），DSRL 评测耗时 1,671 → 754 s。</li>
-                  <li><strong><code>--hoist-kv</code>（逐位一致）：</strong>SmolVLA 8 个 cross-attention 层在 10 步去噪中反复对同一份 VLM 前缀缓存做 K/V 投影、GQA 扩展和 fp32 转换。将其提至前缀之后仅算一次，每推理省 <strong>792 个 kernel</strong>（144 个 M=241 GEMM + ~650 逐元素算子），graph 下省 1.34 ms，compile 下省 0.54 ms。</li>
-                  <li><strong><code>--fuse-proj</code>（合并投影权重）：</strong>将自注意力 Q/K/V 权重与 MLP gate/up 权重拼成更宽的单一 GEMM，每推理省 <strong>320 次矩阵发射</strong>。Batch ≥ 2 逐位一致；batch-1 偏差 0.60 mrad（低于 1.5 mrad bf16 噪声下界），配 compile 将模型压至 <strong>16.77 ms</strong>，HTTP Binary 端到端达到 <strong>19.8 ms</strong>。</li>
-                </ul>
-              </div>
-
-              <div class="panel" style="background:var(--paper)">
-                <h4 class="subhead" style="font-size:15px">2. Scheme A：层融合 Triton Flow Expert（<code>--fused-expert</code> · 已验收）</h4>
-                <ul class="s3-list">
-                  <li><strong>5 个自定义 Triton 核取代整层 16 层前向：</strong>
-                    ① RMSNorm + QKV GEMM + RoPE（117 µs）；
-                    ② GQA Attention（前缀+后缀缓存、两阶段 fp32 softmax，135 µs）；
-                    ③ O 投影 + 残差（62 µs）；
-                    ④ RMSNorm + Gate/Up + SiLU·up（157 µs）；
-                    ⑤ Split-K Down 投影 + 残差（89 µs）。
-                  </li>
-                  <li><strong>算子与速度：</strong>单步 Expert 从 2.67 ms 降至 <strong>0.58 ms</strong>（kernel 总计 560 µs，vs ~110 µs 带宽下限）。<strong>无需 <code>torch.compile</code></strong>（启动 ~1 s，免 46 s 编译）即可在 batch-1 做到 <strong>19.4 ms</strong>，且偏差仅 0.60 mrad、End-head 概率逐位一致。</li>
-                  <li><strong><span class="status-badge is-ok">验收通过</span>：</strong>首轮 dev400c（FX10 328 / DFX10 372）与 MuJoCo 渲染器从 AMD iGPU 切换至 RTX 5090 重合；改与 5090 新基线（P1 333 / 339，DSRL 373）配对后，DSRL 无损（3/4），CI 下限高于 −2 pp，按“P1 + DSRL”口径通过。单看 P1 低 1–3 pp，落在 5090 自身的复现噪声附近，只记录、不作门槛。</li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="table-wrap" style="margin-top:16px">
-              <table class="audit-table">
-                <thead>
-                  <tr>
-                    <th>Fusion 组合方案（同一进程交替 200 样本）</th>
-                    <th>b1 模型 p50</th>
-                    <th>b1 HTTP Binary</th>
-                    <th>dev400c P1</th>
-                    <th>dev400c DSRL</th>
-                    <th>闭环门禁结论</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>CUDA Graph + hoist + fuse</td>
-                    <td class="mono">35.6 ms（paired −2.56 ms）</td>
-                    <td class="mono">—</td>
-                    <td class="mono">331/400（400/400 全同）</td>
-                    <td class="mono">372/400（400/400 全同）</td>
-                    <td><span class="status-badge is-ok">Batch≥2 逐位一致</span></td>
-                  </tr>
-                  <tr>
-                    <td>CUDA Graph + compile + hoist + fuse</td>
-                    <td class="mono"><strong>16.77 ms</strong>（−10% vs compile）</td>
-                    <td class="mono"><strong>19.8 ms</strong></td>
-                    <td class="mono">327/400</td>
-                    <td class="mono"><strong>373/400</strong></td>
-                    <td><span class="status-badge is-ok">Tier B 通过（Δ=−0.38 pp，CI [−1.87, +1.12]）</span></td>
-                  </tr>
-                  <tr>
-                    <td>CUDA Graph + Triton <code>--fused-expert</code>（无 compile）</td>
-                    <td class="mono">19.4 ms（0.60 mrad）</td>
-                    <td class="mono">—</td>
-                    <td class="mono">328/400</td>
-                    <td class="mono">372/400</td>
-                    <td><span class="status-badge is-ok">Tier B 通过（DSRL 372 对 5090 基线 373）</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p class="s3-source mono">docs/vla/SMOLVLA_FAST_EXPERT_RESULT_2026-12-10.md · docs/vla/SMOLVLA_FUSED_EXPERT_RESULT_2026-12-10.md · docs/vla/SMOLVLA_LATENCY_ACCEPTANCE_2026-12-11.md</p>
-          </div>
-        </div>
-
-        <!-- E: PTQ Study -->
-        <div id="inf-quant" class="sim-subblock">
-          <div class="panel">
-            <div class="panel-head-inline">
-              <div>
-                <h3 class="subhead">E · 量化压缩调研（7 种格式 PTQ 精度 + RTX 5090 实测 GEMM 速度）</h3>
-                <p class="muted-note">
-                  用 200 条真实样本对 SmolVLA 全部 7 个模块组做了 <code>fp8 / fp8t / int8 / fp8w / int4w / nvfp4w / nvfp4</code> 模拟量化，并在 RTX 5090（Blackwell sm_120）上以 CUDA Graph 实测真实 <code>torch._scaled_mm</code> FP8 GEMM 耗时。对照基准：bf16 vs fp32 噪声下界为 <strong>mean 1.53 mrad / max 21.7</strong>。
-                </p>
-              </div>
-              <span class="mono tag-pill">结论：Batch-1 不做量化与 QAT</span>
-            </div>
-
-            <div class="vbar-card">
-              <div class="vbar-head">
-                <div>
-                  <h4 class="vbar-title">各模块 PTQ 动作偏差 mean |Δa|（mrad，200 条真实观测）</h4>
-                  <p class="vbar-sub">比例尺 0–32 mrad；虚线为 bf16 vs fp32 噪声下界（1.53 mrad）。4-bit 在 Text 层飙升至 15.2–19.4 mrad（max 369）；connector（12M）各格式在 1.29–2.00 mrad。</p>
-                </div>
-                <div class="vbar-legend" aria-label="量化格式图例">
-                  <span class="vbar-leg-item"><i style="background:var(--c-blue)" aria-hidden="true"></i>fp8 (W8A8)</span>
-                  <span class="vbar-leg-item"><i style="background:var(--c-green)" aria-hidden="true"></i>int8</span>
-                  <span class="vbar-leg-item"><i style="background:var(--c-violet)" aria-hidden="true"></i>fp8w (权重量化)</span>
-                  <span class="vbar-leg-item"><i style="background:var(--c-amber)" aria-hidden="true"></i>int4w</span>
-                  <span class="vbar-leg-item"><i style="background:var(--c-red)" aria-hidden="true"></i>nvfp4 (W4A4)</span>
-                  <span class="vbar-leg-item"><i class="is-refline" aria-hidden="true"></i>1.53 mrad 噪声下界</span>
-                </div>
-              </div>
-              <div class="vbar-scroll">
-                <div class="vbar-inner has-ref" style="--minw:960px;--cols:7;--bw:15px;--bgap:11px;--ggap:10px;--vfs:9.5px">
-                  <div class="vbar-plot" style="--plot-h:220px">
-                    <div class="vbar-gridlines" aria-hidden="true">
-                      <span style="bottom:25%"></span>
-                      <span style="bottom:50%"></span>
-                      <span style="bottom:75%"></span>
-                      <div class="vbar-refline" style="bottom:4.8%"><span class="vbar-reflabel">1.53 mrad</span></div>
-                    </div>
-                    <div class="vbar-groups" role="list" aria-label="各模块 PTQ 动作偏差柱状图">
-                      <div class="vbar-group" role="listitem" title="SigLIP vis_attn (28M): max |Δa| 44 / 26 / 36 / 82 / 82 mrad">
-                        <div class="vbar-bars">
-                          <span class="vbar-col" style="--h:5.6%;--col-c:var(--c-blue)"><span class="vbar-val">1.78</span></span>
-                          <span class="vbar-col" style="--h:4.7%;--col-c:var(--c-green)"><span class="vbar-val">1.50</span></span>
-                          <span class="vbar-col" style="--h:5.2%;--col-c:var(--c-violet)"><span class="vbar-val">1.65</span></span>
-                          <span class="vbar-col" style="--h:13.4%;--col-c:var(--c-amber)"><span class="vbar-val">4.30</span></span>
-                          <span class="vbar-col" style="--h:12.4%;--col-c:var(--c-red)"><span class="vbar-val">3.97</span></span>
-                        </div>
-                      </div>
-                      <div class="vbar-group" role="listitem" title="SigLIP vis_mlp (57M): max |Δa| 33 / 38 / 23 / 197 / 75 mrad">
-                        <div class="vbar-bars">
-                          <span class="vbar-col" style="--h:6.2%;--col-c:var(--c-blue)"><span class="vbar-val">1.98</span></span>
-                          <span class="vbar-col" style="--h:6.6%;--col-c:var(--c-green)"><span class="vbar-val">2.11</span></span>
-                          <span class="vbar-col" style="--h:5.7%;--col-c:var(--c-violet)"><span class="vbar-val">1.82</span></span>
-                          <span class="vbar-col" style="--h:24.6%;--col-c:var(--c-amber)"><span class="vbar-val">7.88</span></span>
-                          <span class="vbar-col" style="--h:14.3%;--col-c:var(--c-red)"><span class="vbar-val">4.58</span></span>
-                        </div>
-                      </div>
-                      <div class="vbar-group" role="listitem" title="VLM txt_attn (39M): max |Δa| 94 / 71 / 46 / 222 / 369 mrad">
-                        <div class="vbar-bars">
-                          <span class="vbar-col" style="--h:16.3%;--col-c:var(--c-blue)"><span class="vbar-val">5.21</span></span>
-                          <span class="vbar-col" style="--h:18.7%;--col-c:var(--c-green)"><span class="vbar-val">5.99</span></span>
-                          <span class="vbar-col" style="--h:11.0%;--col-c:var(--c-violet)"><span class="vbar-val">3.52</span></span>
-                          <span class="vbar-col" style="--h:47.5%;--col-c:var(--c-amber)"><span class="vbar-val">15.2</span></span>
-                          <span class="vbar-col" style="--h:60.6%;--col-c:var(--c-red)"><span class="vbar-val">19.4</span></span>
-                        </div>
-                      </div>
-                      <div class="vbar-group" role="listitem" title="VLM txt_mlp (118M): max |Δa| 123 / 94 / 84 / 229 / 294 mrad">
-                        <div class="vbar-bars">
-                          <span class="vbar-col" style="--h:19.8%;--col-c:var(--c-blue)"><span class="vbar-val">6.34</span></span>
-                          <span class="vbar-col" style="--h:15.8%;--col-c:var(--c-green)"><span class="vbar-val">5.07</span></span>
-                          <span class="vbar-col" style="--h:12.9%;--col-c:var(--c-violet)"><span class="vbar-val">4.14</span></span>
-                          <span class="vbar-col" style="--h:57.5%;--col-c:var(--c-amber)"><span class="vbar-val">18.4</span></span>
-                          <span class="vbar-col" style="--h:60.3%;--col-c:var(--c-red)"><span class="vbar-val">19.3</span></span>
-                        </div>
-                      </div>
-                      <div class="vbar-group" role="listitem" title="Expert attn (27M): max |Δa| 21 / 11 / 10 / 31 / 77 mrad">
-                        <div class="vbar-bars">
-                          <span class="vbar-col" style="--h:7.3%;--col-c:var(--c-blue)"><span class="vbar-val">2.35</span></span>
-                          <span class="vbar-col" style="--h:3.4%;--col-c:var(--c-green)"><span class="vbar-val">1.10</span></span>
-                          <span class="vbar-col" style="--h:4.7%;--col-c:var(--c-violet)"><span class="vbar-val">1.50</span></span>
-                          <span class="vbar-col" style="--h:15.1%;--col-c:var(--c-amber)"><span class="vbar-val">4.83</span></span>
-                          <span class="vbar-col" style="--h:28.2%;--col-c:var(--c-red)"><span class="vbar-val">9.03</span></span>
-                        </div>
-                      </div>
-                      <div class="vbar-group" role="listitem" title="Expert mlp (71M): max |Δa| 12 / 9 / 8 / 26 / 38 mrad">
-                        <div class="vbar-bars">
-                          <span class="vbar-col" style="--h:4.8%;--col-c:var(--c-blue)"><span class="vbar-val">1.54</span></span>
-                          <span class="vbar-col" style="--h:2.9%;--col-c:var(--c-green)"><span class="vbar-val">0.92</span></span>
-                          <span class="vbar-col" style="--h:4.0%;--col-c:var(--c-violet)"><span class="vbar-val">1.28</span></span>
-                          <span class="vbar-col" style="--h:14.3%;--col-c:var(--c-amber)"><span class="vbar-val">4.56</span></span>
-                          <span class="vbar-col" style="--h:17.4%;--col-c:var(--c-red)"><span class="vbar-val">5.58</span></span>
-                        </div>
-                      </div>
-                      <div class="vbar-group" role="listitem" title="全模型: max |Δa| 134 / 93 / 80 / 419 / 821 mrad">
-                        <div class="vbar-bars">
-                          <span class="vbar-col" style="--h:25.9%;--col-c:var(--c-blue)"><span class="vbar-val">8.28</span></span>
-                          <span class="vbar-col" style="--h:24.6%;--col-c:var(--c-green)"><span class="vbar-val">7.88</span></span>
-                          <span class="vbar-col" style="--h:18.5%;--col-c:var(--c-violet)"><span class="vbar-val">5.92</span></span>
-                          <span class="vbar-col" style="--h:93.1%;--col-c:var(--c-amber)"><span class="vbar-val">29.8</span></span>
-                          <span class="vbar-col" style="--h:92.5%;--col-c:var(--c-red)"><span class="vbar-val">29.6</span></span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="vbar-xlabels">
-                    <div class="vbar-xlabel">vis_attn<small>28M · 8b 贴近下界</small></div>
-                    <div class="vbar-xlabel">vis_mlp<small>57M · 8b 贴近下界</small></div>
-                    <div class="vbar-xlabel">txt_attn<small class="is-bad">39M · L0–3 敏感</small></div>
-                    <div class="vbar-xlabel">txt_mlp<small class="is-bad">118M · L0–3 敏感</small></div>
-                    <div class="vbar-xlabel">exp_attn<small>27M · End-head 无损</small></div>
-                    <div class="vbar-xlabel">exp_mlp<small>71M · End-head 无损</small></div>
-                    <div class="vbar-xlabel">全模型<small class="is-bad">4b 达 29.8 (max 821)</small></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="s3-grid" style="margin-top:16px">
-              <div class="vbar-card">
-                <div class="vbar-head">
-                  <div>
-                    <h4 class="vbar-title">RTX 5090 单算子实测：bf16 vs FP8 _scaled_mm（µs）</h4>
-                    <p class="vbar-sub">仅 Vision 大矩阵（M=1024）提速；Expert 小矩阵（M=50）用 FP8 反慢 2–3×。</p>
-                  </div>
-                  <div class="vbar-legend" aria-label="图例">
-                    <span class="vbar-leg-item"><i style="background:var(--c-muted)" aria-hidden="true"></i>bf16</span>
-                    <span class="vbar-leg-item"><i style="background:var(--c-green)" aria-hidden="true"></i>FP8 提速</span>
-                    <span class="vbar-leg-item"><i style="background:var(--c-red)" aria-hidden="true"></i>FP8 反慢</span>
-                  </div>
-                </div>
-                <div class="vbar-plot" style="--plot-h:210px;--cols:5;--bw:17px;--bgap:6px;--ggap:8px;--vfs:10px">
-                  <div class="vbar-gridlines" aria-hidden="true">
-                    <span style="bottom:33.3%"></span>
-                    <span style="bottom:66.7%"></span>
-                  </div>
-                  <div class="vbar-groups" role="list" aria-label="bf16 与 FP8 单算子耗时柱状对比">
-                    <div class="vbar-group" role="listitem">
-                      <div class="vbar-bars">
-                        <span class="vbar-col" style="--h:89.8%;--col-c:var(--c-muted)"><span class="vbar-val">37.7</span></span>
-                        <span class="vbar-col" style="--h:38.8%;--col-c:var(--c-green)"><span class="vbar-val">16.3</span></span>
-                      </div>
-                    </div>
-                    <div class="vbar-group" role="listitem">
-                      <div class="vbar-bars">
-                        <span class="vbar-col" style="--h:78.3%;--col-c:var(--c-muted)"><span class="vbar-val">32.9</span></span>
-                        <span class="vbar-col" style="--h:46.0%;--col-c:var(--c-green)"><span class="vbar-val">19.3</span></span>
-                      </div>
-                    </div>
-                    <div class="vbar-group" role="listitem">
-                      <div class="vbar-bars">
-                        <span class="vbar-col" style="--h:18.1%;--col-c:var(--c-muted)"><span class="vbar-val">7.6</span></span>
-                        <span class="vbar-col" style="--h:29.5%;--col-c:var(--c-red)"><span class="vbar-val">12.4</span></span>
-                      </div>
-                    </div>
-                    <div class="vbar-group" role="listitem">
-                      <div class="vbar-bars">
-                        <span class="vbar-col" style="--h:11.2%;--col-c:var(--c-muted)"><span class="vbar-val">4.7</span></span>
-                        <span class="vbar-col" style="--h:31.9%;--col-c:var(--c-red)"><span class="vbar-val">13.4</span></span>
-                      </div>
-                    </div>
-                    <div class="vbar-group" role="listitem">
-                      <div class="vbar-bars">
-                        <span class="vbar-col" style="--h:12.9%;--col-c:var(--c-muted)"><span class="vbar-val">5.4</span></span>
-                        <span class="vbar-col" style="--h:26.7%;--col-c:var(--c-red)"><span class="vbar-val">11.2</span></span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="vbar-xlabels" style="--cols:5;--ggap:8px">
-                  <div class="vbar-xlabel">vis 768→3072<small class="is-ok">2.3× 快</small></div>
-                  <div class="vbar-xlabel">vis 3072→768<small class="is-ok">1.7× 快</small></div>
-                  <div class="vbar-xlabel">txt 960→960<small class="is-bad">反慢 1.6×</small></div>
-                  <div class="vbar-xlabel">exp 720→960<small class="is-bad">反慢 2.9×</small></div>
-                  <div class="vbar-xlabel">exp 2048→720<small class="is-bad">反慢 2.1×</small></div>
-                </div>
-              </div>
-
-              <div class="vbar-card">
-                <div class="vbar-head">
-                  <div>
-                    <h4 class="vbar-title">单次推理 FP8 净耗时变化（ms，含动态量化）</h4>
-                    <p class="vbar-sub">向上（红）= 变慢，向下（绿）= 加速；统一比例尺（+10 ~ −15 ms）。</p>
-                  </div>
-                  <div class="vbar-legend" aria-label="图例">
-                    <span class="vbar-leg-item"><i style="background:var(--c-green)" aria-hidden="true"></i>净加速（−ms）</span>
-                    <span class="vbar-leg-item"><i style="background:var(--c-red)" aria-hidden="true"></i>净变慢（+ms）</span>
-                  </div>
-                </div>
-                <div class="vbar-div-plot" style="--plot-h:225px;--zero-top:40%;--bw:30px">
-                  <div class="vbar-zero"><span class="vbar-zero-lbl">0 ms</span></div>
-                  <div class="vbar-groups" style="--cols:3;--ggap:12px" role="list" aria-label="Batch-1 与 Batch-12 净耗时变化柱状图">
-                    <div class="vbar-div-group" role="listitem">
-                      <div class="vbar-div-slot"><span class="vbar-div-col is-neg" style="--h:6.0%"><span class="vbar-val">−1.5</span></span></div>
-                      <div class="vbar-div-slot"><span class="vbar-div-col is-neg" style="--h:49.2%"><span class="vbar-val">−12.3</span></span></div>
-                    </div>
-                    <div class="vbar-div-group" role="listitem">
-                      <div class="vbar-div-slot"><span class="vbar-div-col is-pos" style="--h:2.0%"><span class="vbar-val">+0.5</span></span></div>
-                      <div class="vbar-div-slot"><span class="vbar-div-col is-neg" style="--h:8.4%"><span class="vbar-val">−2.1</span></span></div>
-                    </div>
-                    <div class="vbar-div-group" role="listitem">
-                      <div class="vbar-div-slot"><span class="vbar-div-col is-pos" style="--h:30.0%"><span class="vbar-val">+7.5</span></span></div>
-                      <div class="vbar-div-slot"><span class="vbar-div-col is-pos" style="--h:12.4%"><span class="vbar-val">+3.1</span></span></div>
-                    </div>
-                  </div>
-                </div>
-                <div class="vbar-xlabels" style="--cols:3;--ggap:12px">
-                  <div class="vbar-xlabel">Vision<small>左 b1 / 右 b12</small></div>
-                  <div class="vbar-xlabel">Text<small>左 b1 / 右 b12</small></div>
-                  <div class="vbar-xlabel">Expert<small class="is-bad">左 b1 / 右 b12</small></div>
-                </div>
-              </div>
-            </div>
-
-            <ul class="s3-list" style="margin-top:16px">
-              <li><strong>为什么不做 Batch-1 量化与 QAT：</strong>4-bit 误差放大 3–15×；8-bit 精度敏感层（Text L0–L3）与小矩阵 Expert（M=50）在 5090 上<strong>越量化越慢</strong>（净增 +7.5 ms），唯一加速的 Vision 在 batch-1 只省 1.5 ms（约 8%）却引入 2.3 mrad 额外误差。</li>
-              <li><strong>潜在收益点：</strong>仅 Batch-12 评测吞吐场景下，Vision 整组转 per-tensor FP8（偏差 2.31 mrad，End-head 同意率 0.91）可省约 <strong>12.3 ms（~10–15%）</strong>。</li>
-            </ul>
-            <p class="s3-source mono">docs/vla/SMOLVLA_PTQ_RESULT_2026-12-10.md · 全视觉 72 层 FP8 per-tensor 偏差 2.31 mrad（max 50）</p>
-          </div>
-        </div>
-
-        <!-- F: Step Distillation & Eval Throughput Governance -->
-        <div id="inf-distill-eval" class="sim-subblock">
-          <div class="s3-grid">
-            <div class="panel">
-              <div class="panel-head-inline">
-                <div>
-                  <h3 class="subhead">F · 流步数压缩：裸减证伪与轨迹蒸馏（L4）</h3>
-                  <p class="muted-note">10 步 Euler ODE 映射本身同时服务 P1 与 DSRL 噪声 actor，不可直接减步。</p>
-                </div>
-                <span class="status-badge is-ok">S=5 已验收</span>
-              </div>
-              <ul class="s3-list">
-                <li><span class="is-neg">L2 裸减步数失败：</span>直接将推理步数 10 → 5 步，开环偏差 3.6 mrad，dev400c 闭环掉点 <strong>−5.0 pp</strong>（331 → 311，McNemar p = 0.0055），S3 与 DSRL 5 步随动取消。</li>
-                <li><strong>直接逐点轨迹蒸馏（<code>step_distill.py</code>）：</strong>冻结视觉、VLM、<code>state_proj</code> 与 End-Step Head（保证 DSRL 特征逐位不变），仅训练 99.8M Action Expert；按 50% 普通噪声 + 50% DSRL 潜变量池做 <code>final + seg</code> MSE 对齐 10 步教师轨迹。</li>
-                <li><strong>Run A（S=2，6,000 步 / 1h54m）：</strong>未蒸馏 2 步 12.8 mrad → <code>last-raw</code> 降至 <strong>3.14 mrad</strong>（DSRL 子集 3.08），但未达预注册 Tier 0 门禁（≤ 2.0 mrad）未进闭环；同时定位出 EMA 0.999 单调恶化（11 → 23.3 mrad）是因 <code>k/v</code> 与 MLP/<code>q/o</code> 更新方向不一致所致。</li>
-                <li><span class="is-pos">Run B2（S=5，4,000 步，EMA 关闭）：</span>开环误差 <strong>1.46 mrad</strong>，通过 Tier 0。配合原 DSRL actor，confirm400 为 1,117 对 1,121 / 1,200（−0.33 pp，95% CI [−1.11, +0.42]），验收通过。单用 S5、不配 DSRL 会低 2.5–4.0 pp，因此两者要一起用。模型延迟预计从 16.7 降到约 13.3 ms，开 compile 的组合还没有做闭环测试。</li>
-              </ul>
-              <p class="s3-source mono">docs/vla/SMOLVLA_STEP_DISTILL_PLAN_2026-12-10.md · docs/vla/SMOLVLA_LATENCY_ACCEPTANCE_2026-12-11.md</p>
-            </div>
-
-            <div class="panel">
-              <div class="panel-head-inline">
-                <div>
-                  <h3 class="subhead">G · 闭环评测吞吐与可复现性治理</h3>
-                  <p class="muted-note">20 Hz 堆栈采样定位了整套 dev400c 评测墙钟时间的大头，并解决了静默渲染器漂移问题。</p>
-                </div>
-                <span class="status-badge is-ok">墙钟 −51%</span>
-              </div>
-              <ul class="s3-list">
-                <li><strong>评测时间拆解：</strong>worker 46% 耗时花在每次启动的手眼标定（渲染 + 棋盘格检测），等待 <code>/predict</code> 仅占 26%，策略循环渲染占 15%。</li>
-                <li><strong>默认参数落地：</strong>启用标定缓存 + 12 并发 worker + padded batch-8 服务端，400 布局评测墙钟时间从 <strong>1,131 s 降至 549–556 s（−51%）</strong>。</li>
-                <li><strong>渲染器漂移排查：</strong>发现 12-10 起 MuJoCo GL 渲染静默从 AMD iGPU 漂移到 RTX 5090，使同配置逐局复现率从 48/48 跌至 3/48；已新增 <code>gl_renderers</code> 落盘记录、GPU 占用告警与独占 5090 新基线（P1 333 / 339，DSRL 373）。</li>
-                <li><strong>下阶段边界：</strong>ACT 抓取（eager 12.2–13.0 ms，GPU 计算 3.4–4.5 ms）CUDA Graph、L3c 拆分 ONNX/TensorRT 导出，以及 Intel Arc B390（OpenVINO / NNCF INT8）边缘端迁移留待下一阶段。</li>
-              </ul>
-              <p class="s3-source mono">F:/armigo/scratch/eval-defaults-2026-12-10/RESULT.md · scripts/vla/sort_eval.py</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="stat-strip">
-          <div class="stat-tile">
-            <span class="stat-tile-val">19.8 ms</span>
-            <span class="stat-tile-lbl">Batch-1 HTTP 端到端（9.9× 加速）</span>
-            <span class="stat-tile-det">Graph + Compile + Fast Expert + Binary，占 30 fps 帧预算 60%</span>
-          </div>
-          <div class="stat-tile">
-            <span class="stat-tile-val">549–556 s</span>
-            <span class="stat-tile-lbl">dev400c 400 布局闭环墙钟</span>
-            <span class="stat-tile-det">较早期 1,131 s 提速 51%，DSRL 保持 372–373 / 400</span>
-          </div>
-          <div class="stat-tile">
-            <span class="stat-tile-val">S=5 · Triton</span>
-            <span class="stat-tile-lbl">两项提速各自通过验收</span>
-            <span class="stat-tile-det">只能二选一：同时开启为 369 对 373，未过门槛</span>
-          </div>
-        </div>
-      </div>
-    </section>
+  <main id="main-content">
+<section id="top" class="dt-hero"><div class="wrap"><p class="dt-page">推理优化</p><h1 class="dt-title">195 ms 降到 19.8 ms，动作几乎不变</h1><p class="dt-sub">机械臂每秒要 30 次新动作，也就是 33.3 ms 内算完一次。SmolVLA 一开始要用近六倍的时间。显卡其实很快，时间大多花在等 CPU 派活上。</p><dl class="dt-nums"><div><dt>一次请求的总延迟</dt><dd>195.2 → 19.8 ms</dd><p>快了 9.9 倍，RTX 5090，一次算一个请求</p></div><div><dt>占用实时预算</dt><dd>60%</dd><p>预算是 33.3 ms，每秒 30 帧</p></div><div><dt>闭环成功数</dt><dd>373 / 400</dd><p>和优化前的 371 相当</p></div></dl></div></section>
+<section id="inf-overview" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>显卡只忙了 34 ms，其余时间都在等</h2><p>一次推理要 185 ms，真正在算的只有 33.8 ms。模型被拆成 15,685 个小计算，CPU 一个一个地派给显卡，每派一次约 11 微秒。</p></div>
+<div class="dt-ladder" role="img" aria-label="单次请求的总延迟，依次为 195.2、47.7、35.2、21.3、19.8 毫秒，实时线是 33.3 毫秒"><p class="dt-key"><span>模型计算</span><span>传输</span><span>实时线 33.3 ms</span></p><ol><li><span>起点<small>没有任何优化</small></span><i><u style="width:90.45%"></u><u style="width:7.15%"></u></i><b>195.2 ms</b></li><li><span>录成一张图<small>动作完全不变</small></span><i><u style="width:16.95%"></u><u style="width:6.90%"></u></i><b>47.7 ms</b></li><li><span>直接传原始字节<small>动作完全不变</small></span><i><u style="width:16.75%"></u><u style="width:0.85%"></u></i><b>35.2 ms</b></li><li><span>自动合并小计算<small>闭环测试通过</small></span><i><u style="width:9.80%"></u><u style="width:0.85%"></u></i><b>21.3 ms</b></li><li class=is-ours><span>再合并重复计算<small>闭环测试通过</small></span><i><u style="width:8.95%"></u><u style="width:0.95%"></u></i><b>19.8 ms</b></li></ol></div>
+<div class="dt-split is-even"><div><h3>先找准瓶颈，再动手</h3><p class="dt-p">如果是算得慢，一次算 8 份应该慢 8 倍。实际只从 185 ms 变成 249 ms。这说明显卡大部分时间闲着，压缩模型帮不上忙，减少派活的次数才有用。</p></div><div><h3>每一步都要先过检查</h3><p class="dt-p">动作逐位不变的，直接采用。动作有微小变化的，要在 400 个布局上和原版对跑，成功率的 95% 区间下限不能低于 −2 个百分点。</p></div></div>
+<details class="learn-mid"><summary><span class="mid-badge">深度探究</span><span class="mid-title">每种做法的完整耗时</span></summary><div class="mid-body"><div class="dt-scroll"><table class="dt-table"><thead><tr><th>做法</th><th>一次一个</th><th>显卡实际在算</th><th>一次八个</th><th>小计算次数</th></tr></thead><tbody><tr><td>起点</td><td>184.7 ms</td><td>33.8 ms</td><td>248.6 ms</td><td>15,685</td></tr><tr><td>录成一张图</td><td>34.3 ms</td><td>33.1 ms</td><td>95.6 ms</td><td>15,554</td></tr><tr><td>录图，加提前转换精度</td><td>33.5 ms</td><td>31.8 ms</td><td>94.6 ms</td><td>14,992</td></tr><tr><td>录图，换用内置注意力</td><td>37.0 ms</td><td>36.2 ms</td><td>95.4 ms</td><td>16,786</td></tr><tr class=is-ours><td>录图，加自动合并</td><td>19.7 ms</td><td>19.1 ms</td><td>64.2 ms</td><td>4,566</td></tr><tr><td>录图，加最大力度合并</td><td>17.0 ms</td><td>16.5 ms</td><td>57.2 ms</td><td>4,128</td></tr></tbody></table></div><p class="mid-p">只算模型，不含传输。内置注意力（SDPA）需要多传一个掩码，反而更慢，所以没用。最大力度合并启动时要编译 184 秒，普通合并只要 46 秒，所以默认用后者。</p></div></details></div></section>
+<section id="inf-cuda-graph" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>把一万五千次派活录下来，一次放完</h2><p>每次推理做的事其实完全一样。CUDA Graph 先把整套动作录一遍，之后 CPU 只说一句“重放”。185 ms 变成 34 ms，结果逐位相同。</p></div>
+<div class="dt-split is-even"><div><h3>难点：过程里不能有任何变化</h3><p class="dt-p">录下来的图只能照原样重放。所以四处每次重算或来回搬运的内容，都改成了固定的：</p><table class="dt-table"><thead><tr><th>原来</th><th>改成</th></tr></thead><tbody><tr><td>图像位置编号每次重算</td><td>只算一次，放在显卡上</td></tr><tr><td>图像掩码每次从 CPU 搬过去</td><td>提前放好</td></tr><tr><td>一些常数每一步重新创建</td><td>提前放好</td></tr><tr><td>输入每次占用新的内存</td><td>写进固定的位置</td></tr></tbody></table></div><div><h3>400 个布局，结果一模一样</h3><table class="dt-table"><thead><tr><th>400 个布局</th><th>起点</th><th>录图后</th></tr></thead><tbody><tr><td>SmolVLA 成功数</td><td>331</td><td>331，逐局相同</td></tr><tr><td>加 DSRL 的成功数</td><td>371</td><td>372</td></tr><tr><td>跑完一轮的时间，SmolVLA</td><td>1,610 s</td><td><b>1,131 s</b></td></tr><tr><td>跑完一轮的时间，加 DSRL</td><td>1,671 s</td><td><b>1,121 s</b></td></tr></tbody></table></div></div></div></section>
+<section id="inf-transport" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>图片不再转成文字，直接传字节</h2><p>模型快了以后，14 ms 的传输就显眼了。原来三张相机图先转成文字，再塞进 JSON。现在把原始字节直接发过去，只剩 1.7 ms。</p></div>
+<div class="dt-split is-even"><div><h3>14 ms 花在哪里</h3><div class="dt-bars" role="img" aria-label="原来的传输开销：图片转文字 4.7 毫秒，打包 JSON 3.5，拆 JSON 1.9，文字转回图片 3.3，网络 1.6"><div><span>图片转成文字</span><i style="--w:100%"></i><b>4.7 ms</b></div><div><span>打包 JSON</span><i style="--w:74.5%"></i><b>3.5 ms</b></div><div><span>拆开 JSON</span><i style="--w:40.4%"></i><b>1.9 ms</b></div><div><span>文字转回图片</span><i style="--w:70.2%"></i><b>3.3 ms</b></div><div><span>网络传送</span><i style="--w:34%"></i><b>1.6 ms</b></div><div class=is-ours><span>现在，全部加起来</span><i style="--w:38.3%"></i><b>1.8 ms</b></div></div><p class="dt-note">用一个什么都不算的空模型测得：原来约 15 ms，现在 1.8 ms。接上真模型是 14 ms 和 1.7 ms。三张图共 2.2 MB。</p></div><div><h3>为什么不压缩图片</h3><table class="dt-table"><thead><tr><th>做法</th><th>没选的原因</th></tr></thead><tbody><tr><td>JPEG 或视频编码</td><td>会改动像素，动作就不再完全相同</td></tr><tr><td>PNG</td><td>压缩和解压比直接传还慢</td></tr><tr><td>共享内存</td><td>最多再省 1 ms，代码却复杂很多</td></tr></tbody></table><p class="dt-note">330 次对照请求，两种传法的结果逐位相同。</p></div></div></div></section>
+<section id="inf-fusion" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>把零碎的小计算合并成大块</h2><p>录图之后，显卡本身成了瓶颈。一次要整理动作 10 步，每步约 267 个小计算。合并它们，模型时间从 34 ms 降到 17 ms。</p></div>
+<ol class="dt-steps"><li><strong>自动合并</strong><p>用 torch.compile 找出可以连着做的小计算。总次数从 15,685 降到 4,566，模型时间降到 19.7 ms。</p></li><li><strong>重复的只算一次</strong><p>10 步里，画面信息没有变，相关的计算却做了 10 遍。提到循环外面，每次推理少 792 个小计算。</p></li><li><strong>几个窄矩阵拼成一个宽的</strong><p>又少派 320 次活。三步加起来，单独测模型是 16.8 ms；接上传输一起测，总共 19.8 ms。</p></li></ol>
+<div class="dt-split is-even"><div><h3>另一条路：自己写计算核</h3><p class="dt-p">用 Triton 手写 5 个计算核。每层网络原来约 17 个小计算，现在只要 5 个。每步从 2.67 ms 降到 0.58 ms，不用 46 秒的编译，启动只要 1 秒，模型时间 19.4 ms。</p><p class="dt-p">它和自动合并速度接近，两条路选一条就行。</p></div><div><table class="dt-table"><thead><tr><th>400 个布局的成功数</th><th>SmolVLA</th><th>加 DSRL</th></tr></thead><tbody><tr><td>优化前</td><td>331</td><td>371</td></tr><tr><td>自动合并，加两项手工合并</td><td>327</td><td><b>373</b></td></tr><tr><td>手写计算核</td><td>328</td><td><b>372</b></td></tr></tbody></table><p class="dt-note">实际使用的是加 DSRL 的版本，所以只拿它做验收。单用 SmolVLA 时，手写计算核低 1–3 个百分点，和两次重复测试之间的波动差不多。</p></div></div>
+<details class="learn-mid"><summary><span class="mid-badge">深度探究</span><span class="mid-title">手写的 5 个计算核</span></summary><div class="mid-body"><div class="dt-scroll"><table class="dt-table"><thead><tr><th>计算核</th><th>做什么</th><th>用时</th></tr></thead><tbody><tr><td>1</td><td>归一化，算出 Q、K、V，加上位置信息</td><td>117 µs</td></tr><tr><td>2</td><td>注意力</td><td>135 µs</td></tr><tr><td>3</td><td>输出投影</td><td>62 µs</td></tr><tr><td>4</td><td>归一化，加前馈网络的前半</td><td>157 µs</td></tr><tr><td>5</td><td>前馈网络的后半</td><td>89 µs</td></tr></tbody></table></div><p class="mid-p">五个核合起来每步 560 µs。只受显存带宽限制的话，下限约 110 µs，所以还有空间。</p></div></details></div></section>
+<section id="inf-quant" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>把模型变小：量化不划算，少走几步可以</h2><p>常见的压缩方法，在这里不一定有用。瓶颈是许多很小的计算，而量化擅长的是大计算。</p></div>
+<div id="inf-distill-eval"><div class="dt-split is-even"><div><h3>量化：小计算反而变慢</h3><table class="dt-table"><thead><tr><th>8 位浮点（FP8）</th><th>每次推理的变化</th></tr></thead><tbody><tr><td>看图的部分</td><td>快 1.5 ms</td></tr><tr><td>读指令的部分</td><td>慢 0.5 ms</td></tr><tr><td>生成动作的部分</td><td>慢 7.5 ms</td></tr></tbody></table><p class="dt-note">4 位更不行：用在读指令的部分，动作平均偏 15–19 毫弧度，是正常舍入误差的十倍。</p></div><div><h3>少走几步：要重新教</h3><table class="dt-table"><thead><tr><th>10 步改成 5 步</th><th>成功率变化</th></tr></thead><tbody><tr><td>直接砍掉一半</td><td>低 5.0 个百分点</td></tr><tr><td>重新训练后</td><td>低 0.33 个百分点，<b>通过</b></td></tr></tbody></table><p class="dt-note">重新训练时，让 5 步的结果对齐原来的 10 步。在 1,200 次测试里成功 1,117 次，原来是 1,121 次。必须和 DSRL 一起用，单用会低 2.5–4.0 个百分点。</p></div></div></div>
+<details class="learn-mid"><summary><span class="mid-badge">深度探究</span><span class="mid-title">五种量化格式在各部分的误差</span></summary><div class="mid-body"><div class="dt-scroll"><table class="dt-table"><thead><tr><th>动作平均偏差，毫弧度</th><th>FP8</th><th>INT8</th><th>FP8，只压权重</th><th>INT4，只压权重</th><th>NVFP4</th></tr></thead><tbody><tr><td>看图，注意力</td><td>1.78</td><td>1.50</td><td>1.65</td><td>4.30</td><td>3.97</td></tr><tr><td>看图，前馈</td><td>1.98</td><td>2.11</td><td>1.82</td><td>7.88</td><td>4.58</td></tr><tr><td>读指令，注意力</td><td>5.21</td><td>5.99</td><td>3.52</td><td>15.2</td><td>19.4</td></tr><tr><td>读指令，前馈</td><td>6.34</td><td>5.07</td><td>4.14</td><td>18.4</td><td>19.3</td></tr><tr><td>生成动作，注意力</td><td>2.35</td><td>1.10</td><td>1.50</td><td>4.83</td><td>9.03</td></tr><tr><td>生成动作，前馈</td><td>1.54</td><td>0.92</td><td>1.28</td><td>4.56</td><td>5.58</td></tr><tr><td>整个模型</td><td>8.28</td><td>7.88</td><td>5.92</td><td>29.8</td><td>29.6</td></tr></tbody></table></div><p class="mid-p">半精度本身的舍入误差是 1.53 毫弧度，低于它就可以忽略。读指令的前四层最敏感。一次算 12 份时，看图的部分用 FP8 能快 12.3 ms，只适合批量评测。</p></div></details><details class="learn-mid"><summary><span class="mid-badge">深度探究</span><span class="mid-title">测试本身也要快，而且要可信</span></summary><div class="mid-body"><p class="mid-p">跑完 400 个布局原来要 1,131 秒。近一半时间花在每个进程启动时重新标定相机。把标定结果存下来，再让 12 个进程共用一个模型服务，降到 549–556 秒。</p><p class="mid-p">中途发现一个隐患：仿真画面悄悄从集成显卡换到了 RTX 5090，画面有极小的差别，同样的设置只有 3 / 48 局能完全复现，原来是 48 / 48。之后每次都记录画面由哪块显卡生成，对照组也全部重跑。</p></div></details>
+<div><h3>最后怎么选</h3><div class="dt-scroll"><table class="dt-table"><thead><tr><th>做法</th><th>效果</th><th>结论</th></tr></thead><tbody><tr><td>录成一张图</td><td>185 → 34 ms，逐位相同</td><td><b>采用</b></td></tr><tr><td>直接传原始字节</td><td>传输 14 → 1.7 ms，逐位相同</td><td><b>采用</b></td></tr><tr><td>自动合并，加两项手工合并</td><td>总延迟 19.8 ms</td><td><b>采用</b></td></tr><tr><td>手写计算核</td><td>模型 19.4 ms，不用编译</td><td>可替代自动合并</td></tr><tr><td>5 步的新模型</td><td>预计模型约 13 ms</td><td>已通过，和自动合并同用还没测</td></tr><tr><td>手写计算核，加 5 步</td><td>369，对照 373</td><td>未通过，不同时用</td></tr><tr><td>量化</td><td>小计算变慢，误差变大</td><td>不采用</td></tr></tbody></table></div></div>
+<p class="dt-next">想先弄懂这些方法？技术入门里有 <a href="learn.html#profiling">找瓶颈</a>、<a href="learn.html#cuda-graph">CUDA Graph</a>、<a href="learn.html#quantization">量化</a> 和 <a href="learn.html#step-distill">减步蒸馏</a> 的讲解。</p></div></section>
+<section class="dt-sec dt-end"><div class="wrap"><details class="dt-src"><summary>数据出处</summary><p><span class="mono">docs/vla/SMOLVLA_LATENCY_RESULT_2026-12-09.md</span>、<span class="mono">SMOLVLA_TRANSPORT_RESULT_2026-12-09.md</span>、<span class="mono">SMOLVLA_FAST_EXPERT_RESULT_2026-12-10.md</span>、<span class="mono">SMOLVLA_FUSED_EXPERT_RESULT_2026-12-10.md</span>、<span class="mono">SMOLVLA_PTQ_RESULT_2026-12-10.md</span>、<span class="mono">SMOLVLA_STEP_DISTILL_PLAN_2026-12-10.md</span>、<span class="mono">SMOLVLA_LATENCY_ACCEPTANCE_2026-12-11.md</span>。这些报告在开发分支上，还没有合并到主分支。</p></details><nav class="dt-pager" aria-label="上一页和下一页"><a href="policy.html"><span>上一页</span><strong>策略学习</strong></a><a href="learn.html"><span>下一页</span><strong>技术入门</strong></a></nav></div></section>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div>
-        <strong>Armigo Twin</strong> · SO-101 物理可验证数字孪生主页
-      </div>
-      <div class="footer-links">
-        <a href="#top">返回顶部 ↑</a>
-        <a href="stage3.html">阶段3：VLA</a>
-        <a href="inventory.html">工程盘点台账</a>
-        <a href="README.md" target="_blank" rel="noopener">README.md</a>
-        <a href="graphify-out/graph.html" target="_blank" rel="noopener">代码知识图谱</a>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Lightbox Modal -->
-  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
-    <div class="lightbox-backdrop" data-close-lightbox></div>
-    <div class="lightbox-dialog">
-      <div class="lightbox-head">
-        <div>
-          <h3 id="lightbox-title" class="lightbox-title">预览</h3>
-          <p id="lightbox-path" class="lightbox-path mono"></p>
-        </div>
-        <div class="lightbox-head-actions">
-          <a id="lightbox-open-tab" class="small-btn" href="#" target="_blank" rel="noopener" hidden>新标签页打开 ↗</a>
-          <button type="button" class="small-btn" id="lightbox-close" aria-label="关闭预览">关闭 (ESC)</button>
-        </div>
-      </div>
-      <div class="lightbox-stage" id="lightbox-stage"></div>
-      <p class="lightbox-summary" id="lightbox-summary"></p>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <dialog class="dt-dialog" id="zoom-dialog" aria-label="放大图片">
+    <button type="button" class="small-btn" data-close>关闭</button>
+    <img alt="">
+    <p></p>
+  </dialog>
 </body>
 </html>

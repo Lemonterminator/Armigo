@@ -1434,19 +1434,19 @@ window.ARMIGO_SHOWCASE_DATA = {
         modes: [
           {
             id: "direct",
-            label: "2×2 直接同心旋转",
+            label: "2×2 积木",
             halfUMm: 15.9,
             halfVMm: 15.9,
             standoffMm: 41.1,
-            note: "正方形 2×2 半宽 15.9 mm + 视距 41.1 mm = 57.0 mm，恰好等于 wrist_cam 物理偏心距 mount_m，因此夹爪旋转轴退化为原点 (0, 0) 纯原地自转。"
+            note: "积木半宽 15.9 mm，再留 41.1 mm 视距，正好等于相机离夹爪轴的 57 mm。所以夹爪轴停在积木中心，原地自转就够了。"
           },
           {
             id: "eccentric",
-            label: "2×4 偏心椭圆旋转",
+            label: "2×4 积木",
             halfUMm: 31.8,
             halfVMm: 15.9,
             standoffMm: 32.0,
-            note: "长方形 2×4 半长 31.8 mm × 半宽 15.9 mm，为保持相机沿长短边均维持 32.0 mm 等距环形包络，夹爪垂直轴 jaw_axis_xy 必须沿内侧偏心闭合曲线随动补偿。"
+            note: "长边半长 31.8 mm，短边半宽 15.9 mm。相机要离每条边都是 32 mm，就得走椭圆，夹爪轴因此跟着走一个小回路。"
           }
         ]
       },

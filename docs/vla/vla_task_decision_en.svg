@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 575" role="img" aria-labelledby="title description" xml:lang="zh-CN">
+  <title id="title">High-level task decisions</title>
+  <desc id="description">The controller picks the next motion segment from sensor readings and detection evidence.</desc>
+  <defs>
+    <marker id="online-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#507195"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #162840; }
+    .meta { font-size: 15px; font-weight: 700; fill: #435773; }
+    .title { font-size: 35px; font-weight: 700; }
+    .subtitle { font-size: 18px; fill: #435773; }
+    .section { font-size: 17px; font-weight: 700; fill: #435773; }
+    .label { font-size: 20px; font-weight: 700; }
+    .body { font-size: 17px; fill: #263b55; }
+    .small { font-size: 15px; fill: #435773; }
+    .note { font-size: 16px; fill: #435773; }
+    .link { font-size: 15px; font-weight: 700; fill: #1c528d; }
+    .card-link:hover rect, .card-link:focus rect { stroke: #1c528d; stroke-width: 2; }
+    .return-link:hover text, .return-link:focus text { text-decoration: underline; }
+  </style>
+  <rect x="0" y="0" width="1120" height="575" rx="0" fill="#f7f9fc"/>
+  <text x="48" y="39" class="meta">ARMIGO / 01 Task decisions</text>
+  <text x="48" y="83" class="title">High-level task decisions</text>
+  <text x="48" y="113" class="subtitle">The controller picks the next motion segment from sensor readings and detection evidence.</text>
+  <a href="vla_architecture_en.svg" class="return-link" aria-label="Back to the overview">
+  <text x="1072" y="39" class="link" text-anchor="end">↖ Back to overview</text>
+  </a>
+  <rect x="48" y="151" width="306" height="130" rx="12" fill="#eaf2ff" stroke="#d4dce7"/>
+  <text x="66" y="182" class="label">Scene sensing</text>
+  <text x="66" y="209" class="body" style="font-size:16.5px">Top depth gives brick pose and size</text>
+  <text x="66" y="233" class="body" style="font-size:15.9px">Bowls found by colour and 3D rim fit</text>
+  <text x="66" y="257" class="body" style="font-size:16.4px">Wrist and top pictures show defects</text>
+  <rect x="407" y="151" width="306" height="130" rx="12" fill="#eaf2ff" stroke="#d4dce7"/>
+  <text x="425" y="182" class="label">Evidence from many views</text>
+  <text x="425" y="209" class="body">Pick wrist views, collect crops</text>
+  <text x="425" y="233" class="body">Turn the brick to see the bottom</text>
+  <text x="425" y="257" class="body" style="font-size:15.8px">Add up scores and coverage per face</text>
+  <rect x="766" y="151" width="306" height="130" rx="12" fill="#eaf2ff" stroke="#d4dce7"/>
+  <text x="784" y="182" class="label">Segment scheduling</text>
+  <text x="784" y="209" class="body">Sends motion type, instruction,</text>
+  <text x="784" y="233" class="body">view index and count, target bowl</text>
+  <text x="784" y="257" class="body">Plans on from success or error</text>
+  <path d="M358 216 H403" fill="none" stroke="#507195" stroke-width="2" stroke-linejoin="round" marker-end="url(#online-arrow)"/>
+  <path d="M717 216 H762" fill="none" stroke="#507195" stroke-width="2" stroke-linejoin="round" marker-end="url(#online-arrow)"/>
+  <text x="48" y="323" class="section">Sorting verdict</text>
+  <rect x="48" y="340" width="306" height="91" rx="12" fill="#fbf0df" stroke="#d4dce7"/>
+  <text x="66" y="371" class="label">Defective</text>
+  <text x="66" y="398" class="body" style="font-size:16.8px">Any view over threshold, stop early</text>
+  <text x="66" y="422" class="body">To the pink bowl</text>
+  <rect x="407" y="340" width="306" height="91" rx="12" fill="#e7f4ed" stroke="#d4dce7"/>
+  <text x="425" y="371" class="label">Normal</text>
+  <text x="425" y="398" class="body">Clear evidence on all six faces</text>
+  <text x="425" y="422" class="body">To the green bowl</text>
+  <rect x="766" y="340" width="306" height="91" rx="12" fill="#eff3f7" stroke="#d4dce7"/>
+  <text x="784" y="371" class="label">Not enough evidence</text>
+  <text x="784" y="398" class="body">Still unclear after extra views</text>
+  <text x="784" y="422" class="body">Brick stays on the table</text>
+  <rect x="48" y="458" width="1024" height="70" rx="12" fill="#eaf2ff"/>
+  <text x="66" y="486" class="note">Segment ends are decision points: take pictures, check the grip or update the held pose.</text>
+  <text x="66" y="509" class="note">Drops are watched while holding; on error, recovery starts from the current state.</text>
+</svg>

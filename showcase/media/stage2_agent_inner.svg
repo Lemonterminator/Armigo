@@ -158,7 +158,7 @@
     <rect x="0" y="0" width="322" height="86" rx="8" fill="#1b1d21" stroke="#2a2d34"/>
     <text x="12" y="23" class="sans t-h">前缀缓存 + 4 路并发</text>
     <text x="12" y="45" class="sans t-xs">共享系统提示词与连续批处理调度，吞吐提升 3×</text>
-    <text x="12" y="67" class="sans t-ok" style="font-size:10.5px;">P50 耗时 10.96 秒 → 0.94 秒（单并发）</text>
+    <text x="12" y="67" class="sans t-ok" style="font-size:10.5px;">P50 耗时 10.96 秒 → 3.20 秒（4 并发）</text>
   </g>
 
   <g id="inner-vllm-4" transform="translate(880, 386)">

@@ -75,6 +75,9 @@
       textOrig.set(node, cur);
       var lead = cur.match(/^\s*/)[0];
       var trail = cur.match(/\s*$/)[0];
+      // Full-width punctuation carries its own gap; the English mark needs a space before the next inline element.
+      if (!trail && /[，。：；、！？]$/.test(cur) && /[.,:;!?]$/.test(en)) trail = " ";
+      if (/^[.,:;!?]/.test(en)) lead = "";
       node.nodeValue = lead + en + trail;
     } else if (textOrig.has(node)) {
       node.nodeValue = textOrig.get(node);
@@ -129,10 +132,10 @@
   function swapMedia(toEn) {
     var stems = window.ARMIGO_EN_MEDIA;
     if (!stems || !stems.length) return;
-    var re = new RegExp("(media/)(" + stems.join("|") + ")(_en)?(\\.(?:png|jpg|mp4|webm))", "");
+    var re = new RegExp("(media/|docs/(?:vla/)?)(" + stems.join("|") + ")(_en)?(\\.(?:png|jpg|mp4|webm|svg))", "");
     var touched = [];
-    document.querySelectorAll("img[src], video[poster], source[src], a[href]").forEach(function (el) {
-      ["src", "poster", "href"].forEach(function (name) {
+    document.querySelectorAll("img[src], video[poster], source[src], a[href], [data-zoom]").forEach(function (el) {
+      ["src", "poster", "href", "data-zoom"].forEach(function (name) {
         var v = el.getAttribute(name);
         if (!v || !re.test(v)) return;
         var nv = v.replace(re, function (_m, a, stem, _en, ext) {
