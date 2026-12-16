@@ -557,6 +557,7 @@ class ClosedLoopExpert:
 		cands = self.grasp_candidates(open_g=open_g)
 		if not cands:
 			raise RuntimeError("no wrist roll lines the jaws up with the brick")
+		cands = self._off_own_arm(cands)
 		if self.planner is not None:
 			k = int(self.planner.choose_grasp(self, cands))
 			cands.insert(0, cands.pop(k))
@@ -572,6 +573,7 @@ class ClosedLoopExpert:
 				if g >= p.open_g - 1e-6:
 					continue
 				pool.extend(cand for cand in self.grasp_candidates(open_g=g) if cand["gap_ok"])
+			pool = self._off_own_arm(pool)
 			if self.planner is not None:  # keep the planner's choice of which faces the jaws cover
 				same = [cand for cand in pool if cand.get("pinched_faces") == c.get("pinched_faces")]
 				pool = same or pool
@@ -582,6 +584,11 @@ class ClosedLoopExpert:
 		self.grasp_info = dict(c["info"])
 		self._close_g = float(c.get("close_g", self._active_open_g))
 		return c["target"], c["roll"], c["q"]
+
+	def _off_own_arm(self, cands: list[dict]) -> list[dict]:
+		"""The candidates that stay off the robot's own arm, or all of them when none does. This comes before the score:
+		the distance to the own arm is exact, while the one to the bowls may hold a margin for where they are believed."""
+		return [c for c in cands if c["self_clearance_m"] >= self.p.min_grasp_clearance_m] or cands
 
 	def _next_clear_opening(self, current_open_g: float) -> float | None:
 		"""Next narrower rung in ``open_ladder`` whose best candidate clears obstacles and fits the brick."""

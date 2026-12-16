@@ -42,6 +42,16 @@ def test_planned_grasp_keeps_the_camera_off_the_arm(case):
 	assert ex.grasp_info["clearance_m"] > 0  # and off the bowls (4300314 has no grasp with 2 mm to both)
 
 
+def test_a_cautious_bowl_margin_does_not_bring_back_the_grasp_on_the_arm(monkeypatch):
+	"""The realistic agent keeps about 6 mm extra to the perceived bowls, so in this layout every grasp counts as
+	blocked. The distance to the own arm is exact: a grasp that touches it must still lose."""
+	cell, ex = _expert((4300314, False, 1))
+	true_clearance = ex._clearance
+	monkeypatch.setattr(ex, "_clearance", lambda qs: true_clearance(qs) - 0.0064)
+	_, _, q = ex._grasp_plan(open_g=ex._active_open_g)
+	assert self_clearance(cell, ex.kin, [q], 0.02) >= ex.p.min_grasp_clearance_m
+
+
 def test_grasp_away_from_the_base_is_scored_as_before():
 	"""The arm is far from itself: a candidate's clearance is still the one to bowls and clutter."""
 	cell, ex = _expert((4300001, False, 0))
