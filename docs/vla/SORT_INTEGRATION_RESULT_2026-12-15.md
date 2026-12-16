@@ -76,14 +76,33 @@ How to read these numbers:
 | Target face not in view, label unknown | 1 | 1 |
 
 The torque stalls are the collision of section 2 in two movements that its fix did not cover. All 7 have self-contact in the joint record, and the brick still
-ends in the right bowl. The commanded poses themselves overlap the arm, by 9 to 21 mm in the episodes checked, so this is a planning error and not a control error:
+ends in the right bowl. Both were missing checks in the planner:
 
-- **Grasp** (4 episodes, 2 layouts): the grasp planner does not check the gripper and camera against the arm.
-- **Extra side view, "review"** (3 episodes, 3 layouts): the planned view lies inside the arm. Why the scan planner's check does not stop it is not known yet.
+- **Grasp** (4 episodes, 2 layouts): the grasp planner did not check the gripper and camera against the arm. The planned pose only grazes the arm (1.6 mm and
+  -0.1 mm); the servo then winds up against the contact, so the commanded pose ends 12 to 21 mm inside it.
+- **Extra side view, "review"** (3 episodes, 3 layouts): the hover views come from a planner without this check. The planned pose itself overlaps the arm.
 
-Not fixed here: the code was frozen for the run. Fixing it could raise arms A and B by at most 7 episodes (98.0 % → 98.9 %).
+### Fixed on 2026-12-16 (`f27a5e9`)
+
+Grasps closer than 2 mm to the own arm are ruled out, and hover views closer than 10 mm. Drift camera, same 800 episodes per arm:
+
+| | Acceptance `7a4a6b0` | First fix `c632161`, all 800 | Final `f27a5e9`, see below |
+| --- | ---: | ---: | ---: |
+| A: strict success | 784 | 790 | **791 (98.9 %)** |
+| B: strict success | 784 | 790 | **791 (98.9 %)** |
+| A and B: brick in the right bowl | 791 | 791 | 791 |
+| Self-contact / torque stalls, per arm | 8 / 7 | 0 / 0 | 0 / 0 |
+| Smallest distance to the own arm | contact | 6.4 mm | 6.4 mm |
+
+- **The last column is combined, not one full run.** `f27a5e9` was run on 86 episodes per arm: all 39 that the first fix had changed in arm A, and 47 controls. The other
+  714 come from the first fix. In arm A 80 of the 86 are frame-identical to the first fix; the other 6 are the layouts whose grasp the last change gives back.
+- **The first fix cost one episode.** It also ranked grasps by their distance to the arm, which turned the gripper round in layouts that were already clear. In
+  L4300185-D4 the brick was believed 5.4 mm off along the pinch axis, and the tight fixed jaw came down on it. The arm is now a minimum distance only.
+- **These are the episodes the fault was found on**, so 791 is a check of the fix and not a new unbiased estimate. The gate result of section 3 stays as it was.
+- The 9 failures left are the brick not found after the drift (8) and the unknown label (1). Arms C and B0 were not rerun on all 800.
 
 ## 5. Reproduce
 
 `scripts/experiments/e2e/run_arms.py --suite e2e_sort_800 --batch e2e-sort --arms A,B,C,B0 --workers 12` (3 h 43 min), then
 `scripts/experiments/e2e/report.py --batch e2e-sort`. Episodes: `E:/Armigo_data_v2_e2e/runs/e2e-sort/`; scores: `E:/Armigo_data_v2_e2e/reports/e2e-sort/`.
+The fix: batches `e2e-sort-fix` (arms A and B, all 800) and `selfclear-3` (86 episodes) in the same place.
