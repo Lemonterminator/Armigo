@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="showcase/home.css?v=r37">
   <link rel="stylesheet" href="showcase/home-timeline.css?v=r3">
   <link rel="stylesheet" href="showcase/home-light.css?v=r3">
-  <script src="showcase/en-home.js?v=r12"></script>
+  <script src="showcase/en-home.js?v=r13"></script>
   <script src="showcase/prefs.js?v=r4"></script>
   <script src="showcase/home-timeline.js?v=r2" defer></script>
   <script src="showcase/home.js?v=r32" defer></script>
@@ -251,7 +251,7 @@
             <div class="tl-row" data-layer="5" data-start="2026-12-09" data-end="2026-12-11">
               <div class="tl-label">
                 <span class="tl-num mono">09</span>
-                <span class="tl-label-text"><a class="tl-title" href="#inference-opt">SmolVLA 推理加速与压缩</a><span class="tl-sub">CUDA Graph · Binary 传输 · 算子融合 · 量化与蒸馏</span><span class="tl-priv is-sensor">不改权重 → 蒸馏进行中</span></span>
+                <span class="tl-label-text"><a class="tl-title" href="#inference-opt">SmolVLA 推理加速与压缩</a><span class="tl-sub">CUDA Graph · Binary 传输 · 算子融合 · 量化与蒸馏</span><span class="tl-priv is-sensor">不改权重 → 5 步蒸馏通过</span></span>
               </div>
               <div class="tl-lane">
                 <span class="tl-span" aria-hidden="true"></span>
@@ -302,7 +302,7 @@
           <article class="tl-card" id="tl-09-1" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-09</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">Binary 帧传输</h3><p class="tl-card-body">AVF1 零拷贝二进制协议替代 JSON+Base64 传输三路相机帧，通信开销从 14.0 ms 降至 1.7 ms，330/330 逐位一致。</p><p class="source-line">来源：<span class="mono">commit c741074 · SMOLVLA_TRANSPORT_RESULT_2026-12-09.md</span></p></article>
           <article class="tl-card" id="tl-09-2" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-10</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">PTQ 摸底与算子融合</h3><p class="tl-card-body">测完 7 种量化格式确认 batch-1 量化不划算；跨步 K/V 缓存（hoist-kv）与 QKV/MLP 合并（fuse-proj）把端到端压到 19.8 ms，dev400c 闭环通过。</p><p class="source-line">来源：<span class="mono">commit 840bca4 · SMOLVLA_FAST_EXPERT_RESULT_2026-12-10.md</span></p></article>
           <article class="tl-card" id="tl-09-3" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-10</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">5090 评测基线修正</h3><p class="tl-card-body">手眼标定缓存与 12 并发把 400 布局评测从 1,131 s 压至 549–556 s；同时排查并锁定 iGPU→5090 渲染器漂移，补齐独占 5090 新基线。</p><p class="source-line">来源：<span class="mono">eval-defaults-2026-12-10/RESULT.md</span></p></article>
-          <article class="tl-card" id="tl-09-4" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-11</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">Triton 融合核与步数蒸馏</h3><p class="tl-card-body">自定义 5-kernel Triton Expert 无需 compile 达 19.4 ms，已通过验收；直接轨迹蒸馏 S=2 未过门槛（3.14 mrad），S=5 达 1.46 mrad，配合 DSRL 通过闭环验收（1,117 对 1,121 / 1,200）。</p><p class="source-line">来源：<span class="mono">SMOLVLA_FUSED_EXPERT_RESULT_2026-12-10.md · SMOLVLA_STEP_DISTILL_PLAN_2026-12-10.md · SMOLVLA_LATENCY_ACCEPTANCE_2026-12-11.md</span></p></article>
+          <article class="tl-card" id="tl-09-4" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-11</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">Triton 融合核与步数蒸馏</h3><p class="tl-card-body">自定义 5-kernel Triton Expert 无需 compile 达 19.4 ms，已通过验收；直接轨迹蒸馏 S=2 未过门槛（3.14 mrad），S=5 达 1.46 mrad，配合 DSRL 通过 confirm400 验收（1,117 对 1,121 / 1,200，−0.33 pp），但不与 Triton 融合核叠加使用（369 对 373，未过 −2 pp 下界）。</p><p class="source-line">来源：<span class="mono">SMOLVLA_FUSED_EXPERT_RESULT_2026-12-10.md · SMOLVLA_STEP_DISTILL_PLAN_2026-12-10.md · SMOLVLA_LATENCY_ACCEPTANCE_2026-12-11.md</span></p></article>
         </div>
         <p class="beat-takeaway tl-takeaway">全知脚本先跑通整条流水线，后面每一步都在它的骨架上替换一个零件：缺陷判断换成 CrossNet，决策换成 Qwen，位姿换成标定后的相机，最后抓取和放置换成只看像素的策略。</p>
       </div>
@@ -1069,7 +1069,7 @@
           <div class="loop-step">
             <span class="loop-step-num">04 · 压缩边界</span>
             <strong>实测量化不划算，减步靠蒸馏</strong>
-            <p>Batch-1 小矩阵用 FP8 反慢、4-bit 误差大；直接减流步数会掉 5 pp，当前正冻结前缀训练 5 步轨迹蒸馏学生。</p>
+            <p>Batch-1 小矩阵用 FP8 反慢、4-bit 误差大；直接减步掉 5 pp，冻结前缀做 5 步蒸馏后配合 DSRL 过 confirm400（1,117 / 1,200，−0.33 pp；不与融合核叠加）。</p>
           </div>
         </div>
 

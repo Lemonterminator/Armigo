@@ -606,8 +606,8 @@ Object.assign(window.ARMIGO_EN, {
     "Inductor fusion plus hoisted cross-attn K/V and fused QKV/MLP bring e2e to 19.8 ms; a custom Triton fused expert hits 19.4 ms without compile and is accepted.",
   "04 · 压缩边界": "04 · COMPRESSION LIMITS",
   "实测量化不划算，减步靠蒸馏": "Quantization loses at b1; step reduction needs distillation",
-  "Batch-1 小矩阵用 FP8 反慢、4-bit 误差大；直接减流步数会掉 5 pp，当前正冻结前缀训练 5 步轨迹蒸馏学生。":
-    "At batch 1, small-M FP8 is slower and 4-bit hurts accuracy; dropping flow steps directly loses 5 pp, so a 5-step trajectory student is training with the prefix frozen.",
+  "Batch-1 小矩阵用 FP8 反慢、4-bit 误差大；直接减步掉 5 pp，冻结前缀做 5 步蒸馏后配合 DSRL 过 confirm400（1,117 / 1,200，−0.33 pp；不与融合核叠加）。":
+    "At batch 1, small-M FP8 is slower and 4-bit hurts accuracy; dropping steps directly loses 5 pp, while a frozen-prefix 5-step distilled student passes confirm400 with DSRL (1,117 / 1,200, −0.33 pp; not combined with fused kernels).",
   "先用 profiler 看清瓶颈在调度而非算力，按「逐位一致 → 闭环非劣门禁」逐层落地；完整前后对比、协议拆解与量化实测见工程详情页。":
     "Profiler data showed launch overhead—not FLOPs—was the bottleneck. Each layer cleared bitwise or closed-loop gates; full tables, protocol breakdowns and PTQ measurements live on the detail page.",
   "推理与压缩工程详情 →": "Inference & compression details →",
@@ -745,7 +745,7 @@ Object.assign(window.ARMIGO_EN, {
   "第五层 · 推理与压缩": "Layer 5 · Inference & compression",
   "SmolVLA 推理加速与压缩": "SmolVLA inference & compression",
   "CUDA Graph · Binary 传输 · 算子融合 · 量化与蒸馏": "CUDA Graph · Binary wire · fusion · PTQ & distill",
-  "不改权重 → 蒸馏进行中": "weights frozen → distillation running",
+  "不改权重 → 5 步蒸馏通过": "weights frozen → 5-step distill passed",
   "CUDA Graph + Compile": "CUDA Graph + Compile",
   "静态化位置编码与常量后，CUDA Graph 将 batch-1 从 185 ms 降至 34.3 ms（400/400 全同）；Inductor 编译压至 19.7 ms（Tier B 通过）；裸减 5 步掉 5 pp 证伪。":
     "After staticizing position ids and constants, CUDA Graph cuts batch-1 from 185 ms to 34.3 ms (400/400 identical); Inductor compile hits 19.7 ms (Tier B passed); raw 5-step reduction loses 5 pp.",
@@ -759,7 +759,7 @@ Object.assign(window.ARMIGO_EN, {
   "手眼标定缓存与 12 并发把 400 布局评测从 1,131 s 压至 549–556 s；同时排查并锁定 iGPU→5090 渲染器漂移，补齐独占 5090 新基线。":
     "Calibration caching and 12 workers cut 400-layout eval wall time from 1,131 s to 549–556 s; diagnosed iGPU→5090 renderer drift and recorded exclusive-5090 baselines.",
   "Triton 融合核与步数蒸馏": "Triton fused & step distill",
-  "自定义 5-kernel Triton Expert 无需 compile 达 19.4 ms，已通过验收；直接轨迹蒸馏 S=2 未过门槛（3.14 mrad），S=5 达 1.46 mrad，配合 DSRL 通过闭环验收（1,117 对 1,121 / 1,200）。":
-    "A custom 5-kernel Triton expert reaches 19.4 ms without compile and is accepted. Distilling to S=2 missed the gate (3.14 mrad); S=5 reaches 1.46 mrad and, with DSRL, passes closed loop (1,117 vs 1,121 of 1,200)."
+  "自定义 5-kernel Triton Expert 无需 compile 达 19.4 ms，已通过验收；直接轨迹蒸馏 S=2 未过门槛（3.14 mrad），S=5 达 1.46 mrad，配合 DSRL 通过 confirm400 验收（1,117 对 1,121 / 1,200，−0.33 pp），但不与 Triton 融合核叠加使用（369 对 373，未过 −2 pp 下界）。":
+    "A custom 5-kernel Triton expert reaches 19.4 ms without compile and is accepted. Distilling to S=2 missed the gate (3.14 mrad); S=5 reaches 1.46 mrad and passes confirm400 with DSRL (1,117 vs 1,121 of 1,200, −0.33 pp), though combining fused + S5 did not clear the −2 pp bound (369 vs 373)."
 });
 /* TIMELINE-EN:END */
