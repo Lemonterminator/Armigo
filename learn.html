@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>技术入门 · ARMIGO Digital Twin</title>
-  <meta name="description" content="用一个机械臂分拣项目，讲清楚仿真、逆运动学、缺陷检测、智能体、机器人策略训练和推理加速里的常见技术。">
+  <meta name="description" content="用一个机械臂分拣项目，讲清楚仿真、逆运动学、缺陷检测、相机标定、智能体、机器人策略训练和推理加速里的常见技术。">
   <link rel="stylesheet" href="showcase/style.css?v=r29">
-  <link rel="stylesheet" href="showcase/learn.css?v=r8">
-  <script src="showcase/en-learn.js?v=r8"></script>
+  <link rel="stylesheet" href="showcase/learn.css?v=r9">
+  <script src="showcase/en-learn.js?v=r9"></script>
   <script src="showcase/prefs.js?v=r4"></script>
   <script src="showcase/learn.js?v=r7" defer></script>
   <script src="showcase/learn-demos.js?v=r7" defer></script>
@@ -38,6 +38,8 @@
         <span class="sep" aria-hidden="true">·</span>
         <a class="pill" href="#vision" data-nav-target="vision">视觉检测</a>
         <span class="sep" aria-hidden="true">·</span>
+        <a class="pill" href="#calibration" data-nav-target="calibration">相机标定</a>
+        <span class="sep" aria-hidden="true">·</span>
         <a class="pill" href="#agent" data-nav-target="agent">智能体系统</a>
         <span class="sep" aria-hidden="true">·</span>
         <a class="pill" href="#learning" data-nav-target="learning">策略与训练</a>
@@ -62,7 +64,7 @@
     <section class="learn-hero">
       <div class="wrap">
         <h1 class="learn-title">一台会分拣积木的机械臂，用到了哪些技术？</h1>
-        <p class="learn-sub">23 个词条，每个先用一句话讲清楚，再说它在这个项目里做了什么、有没有用。不需要机器人基础。想再深一层，展开词条后面的“深度探究”：结构图、公式和技术定义。</p>
+        <p class="learn-sub">24 个词条，每个先用一句话讲清楚，再说它在这个项目里做了什么、有没有用。不需要机器人基础。想再深一层，展开词条后面的“深度探究”：结构图、公式和技术定义。</p>
         <button type="button" class="mid-toggle" data-mid-toggle aria-pressed="false"><span class="mid-badge">深度探究</span><span data-when-closed>全部展开</span><span data-when-open hidden>全部收起</span></button>
         <ol class="learn-map" aria-label="学习地图">
           <li class="learn-step">
@@ -99,8 +101,18 @@
             </div>
           </li>
           <li class="learn-step">
-            <a class="learn-step-head" href="#agent">
+            <a class="learn-step-head" href="#calibration">
               <span class="mono">04</span>
+              <strong>把眼睛和手对齐</strong>
+              <small>相机标定</small>
+            </a>
+            <div class="learn-chips">
+            <a href="#handeye">相机外参标定</a>
+            </div>
+          </li>
+          <li class="learn-step">
+            <a class="learn-step-head" href="#agent">
+              <span class="mono">05</span>
               <strong>会做决定</strong>
               <small>智能体系统</small>
             </a>
@@ -113,7 +125,7 @@
           </li>
           <li class="learn-step">
             <a class="learn-step-head" href="#learning">
-              <span class="mono">05</span>
+              <span class="mono">06</span>
               <strong>最后会学</strong>
               <small>策略与训练</small>
             </a>
@@ -129,7 +141,7 @@
           </li>
           <li class="learn-step">
             <a class="learn-step-head" href="#inference">
-              <span class="mono">06</span>
+              <span class="mono">07</span>
               <strong>最后要快</strong>
               <small>推理优化</small>
             </a>
@@ -765,10 +777,142 @@
         </article>
       </div>
     </section>
+    <section class="learn-group section" id="calibration">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow"><span>04</span> · <span>把眼睛和手对齐</span></p>
+          <h2 class="sec-title">相机标定</h2>
+          <p class="sec-lead">知道画面里有什么，还得知道相机装在机械臂坐标系的哪里。</p>
+        </div>
+        <article class="learn-topic" id="handeye">
+          <div class="learn-text">
+            <p class="learn-tag">几何与视觉</p>
+            <h3 class="learn-name">相机外参标定</h3>
+            <p class="learn-one">拿着标定板摆出不同朝向，不用尺子量，就能算出相机装在机械臂坐标系的哪里。</p>
+            <div class="learn-how">
+              <h4>怎么工作</h4>
+              <p>相机看到的是二维像素，机械臂动的是基座坐标系里的三维点。要把画面里的积木变成抓取坐标，必须先知道相机在基座里的位置和朝向（外参）。</p>
+              <p>只拍一张照片不够：标定板在夹爪里夹歪了多少不知道，相机装在哪也不知道，两个未知数缠在一起，很难拆开。</p>
+              <p>机械臂夹紧二维码标定板摆出多个不同朝向的姿势。卡片和夹爪相对不动、相机和基座相对不动，所以夹爪绕空间里某条轴转多少度，相机眼里的二维码也绕同一条轴转多少度。对比多组不同方向的转动，就能先把相机朝向对齐，再算出位置。</p>
+            </div>
+            <div class="learn-us">
+              <h4>在 ARMIGO 里</h4>
+              <p>开工前机械臂持 2×2 ArUco 标定卡摆 40 个姿态，全程不读仿真真值，260 个布局上相机位置中位误差 1.92 mm，同时估计 3 个中间关节的零点偏差；标定完立刻撤掉标记。</p>
+              <a class="learn-go" href="agent.html#calibration"><span>看手眼标定结果</span> →</a>
+            </div>
+            <div class="learn-more">
+              <h4>继续学</h4>
+              <a href="https://ieeexplore.ieee.org/document/326576" target="_blank" rel="noopener"><span>Park &amp; Martin (1994)：AX = XB</span> ↗</a>
+              <a href="https://docs.opencv.org/4.x/d5/d1f/calib3d_solvePnP.html" target="_blank" rel="noopener"><span>OpenCV：PnP 与相机标定</span> ↗</a>
+            </div>
+          </div>
+          <figure class="learn-fig">
+            <svg class="learn-svg fig-sm" viewBox="0 0 480 300" role="img" aria-label="四坐标系闭环：机械臂路径与相机路径指向同一块标定板">
+              <rect x="20" y="28" width="146" height="60" rx="8" class="n"/>
+              <text x="93" y="54" class="t b" text-anchor="middle" style="font-size:15px">机械臂基座 W</text>
+              <text x="93" y="74" class="t g" text-anchor="middle" style="font-size:12.5px">参考坐标系</text>
+
+              <rect x="314" y="28" width="146" height="60" rx="8" class="n acc"/>
+              <text x="387" y="54" class="t b" text-anchor="middle" style="font-size:15px">夹爪 G</text>
+              <text x="387" y="74" class="t g" text-anchor="middle" style="font-size:12.5px">关节角已知</text>
+
+              <rect x="20" y="172" width="146" height="60" rx="8" class="n hot"/>
+              <text x="93" y="198" class="t b" text-anchor="middle" style="font-size:15px">顶视相机 C</text>
+              <text x="93" y="218" class="t g" text-anchor="middle" style="font-size:12.5px">位置朝向未知</text>
+
+              <rect x="314" y="172" width="146" height="60" rx="8" class="n"/>
+              <text x="387" y="198" class="t b" text-anchor="middle" style="font-size:15px">二维码标定板 M</text>
+              <text x="387" y="218" class="t g" text-anchor="middle" style="font-size:12.5px">尺寸已知</text>
+
+              <path d="M168 58 L310 58" class="e acc" marker-end="url(#ar-acc)"/>
+              <text x="240" y="47" class="t acc" text-anchor="middle" style="font-size:13px">已知：正运动学</text>
+
+              <path d="M93 90 L93 168" class="e hot dash" marker-end="url(#ar-hot)"/>
+              <text x="103" y="126" class="t hot" text-anchor="start" style="font-size:12.5px">未知：相机外参 X</text>
+
+              <path d="M387 90 L387 168" class="e hot dash" marker-end="url(#ar-hot)"/>
+              <text x="377" y="126" class="t hot" text-anchor="end" style="font-size:12.5px">未知：手握偏置 Y</text>
+
+              <path d="M168 202 L310 202" class="e acc" marker-end="url(#ar-acc)"/>
+              <text x="240" y="224" class="t acc" text-anchor="middle" style="font-size:13px">已知：PnP 测姿</text>
+
+              <text x="240" y="276" class="t b" text-anchor="middle" style="font-size:14px">两条路指向同一块板：Gᵢ Y = X Cᵢ</text>
+            </svg>
+            <figcaption>四个坐标系围成闭环：两条已知量，两条未知量</figcaption>
+          </figure>
+          <details class="learn-mid" id="handeye-mid">
+            <summary><span class="mid-badge">深度探究</span><span class="mid-title">数学推导：从二维码角点到相机外参</span></summary>
+            <div class="mid-body">
+              <div class="mid-fig" tabindex="0" role="group" aria-label="结构图，可左右滑动"><svg class="learn-svg fig-wide" viewBox="0 0 1040 248" role="img" aria-label="两姿态作差消去未知手握偏置，以及为什么必须有不同方向的旋转">
+                <rect x="14" y="14" width="492" height="220" rx="10" class="inset"/>
+                <text x="260" y="42" class="t b" text-anchor="middle" style="font-size:15px">两姿态作差，消掉手握偏置 Y</text>
+
+                <rect x="34" y="64" width="166" height="48" rx="8" class="n"/>
+                <text x="117" y="93" class="t b" text-anchor="middle" style="font-size:13.5px">姿态 i：Gᵢ Y = X Cᵢ</text>
+
+                <rect x="34" y="140" width="166" height="48" rx="8" class="n"/>
+                <text x="117" y="169" class="t b" text-anchor="middle" style="font-size:13.5px">姿态 j：Gⱼ Y = X Cⱼ</text>
+
+                <path d="M202 88 L252 114" class="e acc" marker-end="url(#ar-acc)"/>
+                <path d="M202 164 L252 138" class="e acc" marker-end="url(#ar-acc)"/>
+
+                <rect x="256" y="78" width="228" height="96" rx="8" class="n hot"/>
+                <text x="370" y="108" class="t b" text-anchor="middle" style="font-size:15px">Aₖ X = X Bₖ</text>
+                <text x="370" y="132" class="t g" text-anchor="middle" style="font-size:12.5px">Aₖ = Gⱼ Gᵢ⁻¹（机械臂运动）</text>
+                <text x="370" y="154" class="t g" text-anchor="middle" style="font-size:12.5px">Bₖ = Cⱼ Cᵢ⁻¹（相机观测运动）</text>
+                <text x="260" y="214" class="t acc" text-anchor="middle" style="font-size:13px">Y 被消元，方程只剩一个未知数 X</text>
+
+                <rect x="534" y="14" width="492" height="220" rx="10" class="inset"/>
+                <text x="780" y="42" class="t b" text-anchor="middle" style="font-size:15px">为什么不能只平移或绕单轴转？</text>
+
+                <rect x="554" y="64" width="214" height="124" rx="8" class="n bad"/>
+                <text x="661" y="94" class="t b" text-anchor="middle" style="font-size:14px">只平移（R = I）</text>
+                <text x="661" y="122" class="t g" text-anchor="middle" style="font-size:13px">(R − I) tₓ = 0</text>
+                <text x="661" y="150" class="t g" text-anchor="middle" style="font-size:12.5px">左边全零，位置消掉</text>
+                <text x="661" y="170" class="t g" text-anchor="middle" style="font-size:12.5px">根本解不出相机在哪</text>
+
+                <rect x="792" y="64" width="214" height="124" rx="8" class="n acc"/>
+                <text x="899" y="94" class="t b" text-anchor="middle" style="font-size:14px">不同方向旋转</text>
+                <text x="899" y="122" class="t acc" text-anchor="middle" style="font-size:13px">αₖ = Rₓ βₖ（多组不平行轴）</text>
+                <text x="899" y="150" class="t g" text-anchor="middle" style="font-size:12.5px">先对齐旋转轴定朝向</text>
+                <text x="899" y="170" class="t g" text-anchor="middle" style="font-size:12.5px">再线性求解定位置</text>
+                <text x="780" y="214" class="t g" text-anchor="middle" style="font-size:13px">至少 3 个不同朝向的姿态即可唯一求解</text>
+              </svg></div>
+              <section class="mid-math">
+                <h4>第一步：单张照片测出标定板在相机里的位姿（PnP）</h4>
+                <div class="mid-eq"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>u</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>m</mi></mrow></msub><mo>=</mo><mi>π</mi><mrow><mo fence="true" form="prefix" symmetric="true" minsize="1.2em" maxsize="1.2em">(</mo><mi>K</mi><mo separator="true">,</mo><mspace width="0.1667em"></mspace><msub><mi>C</mi><mi>i</mi></msub><mspace width="0.1667em"></mspace><msub><mi>P</mi><mi>m</mi></msub><mo fence="true" form="postfix" symmetric="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow></mrow></math></div>
+                <dl class="mid-terms"><div><dt><math><msub><mi>P</mi><mi>m</mi></msub></math></dt><dd>第 m 个角点在标定板自身坐标系里的三维位置。二维码尺寸固定，直接已知。</dd></div>
+<div><dt><math><mi>K</mi></math></dt><dd>相机内参矩阵（焦距和光心位置）。</dd></div>
+<div><dt><math><msub><mi>C</mi><mi>i</mi></msub></math></dt><dd>第 i 个姿态下，标定板相对相机的 6 自由度位姿，由 4 组以上的 3D–2D 角点对应（PnP）反解得到。</dd></div>
+<div><dt><math><mi>π</mi></math></dt><dd>针孔透视投影：把相机系里的三维点压到像素平面上。</dd></div></dl>
+              </section>
+              <section class="mid-math">
+                <h4>第二步：两两作差消掉手握偏置，Park–Martin 闭式求初值</h4>
+                <div class="mid-eq"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>G</mi><mi>i</mi></msub><mi>Y</mi><mo>=</mo><mi>X</mi><msub><mi>C</mi><mi>i</mi></msub><mspace width="0.2778em"></mspace><mo>⟹</mo><mspace width="0.2778em"></mspace><msub><mi>A</mi><mi>k</mi></msub><mi>X</mi><mo>=</mo><mi>X</mi><msub><mi>B</mi><mi>k</mi></msub><mo separator="true">,</mo><mspace width="2em"></mspace><msub><mi>α</mi><mi>k</mi></msub><mo>=</mo><msub><mi>R</mi><mi>X</mi></msub><msub><mi>β</mi><mi>k</mi></msub><mo separator="true">,</mo><mspace width="1em"></mspace><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>R</mi><msub><mi>A</mi><mi>k</mi></msub></msub><mo>−</mo><mi>I</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mspace width="0.1667em"></mspace><msub><mi>t</mi><mi>X</mi></msub><mo>=</mo><msub><mi>R</mi><mi>X</mi></msub><msub><mi>t</mi><msub><mi>B</mi><mi>k</mi></msub></msub><mo>−</mo><msub><mi>t</mi><msub><mi>A</mi><mi>k</mi></msub></msub></mrow></math></div>
+                <dl class="mid-terms"><div><dt><math><mrow><msub><mi>A</mi><mi>k</mi></msub><mo separator="true">,</mo><mspace width="0.2778em"></mspace><msub><mi>B</mi><mi>k</mi></msub></mrow></math></dt><dd>姿态 i 与 j 之间的相对运动：Aₖ = Gⱼ Gᵢ⁻¹ 是夹爪在基座里的运动，Bₖ = Cⱼ Cᵢ⁻¹ 是二维码在相机里的运动。</dd></div>
+<div><dt><math><mrow><msub><mi>α</mi><mi>k</mi></msub><mo separator="true">,</mo><mspace width="0.2778em"></mspace><msub><mi>β</mi><mi>k</mi></msub></mrow></math></dt><dd>分别把旋转矩阵 R_{Aₖ}、R_{Bₖ} 对数映射到轴角向量。它们长度等于转角、方向是转轴，满足 αₖ = Rₓ βₖ，需至少两组不平行转轴才能定出唯一朝向 Rₓ。</dd></div>
+<div><dt><math><mrow><msub><mi>R</mi><mi>X</mi></msub><mo separator="true">,</mo><mspace width="0.2778em"></mspace><msub><mi>t</mi><mi>X</mi></msub></mrow></math></dt><dd>相机相对基座的旋转矩阵和平移向量。求得 Rₓ 后，线性最小二乘即可解出 tₓ；再用 Yᵢ = Gᵢ⁻¹ X Cᵢ 的中位数作为手握偏置初值。</dd></div></dl>
+              </section>
+              <section class="mid-math">
+                <h4>第三步：像素重投影最小二乘联合精修（LM）</h4>
+                <div class="mid-eq"><math display="block" class="tml-display" style="display:block math;"><mrow><munder><mo>min</mo><mrow><mi>X</mi><mo separator="true">,</mo><mspace width="0.1667em"></mspace><mi>Y</mi><mo separator="true">,</mo><mspace width="0.1667em"></mspace><mi>δ</mi><mi>q</mi></mrow></munder><mspace width="0.1667em"></mspace><munder><mo>∑</mo><mrow><mi>i</mi><mo separator="true">,</mo><mspace width="0.1667em"></mspace><mi>m</mi></mrow></munder><msubsup><mrow><mo fence="true" form="prefix" symmetric="true" minsize="1.6em" maxsize="1.6em">‖</mo><mi>π</mi><mrow><mo fence="true" form="prefix" symmetric="true" minsize="1.4em" maxsize="1.4em">(</mo><mi>K</mi><mo separator="true">,</mo><mspace width="0.1667em"></mspace><msup><mi>X</mi><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup><mspace width="0.1667em"></mspace><mi mathvariant="normal">FK</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>q</mi><mi>i</mi></msub><mo>+</mo><mi>δ</mi><mi>q</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mspace width="0.1667em"></mspace><mi>Y</mi><mspace width="0.1667em"></mspace><msub><mi>P</mi><mi>m</mi></msub><mo fence="true" form="postfix" symmetric="true" minsize="1.4em" maxsize="1.4em">)</mo></mrow><mo>−</mo><msubsup><mi>u</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>m</mi></mrow><mtext>obs</mtext></msubsup><mo fence="true" form="postfix" symmetric="true" minsize="1.6em" maxsize="1.6em">‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mfrac><msubsup><mrow><mo fence="true" form="prefix" stretchy="false">‖</mo><mi>δ</mi><mi>q</mi><mo fence="true" form="postfix" stretchy="false">‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><msubsup><mi>σ</mi><mn>0</mn><mn>2</mn></msubsup></mfrac></mrow></math></div>
+                <dl class="mid-terms"><div><dt><math><msubsup><mi>u</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>m</mi></mrow><mtext>obs</mtext></msubsup></math></dt><dd>第 i 张图里测到的第 m 个角点像素坐标。直接最小化像素误差，比只用单帧 PnP 的 3D 位姿平均更准。</dd></div>
+<div><dt><math><mrow><mi mathvariant="normal">FK</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>q</mi><mi>i</mi></msub><mo>+</mo><mi>δ</mi><mi>q</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></dt><dd>加上关节零点偏差 δq 后的正运动学，把真实机械臂的标定误差一并吸纳。</dd></div>
+<div><dt><math><mrow><msub><mi>σ</mi><mn>0</mn></msub><mo>=</mo><mn>10</mn><mi>°</mi></mrow></math></dt><dd>很弱的先验正则项（相当于每偏 10° 加 1 像素代价），防止某个关节全程没怎么动时优化发散。</dd></div></dl>
+              </section>
+              <section class="mid-ours">
+                <h4>在 ARMIGO 里的具体设置</h4>
+                <ul><li>2×2 的 DICT_4X4_50 ArUco 标定卡，亚像素提取角点后用 SOLVEPNP_IPPE 求每帧位姿。</li><li>两两配对用 Park–Martin 求闭式初值，再用 Levenberg–Marquardt 迭代 5 步，重投影误差收敛到 1.16 像素。</li><li>同时估计 3 个中间关节（肩俯仰、肘屈伸、腕俯仰）的零偏；底座偏航（shoulder_pan）的零偏与相机绕竖轴旋转完全耦合，腕部自转（wrist_roll）的零偏会被手握偏置 Y 吸收，因此这两个关节必须排除。</li></ul>
+              </section>
+            </div>
+          </details>
+        </article>
+      </div>
+    </section>
     <section class="learn-group section" id="agent">
       <div class="wrap">
         <div class="sec-head">
-          <p class="eyebrow"><span>04</span> · <span>会做决定</span></p>
+          <p class="eyebrow"><span>05</span> · <span>会做决定</span></p>
           <h2 class="sec-title">智能体系统</h2>
           <p class="sec-lead">大模型负责想下一步，工具负责动手，流程负责不出乱子。</p>
         </div>
@@ -1375,7 +1519,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
     <section class="learn-group section" id="learning">
       <div class="wrap">
         <div class="sec-head">
-          <p class="eyebrow"><span>05</span> · <span>最后会学</span></p>
+          <p class="eyebrow"><span>06</span> · <span>最后会学</span></p>
           <h2 class="sec-title">策略与训练</h2>
           <p class="sec-lead">前两个是“学生”，后五个是“教法”。</p>
         </div>
@@ -2226,7 +2370,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
     <section class="learn-group section" id="inference">
       <div class="wrap">
         <div class="sec-head">
-          <p class="eyebrow"><span>06</span> · <span>最后要快</span></p>
+          <p class="eyebrow"><span>07</span> · <span>最后要快</span></p>
           <h2 class="sec-title">推理优化</h2>
           <p class="sec-lead">策略学会了，还得算得快。摄像头每 33 毫秒出一帧，原来的 SmolVLA 算一次，连传输要 195 毫秒。</p>
         </div>

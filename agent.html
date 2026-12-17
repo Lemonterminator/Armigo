@@ -9,9 +9,9 @@
   <link rel="stylesheet" href="showcase/style.css?v=r29">
   <link rel="stylesheet" href="showcase/home.css?v=r37">
   <link rel="stylesheet" href="showcase/home-light.css?v=r3">
-  <link rel="stylesheet" href="showcase/learn.css?v=r8">
+  <link rel="stylesheet" href="showcase/learn.css?v=r9">
   <link rel="stylesheet" href="showcase/detail.css?v=r4">
-  <script src="showcase/en-agent.js?v=r4"></script>
+  <script src="showcase/en-agent.js?v=r5"></script>
   <script src="showcase/prefs.js?v=r4"></script>
   <script src="showcase/inventory-data.js?v=r23" defer></script>
   <script src="showcase/site.js?v=r23" defer></script>
@@ -127,8 +127,20 @@
                 <figcaption>另一组标定的采样画面。标定全程不读仿真真值，标定完桌上的标记会撤掉。</figcaption>
               </figure>
             </div>
+            <section class="mid-math">
+              <h4>背后的计算机视觉原理：三步解出外参</h4>
+              <div class="mid-eq"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>G</mi><mi>i</mi></msub><mi>Y</mi><mo>=</mo><mi>X</mi><msub><mi>C</mi><mi>i</mi></msub><mspace width="0.2778em"></mspace><mo>⟹</mo><mspace width="0.2778em"></mspace><msub><mi>A</mi><mi>k</mi></msub><mi>X</mi><mo>=</mo><mi>X</mi><msub><mi>B</mi><mi>k</mi></msub><mo separator="true">,</mo><mspace width="2em"></mspace><munder><mo>min</mo><mrow><mi>X</mi><mo separator="true">,</mo><mspace width="0.1667em"></mspace><mi>Y</mi><mo separator="true">,</mo><mspace width="0.1667em"></mspace><mi>δ</mi><mi>q</mi></mrow></munder><mspace width="0.1667em"></mspace><munder><mo>∑</mo><mrow><mi>i</mi><mo separator="true">,</mo><mspace width="0.1667em"></mspace><mi>m</mi></mrow></munder><msubsup><mrow><mo fence="true" form="prefix" symmetric="true" minsize="1.6em" maxsize="1.6em">‖</mo><mi>π</mi><mrow><mo fence="true" form="prefix" symmetric="true" minsize="1.4em" maxsize="1.4em">(</mo><mi>K</mi><mo separator="true">,</mo><mspace width="0.1667em"></mspace><msup><mi>X</mi><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>1</mn></mrow></msup><mspace width="0.1667em"></mspace><mi mathvariant="normal">FK</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>q</mi><mi>i</mi></msub><mo>+</mo><mi>δ</mi><mi>q</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mspace width="0.1667em"></mspace><mi>Y</mi><mspace width="0.1667em"></mspace><msub><mi>P</mi><mi>m</mi></msub><mo fence="true" form="postfix" symmetric="true" minsize="1.4em" maxsize="1.4em">)</mo></mrow><mo>−</mo><msubsup><mi>u</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>m</mi></mrow><mtext>obs</mtext></msubsup><mo fence="true" form="postfix" symmetric="true" minsize="1.6em" maxsize="1.6em">‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></mrow></math></div>
+              <div class="mid-steps">
+                <ol>
+                  <li><strong>单帧 PnP 测位姿：</strong>亚像素提取 2×2 ArUco 标定卡角点，结合物理边长和内参 K，用 SOLVEPNP_IPPE 解出每帧标定板在相机系下的位姿 Cᵢ。</li>
+                  <li><strong>多姿态消元求初值（Park–Martin）：</strong>每个姿态满足 Gᵢ Y = X Cᵢ，两两作差消掉未知的手握偏置 Y 得 Aₖ X = X Bₖ。先在旋转轴空间解 αₖ = Rₓ βₖ 定朝向（需至少两组不平行的旋转轴），再用 (R_{Aₖ} − I) tₓ = Rₓ t_{Bₖ} − t_{Aₖ} 线性最小二乘定位置；纯平移会让左边退化为零，解不出相机位置。</li>
+                  <li><strong>像素重投影联合精修（LM）：</strong>直接最小化全部角点的像素重投影误差，联合优化相机外参 X、手握偏置 Y 与 3 个中间关节零偏（排除与外参或夹持完全耦合的底座偏航和腕部自转），5 步收敛到 1.16 像素。</li>
+                </ol>
+              </div>
+            </section>
           </div>
         </details>
+        <p class="dt-next">想看从坐标系闭环到 AX = XB 的图解和完整公式？技术入门里有 <a href="learn.html#handeye">相机外参标定</a> 的讲解。</p>
       </div>
     </section>
 
