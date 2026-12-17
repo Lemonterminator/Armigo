@@ -197,6 +197,6 @@ window.ARMIGO_EN = {
   "想先弄懂这些方法？技术入门里有": "New to these methods? The Learn page explains",
   "找瓶颈": "finding the bottleneck",
   "减步蒸馏": "step distillation",
-  "。这些报告在开发分支上，还没有合并到主分支。": ". These reports are on development branches and are not merged into main yet."
+  "。": "."
 };
 window.ARMIGO_EN_MEDIA = [];
