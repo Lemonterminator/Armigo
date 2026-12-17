@@ -270,6 +270,16 @@ window.ARMIGO_EN = {
   "2×2 积木": "2×2 brick",
   "2×4 积木": "2×4 brick",
   "积木半宽 15.9 mm，再留 41.1 mm 视距，正好等于相机离夹爪轴的 57 mm。所以夹爪轴停在积木中心，原地自转就够了。": "Half the brick is 15.9 mm wide, and 41.1 mm of viewing distance adds up to exactly the 57 mm between the camera and the gripper axis. So the axis stays at the centre and spinning in place is enough.",
-  "长边半长 31.8 mm，短边半宽 15.9 mm。相机要离每条边都是 32 mm，就得走椭圆，夹爪轴因此跟着走一个小回路。": "The half length is 31.8 mm and the half width 15.9 mm. To stay 32 mm from every side, the camera has to follow an ellipse, so the gripper axis follows a small loop."
+  "长边半长 31.8 mm，短边半宽 15.9 mm。相机要离每条边都是 32 mm，就得走椭圆，夹爪轴因此跟着走一个小回路。": "The half length is 31.8 mm and the half width 15.9 mm. To stay 32 mm from every side, the camera has to follow an ellipse, so the gripper axis follows a small loop.",
+  "背后的计算机视觉原理：三步解出外参": "The computer vision behind it: three steps to the extrinsics",
+  "单帧 PnP 测位姿：": "1. Single-frame PnP: ",
+  "亚像素提取 2×2 ArUco 标定卡角点，结合物理边长和内参 K，用 SOLVEPNP_IPPE 解出每帧标定板在相机系下的位姿 Cᵢ。": "subpixel corners of the 2×2 ArUco card, its physical size and camera intrinsics K feed SOLVEPNP_IPPE to recover each pose Cᵢ in the camera frame.",
+  "多姿态消元求初值（Park–Martin）：": "2. Pairwise elimination (Park–Martin): ",
+  "每个姿态满足 Gᵢ Y = X Cᵢ，两两作差消掉未知的手握偏置 Y 得 Aₖ X = X Bₖ。先在旋转轴空间解 αₖ = Rₓ βₖ 定朝向（需至少两组不平行的旋转轴），再用 (R_{Aₖ} − I) tₓ = Rₓ t_{Bₖ} − t_{Aₖ} 线性最小二乘定位置；纯平移会让左边退化为零，解不出相机位置。": "each pose obeys Gᵢ Y = X Cᵢ; differencing pairs cancels the unknown grip offset Y to yield Aₖ X = X Bₖ. Aligning rotation axes αₖ = Rₓ βₖ across non-parallel motions solves orientation Rₓ, then (R_{Aₖ} − I) tₓ = Rₓ t_{Bₖ} − t_{Aₖ} solves translation by linear least squares (pure translation makes the LHS zero).",
+  "像素重投影联合精修（LM）：": "3. Pixel reprojection refinement (LM): ",
+  "直接最小化全部角点的像素重投影误差，联合优化相机外参 X、手握偏置 Y 与 3 个中间关节零偏（排除与外参或夹持完全耦合的底座偏航和腕部自转），5 步收敛到 1.16 像素。": "minimise all corner reprojection errors jointly over extrinsics X, grip offset Y and 3 intermediate joint offsets (excluding shoulder_pan and wrist_roll, which couple with X and Y), converging to 1.16 px in 5 steps.",
+  "想看从坐标系闭环到 AX = XB 的图解和完整公式？技术入门里有": "Want the frame-loop diagram and full AX = XB derivation? See",
+  "相机外参标定": "camera extrinsic calibration",
+  "的讲解。": "in Learn."
 };
 window.ARMIGO_EN_MEDIA = ["wrist_orbit_side_defect", "stage2_agent_outer", "stage2_agent_inner", "stage2_mcp_omniscient", "stage2_mcp_realistic", "crossnet_architecture"];

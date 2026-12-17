@@ -52,8 +52,8 @@
   margin: clamp(28px, 4vw, 44px) 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .learn-step {
@@ -260,7 +260,7 @@
 
 @media (max-width: 1120px) {
   .learn-map {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     row-gap: 30px;
   }
 }
