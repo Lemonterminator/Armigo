@@ -58,7 +58,10 @@ window.ARMIGO_EN = {
   "同一次分拣，哪些决策交给 LLM，哪些动作值得训练？": "In one sorting run, which decisions go to an LLM, and which motions are worth training?",
   "积木的黑叉可能藏在任意一面。机械臂要看清它，再把它放进相应的碗。":
     "A black cross may be hidden on any face of the brick. The arm has to find it, then drop the brick in the right bowl.",
-  "两项核心结果": "Two headline results",
+  "三项核心结果": "Three headline results",
+  "三渲染器受控对照 · 视觉不是瓶颈": "3-renderer test · visuals aren't the bottleneck",
+  "同状态从 MuJoCo 换到 Isaac 实时光追与 RTX 路径追踪：CrossNet AUROC 保持 1.00，ACT 仅偏 0.37°，SmolVLA 仅偏 0.50°（指令信号 81.2 mrad）；真正拉低成绩的是接触物理与未见颜色偏置。":
+    "Switching identical states from MuJoCo to Isaac real-time ray tracing and RTX path tracing keeps CrossNet AUROC at 1.00 and moves ACT by 0.37° and SmolVLA by 0.50° (vs 81.2 mrad instruction signal); contact physics and unseen-colour bias are the real limits.",
   "不训练任何权重 · 只改工具": "No weights trained · tools only",
   "训练策略 · 冻结 SmolVLA": "Trained policy · frozen SmolVLA",
   "噪声空间强化学习（DSRL）把双指令分拣从 82.2% 提到 92.75%，95% CI [8.25, 13.1]，n = 1,200。":
@@ -431,8 +434,8 @@ window.ARMIGO_EN = {
     "We gave the bowls random colours and named the real colour in the instruction. The first probe got 41/48, so we thought it understood. Then we found the sampling had taken every 8th layout, which put every target bowl on the left, so that number is void. On a sample with targets on both sides, for colours it never trained on: 31/37 with the target on the left, only 1/36 with it on the right.",
   "渲染": "Rendering",
   "写实渲染不是精度的瓶颈": "Photorealistic rendering is not the accuracy bottleneck",
-  "冻结的 ACT 在同一批教师状态下换成 Isaac RTX 画面，动作平均只变 0.008 rad，和教师的误差只多了 1.5 mrad。策略对画面真实度不敏感，精度问题出在分布偏移，不在渲染。":
-    "Feeding a frozen ACT Isaac RTX frames on the same teacher states changed its actions by only 0.008 rad on average and its error against the teacher by 1.5 mrad. The policy is insensitive to realism; the accuracy problem is distribution shift, not rendering.",
+  "相同状态下把 MuJoCo 换成 Isaac 实时光追与 RTX 路径追踪：CrossNet 的 AUROC 保持 1.000，ACT 动作仅偏 6.4 mrad（0.37°），SmolVLA P1+DSRL 仅偏 8.7 mrad（0.50°，不到指令信号 81.2 mrad 的 1/9）。问题出在接触物理和分布偏置，不在渲染画质。":
+    "Switching identical states from MuJoCo to Isaac real-time ray tracing and RTX path tracing keeps CrossNet AUROC at 1.000, moves ACT by only 6.4 mrad (0.37°), and moves SmolVLA P1+DSRL by 8.7 mrad (0.50°, under one-ninth of the 81.2 mrad instruction signal). Contact physics and distribution bias are the problem, not rendering quality.",
 
   /* Closing, footer */
   "项目结论":
@@ -451,10 +454,56 @@ window.ARMIGO_EN = {
     "Why not plain imitation learning? The bias of the training set is its ceiling",
   "直接用 ACT 或 SmolVLA 做端到端，学到的是训练集的偏置。把目标碗对调，ACT 一次也没有跟着改（0 / 237）。SmolVLA 在训练过的绿、粉碗上可靠，带相机漂移放对 43/48；换成没训练过的颜色，它退化成“去左边的碗”，目标在左 31/37，在右只有 1/36。同样是碗的颜色问题，harness 这边的修法是重写碗的分割，整局成功率 75.7% → 96.5%。区别在于仿真里状态完全可观测：失败判定和归因用的是全知状态，每次失败都能落到具体一步，部分还能解释原因。策略是黑盒，错在哪里看不到，要改就得回头补数据重训，这一步我们没有做。所以 SmolVLA 只用在训练过的范围里，范围由上层把关。脚本系统直接拿到碗的真实颜色，随机颜色场景放对 188/192；它和 SmolVLA 的探针口径不同（整局对接过积木之后的搬运放置），数字不能直接比。":
     "Training ACT or SmolVLA end to end learns the bias of the training set. Swap the target bowl and ACT never follows it (0 / 237). SmolVLA is reliable on the green and pink bowls it trained on, 43/48 under camera drift; on a colour it never saw it falls back to “go to the left bowl”: 31/37 when the target is on the left, only 1/36 on the right. For the same bowl-colour problem, the harness fix was to rewrite the bowl segmentation, taking full-episode success from 75.7% to 96.5%. The difference is that the simulator is fully observable: failures are judged and traced with the omniscient state, every failure lands on a specific step, and some can be explained. A policy is a black box. You cannot see where it went wrong, and fixing it means going back to collect data and retrain, a step we did not take. So SmolVLA is used only inside the range it trained on, and the layer above guards that range. The scripted system is handed the true bowl colour and places correctly 188/192 in random-colour scenes; its probe and SmolVLA's are measured differently (a full episode versus carry and placement after the brick is grasped), so the numbers cannot be compared directly.",
-  "外推到真机的依据：画面不是瓶颈":
-    "Why this can carry over to a real robot: rendering is not the bottleneck",
-  "换渲染器，输出变化都很小。冻结的 ACT 换成 Isaac RTX 画面，动作平均只变 0.008 rad。CrossNet 换到 Isaac，排序基本不变，只是阈值要按域重新标定。SmolVLA 的评测从 iGPU 渲染换成 RTX 5090 渲染，成功率 1,113 → 1,121（共 1,200 局）。所以我们预计拿真机数据继续训练时，起点不会被画面差异拖垮：训练稳定，收敛应该很快。这是估计，还没有真机结果。跨引擎真正拉开差距的是接触物理：同一批 400 个种子，脚本 395 → 383，ACT 383 → 374。":
-    "Changing the renderer changes the outputs very little. A frozen ACT shown Isaac RTX frames moves its actions by only 0.008 rad on average. CrossNet moved to Isaac keeps nearly the same ranking; only its threshold has to be recalibrated per domain. SmolVLA's evaluation went from iGPU rendering to RTX 5090 rendering and its successes moved from 1,113 to 1,121 (of 1,200 episodes). So we expect that when training continues on real-robot data, the starting point will not be dragged down by image differences: training should be stable and converge quickly. This is an estimate; there is no real-robot result yet. What actually opens the gap across engines is contact physics: on the same 400 seeds, the script goes 395 → 383 and ACT 383 → 374.",
+  "画面不是泛化瓶颈：换三个渲染器，三个神经网络输出几乎不动":
+    "Visuals aren't the bottleneck: three renderers barely move three neural networks",
+  "真正限制泛化的不是画质，而是接触物理和数据偏置。我们把完全相同的 3D 位姿、深度、关节状态、指令和噪声种子，分别喂给 MuJoCo 光栅化、Isaac 实时光追（RaytracedLighting）和 Isaac RTX 路径追踪（PathTracing, 64 spp），实测三个完全不同架构的冻结模型：出力几乎不变；而只要改接触引擎或换成没训练过的碗色，成绩立刻掉档。工程上这意味着训练和大规模 RL 只需跑在便宜高速的 MuJoCo 里，昂贵的 Isaac 只留作不参与训练的物理验收尺。":
+    "What limits generalization is not image quality, but contact physics and data bias. We fed identical 3D poses, depth, joint states, instructions and noise seeds rendered with MuJoCo rasterization, Isaac real-time ray tracing (RaytracedLighting) and Isaac RTX path tracing (PathTracing, 64 spp) into three distinct frozen models: outputs barely budged, whereas changing the contact engine or showing unseen bowl colours drops performance immediately. That means training and RL can stay in fast, cheap MuJoCo while Isaac remains a held-out physics validator.",
+  "同一时刻同一状态下的三渲染器对比：MuJoCo、Isaac 实时渲染与 Isaac + RTX 路径追踪的顶视和腕部视角":
+    "Same-state comparison across three renderers: MuJoCo, Isaac Real-Time and Isaac + RTX PathTracing in top and wrist views",
+  "同一状态下的顶视与腕部画面（confirm400 case-0000）。人眼能看出明显的材质和阴影差异，但冻结的 SmolVLA P1+DSRL 动作平均只偏 0.50°（8.68 mrad），不到切换指令信号（81.2 mrad）的九分之一。":
+    "Top and wrist frames of the exact same state (confirm400 case-0000). Differences in material and shadows are obvious to the eye, yet frozen SmolVLA P1+DSRL shifts by only 0.50° (8.68 mrad) on average—less than one-ninth of the 81.2 mrad instruction-swap signal.",
+  "冻结神经网络": "Frozen network",
+  "测试集与指标": "Suite & metrics",
+  "Isaac 实时渲染": "Isaac Real-Time",
+  "Isaac + RTX 路径追踪": "Isaac + RTX PathTracing",
+  "CrossNet 缺陷检测": "CrossNet defect detector",
+  "32 局（16 缺陷 / 16 正常）": "32 layouts (16 defective / 16 normal)",
+  "AUROC / 排序相关性 ρ": "AUROC / rank corr ρ",
+  "ACT 抓取策略": "ACT grasp policy",
+  "160 个锚点帧": "160 anchor frames",
+  "相对 MJ 偏移 / 教师误差": "Shift vs MJ / teacher error",
+  "教师 MAE 14.91": "Teacher MAE 14.91",
+  "教师 MAE 15.78 (+0.86)": "Teacher MAE 15.78 (+0.86)",
+  "教师 MAE 16.00 (+1.09)": "Teacher MAE 16.00 (+1.09)",
+  "SmolVLA P1 + DSRL": "SmolVLA P1 + DSRL",
+  "451M VLA + 噪声 RL": "451M VLA + noise-space RL",
+  "32 次双指令查询": "32 dual-instruction queries",
+  "相对 MJ 偏移（指令信号 81.2 mrad）": "Shift vs MJ (81.2 mrad cmd signal)",
+  "结束步偏移 0.00 帧": "End-step shift 0.00 frames",
+  "改变哪个因素": "Factor varied",
+  "对照实验": "Controlled comparison",
+  "实测变化": "Measured impact",
+  "判断": "Takeaway",
+  "只换画面渲染": "Renderer only",
+  "MuJoCo → Isaac / RTX / 5090": "MuJoCo → Isaac / RTX / 5090",
+  "ACT 仅偏 0.37° · SmolVLA 仅偏 0.50°": "ACT 0.37° · SmolVLA 0.50° shift",
+  "SmolVLA 5090 渲染 1,113 → 1,121 / 1,200": "SmolVLA 5090 render: 1,113 → 1,121 / 1,200",
+  "不是瓶颈": "Not the bottleneck",
+  "无需为画质烧训练算力": "Don't burn training compute on photorealism",
+  "换接触物理引擎": "Contact physics engine",
+  "MuJoCo → Isaac PhysX（同 400 种子）": "MuJoCo → Isaac PhysX (same 400 seeds)",
+  "不看图的脚本 395 → 383（−12）": "Blind script 395 → 383 (−12)",
+  "ACT 383 → 374（−9）": "ACT 383 → 374 (−9)",
+  "真实瓶颈 #1": "Real bottleneck #1",
+  "硬接触放大擦边容错差异": "Stiff contact amplifies grazing errors",
+  "换目标或颜色分布": "Task / colour distribution",
+  "对调目标碗 / 未见碗色": "Swapped goal / unseen bowl colours",
+  "ACT 换目标 0 / 237": "ACT goal swap 0 / 237",
+  "SmolVLA 未见碗色在右 1 / 36": "SmolVLA unseen colour on right 1 / 36",
+  "真实瓶颈 #2": "Real bottleneck #2",
+  "训练集偏置锁死泛化上界": "Training bias caps generalization",
+  "精确边界：这里证明的是低层渲染外观（光照、阴影、材质纹理）不是瓶颈，不代表未见颜色等语义分布偏移没有影响；以上均为仿真跨渲染器对照，真机仍有相机噪声、标定漂移与延迟需要验证。":
+    "Exact boundary: low-level rendering appearance (lighting, shadows, textures) is not the bottleneck, whereas semantic distribution shifts like unseen bowl colours still break the policy; all results above compare simulated renderers, and real hardware will still introduce sensor noise, calibration drift and latency.",
   "实验纪律：每个数都能重放，也能被推翻":
     "Experiment discipline: every number can be replayed, and can be overturned",
   "下面几条纪律花了不少力气，换来的是每个数字都能追到来源，也敢写出被推翻的结论。":

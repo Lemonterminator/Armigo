@@ -1293,6 +1293,62 @@
   line-height: 1.7;
   color: var(--grey);
 }
+.conclusion-fig {
+  margin: 14px 0 0;
+  padding: 10px;
+  border-radius: var(--radius-media);
+  background: #14161a;
+  border: 1px solid var(--line);
+}
+.conclusion-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.conclusion-fig figcaption {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #a09e97;
+}
+.conclusion-table-wrap {
+  margin-top: 14px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.conclusion-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.5;
+  text-align: left;
+}
+.conclusion-table th,
+.conclusion-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.conclusion-table thead th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--grey);
+  background: var(--card);
+  white-space: nowrap;
+}
+.conclusion-table tbody tr:last-child td { border-bottom: 0; }
+.conclusion-table td strong { color: var(--ink); }
+.conclusion-boundary {
+  margin-top: 12px !important;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent-line);
+  background: var(--paper);
+  border-radius: 0 8px 8px 0;
+  font-size: 13.5px !important;
+}
 
 .closing-card {
   max-width: 860px;
@@ -1479,10 +1535,10 @@
 /* ===== r26: evidence-first additions ===== */
 .hero-stats {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   margin-top: 22px;
-  max-width: 920px;
+  max-width: 1120px;
 }
 .hero-stat {
   display: flex;
@@ -1497,6 +1553,10 @@
   background: linear-gradient(135deg, rgba(73, 179, 108, 0.10), rgba(27, 29, 33, 0.9));
   border-color: var(--emerald-line);
 }
+.hero-stat.is-visual {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.10), rgba(27, 29, 33, 0.9));
+  border-color: var(--accent-line);
+}
 .hero-stat-kicker {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -1504,6 +1564,7 @@
   color: #f6c978;
 }
 .hero-stat.is-train .hero-stat-kicker { color: #7cd69b; }
+.hero-stat.is-visual .hero-stat-kicker { color: #7dd3fc; }
 .hero-stat-val {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;

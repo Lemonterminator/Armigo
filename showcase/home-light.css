@@ -133,6 +133,9 @@
 [data-theme="light"] .hero-stat.is-train {
   background: linear-gradient(135deg, rgba(38, 135, 74, 0.1), var(--card));
 }
+[data-theme="light"] .hero-stat.is-visual {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.1), var(--card));
+}
 [data-theme="light"] .act-result-box {
   background: linear-gradient(135deg, rgba(2, 132, 199, 0.08), var(--card));
 }
@@ -155,6 +158,7 @@
   color: #1d6b3a;
 }
 [data-theme="light"] .state-tag.is-cyan,
+[data-theme="light"] .hero-stat.is-visual .hero-stat-kicker,
 [data-theme="light"] .big-metric-val.is-cyan,
 [data-theme="light"] .branch-step.is-choice-qwen,
 [data-theme="light"] .io-box.is-model,

@@ -202,6 +202,20 @@ window.ARMIGO_EN = {
   "ACT：": "ACT:",
   "。SmolVLA：": ". SmolVLA:",
   "。整套系统：分支": ". Whole system: branch",
-  "上的": ", file"
+  "上的": ", file",
+  "为什么不是画质问题：三渲染器受控对照": "Why image realism isn't the limit: 3-renderer test",
+  "把完全相同的 3D 位姿、深度和状态分别渲染成 MuJoCo、Isaac 实时光追与 Isaac RTX 路径追踪，冻结模型几乎不受渲染画质影响：ACT 动作只偏 0.37°（6.4 mrad），SmolVLA P1+DSRL 只偏 0.50°（8.7 mrad，而切换指令的信号是 81.2 mrad），CrossNet AUROC 始终保持 1.000。限制泛化的不是像素逼真度，而是训练分布偏置（如没见过的碗色只对 1 / 36）与接触物理。":
+    "When identical 3D poses, depth and state are rendered with MuJoCo, Isaac real-time ray tracing and Isaac RTX path tracing, the frozen models barely move: ACT shifts by 0.37° (6.4 mrad), SmolVLA P1+DSRL by 0.50° (8.7 mrad, vs an 81.2 mrad instruction signal), and CrossNet keeps 1.000 AUROC. Generalization is limited by training distribution bias (1 / 36 on unseen colours) and contact physics, not pixel realism.",
+  "MuJoCo、Isaac 实时渲染与 Isaac + RTX 路径追踪在同一状态下的画面对比":
+    "Same-state frames rendered by MuJoCo, Isaac Real-Time and Isaac + RTX PathTracing",
+  "同一状态下的三种渲染输入。表观材质和阴影差异明显，但三个冻结模型的输出变化不到半度。":
+    "Three renderers on the same state. Material and shadow differences are clear to the eye, yet all three frozen models shift by under half a degree.",
+  "冻结模型": "Frozen model",
+  "Isaac 实时渲染": "Isaac Real-Time",
+  "Isaac + RTX 路径追踪": "Isaac + RTX PathTracing",
+  "CrossNet（32 局 AUROC / ρ）": "CrossNet (32 layouts, AUROC / ρ)",
+  "ACT（160 锚点相对 MJ 偏移）": "ACT (160 anchors, shift vs MJ)",
+  "SmolVLA P1+DSRL（32 查询相对 MJ 偏移）": "SmolVLA P1+DSRL (32 queries, shift vs MJ)",
+  "。三渲染器对照：": ". Three-renderer comparison:"
 };
 window.ARMIGO_EN_MEDIA = ["policy_act_grasp", "policy_smolvla_sort", "vla_architecture", "vla_task_decision", "vla_observations", "vla_policy_models", "vla_segment_execution", "vla_imitation_training", "vla_expert_takeover"];
