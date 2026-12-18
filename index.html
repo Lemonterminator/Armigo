@@ -7,10 +7,10 @@
   <title>ARMIGO · 哪些决策交给 LLM，哪些动作值得训练？</title>
   <meta name="description" content="ARMIGO：开源 SO-101 机械臂的数字孪生分拣工位。读 3D 真值的脚本教师、本地 Qwen 观察决策、CrossNet 缺陷检测，到只看像素的 ACT / SmolVLA 策略，每一步都有固定种子的配对实验。">
   <link rel="stylesheet" href="showcase/style.css?v=r29">
-  <link rel="stylesheet" href="showcase/home.css?v=r37">
+  <link rel="stylesheet" href="showcase/home.css?v=r38">
   <link rel="stylesheet" href="showcase/home-timeline.css?v=r3">
-  <link rel="stylesheet" href="showcase/home-light.css?v=r3">
-  <script src="showcase/en-home.js?v=r13"></script>
+  <link rel="stylesheet" href="showcase/home-light.css?v=r4">
+  <script src="showcase/en-home.js?v=r14"></script>
   <script src="showcase/prefs.js?v=r4"></script>
   <script src="showcase/home-timeline.js?v=r2" defer></script>
   <script src="showcase/home.js?v=r32" defer></script>
@@ -84,7 +84,7 @@
           <h1 class="stage-hero-title">同一次分拣，哪些决策交给 LLM，哪些动作值得训练？</h1>
           <p class="stage-hero-lead">积木的黑叉可能藏在任意一面。机械臂要看清它，再把它放进相应的碗。</p>
 
-          <div class="hero-stats" aria-label="两项核心结果">
+          <div class="hero-stats" aria-label="三项核心结果">
             <div class="hero-stat">
               <span class="hero-stat-kicker">不训练任何权重 · 只改工具</span>
               <span class="hero-stat-val">75.7% <span class="hero-stat-arrow" aria-hidden="true">→</span> 97.9%</span>
@@ -94,6 +94,11 @@
               <span class="hero-stat-kicker">训练策略 · 冻结 SmolVLA</span>
               <span class="hero-stat-val">+10.6 pp</span>
               <span class="hero-stat-lbl">噪声空间强化学习（DSRL）把双指令分拣从 82.2% 提到 92.75%，95% CI [8.25, 13.1]，n = 1,200。</span>
+            </div>
+            <div class="hero-stat is-visual">
+              <span class="hero-stat-kicker">三渲染器受控对照 · 视觉不是瓶颈</span>
+              <span class="hero-stat-val">&lt; 0.50°</span>
+              <span class="hero-stat-lbl">同状态从 MuJoCo 换到 Isaac 实时光追与 RTX 路径追踪：CrossNet AUROC 保持 1.00，ACT 仅偏 0.37°，SmolVLA 仅偏 0.50°（指令信号 81.2 mrad）；真正拉低成绩的是接触物理与未见颜色偏置。</span>
             </div>
           </div>
         </div>
@@ -1113,8 +1118,33 @@
             <li class="conclusion-item">
               <span class="conclusion-num mono">04</span>
               <div>
-                <h3 class="conclusion-k">外推到真机的依据：画面不是瓶颈</h3>
-                <p>换渲染器，输出变化都很小。冻结的 ACT 换成 Isaac RTX 画面，动作平均只变 0.008 rad。CrossNet 换到 Isaac，排序基本不变，只是阈值要按域重新标定。SmolVLA 的评测从 iGPU 渲染换成 RTX 5090 渲染，成功率 1,113 → 1,121（共 1,200 局）。所以我们预计拿真机数据继续训练时，起点不会被画面差异拖垮：训练稳定，收敛应该很快。这是估计，还没有真机结果。跨引擎真正拉开差距的是接触物理：同一批 400 个种子，脚本 395 → 383，ACT 383 → 374。</p>
+                <h3 class="conclusion-k">画面不是泛化瓶颈：换三个渲染器，三个神经网络输出几乎不动</h3>
+                <p>真正限制泛化的不是画质，而是接触物理和数据偏置。我们把完全相同的 3D 位姿、深度、关节状态、指令和噪声种子，分别喂给 MuJoCo 光栅化、Isaac 实时光追（RaytracedLighting）和 Isaac RTX 路径追踪（PathTracing, 64 spp），实测三个完全不同架构的冻结模型：出力几乎不变；而只要改接触引擎或换成没训练过的碗色，成绩立刻掉档。工程上这意味着训练和大规模 RL 只需跑在便宜高速的 MuJoCo 里，昂贵的 Isaac 只留作不参与训练的物理验收尺。</p>
+                <figure class="conclusion-fig">
+                  <img src="showcase/media/three_renderer_compare.png?v=r1" alt="同一时刻同一状态下的三渲染器对比：MuJoCo、Isaac 实时渲染与 Isaac + RTX 路径追踪的顶视和腕部视角" loading="lazy">
+                  <figcaption>同一状态下的顶视与腕部画面（confirm400 case-0000）。人眼能看出明显的材质和阴影差异，但冻结的 SmolVLA P1+DSRL 动作平均只偏 0.50°（8.68 mrad），不到切换指令信号（81.2 mrad）的九分之一。</figcaption>
+                </figure>
+                <div class="conclusion-table-wrap">
+                  <table class="conclusion-table">
+                    <thead><tr><th>冻结神经网络</th><th>测试集与指标</th><th>MuJoCo</th><th>Isaac 实时渲染</th><th>Isaac + RTX 路径追踪</th></tr></thead>
+                    <tbody>
+                      <tr><td><strong>CrossNet 缺陷检测</strong><br>WideResNet-50-2 + LoRA</td><td>32 局（16 缺陷 / 16 正常）<br>AUROC / 排序相关性 ρ</td><td>AUROC <strong>1.000</strong><br>ρ = 1.000</td><td>AUROC <strong>1.000</strong><br>ρ = 0.878</td><td>AUROC <strong>1.000</strong><br>ρ = 0.940</td></tr>
+                      <tr><td><strong>ACT 抓取策略</strong><br>ResNet18 + Transformer</td><td>160 个锚点帧<br>相对 MJ 偏移 / 教师误差</td><td>0.00 mrad<br>教师 MAE 14.91</td><td><strong>6.42 mrad</strong> (0.37°)<br>教师 MAE 15.78 (+0.86)</td><td><strong>6.43 mrad</strong> (0.37°)<br>教师 MAE 16.00 (+1.09)</td></tr>
+                      <tr><td><strong>SmolVLA P1 + DSRL</strong><br>451M VLA + 噪声 RL</td><td>32 次双指令查询<br>相对 MJ 偏移（指令信号 81.2 mrad）</td><td>0.00 mrad<br>结束步偏移 0.00 帧</td><td><strong>8.55 mrad</strong> (0.49°)<br>结束步偏移 0.00 帧</td><td><strong>8.68 mrad</strong> (0.50°)<br>结束步偏移 0.00 帧</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="conclusion-table-wrap">
+                  <table class="conclusion-table">
+                    <thead><tr><th>改变哪个因素</th><th>对照实验</th><th>实测变化</th><th>判断</th></tr></thead>
+                    <tbody>
+                      <tr><td><strong>只换画面渲染</strong></td><td>MuJoCo → Isaac / RTX / 5090</td><td>ACT 仅偏 0.37° · SmolVLA 仅偏 0.50°<br>SmolVLA 5090 渲染 1,113 → 1,121 / 1,200</td><td><strong>不是瓶颈</strong><br>无需为画质烧训练算力</td></tr>
+                      <tr><td><strong>换接触物理引擎</strong></td><td>MuJoCo → Isaac PhysX（同 400 种子）</td><td>不看图的脚本 395 → 383（−12）<br>ACT 383 → 374（−9）</td><td><strong>真实瓶颈 #1</strong><br>硬接触放大擦边容错差异</td></tr>
+                      <tr><td><strong>换目标或颜色分布</strong></td><td>对调目标碗 / 未见碗色</td><td>ACT 换目标 0 / 237<br>SmolVLA 未见碗色在右 1 / 36</td><td><strong>真实瓶颈 #2</strong><br>训练集偏置锁死泛化上界</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="conclusion-boundary">精确边界：这里证明的是低层渲染外观（光照、阴影、材质纹理）不是瓶颈，不代表未见颜色等语义分布偏移没有影响；以上均为仿真跨渲染器对照，真机仍有相机噪声、标定漂移与延迟需要验证。</p>
               </div>
             </li>
             <li class="conclusion-item">
@@ -1125,7 +1155,7 @@
               </div>
             </li>
           </ol>
-          <p class="source-line">全部是仿真结果（MuJoCo 和 Isaac），没有真机结果。来源：<span class="mono">round-03-drift-20261127-5f36960</span> · <span class="mono">2026-12-15-sort-integration-design.md</span> · <span class="mono">results/act_grasp_isaac_cross_engine_400_2026-11-28</span> · <span class="mono">eval-defaults-2026-12-10/RESULT.md</span></p>
+          <p class="source-line">全部是仿真结果（MuJoCo 和 Isaac），没有真机结果。来源：<span class="mono">round-03-drift-20261127-5f36960</span> · <span class="mono">2026-12-15-sort-integration-design.md</span> · <span class="mono">results/act_grasp_isaac_cross_engine_400_2026-11-28</span> · <span class="mono">eval-defaults-2026-12-10/RESULT.md</span> · <span class="mono">results/three-renderer-eval-2026-12-18/REPORT.md</span></p>
         </div>
       </div>
     </section>
@@ -1186,9 +1216,9 @@
             <span class="falsified-tag">渲染</span>
             <div>
               <strong>写实渲染不是精度的瓶颈</strong>
-              <p>冻结的 ACT 在同一批教师状态下换成 Isaac RTX 画面，动作平均只变 0.008 rad，和教师的误差只多了 1.5 mrad。策略对画面真实度不敏感，精度问题出在分布偏移，不在渲染。</p>
+              <p>相同状态下把 MuJoCo 换成 Isaac 实时光追与 RTX 路径追踪：CrossNet 的 AUROC 保持 1.000，ACT 动作仅偏 6.4 mrad（0.37°），SmolVLA P1+DSRL 仅偏 8.7 mrad（0.50°，不到指令信号 81.2 mrad 的 1/9）。问题出在接触物理和分布偏置，不在渲染画质。</p>
             </div>
-            <span class="falsified-num mono">0.008 rad</span>
+            <span class="falsified-num mono">&lt; 0.50°</span>
           </li>
           <li class="falsified-item">
             <span class="falsified-tag">推理</span>
