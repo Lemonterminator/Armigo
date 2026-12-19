@@ -91,7 +91,7 @@
         }
       }
     }, { threshold: [0, 0.6] });
-    layout.querySelectorAll("video").forEach(video => {
+    layout.querySelectorAll(".build-media video, .build-more video").forEach(video => {
       video.addEventListener("pause", () => {
         if (visible.has(video) && video.clientHeight) manuallyPaused.add(video);
       });
@@ -100,22 +100,92 @@
     });
   }
 
-  // The scene's progress strip is also its clock. Pausing the animations
-  // freezes both the illustration and the time left before the next scene.
+  // Timed notes use media time, so seeking and buffering never separate
+  // the explanation from the recorded simulation and graph transitions.
+  function installFilm(scene, onSeek) {
+    const video = scene.querySelector("video");
+    if (!video) return null;
+    const seek = scene.querySelector(".seek");
+    const slider = seek.querySelector("input");
+    const clock = seek.querySelector("span");
+    const cues = Array.from(scene.querySelectorAll("[data-at]"));
+    const head = scene.querySelector(".playhead");
+    let last = null;
+    let request = 0;
+    function format(seconds) {
+      return "0:" + String(Math.floor(seconds)).padStart(2, "0");
+    }
+    function paint() {
+      const t = video.currentTime;
+      slider.value = t;
+      const label = format(t) + " / " + format(slider.max);
+      if (clock.textContent !== label) clock.textContent = label;
+      const current = cues.filter(cue => Number(cue.dataset.at) <= t).pop();
+      if (last !== current) {
+        cues.forEach(cue => cue.classList.toggle("on-air", cue === current));
+        last = current;
+      }
+      if (head) {
+        // Both trials start at frame 2309. The close-up slows at 2369
+        // and holds the last sample (2440) for comparison.
+        const frame = t < 1 ? 60 * t : Math.min(131, 60 + (t - 1) * 15);
+        head.setAttribute("transform", "translate(" + frame + " 0)");
+      }
+    }
+    function tick() {
+      paint();
+      if (!video.paused) request = requestAnimationFrame(tick);
+    }
+    video.addEventListener("playing", () => {
+      cancelAnimationFrame(request);
+      tick();
+    });
+    video.addEventListener("seeked", paint);
+    video.addEventListener("timeupdate", paint);
+    slider.addEventListener("input", () => {
+      onSeek();
+      video.currentTime = Number(slider.value);
+      paint();
+    });
+    video.controls = false;
+    seek.hidden = false;
+    paint();
+    return video;
+  }
+
+  // The scene's progress strip is its clock for the procedural animations.
+  // Recorded scenes keep their own transport and stay available for scrubbing.
   function watchMechanism(figure) {
     const options = Array.from(figure.querySelectorAll(".scene-options button"));
     const scenes = Array.from(figure.querySelectorAll(".scene"));
     const toggle = figure.querySelector(".motion-switch");
     let position = 0;
-    let visible = true;
-    let playing = true;
+    let visible = !("IntersectionObserver" in window);
+    let playing = !reduced.matches && !navigator.connection?.saveData;
     let single = false;
     let finished = false;
+    const films = scenes.map(scene => installFilm(scene, () => {
+      playing = false;
+      finished = false;
+      sync();
+    }));
 
     function sync() {
-      toggle.hidden = reduced.matches;
+      const video = films[position];
+      const running = visible && !document.hidden && playing;
+      toggle.hidden = scenes[position].classList.contains("static-scene") || (!video && reduced.matches);
       figure.classList.toggle("cycling", playing);
-      figure.classList.toggle("running", visible && !document.hidden && playing);
+      figure.classList.toggle("running", running);
+      films.forEach(film => {
+        if (film && (film !== video || !running)) film.pause();
+      });
+      if (video && running && video.paused) {
+        video.play().catch(error => {
+          if (error.name === "AbortError" || films[position] !== video) return;
+          playing = false;
+          sync();
+        });
+      }
     }
 
     function show(i) {
@@ -125,16 +195,17 @@
         option.setAttribute("aria-pressed", String(j === i));
         scenes[j].inert = j !== i;
       });
-      // Restart the shared pick-and-place drawing as the controller changes.
+      const video = films[i];
+      if (video && video.currentTime) video.currentTime = 0;
       figure.classList.remove("animated");
       void figure.offsetWidth;
-      figure.classList.toggle("animated", !reduced.matches);
+      figure.classList.toggle("animated", !reduced.matches && !video);
       sync();
     }
 
     options.forEach((option, i) => option.addEventListener("click", () => {
       single = true;
-      playing = true;
+      playing = !reduced.matches;
       show(i);
     }));
     toggle.addEventListener("click", () => {
@@ -143,6 +214,12 @@
       if (playing && finished) show(position);
       else sync();
     });
+    films.forEach((video, i) => video?.addEventListener("ended", () => {
+      if (i !== position) return;
+      finished = true;
+      playing = false;
+      sync();
+    }));
     figure.addEventListener("animationend", event => {
       if (event.animationName !== "scene-clock" || event.target !== scenes[position]) return;
       if (single || scenes[position].contains(document.activeElement)) {
@@ -152,13 +229,15 @@
       } else show((position + 1) % scenes.length);
     });
     if ("IntersectionObserver" in window) {
-      visible = false;
       new IntersectionObserver(([entry]) => {
         visible = entry.intersectionRatio >= 0.45;
         sync();
       }, { threshold: 0.45 }).observe(figure);
     }
-    reduced.addEventListener("change", () => show(position));
+    reduced.addEventListener("change", () => {
+      playing = !reduced.matches;
+      show(position);
+    });
     document.addEventListener("visibilitychange", sync);
     show(0);
   }
