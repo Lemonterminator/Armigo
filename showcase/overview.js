@@ -100,6 +100,69 @@
     });
   }
 
+  // The scene's progress strip is also its clock. Pausing the animations
+  // freezes both the illustration and the time left before the next scene.
+  function watchMechanism(figure) {
+    const options = Array.from(figure.querySelectorAll(".scene-options button"));
+    const scenes = Array.from(figure.querySelectorAll(".scene"));
+    const toggle = figure.querySelector(".motion-switch");
+    let position = 0;
+    let visible = true;
+    let playing = true;
+    let single = false;
+    let finished = false;
+
+    function sync() {
+      toggle.hidden = reduced.matches;
+      figure.classList.toggle("cycling", playing);
+      figure.classList.toggle("running", visible && !document.hidden && playing);
+    }
+
+    function show(i) {
+      position = i;
+      finished = false;
+      options.forEach((option, j) => {
+        option.setAttribute("aria-pressed", String(j === i));
+        scenes[j].inert = j !== i;
+      });
+      // Restart the shared pick-and-place drawing as the controller changes.
+      figure.classList.remove("animated");
+      void figure.offsetWidth;
+      figure.classList.toggle("animated", !reduced.matches);
+      sync();
+    }
+
+    options.forEach((option, i) => option.addEventListener("click", () => {
+      single = true;
+      playing = true;
+      show(i);
+    }));
+    toggle.addEventListener("click", () => {
+      playing = !playing;
+      if (playing) single = false;
+      if (playing && finished) show(position);
+      else sync();
+    });
+    figure.addEventListener("animationend", event => {
+      if (event.animationName !== "scene-clock" || event.target !== scenes[position]) return;
+      if (single || scenes[position].contains(document.activeElement)) {
+        playing = false;
+        finished = true;
+        sync();
+      } else show((position + 1) % scenes.length);
+    });
+    if ("IntersectionObserver" in window) {
+      visible = false;
+      new IntersectionObserver(([entry]) => {
+        visible = entry.intersectionRatio >= 0.45;
+        sync();
+      }, { threshold: 0.45 }).observe(figure);
+    }
+    reduced.addEventListener("change", () => show(position));
+    document.addEventListener("visibilitychange", sync);
+    show(0);
+  }
+
   function openTimeline() {
     if (location.hash === "#timeline" || location.hash.startsWith("#tl-")) {
       archive.open = true;
@@ -107,6 +170,7 @@
   }
 
   arrange();
+  layout.querySelectorAll(".mechanism").forEach(watchMechanism);
   watchReplays();
   openTimeline();
   pin.addEventListener("change", arrange);

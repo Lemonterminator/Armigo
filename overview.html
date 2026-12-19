@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="showcase/home-light.css?v=r4">
   <link rel="stylesheet" href="showcase/story.css?v=1">
   <link rel="stylesheet" href="showcase/home-timeline.css?v=r4">
-  <link rel="stylesheet" href="showcase/overview.css?v=1">
+  <link rel="stylesheet" href="showcase/overview.css?v=2">
   <script src="showcase/home-timeline.js?v=r4" defer></script>
-  <script src="showcase/overview.js?v=2" defer></script>
-  <script src="showcase/en-overview.js?v=2"></script>
+  <script src="showcase/overview.js?v=3" defer></script>
+  <script src="showcase/en-overview.js?v=3"></script>
   <script src="showcase/prefs.js?v=r4"></script>
   <script src="showcase/home.js?v=story1" defer></script>
 </head>
@@ -133,31 +133,60 @@
           <article class="build-step" id="step-2" aria-labelledby="question-2">
             <div class="build-copy">
               <p class="build-tag"><b>02</b> <span>智能体 · 主动视觉</span></p>
-              <h2 id="question-2">让机器人主动观察</h2>
-              <p class="build-question">从上面看不到黑叉，下一步该绕到侧面，还是举起来？</p>
-              <p>先保留准确坐标，把观察顺序交给本地 Qwen。检测器给每个看过的面打分，Qwen 根据分数和剩余次数选择动作。脚本负责转动手腕，或把底面举给另一台相机看。</p>
+              <h2 id="question-2">让大模型决定下一步</h2>
+              <p class="build-question">顶面看不到黑叉，下一步该看哪里？</p>
+              <p>原先，脚本写死了观察顺序。现在，本地 Qwen 读坐标和检测结果，决定绕到侧面、举起来看底面，或在卡住时退回重试。</p>
+              <p>我们想借用预训练多模态大模型的通用能力，又担心小模型遇到新场景会失灵。但等大模型生成第一个词元（TTFT）就要花时间。于是 Qwen 只做规划，脚本和控制器实时执行动作、控制力矩。</p>
             </div>
-            <figure class="build-figure" aria-labelledby="caption-2">
-              <div class="build-media">
-                <video controls muted loop playsinline preload="none" poster="showcase/media/wrist_orbit_side_defect.png" aria-label="腕部环视 · 看右上角的黑叉何时出现">
-                  <source src="showcase/media/wrist_orbit_side_defect.mp4" type="video/mp4">
-                  <a href="showcase/media/wrist_orbit_side_defect.mp4">腕部环视 · 看右上角的黑叉何时出现</a>
-                </video>
+            <figure class="build-figure mechanism mech-2" aria-labelledby="caption-2">
+              <figcaption>
+                <strong id="caption-2">谁决定下一步，谁控制关节？</strong>
+                <button type="button" class="motion-switch" hidden>
+                  <span class="stop">暂停</span><span class="start">播放</span>
+                </button>
+              </figcaption>
+              <div class="scene-options" role="group" aria-labelledby="caption-2">
+                <button type="button" aria-controls="scene-2-1">看耗时</button>
+                <button type="button" aria-controls="scene-2-2">选视角</button>
+                <button type="button" aria-controls="scene-2-3">从哪重试</button>
               </div>
-              <figcaption id="caption-2">腕部环视 · 看右上角的黑叉何时出现</figcaption>
-              <div class="build-diagram">
-                <ol aria-label="本阶段系统架构">
-                  <li><small>输入</small><strong><a href="agent.html#detector">坐标与评分</a></strong></li>
-                  <li class="changed"><small>决策</small><strong><a href="agent.html#decide">Qwen 选动作</a></strong></li>
-                  <li><small>执行</small><strong><a href="agent.html#views">脚本动作</a></strong></li>
-                </ol>
-                <p>脚本保留动作，Qwen 决定先看哪一面。</p>
+              <div class="scene-stack">
+                <div class="scene" id="scene-2-1">
+                  <div class="drawing time-lanes">
+                    <div><p><a href="agent.html#decide">Qwen 做一次决策</a><b>940 ms</b></p><div class="lane"></div></div>
+                    <div><p><span>控制器更新约 28 次</span><b>33.3 ms × 28</b></p><div class="lane ticks"></div></div>
+                  </div>
+                  <p class="scene-note">本地单路测试共 22 次。一次完整决策的中位耗时是 940 毫秒，相当于 30 Hz 下约 28 个控制周期。</p>
+                </div>
+                <div class="scene" id="scene-2-2">
+                  <div class="drawing inspect-path">
+                    <strong>顶面没看到黑叉</strong>
+                    <div class="fork"><span>侧面没看过</span><span>只剩底面</span></div>
+                    <div class="fork"><a href="agent.html#views">转动手腕</a><a href="agent.html#views">举起积木</a></div>
+                  </div>
+                  <p class="scene-note">检测分数大于 0 表示这一面看到了黑叉。否则，Qwen 根据已看过的面和剩余观察次数选择下一步。</p>
+                </div>
+                <div class="scene" id="scene-2-3">
+                  <div class="drawing rewind">
+                    <strong>第二次环视，机械臂卡住了</strong>
+                    <div><span>原规则</span><div class="track"><i></i></div><b>存档 1 · 又卡住</b></div>
+                    <div><span>Qwen</span><div class="track"><i></i></div><b>存档 0 · 成功</b></div>
+                  </div>
+                  <p class="scene-note">最近的存档 1 已经有接触。Qwen 退回接触前的存档 0，救回两局。把这个办法写进规则后，规则也做对了。</p>
+                </div>
               </div>
             </figure>
             <div class="build-evidence">
               <strong>14 / 16</strong>
-              <p>规则和 Qwen 各分对 14 局。在第 14 号样本中，规则先扫侧面，Qwen 先看底面，两条路都成功了。</p>
+              <p>独立测试里，规则和 Qwen 各分对 14 局。另有两局开发案例，机械臂卡住后，Qwen 选择退回接触前的存档，两局都救了回来。</p>
             </div>
+            <details class="build-more">
+              <summary>看仿真回放 · 腕部绕到侧面发现黑叉</summary>
+              <video controls muted loop playsinline preload="none" poster="showcase/media/wrist_orbit_side_defect.png" aria-label="看仿真回放 · 腕部绕到侧面发现黑叉">
+                <source src="showcase/media/wrist_orbit_side_defect.mp4" type="video/mp4">
+                <a href="showcase/media/wrist_orbit_side_defect.mp4">看仿真回放 · 腕部绕到侧面发现黑叉</a>
+              </video>
+            </details>
             <div class="build-links">
               <a href="agent.html#decide">对比两条决策路径 <span aria-hidden="true">↗</span></a>
               <a href="learn.html#orchestration">智能体编排 <span aria-hidden="true">↗</span></a>
@@ -169,7 +198,7 @@
               <p class="build-tag"><b>03</b> <span>相机标定 · CrossNet</span></p>
               <h2 id="question-3">拿走上帝视角</h2>
               <p class="build-question">拿不到仿真坐标，只靠相机和关节读数，夹爪还能对准吗？</p>
-              <p>机械臂夹着标定板摆出 40 个姿态，算出相机和基座的位置关系。顶视相机先找积木，腕部相机再绕一圈修正位置。至于有没有黑叉，交给 CrossNet 判断。</p>
+              <p>用 40 个姿态标定顶视相机，先估计积木在哪。再从 8 个角度拍腕部照片，用关节读数算出每次的拍摄位置，把轮廓投到同一平面，重新估算积木中心。CrossNet 负责找黑叉。</p>
             </div>
             <figure class="build-figure" aria-labelledby="caption-3">
               <div class="build-media">
@@ -190,7 +219,7 @@
             </figure>
             <div class="build-evidence">
               <strong>15 → 0.7 mm</strong>
-              <p>相机发生偏移的 60 个布局中，有 43 个找对了积木。腕部复核后，这 43 个布局的定位误差中位数降至 0.7 毫米。</p>
+              <p>相机偏移后，60 个布局中有 43 个找对了积木。只在这 43 个上比较复核前后的中心误差中位数。其余 17 个选错了目标，仍算失败。</p>
             </div>
             <div class="build-links">
               <a href="agent.html#calibration">查看定位实验 <span aria-hidden="true">↗</span></a>
@@ -201,30 +230,54 @@
           <article class="build-step" id="step-4" aria-labelledby="question-4">
             <div class="build-copy">
               <p class="build-tag"><b>04</b> <span>工具改进 · Harness Learning</span></p>
-              <h2 id="question-4">从一次抓空里找原因</h2>
-              <p class="build-question">能不能修好反复出现的错误，同时保住原来做对的任务？</p>
-              <p>录像里，夹爪挡住了蓝色积木的一端，定位偏了 14.7 毫米。我们让机械臂遇到遮挡就退开重拍。三轮实验都用规则选动作，模型权重保持不变。</p>
+              <h2 id="question-4">把一次抓空变成一条新规则</h2>
+              <p class="build-question">夹爪抓偏了。是位置算错，还是动作没跟上？</p>
+              <p>我们用同一个随机种子还原布局，对齐智能体的决策和机械臂的运动轨迹。先让前沿大模型离线读传感器时间序列，仍查不清时，再渲染 3D 回放让人看。</p>
+              <p>每轮先修最常见的问题，再重跑旧任务。第二轮加了一条规则，发现遮挡就退开重拍。576 个新布局中，失败从 34 局降到 13 局。</p>
             </div>
-            <figure class="build-figure" aria-labelledby="caption-4">
-              <div class="build-media">
-                <div class="occlusion-pair">
-                  <div><img src="showcase/media/round2_arm_ready.png" alt="夹爪挡住了蓝色积木"><span>遮挡 · 14.7 mm</span></div>
-                  <div><img src="showcase/media/round2_arm_rest.png" alt="退开后完整露出蓝色积木"><span>补拍 · 1.9 mm</span></div>
-                </div>
+            <figure class="build-figure mechanism mech-4" aria-labelledby="caption-4">
+              <figcaption>
+                <strong id="caption-4">一次抓空，怎么查到原因？</strong>
+                <button type="button" class="motion-switch" hidden>
+                  <span class="stop">暂停</span><span class="start">播放</span>
+                </button>
+              </figcaption>
+              <div class="scene-options" role="group" aria-labelledby="caption-4">
+                <button type="button" aria-controls="scene-4-1">复现</button>
+                <button type="button" aria-controls="scene-4-2">补拍</button>
+                <button type="button" aria-controls="scene-4-3">回归测试</button>
               </div>
-              <figcaption id="caption-4">同一布局 · 机械臂退开前后</figcaption>
-              <div class="build-diagram">
-                <ol aria-label="本阶段系统架构">
-                  <li><small>输入</small><strong><a href="agent.html#calibration">相机与关节</a></strong></li>
-                  <li class="changed"><small>决策</small><strong><a href="agent.html#rounds">遮挡时补拍</a></strong></li>
-                  <li><small>执行</small><strong><a href="sim.html#gripper">脚本动作</a></strong></li>
-                </ol>
-                <p>增加遮挡检查，失败时退开重拍，再定位。</p>
+              <div class="scene-stack">
+                <div class="scene" id="scene-4-1">
+                  <ol class="drawing trace-list">
+                    <li><b>同一种子</b><span>重建出错时的布局</span></li>
+                    <li><b>对齐时间</b><span>对照决策、关节和传感器读数</span></li>
+                    <li><b>模型先查</b><span>从读数中找异常发生的时刻</span></li>
+                    <li><b>仍有疑点</b><span>渲染 3D 回放，人工查看遮挡</span></li>
+                  </ol>
+                  <p class="scene-note">把失败按原因分组，先改最常见的一类。第二轮发现，机械臂自己挡住了积木。</p>
+                </div>
+                <div class="scene" id="scene-4-2">
+                  <div class="drawing occlusion-pair">
+                    <div><div class="camera-view"><img src="showcase/media/round2_arm_ready.png" alt="夹爪挡住了蓝色积木"></div><b>遮挡 · 14.7 mm</b></div>
+                    <div><div class="camera-view"><img src="showcase/media/round2_arm_rest.png" alt="退开后完整露出蓝色积木"></div><b>补拍 · 1.9 mm</b></div>
+                  </div>
+                  <p class="scene-note">同一块蓝色积木，原本长 66 毫米，遮挡后只看到 40 毫米。退开重拍，中心误差从 14.7 降至 1.9 毫米。</p>
+                </div>
+                <div class="scene" id="scene-4-3">
+                  <div class="drawing noise-grid">
+                    <div><span>噪声示意</span><span>首拍</span><span>补拍</span><span>下一帧</span><span>再下一帧</span></div>
+                    <div><b>原流程</b><i>A</i><i>–</i><i>B</i><i>C</i></div>
+                    <div><b>共用序列</b><i>A</i><i>B</i><i>C</i><i>D</i></div>
+                    <div><b>单独取样</b><i>A</i><i>X</i><i>B</i><i>C</i></div>
+                  </div>
+                  <p class="scene-note">每帧都会抽取一次随机噪声。补拍用掉了 B，后续画面全变了。给补拍单独取一个 X，后续仍用 B、C，才好逐局对照。</p>
+                </div>
               </div>
             </figure>
             <div class="build-evidence">
-              <strong>4 → 0</strong>
-              <p>第一版补拍让原本成功的 723 局中有 4 局变差。给补拍单独分配随机噪声后再测，723 局都保住了。</p>
+              <strong>4 / 723 → 0 / 723</strong>
+              <p>第一版让 723 个原本成功的案例中有 4 个退步。给补拍单独分配随机噪声后，旧案例全部保住。三轮实验都由规则选动作，只改工具和规则，模型权重没变。</p>
             </div>
             <div class="build-links">
               <a href="agent.html#rounds">查看三轮修复记录 <span aria-hidden="true">↗</span></a>
@@ -235,31 +288,74 @@
           <article class="build-step" id="step-5" aria-labelledby="question-5">
             <div class="build-copy">
               <p class="build-tag"><b>05</b> <span>模仿学习与强化学习 · ACT / SmolVLA</span></p>
-              <h2 id="question-5">让机械臂学会抓和放</h2>
-              <p class="build-question">看着画面纠正抓取，再听懂“放进绿碗”，能用同一个策略吗？</p>
-              <p>ACT 能边看边修正抓取。可当我们对调目标碗，237 次测试里它一次也没跟着改。于是分开训练：ACT 学抓取，SmolVLA 读指令做放置，再用强化学习帮它选择动作起点。</p>
+              <h2 id="question-5">让神经网络接手抓和放</h2>
+              <p class="build-question">能从脚本示范里学会抓取，也能听懂“换个碗放”吗？</p>
+              <p>ACT 根据相机画面和关节状态，一次预测一小段抓取动作。但对调目标碗的 237 次测试中，ACT 一次也没按新指令换碗。于是我们让 SmolVLA 读取指令，接手搬运和放置。</p>
+              <p>观察和决策保持不变，只替换抓取与放置脚本。两步都换，800 局里少成功 22 局。保留脚本抓取，让 SmolVLA 放置，超时再由脚本接手，就追平了全脚本。</p>
             </div>
-            <figure class="build-figure" aria-labelledby="caption-5">
-              <div class="build-media">
-                <video controls muted loop playsinline preload="none" poster="showcase/media/policy_smolvla_sort.png" aria-label="双指令测试 · 同一布局，换一条指令">
-                  <source src="showcase/media/policy_smolvla_sort.mp4" type="video/mp4">
-                  <a href="showcase/media/policy_smolvla_sort.mp4">双指令测试 · 同一布局，换一条指令</a>
-                </video>
+            <figure class="build-figure mechanism mech-5" aria-labelledby="caption-5">
+              <figcaption>
+                <strong id="caption-5">抓取和放置，分别交给谁？</strong>
+                <button type="button" class="motion-switch" hidden>
+                  <span class="stop">暂停</span><span class="start">播放</span>
+                </button>
+              </figcaption>
+              <div class="handoff">
+                <svg viewBox="0 0 420 133" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M25 119H395M42 8H378" stroke="currentColor" opacity=".35"/>
+                  <path class="pick-route" d="M82 112V49" stroke="currentColor" stroke-dasharray="3 5"/>
+                  <path class="place-route" d="M82 49H320Q338 49 338 67V99" stroke="currentColor" stroke-dasharray="3 5"/>
+                  <g class="carrier">
+                    <path d="M82 -55V37" stroke="currentColor" stroke-width="9"/>
+                    <rect x="61" y="24" width="42" height="19" rx="5" fill="var(--paper)" stroke="currentColor" stroke-width="3"/>
+                    <circle cx="82" cy="33" r="4" fill="var(--signal)"/>
+                    <g stroke="currentColor" stroke-width="5">
+                      <path class="jaw-left" d="M69 44L59 53V68H62"/>
+                      <path class="jaw-right" d="M95 44L105 53V68H102"/>
+                    </g>
+                  </g>
+                  <path d="M291 86Q295 116 315 119H361Q381 116 385 86Z" fill="#218664"/>
+                  <g class="cargo" fill="#479feb"><rect x="64" y="98" width="36" height="20" rx="3"/><path d="M69 98V94H77V98M87 98V94H95V98"/></g>
+                  <path d="M291 86Q295 116 315 119H361Q381 116 385 86Z" fill="#52bc94" fill-opacity=".72"/>
+                  <path d="M290 86H386" stroke="#77d9ae" stroke-width="5"/>
+                </svg>
               </div>
-              <figcaption id="caption-5">双指令测试 · 同一布局，换一条指令</figcaption>
-              <div class="build-diagram">
-                <ol aria-label="本阶段系统架构">
-                  <li><small>输入</small><strong><a href="policy.html#input">画面与关节</a></strong></li>
-                  <li><small>决策</small><strong><a href="policy.html#smolvla">分拣指令</a></strong></li>
-                  <li class="changed"><small>执行</small><strong><a href="policy.html#system">ACT / SmolVLA</a></strong></li>
-                </ol>
-                <p>试着用学到的动作替换抓取和放置脚本。</p>
+              <div class="scene-options" role="group" aria-labelledby="caption-5">
+                <div class="option-head"><span>抓取</span><span>放置</span><span>整局严格成功</span></div>
+                <button type="button" aria-controls="scene-5-1"><span>脚本</span><span>脚本</span><b>784 / 800</b></button>
+                <button type="button" aria-controls="scene-5-2"><span>ACT</span><span>SmolVLA</span><b>762 / 800</b></button>
+                <button type="button" aria-controls="scene-5-3"><span>脚本</span><span>SmolVLA</span><b>784 / 800</b></button>
+              </div>
+              <div class="scene-stack">
+                <div class="scene" id="scene-5-1">
+                  <p class="scene-note">全脚本基线。抓起积木，再按预设轨迹放进目标碗。严格成功要求放对碗，全程没有掉落、卡住或碰撞。</p>
+                </div>
+                <div class="scene" id="scene-5-2">
+                  <p class="scene-note">两步都换。ACT 抓，SmolVLA 按指令放，必要时脚本接手。比全脚本少成功 22 局，观察和决策流程没变。</p>
+                </div>
+                <div class="scene" id="scene-5-3">
+                  <p class="scene-note">只换放置，追平全脚本。791 次搬运中，SmolVLA 独立完成 728 次，脚本接手其余 63 次，全部放对。</p>
+                </div>
               </div>
             </figure>
             <div class="build-evidence">
               <strong>82.2% → 92.75%</strong>
-              <p>在 1,200 次配对测试里，同一布局的两条相反指令都放对才算成功。整局测试中，表现最稳的组合仍由脚本抓取并兜底。</p>
+              <p>单独测放置时，SmolVLA 从随机噪声生成动作。强化学习（DSRL）让一个小网络看场景选初始噪声，机械臂起点不变。1,200 次配对测试中，同一布局的两条相反指令都放对才算成功。</p>
             </div>
+            <details class="build-more">
+              <summary>看仿真回放 · ACT 抓取</summary>
+              <video controls muted loop playsinline preload="none" poster="showcase/media/policy_act_grasp.png" aria-label="看仿真回放 · ACT 抓取">
+                <source src="showcase/media/policy_act_grasp.mp4" type="video/mp4">
+                <a href="showcase/media/policy_act_grasp.mp4">看仿真回放 · ACT 抓取</a>
+              </video>
+            </details>
+            <details class="build-more">
+              <summary>看仿真回放 · 同一布局，指令换碗</summary>
+              <video controls muted loop playsinline preload="none" poster="showcase/media/policy_smolvla_sort.png" aria-label="看仿真回放 · 同一布局，指令换碗">
+                <source src="showcase/media/policy_smolvla_sort.mp4" type="video/mp4">
+                <a href="showcase/media/policy_smolvla_sort.mp4">看仿真回放 · 同一布局，指令换碗</a>
+              </video>
+            </details>
             <div class="build-links">
               <a href="policy.html#system">对比整局分拣结果 <span aria-hidden="true">↗</span></a>
               <a href="learn.html#dsrl">强化学习原理 <span aria-hidden="true">↗</span></a>
@@ -434,7 +530,7 @@
                 <span class="tl-span" aria-hidden="true"></span>
                 <button type="button" class="tl-ms" data-date="2026-11-24" data-target="tl-08-0" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">双指令配对数据</span></button>
                 <button type="button" class="tl-ms" data-date="2026-12-05" data-target="tl-08-1" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">P1 ≈ 82%</span></button>
-                <button type="button" class="tl-ms" data-date="2026-12-05" data-target="tl-08-2" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">DAgger / 自模仿证伪</span></button>
+                <button type="button" class="tl-ms" data-date="2026-12-05" data-target="tl-08-2" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">补示范后成功率反降</span></button>
                 <button type="button" class="tl-ms" data-date="2026-12-06" data-target="tl-08-3" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">DSRL 92.75%</span></button>
               </div>
             </div>
@@ -486,8 +582,8 @@
           <article class="tl-card" id="tl-07-5" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-01</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">PPO / GRPO 再训无增益</h3><p class="tl-card-body">只在失败布局上做 PPO，并用 GRPO 对照：两组都和 r1 持平，策略输出只移动约 0.3°。</p><p class="source-line">来源：<span class="mono">commit d70aaea</span></p></article>
           <article class="tl-card" id="tl-08-0" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-24</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">双指令配对数据</h3><p class="tl-card-body">同一布局录两条相反指令（绿盘 / 粉盘）的示范，加入多碗配色和指令改写。</p><p class="source-line">来源：<span class="mono">commit f67000b</span></p></article>
           <article class="tl-card" id="tl-08-1" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-05</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">P1 ≈ 82%</h3><p class="tl-card-body">冻结的 P1 在 400 个预留布局、3 组噪声上，双指令成功率平均 82.2%；脚本教师 399 / 400。</p><p class="source-line">来源：<span class="mono">commit 64406a3</span></p></article>
-          <article class="tl-card" id="tl-08-2" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-05</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">DAgger / 自模仿证伪</h3><p class="tl-card-body">DAgger 第 2 轮 −13.3 pp，用自己的成功回合做自我模仿 −16.75 / −24 pp。原因查清了：纠正示范和挑出来的成功回合都偏慢。</p><p class="source-line">来源：<span class="mono">commit 1cafa0d · 4ba9b5f</span></p></article>
-          <article class="tl-card" id="tl-08-3" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-06</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">DSRL 92.75%</h3><p class="tl-card-body">P1 冻结不动，只在它的噪声空间学一个小 actor：82.2% → 92.75%，+10.6 pp，95% CI [8.25, 13.1]，n = 1,200。</p><p class="source-line">来源：<span class="mono">commit b42abdc</span></p></article>
+          <article class="tl-card" id="tl-08-2" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-05</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">补示范后成功率反降</h3><p class="tl-card-body">让教师纠正模型走偏的动作（DAgger），第二轮成功率下降 13.3 个百分点。只学自己的成功回合，两次实验分别下降 16.75 和 24 个百分点。这两类示范的动作都偏慢。</p><p class="source-line">来源：<span class="mono">commit 1cafa0d · 4ba9b5f</span></p></article>
+          <article class="tl-card" id="tl-08-3" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-06</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">DSRL 92.75%</h3><p class="tl-card-body">保持 SmolVLA 权重不变，训练小网络根据场景选择生成动作的初始噪声。1,200 次配对测试中，成功率从 82.2% 升到 92.75%，提升约 10.6 个百分点（95% 置信区间为 8.25 到 13.1 个百分点）。</p><p class="source-line">来源：<span class="mono">commit b42abdc</span></p></article>
           <article class="tl-card" id="tl-09-0" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-09</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">CUDA Graph + Compile</h3><p class="tl-card-body">静态化位置编码与常量后，CUDA Graph 将 batch-1 从 185 ms 降至 34.3 ms（400/400 全同）；Inductor 编译压至 19.7 ms（Tier B 通过）；裸减 5 步掉 5 pp 证伪。</p><p class="source-line">来源：<span class="mono">commit 6e802c6 · SMOLVLA_LATENCY_RESULT_2026-12-09.md</span></p></article>
           <article class="tl-card" id="tl-09-1" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-09</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">Binary 帧传输</h3><p class="tl-card-body">AVF1 零拷贝二进制协议替代 JSON+Base64 传输三路相机帧，通信开销从 14.0 ms 降至 1.7 ms，330/330 逐位一致。</p><p class="source-line">来源：<span class="mono">commit c741074 · SMOLVLA_TRANSPORT_RESULT_2026-12-09.md</span></p></article>
           <article class="tl-card" id="tl-09-2" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-10</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">PTQ 摸底与算子融合</h3><p class="tl-card-body">测完 7 种量化格式确认 batch-1 量化不划算；跨步 K/V 缓存（hoist-kv）与 QKV/MLP 合并（fuse-proj）把端到端压到 19.8 ms，dev400c 闭环通过。</p><p class="source-line">来源：<span class="mono">commit 840bca4 · SMOLVLA_FAST_EXPERT_RESULT_2026-12-10.md</span></p></article>
@@ -504,7 +600,7 @@
       <p class="intro">这些结果来自仿真。用固定种子复现失败，用新布局做配对测试，最后在未参与训练的 Isaac 环境里复测。真机闭环仍待验证。</p>
       <div class="test-list" id="falsified">
         <a href="sim.html#stress">接触和摩擦变化时，抓取还能成功吗？</a>
-        <a href="agent.html#evaluation">为什么 182 次失败中有 108 次其实成功了？</a>
+        <a href="agent.html#evaluation">只看第一次松手，182 次“失败”里有 108 次其实重抓后放对了。</a>
         <a href="policy.html#limits">换一种碗的颜色，模型还会听指令吗？</a>
         <a href="inference.html#inf-distill-eval">推理步数减半，动作还可靠吗？</a>
       </div>
