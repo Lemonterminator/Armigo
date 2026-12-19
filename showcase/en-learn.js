@@ -1296,3 +1296,10 @@ window.ARMIGO_EN = {
 
 /* Media with Chinese baked in that have an _en twin. */
 window.ARMIGO_EN_MEDIA = ["policy_act_grasp", "policy_smolvla_sort", "teacher_demo_sample"];
+
+Object.assign(window.ARMIGO_EN, {
+  "工程总览": "Engineering overview",
+  "检测器给每个看过的面打分，Qwen 决定再看一面还是分拣，控制器负责移动夹爪。这样就能分别检查视觉判断、动作选择和执行结果。": "The detector scores each visible face. Qwen chooses whether to inspect again or sort, and a controller moves the gripper. This lets us check perception, choices and execution separately.",
+  "我们把模型周围的工具、状态记录和重试规则合称为 Harness。比如机械臂挡住了积木，可以先让它移开，再拍照定位。三轮改动都保留了原来的模型权重。": "The tools, state records and retry rules around the model form its harness. If the arm blocks the brick, the harness can move the arm aside before taking another image. We kept the model weights fixed through three rounds of changes.",
+  "看三轮工具改进": "See the three rounds of tool improvements"
+});

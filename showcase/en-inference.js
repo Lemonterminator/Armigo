@@ -200,3 +200,13 @@ window.ARMIGO_EN = {
   "。": "."
 };
 window.ARMIGO_EN_MEDIA = [];
+
+Object.assign(window.ARMIGO_EN, {
+  "直接把流匹配从 10 步砍到 5 步会掉点": "Halving flow steps from 10 to 5 without distillation drops success",
+  "不做蒸馏直接减半去噪步数，开环只差 3.6 mrad，但 dev400c 闭环双指令成功率从 331 跌到 311（p = 0.0055）。10 步映射本身是策略的一部分，减步必须做轨迹蒸馏。": "Cutting denoising steps in half without distillation shifts open-loop actions by only 3.6 mrad, yet dev400c dual-instruction success drops from 331 to 311 (p = 0.0055). The 10-step ODE map is part of the policy.",
+  "RTX 5090 上 batch-1 量化并不加速": "Batch-1 quantization does not speed up RTX 5090",
+  "实测 7 种 PTQ 格式与真实 FP8 内核：4-bit 误差放大 3–15×；Action Expert（M = 50）小矩阵跑 FP8 反比 bf16 净慢 7.5 ms，batch-1 量化与 QAT 均不划算。": "Measured 7 PTQ formats and real FP8 kernels: 4-bit increases error 3–15×, and small-M (M = 50) Action Expert GEMMs run 7.5 ms slower in FP8 than bf16, making batch-1 quantization and QAT counterproductive.",
+  "工程总览": "Engineering overview",
+  "系统架构、开发历程与复现实验": "Architecture, timeline and reproducibility",
+  "减步和量化的失败记录": "Failed step reduction and quantization tests"
+});

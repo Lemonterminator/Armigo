@@ -8,7 +8,7 @@
   <meta name="description" content="用一个机械臂分拣项目，讲清楚仿真、逆运动学、缺陷检测、相机标定、智能体、机器人策略训练和推理加速里的常见技术。">
   <link rel="stylesheet" href="showcase/style.css?v=r29">
   <link rel="stylesheet" href="showcase/learn.css?v=r9">
-  <script src="showcase/en-learn.js?v=r9"></script>
+  <script src="showcase/en-learn.js?v=story1"></script>
   <script src="showcase/prefs.js?v=r4"></script>
   <script src="showcase/learn.js?v=r7" defer></script>
   <script src="showcase/learn-demos.js?v=r7" defer></script>
@@ -27,7 +27,7 @@
 
       <div class="view-tabs" role="navigation" aria-label="视图切换">
         <a class="view-tab" href="index.html">主页</a>
-        <a class="view-tab" href="sim.html">工程详情</a>
+        <a class="view-tab" href="overview.html">工程总览</a>
         <a class="view-tab is-active" href="learn.html" aria-current="page">技术入门</a>
       </div>
 
@@ -1309,8 +1309,10 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
             </div>
             <div class="learn-us">
               <h4>在 ARMIGO 里</h4>
-              <p>三轮迭代只改工具和流程，不训练任何权重，整局成功率从 75.7% 提到 97.9%。</p>
-              <a class="learn-go" href="index.html#architecture"><span>看整体架构</span> →</a>
+              <p>检测器给每个看过的面打分，Qwen 决定再看一面还是分拣，控制器负责移动夹爪。这样就能分别检查视觉判断、动作选择和执行结果。</p>
+              <p>我们把模型周围的工具、状态记录和重试规则合称为 Harness。比如机械臂挡住了积木，可以先让它移开，再拍照定位。三轮改动都保留了原来的模型权重。</p>
+              <a class="learn-go" href="agent.html#rounds"><span>看三轮工具改进</span> →</a>
+              <a class="learn-go" href="overview.html#architecture"><span>看整体架构</span> →</a>
             </div>
             <div class="learn-more">
               <h4>继续学</h4>
@@ -1835,7 +1837,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
             <div class="learn-us">
               <h4>在 ARMIGO 里</h4>
               <p>在我们这里没有成功：ACT 161 对原来的 162，没有提升。SmolVLA 第 2 轮反而低了 13.3 个百分点，因为纠正示范偏慢。</p>
-              <a class="learn-go" href="index.html#falsified"><span>看没成功的尝试</span> →</a>
+              <a class="learn-go" href="policy.html#negative-results"><span>看没成功的尝试</span> →</a>
             </div>
             <div class="learn-more">
               <h4>继续学</h4>
@@ -3277,6 +3279,7 @@ action = static_out.clone()</code></pre>
       <div class="footer-links">
         <a href="#top">返回顶部 ↑</a>
         <a href="index.html">主页</a>
+        <a href="overview.html">工程总览</a>
         <a href="sim.html">仿真与教师</a>
         <a href="agent.html">感知与智能体</a>
         <a href="policy.html">策略学习</a>

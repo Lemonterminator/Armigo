@@ -7,15 +7,16 @@
   <title>感知与智能体 · ARMIGO</title>
   <meta name="description" content="相机怎么标定，六个面怎么看全，检测器和 Qwen 各管什么，以及三轮工具迭代怎么把整局成功率从 75.7% 提到 97.9%。">
   <link rel="stylesheet" href="showcase/style.css?v=r29">
-  <link rel="stylesheet" href="showcase/home.css?v=r37">
-  <link rel="stylesheet" href="showcase/home-light.css?v=r3">
+  <link rel="stylesheet" href="showcase/home.css?v=r38">
+  <link rel="stylesheet" href="showcase/home-light.css?v=r4">
   <link rel="stylesheet" href="showcase/learn.css?v=r9">
   <link rel="stylesheet" href="showcase/detail.css?v=r4">
-  <script src="showcase/en-agent.js?v=r5"></script>
+  <script src="showcase/en-agent.js?v=story1"></script>
   <script src="showcase/prefs.js?v=r4"></script>
   <script src="showcase/inventory-data.js?v=r23" defer></script>
   <script src="showcase/site.js?v=r23" defer></script>
   <script src="showcase/detail.js?v=r2" defer></script>
+  <script src="showcase/detector.js?v=1" defer></script>
 </head>
 <body class="home-page learn-page detail-page">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -40,6 +41,10 @@
         <details class="home-detail-menu" id="detail-menu">
           <summary class="home-detail-nav">工程详情</summary>
           <nav class="home-detail-panel" aria-label="工程详情页面">
+            <a class="home-detail-item is-all" href="overview.html">
+              <span class="home-detail-name">工程总览</span>
+              <span class="home-detail-note">系统架构、开发历程与复现实验</span>
+            </a>
             <a class="home-detail-item is-all is-learn" href="learn.html">
               <span class="home-detail-name">技术入门</span>
               <span class="home-detail-note">从零了解这个项目用到的技术</span>
@@ -242,24 +247,41 @@
           <h2>检测器只回答一个问题：这一面有没有黑叉</h2>
           <p>CrossNet 看一张裁剪图，给出一个分数和一张位置热图，分数超过 0 就算有缺陷。下面四组都是它的真实输出。</p>
         </div>
-        <div class="dt-heat">
-          <figure>
-            <div><img src="showcase/media/crossnet_side_subtle_rgb.png" alt="侧面黑叉，斜角只露出一部分" loading="lazy"><img src="showcase/media/crossnet_side_subtle_heat.png" alt="对应的缺陷热图" loading="lazy"></div>
-            <figcaption>侧面，斜着只看到一部分<b class="is-bad">+2.57</b></figcaption>
-          </figure>
-          <figure>
-            <div><img src="showcase/media/crossnet_side_clear_rgb.png" alt="侧面黑叉近景" loading="lazy"><img src="showcase/media/crossnet_side_clear_heat.png" alt="对应的缺陷热图" loading="lazy"></div>
-            <figcaption>侧面，近景<b class="is-bad">+2.06</b></figcaption>
-          </figure>
-          <figure>
-            <div><img src="showcase/media/crossnet_top_clear_rgb.png" alt="顶面黑叉" loading="lazy"><img src="showcase/media/crossnet_top_clear_heat.png" alt="对应的缺陷热图" loading="lazy"></div>
-            <figcaption>顶面<b class="is-bad">+2.20</b></figcaption>
-          </figure>
-          <figure>
-            <div><img src="showcase/media/crossnet_normal_rgb.png" alt="没有缺陷的积木" loading="lazy"><img src="showcase/media/crossnet_normal_heat.png" alt="没有缺陷时的热图" loading="lazy"></div>
-            <figcaption>正常积木<b class="is-ok">−1.10</b></figcaption>
-          </figure>
-        </div>
+          <div class="crossnet-stage-card">
+            <div class="crossnet-controls">
+              <div class="sample-tabs" id="crossnet-tabs" role="group" aria-label="腕部测试样本切换"></div>
+              <button type="button" class="sync-btn" id="crossnet-toggle-btn" aria-pressed="false">揭示模型关注部位</button>
+            </div>
+
+            <div class="crossnet-pair-grid">
+              <div class="crop-box">
+                <span class="crop-label">腕部相机原图 · 384 px</span>
+                <img
+                  id="crossnet-rgb-img"
+                  src="showcase/media/crossnet_side_subtle_rgb.png"
+                  alt="腕部相机原图：侧面黑叉（斜角局部）">
+              </div>
+
+              <div class="crop-box">
+                <span class="crop-label">CrossNet 缺陷热图</span>
+                <img
+                  id="crossnet-heat-img"
+                  src="showcase/media/crossnet_side_subtle_heat.png"
+                  alt="CrossNet 缺陷热图：侧面黑叉（斜角局部）">
+                <button type="button" class="heat-veil" id="crossnet-veil">
+                  <span class="heat-veil-btn">点击揭示模型关注部位</span>
+                  <span class="heat-veil-hint">先观察左图寻找黑叉，再对照模型热图定位</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="crossnet-score-bar">
+              <div class="crossnet-scores" id="crossnet-scores" aria-live="polite">
+                <span>先在左图找黑叉，再点击右侧按钮揭示模型关注部位与检测分数。</span>
+              </div>
+            </div>
+          </div>
+
 
         <div class="dt-split is-even">
           <div>
@@ -326,7 +348,39 @@
             <p class="mid-p">前四行和后两行用的是不同的测试集。按整块积木算，把多张画面的最高分合起来，304 块缺陷积木全部检出，但 84 块正常积木里也有 26 块至少一张画面过线。</p>
           </div>
         </details>
-        <p class="dt-next">想看 Qwen 直接看图的效果？<a href="index.html#defect-detect">主页有同一批画面的对照 →</a></p>
+        <div class="vlm-compare" aria-labelledby="vlm-compare-title">
+          <div class="vlm-compare-head">
+            <h3 id="vlm-compare-title" class="media-card-title">为什么不让 Qwen 直接看图？</h3>
+            <p class="harness-sub">同一批 2,975 张测试视图，让本地 Qwen3.8-27B 零样本判断“有没有黑叉”，和 CrossNet 逐张对照。</p>
+          </div>
+          <div class="vlm-summary">
+            <div class="vlm-sum-cell"><span class="vlm-sum-k">Qwen 直接看图</span><span class="vlm-sum-v">召回 70.6% · 误报 1.5%</span><span class="vlm-sum-s">每张约 1.5 s</span></div>
+            <div class="vlm-sum-cell is-ours"><span class="vlm-sum-k">CrossNet</span><span class="vlm-sum-v">召回 90.4% · 误报 2.0%</span><span class="vlm-sum-s">毫秒级，单卡批量</span></div>
+          </div>
+          <div class="vlm-bins" role="table" aria-label="按缺陷可见面积分组的召回率">
+            <div class="vlm-bin-row is-head" role="row"><span role="columnheader">缺陷可见面积</span><span role="columnheader">召回率（Qwen 灰 · CrossNet 绿）</span></div>
+            <div class="vlm-bin-row" role="row">
+              <span role="cell" class="mono">25–60 px<em>n = 253</em></span>
+              <span role="cell" class="vlm-bars"><span class="vlm-bar" style="--w:30.4%"><b>30.4%</b></span><span class="vlm-bar is-ours" style="--w:66.8%"><b>66.8%</b></span></span>
+            </div>
+            <div class="vlm-bin-row" role="row">
+              <span role="cell" class="mono">60–150 px<em>n = 188</em></span>
+              <span role="cell" class="vlm-bars"><span class="vlm-bar" style="--w:64.4%"><b>64.4%</b></span><span class="vlm-bar is-ours" style="--w:99.5%"><b>99.5%</b></span></span>
+            </div>
+            <div class="vlm-bin-row" role="row">
+              <span role="cell" class="mono">150–400 px<em>n = 61</em></span>
+              <span role="cell" class="vlm-bars"><span class="vlm-bar" style="--w:80.3%"><b>80.3%</b></span><span class="vlm-bar is-ours" style="--w:98.4%"><b>98.4%</b></span></span>
+            </div>
+            <div class="vlm-bin-row" role="row">
+              <span role="cell" class="mono">≥ 400 px<em>n = 395</em></span>
+              <span role="cell" class="vlm-bars"><span class="vlm-bar" style="--w:97.7%"><b>97.7%</b></span><span class="vlm-bar is-ours" style="--w:100%"><b>100%</b></span></span>
+            </div>
+          </div>
+          <p class="beat-takeaway vlm-takeaway">缺陷大而清楚时，通用大模型几乎和专用检测器一样准。差距全在小缺陷上：CrossNet 漏掉的 86 张，Qwen 一张也没补上；Qwen 漏掉的里有 178 张被 CrossNet 抓到。所以小而专的检测器负责看，大模型负责决定下一步看哪里。</p>
+          <p class="source-line">来源：<span class="mono">results/anomaly/qwen-vl-zeroshot/full_nothink.json</span>（温度 0，回复无效的 20 张按未检出计）。另在 200 张分层抽样上试过打开思考模式、把图放大到 512 px：召回 61% / 67%，CrossNet 87%，差距没有缩小。</p>
+        </div>
+
+
       </div>
     </section>
 
@@ -344,6 +398,61 @@
           <li><strong>执行</strong><p>脚本走轨迹，盯着力矩和位置</p></li>
           <li><strong>存档</strong><p>存下这一刻，出错时退回来重选</p></li>
         </ol>
+
+          <aside class="case-panel" aria-labelledby="case-0014-title">
+            <div class="media-card-head">
+              <h3 class="media-card-title" id="case-0014-title">配对测试记录 · <span class="mono">case-0014</span></h3>
+              <span class="state-tag is-amber">正常件样本</span>
+            </div>
+            <p class="case-panel-note">
+              在同一个布局中，规则先做腕扫，Qwen 先看底面。两条路径都分拣正确。
+            </p>
+
+            <div class="branch-card">
+              <div class="branch-head">
+                <span class="branch-name">规则基线</span>
+                <span class="state-tag is-ok">正确分拣</span>
+              </div>
+              <ol class="branch-steps">
+                <li class="branch-step">初始观测</li>
+                <li class="branch-arrow">→</li>
+                <li class="branch-step is-choice">先腕扫</li>
+                <li class="branch-arrow">→</li>
+                <li class="branch-step">1 次慢扫恢复</li>
+                <li class="branch-arrow">→</li>
+                <li class="branch-step">分拣入碗</li>
+              </ol>
+              <div class="branch-meta">
+                <span>分支选择：<span class="mono">scan_wrist</span></span>
+                <span>4,886 帧</span>
+              </div>
+            </div>
+
+            <div class="branch-card is-qwen">
+              <div class="branch-head">
+                <span class="branch-name">本地 Qwen</span>
+                <span class="state-tag is-ok">正确分拣</span>
+              </div>
+              <ol class="branch-steps">
+                <li class="branch-step">初始观测</li>
+                <li class="branch-arrow">→</li>
+                <li class="branch-step is-choice-qwen">先看底面</li>
+                <li class="branch-arrow">→</li>
+                <li class="branch-step">1 次慢扫恢复</li>
+                <li class="branch-arrow">→</li>
+                <li class="branch-step">分拣入碗</li>
+              </ol>
+              <div class="branch-meta">
+                <span>分支选择：<span class="mono">present_bottom</span></span>
+                <span>4,539 帧</span>
+              </div>
+            </div>
+
+            <div class="case-bench-bar">
+              <span class="case-bench-score">16 局基准：规则 14/16 · Qwen 14/16。持平，每个分叉都能追溯到具体一步。</span>
+              <a class="case-json-link" href="results/agent-bench/summary/llm_disagreement.json" target="_blank" rel="noopener">决策记录 JSON ↗</a>
+            </div>
+          </aside>
 
         <div class="dt-story">
           <h3>一次分歧：Qwen 选对了，规则选错了</h3>
@@ -521,6 +630,11 @@
       </div>
     </section>
 
+    <section id="evaluation" class="dt-sec">
+      <div class="wrap">
+        <div class="dt-head"><h2>评测器也会出错</h2><p>复跑 182 局“失败”，有 108 局其实成功了：积木先暂放、重抓后进了碗，评测器只看了第一次松手。剩下的失败里，72 局是底面视图把正常件误报成缺陷。补上最后一轮判定、重训底面检测后，这 74 局全部通过。</p></div>
+      </div>
+    </section>
     <section class="dt-sec dt-end">
       <div class="wrap">
         <details class="dt-src">

@@ -1,4 +1,4 @@
-/* Homepage development timeline: positions milestones by date, stacks labels so they
+/* Engineering overview timeline: positions milestones by date, stacks labels so they
  * never overlap, and shows one detail card at a time. All text lives in the markup
  * (translated by prefs.js), so this file only does layout and interaction.
  */
@@ -57,7 +57,10 @@
       lane._ms = ms;
     });
 
+    const detail = section.querySelector(".tl-detail");
+    const scroller = section.querySelector(".tl-scroll");
     function layout() {
+      detail.style.width = scroller.clientWidth + "px";
       rows.forEach(function (row) {
         var lane = row.querySelector(".tl-lane");
         var W = lane.clientWidth;
@@ -100,8 +103,10 @@
       cards.forEach(function (c) {
         c.hidden = c.id !== id;
       });
+      // Keep the selected record beside its milestone, even on a narrow screen.
+      const row = btn.closest(".tl-row");
+      if (row.nextElementSibling !== detail) row.after(detail);
       if (focusCard) {
-        var scroller = section.querySelector(".tl-scroll");
         var br = btn.getBoundingClientRect();
         var sr = scroller.getBoundingClientRect();
         if (br.left < sr.left + 260 || br.right > sr.right - 20) {
@@ -124,7 +129,7 @@
       select(next, true);
     });
 
-    // Default: the latest milestone (the headline DSRL result).
+    // Start with the latest milestone.
     select(buttons[buttons.length - 1], false);
 
     layout();

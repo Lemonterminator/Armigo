@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="showcase/home-light.css?v=r4">
   <link rel="stylesheet" href="showcase/learn.css?v=r9">
   <link rel="stylesheet" href="showcase/detail.css?v=r4">
-  <script src="showcase/en-policy.js?v=r2"></script>
+  <script src="showcase/en-policy.js?v=story1"></script>
   <script src="showcase/prefs.js?v=r4"></script>
   <script src="showcase/detail.js?v=r2" defer></script>
 </head>
@@ -38,6 +38,10 @@
         <details class="home-detail-menu" id="detail-menu">
           <summary class="home-detail-nav">工程详情</summary>
           <nav class="home-detail-panel" aria-label="工程详情页面">
+            <a class="home-detail-item is-all" href="overview.html">
+              <span class="home-detail-name">工程总览</span>
+              <span class="home-detail-note">系统架构、开发历程与复现实验</span>
+            </a>
             <a class="home-detail-item is-all is-learn" href="learn.html">
               <span class="home-detail-name">技术入门</span>
               <span class="home-detail-note">从零了解这个项目用到的技术</span>
@@ -100,10 +104,40 @@
 <p class="dt-p">把完全相同的 3D 位姿、深度和状态分别渲染成 MuJoCo、Isaac 实时光追与 Isaac RTX 路径追踪，冻结模型几乎不受渲染画质影响：ACT 动作只偏 0.37°（6.4 mrad），SmolVLA P1+DSRL 只偏 0.50°（8.7 mrad，而切换指令的信号是 81.2 mrad），CrossNet AUROC 始终保持 1.000。限制泛化的不是像素逼真度，而是训练分布偏置（如没见过的碗色只对 1 / 36）与接触物理。</p>
 <figure class="dt-media"><button type="button" class="dt-zoom" data-zoom="showcase/media/three_renderer_compare.png?v=r1"><img src="showcase/media/three_renderer_compare.png?v=r1" alt="MuJoCo、Isaac 实时渲染与 Isaac + RTX 路径追踪在同一状态下的画面对比" loading="lazy"></button><figcaption>同一状态下的三种渲染输入。表观材质和阴影差异明显，但三个冻结模型的输出变化不到半度。</figcaption></figure>
 <div class="dt-scroll"><table class="dt-table"><thead><tr><th>冻结模型</th><th>MuJoCo</th><th>Isaac 实时渲染</th><th>Isaac + RTX 路径追踪</th></tr></thead><tbody><tr><td>CrossNet（32 局 AUROC / ρ）</td><td>1.000 / 1.000</td><td>1.000 / 0.878</td><td>1.000 / 0.940</td></tr><tr><td>ACT（160 锚点相对 MJ 偏移）</td><td>0.00 mrad</td><td>6.42 mrad (0.37°)</td><td>6.43 mrad (0.37°)</td></tr><tr><td>SmolVLA P1+DSRL（32 查询相对 MJ 偏移）</td><td>0.00 mrad</td><td>8.55 mrad (0.49°)</td><td>8.68 mrad (0.50°)</td></tr></tbody></table></div></div>
-<div><h3>试过，没有用的方法</h3><div class="dt-scroll"><table class="dt-table"><thead><tr><th>方法</th><th>结果</th><th>原因</th></tr></thead><tbody><tr><td>SmolVLA：出错时教师接管，再学</td><td>低 13.3 个百分点</td><td>接管片段里“结束”的样本太多，修正后持平</td></tr><tr><td>SmolVLA：学自己成功的录像</td><td>低 16.75 和 24 个百分点</td><td>留下的录像偏慢，超时变多</td></tr><tr><td>SmolVLA：多加碗距很近的示范</td><td>低 12–19 个百分点</td><td>失败不是因为示范太少</td></tr><tr><td>ACT：出错时教师接管，再学</td><td>161，原来 162（共 200）</td><td>没有提升</td></tr><tr><td>ACT：用 PPO 专攻失败的布局</td><td>和 GRPO 版本持平</td><td>动作几乎没变</td></tr></tbody></table></div></div>
+<div id="negative-results"><h3>试过，没有用的方法</h3><div class="dt-scroll"><table class="dt-table"><thead><tr><th>方法</th><th>结果</th><th>原因</th></tr></thead><tbody><tr><td>SmolVLA：出错时教师接管，再学</td><td>低 13.3 个百分点</td><td>接管片段里“结束”的样本太多，修正后持平</td></tr><tr><td>SmolVLA：学自己成功的录像</td><td>低 16.75 和 24 个百分点</td><td>留下的录像偏慢，超时变多</td></tr><tr><td>SmolVLA：多加碗距很近的示范</td><td>低 12–19 个百分点</td><td>失败不是因为示范太少</td></tr><tr><td>ACT：出错时教师接管，再学</td><td>161，原来 162（共 200）</td><td>没有提升</td></tr><tr><td>ACT：用 PPO 专攻失败的布局</td><td>和 GRPO 版本持平</td><td>动作几乎没变</td></tr></tbody></table></div></div>
 <div class="dt-read"><h3>这些数字该怎么读</h3><ul><li>全部是仿真结果，还没有上真机。</li><li>训练和主要测试都在 MuJoCo 里，Isaac 只用来复查 ACT。</li><li>92.75% 测的是“搬运加放置”这一段，98.0% 测的是完整的一局，不能互相比较。</li></ul></div>
 <p class="dt-next">想先弄懂这些方法？技术入门里有 <a href="learn.html#act">ACT</a>、<a href="learn.html#smolvla">SmolVLA</a>、<a href="learn.html#grpo">GRPO</a> 和 <a href="learn.html#dsrl">DSRL</a> 的讲解。</p></div></section>
-<section class="dt-sec dt-end"><div class="wrap"><details class="dt-src"><summary>数据出处</summary><p>ACT：<span class="mono">results/act_grasp_speedacc_2026-11-29/final</span>、<span class="mono">docs/vla/ACT_GRASP_PPO_FOLLOWUP_2026-12-01.md</span>。SmolVLA：<span class="mono">docs/vla/SMOLVLA_SORT_DSRL_RESULT_2026-12-06.md</span>、<span class="mono">docs/vla/SMOLVLA_SORT_DAGGER_V2_2026-12-05.md</span>、<span class="mono">docs/vla/SMOLVLA_SORT_SELFIMIT_2026-12-05.md</span>。整套系统：分支 <span class="mono">claude/e2e-sort-integration</span> 上的 <span class="mono">docs/vla/SORT_INTEGRATION_RESULT_2026-12-15.md</span>。三渲染器对照：<span class="mono">results/three-renderer-eval-2026-12-18/REPORT.md</span>。</p></details><nav class="dt-pager" aria-label="上一页和下一页"><a href="agent.html"><span>上一页</span><strong>感知与智能体</strong></a><a href="inference.html"><span>下一页</span><strong>推理优化</strong></a></nav></div></section>
+<section class="dt-sec dt-end"><div class="wrap"><details class="dt-src" id="renderers">
+          <summary>三渲染器逐项数据与实验边界</summary>
+                          <div class="conclusion-table-wrap">
+                  <table class="conclusion-table">
+                    <thead><tr><th>冻结神经网络</th><th>测试集与指标</th><th>MuJoCo</th><th>Isaac 实时渲染</th><th>Isaac + RTX 路径追踪</th></tr></thead>
+                    <tbody>
+                      <tr><td><strong>CrossNet 缺陷检测</strong><br>WideResNet-50-2 + LoRA</td><td>32 局（16 缺陷 / 16 正常）<br>AUROC / 排序相关性 ρ</td><td>AUROC <strong>1.000</strong><br>ρ = 1.000</td><td>AUROC <strong>1.000</strong><br>ρ = 0.878</td><td>AUROC <strong>1.000</strong><br>ρ = 0.940</td></tr>
+                      <tr><td><strong>ACT 抓取策略</strong><br>ResNet18 + Transformer</td><td>160 个锚点帧<br>相对 MJ 偏移 / 教师误差</td><td>0.00 mrad<br>教师 MAE 14.91</td><td><strong>6.42 mrad</strong> (0.37°)<br>教师 MAE 15.78 (+0.86)</td><td><strong>6.43 mrad</strong> (0.37°)<br>教师 MAE 16.00 (+1.09)</td></tr>
+                      <tr><td><strong>SmolVLA P1 + DSRL</strong><br>451M VLA + 噪声 RL</td><td>32 次双指令查询<br>相对 MJ 偏移（指令信号 81.2 mrad）</td><td>0.00 mrad<br>结束步偏移 0.00 帧</td><td><strong>8.55 mrad</strong> (0.49°)<br>结束步偏移 0.00 帧</td><td><strong>8.68 mrad</strong> (0.50°)<br>结束步偏移 0.00 帧</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="conclusion-table-wrap">
+                  <table class="conclusion-table">
+                    <thead><tr><th>改变哪个因素</th><th>对照实验</th><th>实测变化</th><th>判断</th></tr></thead>
+                    <tbody>
+                      <tr><td><strong>只换画面渲染</strong></td><td>MuJoCo → Isaac / RTX / 5090</td><td>ACT 仅偏 0.37° · SmolVLA 仅偏 0.50°<br>SmolVLA 5090 渲染 1,113 → 1,121 / 1,200</td><td><strong>不是瓶颈</strong><br>无需为画质烧训练算力</td></tr>
+                      <tr><td><strong>换接触物理引擎</strong></td><td>MuJoCo → Isaac PhysX（同 400 种子）</td><td>不看图的脚本 395 → 383（−12）<br>ACT 383 → 374（−9）</td><td><strong>真实瓶颈 #1</strong><br>硬接触放大擦边容错差异</td></tr>
+                      <tr><td><strong>换目标或颜色分布</strong></td><td>对调目标碗 / 未见碗色</td><td>ACT 换目标 0 / 237<br>SmolVLA 未见碗色在右 1 / 36</td><td><strong>真实瓶颈 #2</strong><br>训练集偏置锁死泛化上界</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="conclusion-boundary">精确边界：这里证明的是低层渲染外观（光照、阴影、材质纹理）不是瓶颈，不代表未见颜色等语义分布偏移没有影响；以上均为仿真跨渲染器对照，真机仍有相机噪声、标定漂移与延迟需要验证。</p>
+
+        </details>
+<details class="dt-src">
+          <summary>抽样偏差与渲染器漂移</summary>
+          <p><strong>SmolVLA 没听懂新颜色，只是往左走</strong></p><p>把碗换成随机颜色，指令里写真实颜色名，第一次探针放对 41/48，我们以为它听得懂。后来发现抽样时每 8 个布局取 1 个，目标碗全在左边，这个数作废。换成左右都有的样本再测，遇到没训练过的颜色：目标碗在左放对 31/37，在右只有 1/36。</p>
+<p><strong>GPU 渲染器静默漂移会破坏逐局复现</strong></p><p>MuJoCo 渲染从 AMD iGPU 静默切到 RTX 5090 后，同配置的逐局完全一致率从 48/48 跌到 3/48。已加入渲染器校验与独占 5090 新基线（DSRL 373/400）。</p>
+        </details>
+<details class="dt-src"><summary>数据出处</summary><p>ACT：<span class="mono">results/act_grasp_speedacc_2026-11-29/final</span>、<span class="mono">docs/vla/ACT_GRASP_PPO_FOLLOWUP_2026-12-01.md</span>。SmolVLA：<span class="mono">docs/vla/SMOLVLA_SORT_DSRL_RESULT_2026-12-06.md</span>、<span class="mono">docs/vla/SMOLVLA_SORT_DAGGER_V2_2026-12-05.md</span>、<span class="mono">docs/vla/SMOLVLA_SORT_SELFIMIT_2026-12-05.md</span>。整套系统：分支 <span class="mono">claude/e2e-sort-integration</span> 上的 <span class="mono">docs/vla/SORT_INTEGRATION_RESULT_2026-12-15.md</span>。三渲染器对照：<span class="mono">results/three-renderer-eval-2026-12-18/REPORT.md</span>。</p></details><nav class="dt-pager" aria-label="上一页和下一页"><a href="agent.html"><span>上一页</span><strong>感知与智能体</strong></a><a href="inference.html"><span>下一页</span><strong>推理优化</strong></a></nav></div></section>
   </main>
 
   <dialog class="dt-dialog" id="zoom-dialog" aria-label="放大图片">

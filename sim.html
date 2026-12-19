@@ -7,11 +7,11 @@
   <title>仿真与教师 · ARMIGO</title>
   <meta name="description" content="两个物理引擎怎么分工，凹的碗怎么建碰撞体，夹爪卡住怎么自己发现，脚本教师能看到什么、看不到什么。">
   <link rel="stylesheet" href="showcase/style.css?v=r29">
-  <link rel="stylesheet" href="showcase/home.css?v=r37">
-  <link rel="stylesheet" href="showcase/home-light.css?v=r3">
+  <link rel="stylesheet" href="showcase/home.css?v=r38">
+  <link rel="stylesheet" href="showcase/home-light.css?v=r4">
   <link rel="stylesheet" href="showcase/learn.css?v=r8">
   <link rel="stylesheet" href="showcase/detail.css?v=r4">
-  <script src="showcase/en-sim.js?v=r1"></script>
+  <script src="showcase/en-sim.js?v=story1"></script>
   <script src="showcase/prefs.js?v=r4"></script>
   <script src="showcase/detail.js?v=r2" defer></script>
 </head>
@@ -38,6 +38,10 @@
         <details class="home-detail-menu" id="detail-menu">
           <summary class="home-detail-nav">工程详情</summary>
           <nav class="home-detail-panel" aria-label="工程详情页面">
+            <a class="home-detail-item is-all" href="overview.html">
+              <span class="home-detail-name">工程总览</span>
+              <span class="home-detail-note">系统架构、开发历程与复现实验</span>
+            </a>
             <a class="home-detail-item is-all is-learn" href="learn.html">
               <span class="home-detail-name">技术入门</span>
               <span class="home-detail-note">从零了解这个项目用到的技术</span>
@@ -104,7 +108,11 @@
 <details class="learn-mid"><summary><span class="mid-badge">深度探究</span><span class="mid-title">九种扰动的逐项结果</span></summary><div class="mid-body"><div class="dt-scroll"><table class="dt-table"><thead><tr><th>扰动</th><th>早期脚本，MuJoCo</th><th>Isaac，各一局</th></tr></thead><tbody><tr><td>2×2 积木，不加扰动</td><td>4 / 30</td><td>成功</td></tr><tr><td>2×3 积木</td><td>7 / 30</td><td>成功</td></tr><tr><td>2×4 积木</td><td>5 / 30</td><td>成功</td></tr><tr><td>每只碗里放 3 块杂物</td><td>11 / 30</td><td>成功</td></tr><tr><td>摩擦降到 0.65 倍</td><td>1 / 30</td><td>成功</td></tr><tr><td>积木加重到 1.6 倍</td><td>8 / 30</td><td>成功</td></tr><tr><td>延迟 2 帧，齿轮间隙 0.5°</td><td>6 / 30</td><td>成功</td></tr><tr><td>加重到 1.4 倍，摩擦 0.7 倍</td><td>4 / 30</td><td>失败，积木滑脱</td></tr><tr><td>所有扰动一起加</td><td>8 / 30</td><td>成功</td></tr></tbody></table></div><p class="mid-p">MuJoCo 的仿真代码也重写过：同样 3 局，从 25.53 秒降到 3.81 秒。能这样反复跑几百局，靠的就是这一步。</p></div></details>
 <div class="dt-read"><h3>这些数字该怎么读</h3><ul><li>摩擦、重量和电机参数都是估计值，还没有用真机标定。</li><li>540 局和 120 局测的是脚本教师，不是看像素的策略。</li><li>2.30 mm 是在 MuJoCo 3.12.0 上测的，其余 MuJoCo 结果用的是 4.0.1。</li></ul></div>
 <p class="dt-next">想先弄懂这些引擎？技术入门里有 <a href="learn.html#mujoco">MuJoCo</a> 和 <a href="learn.html#isaac">Isaac</a> 的讲解。</p></div></section>
-<section class="dt-sec dt-end"><div class="wrap"><details class="dt-src"><summary>数据出处</summary><p>双引擎：<span class="mono">results/stage2</span>、<span class="mono">results/stage3/stage3_metrics.json</span>、<span class="mono">results/verification-physics-v2</span>。碗：<span class="mono">results/bowl-experiments</span>。夹爪：<span class="mono">results/gripper-state</span>。换引擎复测：<span class="mono">results/act_grasp_isaac_cross_engine_400_2026-11-28</span>。收尾抖动：<span class="mono">results/agent-bench/videos/cases.json</span>。</p></details><nav class="dt-pager" aria-label="上一页和下一页"><a href="index.html"><span>上一页</span><strong>主页</strong></a><a href="agent.html"><span>下一页</span><strong>感知与智能体</strong></a></nav></div></section>
+<section class="dt-sec dt-end"><div class="wrap"><details class="dt-src">
+          <summary>仿真与真实工位如何对齐？</summary>
+          <p>相机裁剪、D415 深度分层编码和 LeRobot v3 录制格式，都按 Junction 黑客松那套真实 SO-101 工位的录制来对齐。检测器的俯视训练样本只取真机相机 512×416 录制窗口里看得到的部分。</p><p>目前只有仿真闭环数据，真机还需验证相机噪声、标定漂移和控制延迟。</p>
+        </details>
+<details class="dt-src"><summary>数据出处</summary><p>双引擎：<span class="mono">results/stage2</span>、<span class="mono">results/stage3/stage3_metrics.json</span>、<span class="mono">results/verification-physics-v2</span>。碗：<span class="mono">results/bowl-experiments</span>。夹爪：<span class="mono">results/gripper-state</span>。换引擎复测：<span class="mono">results/act_grasp_isaac_cross_engine_400_2026-11-28</span>。收尾抖动：<span class="mono">results/agent-bench/videos/cases.json</span>。</p></details><nav class="dt-pager" aria-label="上一页和下一页"><a href="index.html"><span>上一页</span><strong>主页</strong></a><a href="agent.html"><span>下一页</span><strong>感知与智能体</strong></a></nav></div></section>
   </main>
 
   <dialog class="dt-dialog" id="zoom-dialog" aria-label="放大图片">

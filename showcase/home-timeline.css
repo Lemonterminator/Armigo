@@ -1,4 +1,4 @@
-/* Homepage development timeline (#timeline): stages on y, dated milestones on x.
+/* Engineering overview timeline (#timeline): stages on y, dated milestones on x.
  * Uses the theme tokens from style.css, so light/dark follow <html data-theme>.
  */
 
@@ -273,8 +273,9 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 0;
-  height: 0;
+  width: 18px;
+  height: 32px;
+  margin-left: -9px;
   padding: 0;
   border: 0;
   background: none;
@@ -286,7 +287,7 @@
 .tl-dot {
   position: absolute;
   top: 15px;
-  left: -7px;
+  left: 2px;
   width: 14px;
   height: 14px;
   border-radius: 50%;
@@ -299,7 +300,7 @@
 .tl-ms-label {
   position: absolute;
   top: 36px;
-  left: 0;
+  left: 50%;
   transform: translateX(-50%);
   padding: 2px 7px;
   border-radius: 6px;
@@ -361,8 +362,10 @@
 
 /* Detail card */
 .tl-detail {
-  margin-top: 14px;
+  position: sticky;
+  left: 0;
   min-height: 132px;
+  border-bottom: 1px solid var(--line);
 }
 
 .tl-card {

@@ -262,3 +262,11 @@ window.ARMIGO_EN = {
   "主页": "Home"
 };
 window.ARMIGO_EN_MEDIA = ["teacher_multiseed_strip", "teacher_demo_sample", "stage1_teacher_dag"];
+
+Object.assign(window.ARMIGO_EN, {
+  "相机裁剪、D415 深度分层编码和 LeRobot v3 录制格式，都按 Junction 黑客松那套真实 SO-101 工位的录制来对齐。检测器的俯视训练样本只取真机相机 512×416 录制窗口里看得到的部分。": "Camera crops, the D415 layered depth encoding and the LeRobot v3 recording format all match the recordings from the real SO-101 cell at the Junction hackathon. Top-view detector training samples only use what is visible inside the real camera's 512×416 recording window.",
+  "工程总览": "Engineering overview",
+  "系统架构、开发历程与复现实验": "Architecture, timeline and reproducibility",
+  "目前只有仿真闭环数据，真机还需验证相机噪声、标定漂移和控制延迟。": "Results cover simulated runs only. Camera noise, calibration drift and control latency still need testing on hardware.",
+  "仿真与真实工位如何对齐？": "How does the simulation match the physical setup?"
+});
