@@ -1,0 +1,344 @@
+/* The six chapters remain readable in document order without scripting. */
+.overview {
+  --bar-height: 60px;
+  --steps-height: 54px;
+  --reading-top: calc(var(--bar-height) + var(--steps-height));
+  --signal-wash: color-mix(in srgb, var(--signal) 8%, var(--paper));
+}
+.overview .build-intro {
+  padding-block: clamp(36px, 5vw, 64px) clamp(28px, 4vw, 44px);
+}
+.overview .build-intro .folio {
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.build-intro h1 {
+  font-size: clamp(32px, 4vw, 52px);
+  letter-spacing: -.04em;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+.build-intro h1 + p {
+  margin: 15px 0 0;
+  max-width: 42em;
+  font-size: clamp(17px, 1.4vw, 19px);
+  color: var(--body-text);
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+.overview #architecture { scroll-margin-top: var(--bar-height); }
+.step-index {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  position: sticky;
+  top: var(--bar-height);
+  z-index: 20;
+  background: var(--bg);
+  box-shadow: 0 -2px var(--bg);
+  border-block: 1px solid var(--line);
+}
+.step-index a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  position: relative;
+  color: var(--body-text);
+  font-size: 15px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.step-index b { font: 500 13px var(--font-mono); color: var(--grey); }
+.step-index a::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  inset-inline: 0;
+  height: 3px;
+  background: var(--signal);
+  transform: scaleX(0);
+}
+.step-index a:hover, .step-index [aria-current] b, .step-index [aria-current] { color: var(--signal); }
+.step-index [aria-current] { background: var(--signal-wash); font-weight: 650; }
+.step-index [aria-current]::after { transform: scaleX(1); }
+.build-step {
+  scroll-margin-top: var(--reading-top);
+  padding-block: 46px;
+  color: var(--body-text);
+  font-size: 17px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.build-step + .build-step { border-top: 1px solid var(--line-strong); }
+.build-step p, .build-figure p { margin: 0; }
+.build-tag {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--body-text);
+  line-height: 1.5;
+}
+.build-tag b {
+  flex: none;
+  white-space: nowrap;
+  font: 600 16px/1.1 var(--font-mono);
+  color: var(--signal);
+  padding-right: 14px;
+  border-right: 1px solid var(--line-strong);
+}
+.build-copy h2 {
+  margin: 16px 0 18px;
+  color: var(--ink);
+  font-size: clamp(28px, 2.75vw, 37px);
+  letter-spacing: -.035em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.build-copy .build-question {
+  font-size: 20px;
+  line-height: 1.55;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 10px;
+  text-wrap: balance;
+}
+.build-evidence {
+  margin-top: 24px;
+  border-left: 2px solid var(--signal);
+  padding-left: 18px;
+}
+.build-evidence strong {
+  display: block;
+  font: 600 clamp(23px, 2.2vw, 30px)/1.25 var(--font-mono);
+  letter-spacing: -.045em;
+  color: var(--signal);
+  margin-bottom: 6px;
+}
+.build-evidence p { font-size: 16px; line-height: 1.7; }
+.build-links { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 12px 0 16px; }
+.build-links a, .build-bridge {
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  min-height: 44px;
+  line-height: 1.6;
+  text-decoration: none;
+}
+.build-links a span { color: var(--signal); }
+.build-bridge {
+  align-items: baseline;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  gap: 12px;
+  color: var(--body-text);
+  font-size: 16px;
+}
+.build-bridge span:first-child { color: var(--signal); font-size: 20px; }
+.build-links a:hover, .build-bridge:hover { color: var(--signal); }
+.build-text { min-width: 0; }
+.build .build-figure {
+  max-width: 660px;
+  margin: 24px auto;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  overflow: hidden;
+  color: var(--ink);
+}
+.build-media {
+  display: grid;
+  align-items: center;
+  height: min(60vw, 370px);
+  background: #101113;
+}
+.build-media video {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  background: #101113;
+}
+.build-figure figcaption {
+  font-size: 13px;
+  padding: 10px 18px;
+  color: var(--body-text);
+  border-bottom: 1px solid var(--line);
+  line-height: 1.45;
+}
+.build-diagram { padding: 16px 18px; }
+.build-diagram ol {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  list-style: none;
+}
+.build-diagram li {
+  position: relative;
+  display: grid;
+  place-content: center;
+  gap: 3px;
+  text-align: center;
+  color: var(--body-text);
+  font-size: 15px;
+  line-height: 1.25;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  min-height: 68px;
+  padding: 8px 4px;
+  overflow-wrap: anywhere;
+}
+.build-diagram li + li::before {
+  content: "→";
+  position: absolute;
+  left: -29px;
+  width: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--grey);
+  font: 20px var(--font-sans);
+}
+.build-diagram small { font-size: 13px; }
+.build-diagram strong { font-weight: 600; }
+.build-diagram a { color: inherit; text-decoration: none; }
+.build-diagram a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.build-diagram .changed {
+  background: var(--signal-wash);
+  border-color: var(--signal);
+  color: var(--signal);
+}
+.build-diagram p { font-size: 15px; line-height: 1.5; margin-top: 12px; }
+.build-screen {
+  position: sticky;
+  top: calc(var(--reading-top) + 20px);
+  align-self: start;
+  min-width: 0;
+  margin-top: 32px;
+  margin-bottom: 32px;
+}
+.build-screen .build-figure { margin: 0; }
+.build-layout.is-pinned {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  column-gap: clamp(36px, 5vw, 80px);
+}
+.is-pinned .build-step {
+  min-height: calc(100svh - var(--reading-top));
+  padding-block: clamp(36px, 6vh, 68px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.is-pinned .build-media {
+  height: clamp(195px, calc(100svh - var(--reading-top) - 242px), 370px);
+}
+.occlusion-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  align-items: center;
+}
+.occlusion-pair img { width: 100%; }
+.occlusion-pair span {
+  display: block;
+  padding: 9px 0;
+  text-align: center;
+  color: #eee;
+  font: 14px/1.4 var(--font-mono);
+}
+.speed-plot {
+  padding: 14px 20px;
+  color: var(--ink);
+  background: var(--card);
+  height: 100%;
+  display: grid;
+  align-content: center;
+  gap: clamp(10px, 2vh, 20px);
+}
+.speed-plot p { font-size: 16px; }
+.speed-plot p strong { color: var(--signal); }
+.speed-plot ol {
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: clamp(5px, 1.3vh, 14px);
+}
+.speed-plot li {
+  display: grid;
+  grid-template-columns: 8em 1fr 4em;
+  align-items: center;
+  font-size: 14px;
+  gap: 8px;
+  line-height: 1.45;
+}
+.speed-plot b { text-align: right; font: 14px var(--font-mono); }
+.speed-plot i {
+  background: var(--line);
+  position: relative;
+  height: 12px;
+}
+.speed-plot i::before {
+  display: block;
+  content: "";
+  background: var(--grey);
+  width: var(--value);
+  height: 100%;
+}
+.speed-plot li:nth-last-child(-n+2) i::before { background: var(--signal); }
+.speed-plot i::after {
+  content: "";
+  position: absolute;
+  left: 16.65%;
+  top: -5px;
+  bottom: -5px;
+  border-left: 1px dashed var(--ink);
+}
+.build-history summary { cursor: pointer; color: var(--signal); padding-block: 14px; }
+.overview .tl-section { padding-block: 48px; }
+.overview .tl-section .beat-header { margin-bottom: 6px; }
+.overview .tl-section .beat-title { font-size: clamp(28px, 3vw, 38px); }
+.overview .tl-section .beat-sub { color: var(--body-text); font-size: 16px; }
+.overview .tl-takeaway { margin-top: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .step-index a::after { transition: transform 200ms ease; }
+  .build-screen .changed, .build-step.is-current .changed { animation: module-in .35s ease-out; }
+  .build-screen .speed-plot i::before { animation: measure-in .55s ease-out; transform-origin: left; }
+  @keyframes module-in { from { transform: translateY(4px); opacity: .48; } }
+  @keyframes measure-in { from { transform: scaleX(0); } }
+}
+@media (max-width: 960px) {
+  .overview { --bar-height: 100px; }
+  .build-step { max-width: 660px; margin-inline: auto; }
+}
+@media (max-width: 660px) {
+  .step-index a { flex-direction: column; gap: 4px; padding: 8px 0; font-size: 12px; }
+  .step-index b { font-size: 12px; }
+  .overview .build-intro { padding-block: 28px 24px; }
+  .build-intro h1 { font-size: clamp(26px, 7vw, 32px); }
+  .build-intro h1 + p, .build-step { font-size: 16px; }
+  .build-step { padding-block: 30px 42px; }
+  .build-copy h2 { margin: 12px 0; }
+  .build-copy .build-question { font-size: 18px; }
+  .build-diagram { padding: 12px; }
+  .build-diagram ol { gap: 17px; }
+  .build-diagram li { font-size: 13px; }
+  .build-diagram small { font-size: 12px; }
+  .build-diagram li + li::before { left: -18px; width: 17px; font-size: 16px; }
+  .build-figure figcaption { padding: 8px 12px; }
+  .build-media { height: max(202px, 60vw); }
+  .speed-plot { padding: 12px; gap: 10px; }
+  .speed-plot ol { gap: 8px; }
+  .speed-plot li { font-size: 12px; grid-template-columns: 7em 1fr 4em; }
+  .speed-plot b, .occlusion-pair span { font-size: 12px; }
+  .build-evidence strong { font-size: 22px; }
+}
+@media (max-width: 380px) {
+  .step-index a { font-size: 11px; }
+  .build-links { gap: 0 12px; }
+  .build-links a { font-size: 14px; }
+}

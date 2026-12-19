@@ -134,6 +134,10 @@
 
     layout();
     var raf = 0;
+    // While the archive is collapsed its lanes have no measurable width.
+    section.querySelector(".build-history")?.addEventListener("toggle", function (event) {
+      if (event.target.open) layout();
+    });
     window.addEventListener("resize", function () {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(layout);

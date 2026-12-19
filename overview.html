@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>ARMIGO · 工程总览</title>
-  <meta name="description" content="从仿真到分拣，查看 Armigo 的五阶段架构、四周开发记录和实验复现方法。">
+  <meta name="description" content="从脚本教师到实时推理，沿着六个问题了解 Armigo 如何观察、决策和分拣。">
   <link rel="stylesheet" href="showcase/style.css?v=r29">
   <link rel="stylesheet" href="showcase/home.css?v=r38">
   <link rel="stylesheet" href="showcase/home-light.css?v=r4">
   <link rel="stylesheet" href="showcase/story.css?v=1">
   <link rel="stylesheet" href="showcase/home-timeline.css?v=r4">
-  <script src="showcase/home-timeline.js?v=r3" defer></script>
-  <script src="showcase/overview.js?v=1" defer></script>
-  <script src="showcase/en-overview.js?v=1"></script>
+  <link rel="stylesheet" href="showcase/overview.css?v=1">
+  <script src="showcase/home-timeline.js?v=r4" defer></script>
+  <script src="showcase/overview.js?v=2" defer></script>
+  <script src="showcase/en-overview.js?v=2"></script>
   <script src="showcase/prefs.js?v=r4"></script>
   <script src="showcase/home.js?v=story1" defer></script>
 </head>
@@ -29,7 +30,7 @@
 
       <nav class="home-nav" aria-label="页面章节">
         <a class="home-nav-link" href="#top" data-nav>总览</a>
-        <a class="home-nav-link" href="#architecture" data-nav>架构</a>
+        <a class="home-nav-link" href="#architecture" data-nav>六个阶段</a>
         <a class="home-nav-link" href="#timeline" data-nav>历程</a>
         <a class="home-nav-link" href="#evaluation" data-nav>验证</a>
       </nav>
@@ -79,160 +80,234 @@
     </div>
   </header>
   <main id="main-content">
-    <section id="top" class="wrap overview-intro">
-      <p class="folio">ARMIGO / ENGINEERING</p>
-      <h1>工程总览</h1>
-      <p class="intro">相机提供画面，检测器找黑叉，智能体选择下一步，控制器驱动机械臂。数字孪生让我们能重放同一局，逐个替换这些模块。</p>
-      <nav class="module-index" aria-label="四个工程模块">
-        <a href="sim.html"><small>01 / SIM</small><strong>仿真与教师</strong><span>重放故障，生成示范</span></a>
-        <a href="agent.html"><small>02 / AGENT</small><strong>感知与智能体</strong><span>标定相机，选择观察角度</span></a>
-        <a href="policy.html"><small>03 / POLICY</small><strong>策略学习</strong><span>学习抓取和按指令放置</span></a>
-        <a href="inference.html"><small>04 / INFERENCE</small><strong>推理优化</strong><span>测量并缩短动作延迟</span></a>
-      </nav>
-      <a class="story-link" href="learn.html">第一次接触这些术语？从技术入门开始 →</a>
+    <section id="top" class="wrap build-intro">
+      <p class="folio">ARMIGO / <span>工程总览</span></p>
+      <h1>一块积木，六个工程问题</h1>
+      <p>让 SO-101 找出带黑叉的积木，放进对应的碗。我们从一段能读坐标的脚本开始，逐步让机械臂自己观察、决策和行动。</p>
     </section>
-    <section id="architecture" class="arch-band" aria-labelledby="arch-heading">
-      <div class="wrap">
-        <div class="arch-head">
-          <div>
-            <p class="beat-eyebrow">系统总览 · 逐步剥离特权</p>
-            <h2 id="arch-heading">从读 3D 真值的教师，到只看像素的学生</h2>
-            <p class="arch-lead">每一步拿走一项仿真特权，换成真机上也拿得到的输入，再用同一批种子验证这一步没有退步。</p>
-          </div>
-          <div class="arch-stepper" aria-label="步骤切换控制">
-            <button type="button" class="arch-step-btn" id="arch-prev-btn" aria-label="上一步">← 上一步</button>
-            <span class="arch-step-counter mono" id="arch-step-counter">01 / 05</span>
-            <button type="button" class="arch-step-btn" id="arch-next-btn" aria-label="下一步">下一步 →</button>
-          </div>
-        </div>
-
-        <div class="arch-tabs" id="arch-tabs" role="tablist" aria-label="策略演进五阶段">
-          <button type="button" class="arch-tab is-active" role="tab" aria-selected="true" data-stage="0">
-            <span class="arch-tab-num mono">01</span>
-            <span class="arch-tab-label">3D 全知脚本</span>
-          </button>
-          <button type="button" class="arch-tab" role="tab" aria-selected="false" data-stage="1">
-            <span class="arch-tab-num mono">02</span>
-            <span class="arch-tab-label">3D 全知 Agent</span>
-          </button>
-          <button type="button" class="arch-tab" role="tab" aria-selected="false" data-stage="2">
-            <span class="arch-tab-num mono">03</span>
-            <span class="arch-tab-label">感知 Agent</span>
-          </button>
-          <button type="button" class="arch-tab" role="tab" aria-selected="false" data-stage="3">
-            <span class="arch-tab-num mono">04</span>
-            <span class="arch-tab-label">Harness Learning</span>
-          </button>
-          <button type="button" class="arch-tab" role="tab" aria-selected="false" data-stage="4">
-            <span class="arch-tab-num mono">05</span>
-            <span class="arch-tab-label">神经策略替代工具</span>
-          </button>
-        </div>
-
-        <div class="arch-card" id="arch-panel" role="tabpanel">
-          <div class="arch-svg-scroll">
-            <svg
-              id="arch-evo-svg"
-              class="arch-svg"
-              viewBox="0 0 1120 330"
-              role="img"
-              aria-label="ARMIGO 五步开发演进架构图">
-              <defs>
-                <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
-                </marker>
-                <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#49b36c" />
-                </marker>
-                <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#e6a23c" />
-                </marker>
-                <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
-                </marker>
-              </defs>
-
-              <!-- Top feedback return arc (D -> A) -->
-              <path id="evo-return-path" d="M 982 64 L 982 26 L 126 26 L 126 56" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow-cyan)" />
-              <rect x="414" y="14" width="292" height="24" rx="6" fill="#15171a" stroke="#2a2d34" />
-              <text id="evo-return-label" x="560" y="30" text-anchor="middle" fill="#94a3b8" font-size="12">执行结果回到仿真观测环</text>
-
-              <!-- Fixed 4-column skeleton (A: Sim, B: Input/Perception, C: Policy/Orchestration, D: Execution/Tools) -->
-              <a id="evo-link-a" href="sim.html#engines" class="arch-node-link">
-                <rect id="evo-box-a" class="node-box" x="24" y="64" width="204" height="114" rx="14" fill="#18202c" stroke="#38bdf8" stroke-width="1.5" />
-                <text id="evo-tag-a" x="40" y="88" fill="#7dd3fc" font-size="11" font-family="var(--font-mono)">ENV · 底座</text>
-                <text id="evo-title-a" x="40" y="114" fill="#f3f2ee" font-size="17" font-weight="650">物理仿真</text>
-                <text id="evo-sub1-a" x="40" y="138" fill="#a09e97" font-size="12.5">记录状态、接触与结果</text>
-                <text id="evo-sub2-a" x="40" y="158" fill="#706e68" font-size="11.5">固定种子可重放校验</text>
-              </a>
-
-              <a id="evo-link-b" href="sim.html#teacher" class="arch-node-link">
-                <rect id="evo-box-b" class="node-box" x="296" y="64" width="212" height="114" rx="14" fill="#221d15" stroke="#e6a23c" stroke-width="1.8" />
-                <text id="evo-tag-b" x="312" y="88" fill="#f6c978" font-size="11" font-family="var(--font-mono)">INPUT · 3D 特权</text>
-                <text id="evo-title-b" x="312" y="114" fill="#f3f2ee" font-size="17" font-weight="650">3D 几何位姿</text>
-                <text id="evo-sub1-b" x="312" y="138" fill="#a09e97" font-size="12.5">直接读取积木与碗位姿</text>
-                <text id="evo-sub2-b" x="312" y="158" fill="#706e68" font-size="11.5">缺陷标签保持隐藏</text>
-              </a>
-
-              <a id="evo-link-c" href="sim.html#teacher" class="arch-node-link">
-                <rect id="evo-box-c" class="node-box" x="576" y="64" width="224" height="114" rx="14" fill="#17221c" stroke="#49b36c" stroke-width="2" />
-                <text id="evo-tag-c" x="592" y="88" fill="#7cd69b" font-size="11" font-family="var(--font-mono)">POLICY · 本步主角</text>
-                <text id="evo-title-c" x="592" y="114" fill="#f3f2ee" font-size="17" font-weight="650">3D 全知脚本</text>
-                <text id="evo-sub1-c" x="592" y="138" fill="#a09e97" font-size="12.5">确定性流程编排与抓取</text>
-                <text id="evo-sub2-c" x="592" y="158" fill="#706e68" font-size="11.5">前沿 LLM 在开发期参与编写</text>
-              </a>
-
-              <a id="evo-link-d" href="sim.html#engines" class="arch-node-link">
-                <rect id="evo-box-d" class="node-box" x="868" y="64" width="228" height="114" rx="14" fill="#1b1d21" stroke="#41454f" stroke-width="1.4" />
-                <text id="evo-tag-d" x="884" y="88" fill="#94a3b8" font-size="11" font-family="var(--font-mono)">ACT · 底层执行</text>
-                <text id="evo-title-d" x="884" y="114" fill="#f3f2ee" font-size="17" font-weight="650">脚本动作原语</text>
-                <text id="evo-sub1-d" x="884" y="138" fill="#a09e97" font-size="12.5">抓起、环扫检查与入碗</text>
-                <text id="evo-sub2-d" x="884" y="158" fill="#706e68" font-size="11.5">暴露接触与卡滞边界</text>
-              </a>
-
-              <!-- Main horizontal arrows -->
-              <line id="evo-arrow-ab" x1="228" y1="121" x2="288" y2="121" stroke="#e6a23c" stroke-width="2" marker-end="url(#arrow-amber)" />
-              <rect x="230" y="96" width="64" height="20" rx="5" fill="#15171a" stroke="#2a2d34" />
-              <text id="evo-edge-ab" x="262" y="110" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="600">3D 状态</text>
-
-              <line id="evo-arrow-bc" x1="508" y1="121" x2="568" y2="121" stroke="#e6a23c" stroke-width="2" marker-end="url(#arrow-amber)" />
-              <rect x="510" y="96" width="64" height="20" rx="5" fill="#15171a" stroke="#2a2d34" />
-              <text id="evo-edge-bc" x="542" y="110" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="600">位姿</text>
-
-              <line id="evo-arrow-cd" x1="800" y1="121" x2="860" y2="121" stroke="#49b36c" stroke-width="2" marker-end="url(#arrow-green)" />
-              <rect x="802" y="96" width="64" height="20" rx="5" fill="#15171a" stroke="#2a2d34" />
-              <text id="evo-edge-cd" x="834" y="110" text-anchor="middle" fill="#86efac" font-size="11.5" font-weight="600">动作</text>
-
-              <!-- Bottom mechanism / data lane -->
-              <rect x="24" y="218" width="1072" height="90" rx="14" fill="#14161a" stroke="#2a2d34" stroke-dasharray="4 4" />
-              <text id="evo-lane-kicker" x="44" y="242" fill="#7cd69b" font-size="11.5" font-family="var(--font-mono)" font-weight="600">本步工程闭环与产出</text>
-
-              <rect id="evo-b1-box" x="44" y="254" width="290" height="40" rx="9" fill="#1b1d21" stroke="#334155" />
-              <text id="evo-b1-txt" x="189" y="279" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="600">前沿 LLM 参与编写与调试脚本</text>
-
-              <line id="evo-b-arr1" x1="334" y1="274" x2="398" y2="274" stroke="#49b36c" stroke-width="1.8" marker-end="url(#arrow-green)" />
-
-              <rect id="evo-b2-box" x="406" y="254" width="308" height="40" rx="9" fill="#1b1d21" stroke="#334155" />
-              <text id="evo-b2-txt" x="560" y="279" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="600">跨随机种子运行 · 自动校验通过</text>
-
-              <line id="evo-b-arr2" x1="714" y1="274" x2="778" y2="274" stroke="#49b36c" stroke-width="1.8" marker-end="url(#arrow-green)" />
-
-              <rect id="evo-b3-box" x="786" y="254" width="290" height="40" rx="9" fill="#17221c" stroke="#49b36c" />
-              <text id="evo-b3-txt" x="931" y="279" text-anchor="middle" fill="#bbf7d0" font-size="13" font-weight="600">沉淀合格示范（供阶段 05 训练）</text>
-            </svg>
-          </div>
-
-          <div class="arch-stage-meta">
-            <div class="arch-stage-copy">
-              <div class="arch-stage-badges">
-                <span class="state-tag is-amber" id="arch-priv-badge">特权边界：读 3D 几何位姿 · 隐藏缺陷标签</span>
-                <span class="arch-stage-delta" id="arch-delta-text">本步重点：先跑通确定性闭环并批量生产合格示范，同时暴露物理接触失败。</span>
-              </div>
+    <section id="architecture" class="wrap build" aria-label="分拣系统的六次改进">
+      <nav class="step-index" aria-label="跳转到工程阶段">
+        <a href="#step-1"><b>01</b><span>写脚本</span></a>
+        <a href="#step-2"><b>02</b><span>选视角</span></a>
+        <a href="#step-3"><b>03</b><span>找位置</span></a>
+        <a href="#step-4"><b>04</b><span>查原因</span></a>
+        <a href="#step-5"><b>05</b><span>学动作</span></a>
+        <a href="#step-6"><b>06</b><span>降延迟</span></a>
+      </nav>
+      <div class="build-layout">
+        <div class="build-text">
+          <article class="build-step" id="step-1" aria-labelledby="question-1">
+            <div class="build-copy">
+              <p class="build-tag"><b>01</b> <span>数字孪生 · 脚本教师</span></p>
+              <h2 id="question-1">让 AI 编写运动脚本</h2>
+              <p class="build-question">知道积木和碗的位置，大模型能写出一套分拣动作吗？</p>
+              <p>我们让前沿大模型参与编写和调试脚本。运行时，脚本从仿真里读坐标，指挥夹爪靠近、抓起、检查、放下。成功的录像和关节轨迹留作教学示范。</p>
             </div>
-            <a class="arch-jump-link" id="arch-jump-link" href="sim.html#teacher">查看脚本教师 →</a>
-          </div>
-          <p class="arch-hint">支持点击上方 01–05 或使用键盘 ← / → 逐步切换（手机端架构图可左右滑动）</p>
+            <figure class="build-figure" aria-labelledby="caption-1">
+              <div class="build-media">
+                <video controls muted loop playsinline preload="none" poster="showcase/media/stage1_idx32_recovered.png" aria-label="仿真回放 · 脚本完成一次抓取和放置">
+                  <source src="showcase/media/stage1_idx32_recovered.mp4" type="video/mp4">
+                  <a href="showcase/media/stage1_idx32_recovered.mp4">仿真回放 · 脚本完成一次抓取和放置</a>
+                </video>
+              </div>
+              <figcaption id="caption-1">仿真回放 · 脚本完成一次抓取和放置</figcaption>
+              <div class="build-diagram">
+                <ol aria-label="本阶段系统架构">
+                  <li><small>输入</small><strong><a href="sim.html#engines">仿真坐标</a></strong></li>
+                  <li class="changed"><small>决策</small><strong><a href="sim.html#teacher">固定流程</a></strong></li>
+                  <li><small>执行</small><strong><a href="sim.html#gripper">脚本动作</a></strong></li>
+                </ol>
+                <p>大模型写脚本，运行时由脚本控制机械臂。</p>
+              </div>
+            </figure>
+            <div class="build-evidence">
+              <strong>1.2 s</strong>
+              <p>这局演示用了 30 秒，夹紧积木只占 1.2 秒。光是举起检查，就花了 8.6 秒。</p>
+            </div>
+            <div class="build-links">
+              <a href="sim.html#teacher">查看脚本的七个步骤 <span aria-hidden="true">↗</span></a>
+              <a href="learn.html#digital-twin">数字孪生原理 <span aria-hidden="true">↗</span></a>
+            </div>
+            <a class="build-bridge" href="#step-2"><span aria-hidden="true">↓</span><span>坐标能告诉夹爪往哪走。可要是黑叉藏在底面呢？</span></a>
+          </article>
+          <article class="build-step" id="step-2" aria-labelledby="question-2">
+            <div class="build-copy">
+              <p class="build-tag"><b>02</b> <span>智能体 · 主动视觉</span></p>
+              <h2 id="question-2">让机器人主动观察</h2>
+              <p class="build-question">从上面看不到黑叉，下一步该绕到侧面，还是举起来？</p>
+              <p>先保留准确坐标，把观察顺序交给本地 Qwen。检测器给每个看过的面打分，Qwen 根据分数和剩余次数选择动作。脚本负责转动手腕，或把底面举给另一台相机看。</p>
+            </div>
+            <figure class="build-figure" aria-labelledby="caption-2">
+              <div class="build-media">
+                <video controls muted loop playsinline preload="none" poster="showcase/media/wrist_orbit_side_defect.png" aria-label="腕部环视 · 看右上角的黑叉何时出现">
+                  <source src="showcase/media/wrist_orbit_side_defect.mp4" type="video/mp4">
+                  <a href="showcase/media/wrist_orbit_side_defect.mp4">腕部环视 · 看右上角的黑叉何时出现</a>
+                </video>
+              </div>
+              <figcaption id="caption-2">腕部环视 · 看右上角的黑叉何时出现</figcaption>
+              <div class="build-diagram">
+                <ol aria-label="本阶段系统架构">
+                  <li><small>输入</small><strong><a href="agent.html#detector">坐标与评分</a></strong></li>
+                  <li class="changed"><small>决策</small><strong><a href="agent.html#decide">Qwen 选动作</a></strong></li>
+                  <li><small>执行</small><strong><a href="agent.html#views">脚本动作</a></strong></li>
+                </ol>
+                <p>脚本保留动作，Qwen 决定先看哪一面。</p>
+              </div>
+            </figure>
+            <div class="build-evidence">
+              <strong>14 / 16</strong>
+              <p>规则和 Qwen 各分对 14 局。在第 14 号样本中，规则先扫侧面，Qwen 先看底面，两条路都成功了。</p>
+            </div>
+            <div class="build-links">
+              <a href="agent.html#decide">对比两条决策路径 <span aria-hidden="true">↗</span></a>
+              <a href="learn.html#orchestration">智能体编排 <span aria-hidden="true">↗</span></a>
+            </div>
+            <a class="build-bridge" href="#step-3"><span aria-hidden="true">↓</span><span>选好了观察角度，机械臂还得知道积木在哪。谁来提供坐标？</span></a>
+          </article>
+          <article class="build-step" id="step-3" aria-labelledby="question-3">
+            <div class="build-copy">
+              <p class="build-tag"><b>03</b> <span>相机标定 · CrossNet</span></p>
+              <h2 id="question-3">拿走上帝视角</h2>
+              <p class="build-question">拿不到仿真坐标，只靠相机和关节读数，夹爪还能对准吗？</p>
+              <p>机械臂夹着标定板摆出 40 个姿态，算出相机和基座的位置关系。顶视相机先找积木，腕部相机再绕一圈修正位置。至于有没有黑叉，交给 CrossNet 判断。</p>
+            </div>
+            <figure class="build-figure" aria-labelledby="caption-3">
+              <div class="build-media">
+                <video controls muted loop playsinline preload="none" poster="showcase/media/stage2_handeye_calib.png" aria-label="相机标定 · 用不同姿态校准顶视相机">
+                  <source src="showcase/media/stage2_handeye_calib.mp4" type="video/mp4">
+                  <a href="showcase/media/stage2_handeye_calib.mp4">相机标定 · 用不同姿态校准顶视相机</a>
+                </video>
+              </div>
+              <figcaption id="caption-3">相机标定 · 用不同姿态校准顶视相机</figcaption>
+              <div class="build-diagram">
+                <ol aria-label="本阶段系统架构">
+                  <li class="changed"><small>输入</small><strong><a href="agent.html#calibration">相机与关节</a></strong></li>
+                  <li><small>决策</small><strong><a href="agent.html#decide">Qwen 选动作</a></strong></li>
+                  <li><small>执行</small><strong><a href="sim.html#gripper">脚本动作</a></strong></li>
+                </ol>
+                <p>撤掉仿真坐标，位置和缺陷都从画面中获取。</p>
+              </div>
+            </figure>
+            <div class="build-evidence">
+              <strong>15 → 0.7 mm</strong>
+              <p>相机发生偏移的 60 个布局中，有 43 个找对了积木。腕部复核后，这 43 个布局的定位误差中位数降至 0.7 毫米。</p>
+            </div>
+            <div class="build-links">
+              <a href="agent.html#calibration">查看定位实验 <span aria-hidden="true">↗</span></a>
+              <a href="learn.html#crossnet">黑叉检测原理 <span aria-hidden="true">↗</span></a>
+            </div>
+            <a class="build-bridge" href="#step-4"><span aria-hidden="true">↓</span><span>有时挡住积木的，恰好是机械臂自己。每次抓空都要重新训练吗？</span></a>
+          </article>
+          <article class="build-step" id="step-4" aria-labelledby="question-4">
+            <div class="build-copy">
+              <p class="build-tag"><b>04</b> <span>工具改进 · Harness Learning</span></p>
+              <h2 id="question-4">从一次抓空里找原因</h2>
+              <p class="build-question">能不能修好反复出现的错误，同时保住原来做对的任务？</p>
+              <p>录像里，夹爪挡住了蓝色积木的一端，定位偏了 14.7 毫米。我们让机械臂遇到遮挡就退开重拍。三轮实验都用规则选动作，模型权重保持不变。</p>
+            </div>
+            <figure class="build-figure" aria-labelledby="caption-4">
+              <div class="build-media">
+                <div class="occlusion-pair">
+                  <div><img src="showcase/media/round2_arm_ready.png" alt="夹爪挡住了蓝色积木"><span>遮挡 · 14.7 mm</span></div>
+                  <div><img src="showcase/media/round2_arm_rest.png" alt="退开后完整露出蓝色积木"><span>补拍 · 1.9 mm</span></div>
+                </div>
+              </div>
+              <figcaption id="caption-4">同一布局 · 机械臂退开前后</figcaption>
+              <div class="build-diagram">
+                <ol aria-label="本阶段系统架构">
+                  <li><small>输入</small><strong><a href="agent.html#calibration">相机与关节</a></strong></li>
+                  <li class="changed"><small>决策</small><strong><a href="agent.html#rounds">遮挡时补拍</a></strong></li>
+                  <li><small>执行</small><strong><a href="sim.html#gripper">脚本动作</a></strong></li>
+                </ol>
+                <p>增加遮挡检查，失败时退开重拍，再定位。</p>
+              </div>
+            </figure>
+            <div class="build-evidence">
+              <strong>4 → 0</strong>
+              <p>第一版补拍让原本成功的 723 局中有 4 局变差。给补拍单独分配随机噪声后再测，723 局都保住了。</p>
+            </div>
+            <div class="build-links">
+              <a href="agent.html#rounds">查看三轮修复记录 <span aria-hidden="true">↗</span></a>
+              <a href="learn.html#orchestration">工具和重试规则 <span aria-hidden="true">↗</span></a>
+            </div>
+            <a class="build-bridge" href="#step-5"><span aria-hidden="true">↓</span><span>手写规则能修好这次抓空。能否让机械臂直接从第一阶段的示范里学动作？</span></a>
+          </article>
+          <article class="build-step" id="step-5" aria-labelledby="question-5">
+            <div class="build-copy">
+              <p class="build-tag"><b>05</b> <span>模仿学习与强化学习 · ACT / SmolVLA</span></p>
+              <h2 id="question-5">让机械臂学会抓和放</h2>
+              <p class="build-question">看着画面纠正抓取，再听懂“放进绿碗”，能用同一个策略吗？</p>
+              <p>ACT 能边看边修正抓取。可当我们对调目标碗，237 次测试里它一次也没跟着改。于是分开训练：ACT 学抓取，SmolVLA 读指令做放置，再用强化学习帮它选择动作起点。</p>
+            </div>
+            <figure class="build-figure" aria-labelledby="caption-5">
+              <div class="build-media">
+                <video controls muted loop playsinline preload="none" poster="showcase/media/policy_smolvla_sort.png" aria-label="双指令测试 · 同一布局，换一条指令">
+                  <source src="showcase/media/policy_smolvla_sort.mp4" type="video/mp4">
+                  <a href="showcase/media/policy_smolvla_sort.mp4">双指令测试 · 同一布局，换一条指令</a>
+                </video>
+              </div>
+              <figcaption id="caption-5">双指令测试 · 同一布局，换一条指令</figcaption>
+              <div class="build-diagram">
+                <ol aria-label="本阶段系统架构">
+                  <li><small>输入</small><strong><a href="policy.html#input">画面与关节</a></strong></li>
+                  <li><small>决策</small><strong><a href="policy.html#smolvla">分拣指令</a></strong></li>
+                  <li class="changed"><small>执行</small><strong><a href="policy.html#system">ACT / SmolVLA</a></strong></li>
+                </ol>
+                <p>试着用学到的动作替换抓取和放置脚本。</p>
+              </div>
+            </figure>
+            <div class="build-evidence">
+              <strong>82.2% → 92.75%</strong>
+              <p>在 1,200 次配对测试里，同一布局的两条相反指令都放对才算成功。整局测试中，表现最稳的组合仍由脚本抓取并兜底。</p>
+            </div>
+            <div class="build-links">
+              <a href="policy.html#system">对比整局分拣结果 <span aria-hidden="true">↗</span></a>
+              <a href="learn.html#dsrl">强化学习原理 <span aria-hidden="true">↗</span></a>
+            </div>
+            <a class="build-bridge" href="#step-6"><span aria-hidden="true">↓</span><span>下一帧画面到了，上一帧的动作还没算完，怎么办？</span></a>
+          </article>
+          <article class="build-step" id="step-6" aria-labelledby="question-6">
+            <div class="build-copy">
+              <p class="build-tag"><b>06</b> <span>推理优化 · CUDA Graph 与算子融合</span></p>
+              <h2 id="question-6">让推理跟上机械臂</h2>
+              <p class="build-question">机械臂每秒要更新 30 次动作。一次推理能在 33.3 毫秒内完成吗？</p>
+              <p>一开始，显卡大部分时间都在等 CPU 分派任务。我们把重复计算录成一张图，改用原始字节传图像，再把零碎的计算合并起来。每一步都回到相同的任务里检查动作。</p>
+            </div>
+            <figure class="build-figure" aria-labelledby="caption-6">
+              <div class="build-media">
+                <div class="speed-plot">
+                  <p>每帧预算 <strong>33.3 ms</strong></p>
+                  <ol>
+                  <li><span>原始请求</span><i style="--value:97.60%" aria-hidden="true"></i><b>195.2</b></li>
+                  <li><span>录制计算图</span><i style="--value:23.85%" aria-hidden="true"></i><b>47.7</b></li>
+                  <li><span>传原始字节</span><i style="--value:17.60%" aria-hidden="true"></i><b>35.2</b></li>
+                  <li><span>自动融合</span><i style="--value:10.65%" aria-hidden="true"></i><b>21.3</b></li>
+                  <li><span>合并重复计算</span><i style="--value:9.90%" aria-hidden="true"></i><b>19.8</b></li>
+                  </ol>
+                </div>
+              </div>
+              <figcaption id="caption-6">单次请求延迟 · RTX 5090，越短越好</figcaption>
+              <div class="build-diagram">
+                <ol aria-label="本阶段系统架构">
+                  <li><small>输入</small><strong><a href="policy.html#input">画面与关节</a></strong></li>
+                  <li><small>决策</small><strong><a href="policy.html#smolvla">分拣指令</a></strong></li>
+                  <li class="changed"><small>执行</small><strong><a href="inference.html#inf-fusion">加速推理</a></strong></li>
+                </ol>
+                <p>缩短生成动作的时间，每一步都复测分拣结果。</p>
+              </div>
+            </figure>
+            <div class="build-evidence">
+              <strong>195.2 → 19.8 ms</strong>
+              <p>RTX 5090 上，单次 SmolVLA 请求的端到端延迟低于一帧的预算。这项测量不包含真机传感器和电机的延迟。</p>
+            </div>
+            <div class="build-links">
+              <a href="inference.html#inf-overview">查看延迟与精度测试 <span aria-hidden="true">↗</span></a>
+              <a href="learn.html#cuda-graph">CUDA Graph 原理 <span aria-hidden="true">↗</span></a>
+            </div>
+            <a class="build-bridge" href="#evaluation"><span aria-hidden="true">↓</span><span>下一步，把同一组任务搬到真机，验证相机噪声、接触和延迟。</span></a>
+          </article>
         </div>
+        <div class="build-screen" hidden></div>
       </div>
     </section>
     <section id="timeline" class="beat-section tl-section" aria-labelledby="tl-heading">
@@ -240,16 +315,18 @@
         <div class="beat-header">
           <div class="beat-header-main">
             <p class="beat-eyebrow">开发历程 · 2026-11-16 → 12-11</p>
-            <h2 id="tl-heading" class="beat-title">四周九步，从脚本到自主分拣</h2>
-            <p class="beat-sub">每一行代表一项工程工作，颜色对应五个技术层次。点击圆点查看当天的实验记录和来源。</p>
+            <h2 id="tl-heading" class="beat-title">四周的开发记录</h2>
+            <p class="beat-sub">上面按问题讲解，这里按日期回看。点击圆点，查看每次实验的结果和来源。</p>
           </div>
         </div>
+        <details class="build-history">
+          <summary>开发时间线与实验来源</summary>
         <div class="tl-legend" aria-label="图例">
-          <span class="tl-legend-item" data-layer="1"><i aria-hidden="true"></i>第一层 · 数字孪生</span>
-          <span class="tl-legend-item" data-layer="2"><i aria-hidden="true"></i>第二层 · 脚本教师</span>
-          <span class="tl-legend-item" data-layer="3"><i aria-hidden="true"></i>第三层 · 感知与决策</span>
-          <span class="tl-legend-item" data-layer="4"><i aria-hidden="true"></i>第四层 · 连续动作策略</span>
-          <span class="tl-legend-item" data-layer="5"><i aria-hidden="true"></i>第五层 · 推理与压缩</span>
+          <span class="tl-legend-item" data-layer="1"><i aria-hidden="true"></i>数字孪生</span>
+          <span class="tl-legend-item" data-layer="2"><i aria-hidden="true"></i>脚本教师</span>
+          <span class="tl-legend-item" data-layer="3"><i aria-hidden="true"></i>感知与决策</span>
+          <span class="tl-legend-item" data-layer="4"><i aria-hidden="true"></i>连续动作策略</span>
+          <span class="tl-legend-item" data-layer="5"><i aria-hidden="true"></i>推理与压缩</span>
           <span class="tl-legend-sep" aria-hidden="true"></span>
           <span class="tl-legend-item tl-priv is-truth">读仿真真值</span>
           <span class="tl-legend-item tl-priv is-sensor">只读传感器或学到的模型</span>
@@ -274,7 +351,7 @@
             <div class="tl-row" data-layer="2" data-start="2026-11-16" data-end="2026-11-28">
               <div class="tl-label">
                 <span class="tl-num mono">02</span>
-                <span class="tl-label-text"><a class="tl-title" href="sim.html#teacher">3D 全知脚本</a><span class="tl-sub">抓取、落盘，缺陷状态直接已知</span><span class="tl-priv is-truth">读 3D 位姿 + 缺陷真值</span></span>
+                <span class="tl-label-text"><a class="tl-title" href="sim.html#teacher">3D 全知脚本</a><span class="tl-sub">早期原型假设缺陷已知</span><span class="tl-priv is-truth">早期原型</span></span>
               </div>
               <div class="tl-lane">
                 <span class="tl-span" aria-hidden="true"></span>
@@ -417,7 +494,8 @@
           <article class="tl-card" id="tl-09-3" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-10</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">5090 评测基线修正</h3><p class="tl-card-body">手眼标定缓存与 12 并发把 400 布局评测从 1,131 s 压至 549–556 s；同时排查并锁定 iGPU→5090 渲染器漂移，补齐独占 5090 新基线。</p><p class="source-line">来源：<span class="mono">eval-defaults-2026-12-10/RESULT.md</span></p></article>
           <article class="tl-card" id="tl-09-4" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-11</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">Triton 融合核与步数蒸馏</h3><p class="tl-card-body">自定义 5-kernel Triton Expert 无需 compile 达 19.4 ms，已通过验收；直接轨迹蒸馏 S=2 未过门槛（3.14 mrad），S=5 达 1.46 mrad，配合 DSRL 通过 confirm400 验收（1,117 对 1,121 / 1,200，−0.33 pp），但不与 Triton 融合核叠加使用（369 对 373，未过 −2 pp 下界）。</p><p class="source-line">来源：<span class="mono">SMOLVLA_FUSED_EXPERT_RESULT_2026-12-10.md · SMOLVLA_STEP_DISTILL_PLAN_2026-12-10.md · SMOLVLA_LATENCY_ACCEPTANCE_2026-12-11.md</span></p></article>
         </div>
-        <p class="beat-takeaway tl-takeaway">全知脚本先跑通整条流水线，后面每一步都在它的骨架上替换一个零件：缺陷判断换成 CrossNet，决策换成 Qwen，位姿换成标定后的相机，最后抓取和放置换成只看像素的策略。</p>
+        </details>
+        <p class="beat-takeaway tl-takeaway">这些实验共享同一套分拣任务，但测试条件各有不同。比较结果时，请以各项实验的配对测试为准。</p>
       </div>
     </section>
     <section id="evaluation" class="wrap chapter">
