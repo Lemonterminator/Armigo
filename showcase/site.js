@@ -261,7 +261,7 @@
       clear(metaEl);
       metaEl.appendChild(el("span", "mono", "branch: " + (meta.branch || "feat/gh-pages-showcase")));
       metaEl.appendChild(el("span", "", "·"));
-      metaEl.appendChild(el("span", "mono", "commit: " + (meta.commit || "8a80b59")));
+      metaEl.appendChild(el("span", "mono", "commit: " + (meta.commit || "9fef76b")));
       metaEl.appendChild(el("span", "", "·"));
       metaEl.appendChild(el("span", "", "零外链纯静态实证构建"));
     }

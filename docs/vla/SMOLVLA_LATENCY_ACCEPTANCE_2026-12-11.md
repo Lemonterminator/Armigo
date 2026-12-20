@@ -27,12 +27,12 @@ This round reduced SmolVLA batch-1 inference latency on the RTX 5090 without cos
 
 | Item | b1 latency | Tier | Deployed-config gate | Verdict | Where |
 | --- | ---: | --- | --- | --- | --- |
-| CUDA graph (`--cuda-graph`) | 185 → 34 ms | A | 400 / 400 identical (iGPU era) | accepted | 6e802c6 |
-| Binary transport | overhead 14 → 1.7 ms | A | bitwise | accepted | c741074 |
-| hoist-kv / fuse-proj | compile 18.65 → 16.77 ms | A | bitwise (fuse-proj: b ≥ 2) | accepted | 840bca4 |
-| `--compile` | ~17 ms with hoist / fuse | B | 332 vs 331 (iGPU era) | accepted | 6e802c6 |
+| CUDA graph (`--cuda-graph`) | 185 → 34 ms | A | 400 / 400 identical (iGPU era) | accepted | f4af042 |
+| Binary transport | overhead 14 → 1.7 ms | A | bitwise | accepted | bc65695 |
+| hoist-kv / fuse-proj | compile 18.65 → 16.77 ms | A | bitwise (fuse-proj: b ≥ 2) | accepted | 4b8551a |
+| `--compile` | ~17 ms with hoist / fuse | B | 332 vs 331 (iGPU era) | accepted | f4af042 |
 | `--fused-expert` (no compile) | 19.4 ms | B | DSRL 372 vs 373, CI lower bound > −2 pp | accepted; P1 alone −1 to −3 pp | `SMOLVLA_FUSED_EXPERT_RESULT_2026-12-10.md` |
-| S5 distilled student (10 → 5 steps) | ~13 ms expected (compile) | B, weights changed | dev400c DSRL 372 vs 373, −0.25 pp [−1.7, +1.2]. confirm400 salts 0/1/3 pooled: 1117 vs 1121 / 1200, −0.33 pp, Newcombe [−1.11, +0.42]. P1 alone 323 vs 333 / 339 | **accepted** | 2e31b4f (`claude/smolvla-step-distill-8b3bf5`), plan §11–13 |
+| S5 distilled student (10 → 5 steps) | ~13 ms expected (compile) | B, weights changed | dev400c DSRL 372 vs 373, −0.25 pp [−1.7, +1.2]. confirm400 salts 0/1/3 pooled: 1117 vs 1121 / 1200, −0.33 pp, Newcombe [−1.11, +0.42]. P1 alone 323 vs 333 / 339 | **accepted** | a2cc642 (`claude/smolvla-step-distill-8b3bf5`), plan §11–13 |
 | fused + S5 + DSRL combined | not measured | B | dev400c 369 vs DSRL 373: 2 / 6, −1.0 pp, Newcombe [−2.74, +0.60], bootstrap [−2.5, +0.25], p = 0.29. Against S5 + DSRL 372: 1 / 4, Newcombe [−2.25, +0.63] | **not accepted** (CI lower bound below −2 pp; not significantly worse either) | `F:/armigo/scratch/fused-s5-2026-12-11` |
 
 ## Defaults

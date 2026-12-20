@@ -1,6 +1,6 @@
 # SmolVLA sort DSRL result, 2026-12-06
 
-Plan: `SMOLVLA_SORT_DSRL_PLAN_2026-12-05.md`. Data: `F:/scratch/smolvla-sort-2026-12-02/dsrl`. Code: fe98e68.
+Plan: `SMOLVLA_SORT_DSRL_PLAN_2026-12-05.md`. Data: `F:/scratch/smolvla-sort-2026-12-02/dsrl`. Code: 471875b.
 
 ## Result
 

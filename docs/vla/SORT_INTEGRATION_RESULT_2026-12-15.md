@@ -36,7 +36,7 @@ Round-3 fresh seeds, drift, 192 episodes, same seeds before and after the wrist-
 
 **The gate is passed.** With SmolVLA carrying the brick and the script as fallback (arm B), the agent does exactly as well as the scripted agent (arm A).
 
-Default scene (green and pink bowls), MuJoCo, 400 unused layouts × normal / defective = 800 episodes per arm. Code frozen at `7a4a6b0`, 2026-12-15,
+Default scene (green and pink bowls), MuJoCo, 400 unused layouts × normal / defective = 800 episodes per arm. Code frozen at `7540704`, 2026-12-15,
 all 3200 episodes rendered on the RTX 5090, none lost to infrastructure errors. 95 % intervals are bootstrapped over layouts.
 
 | Arm | Camera | Strict success | Brick in the right bowl | Strict, without any takeover | Takeovers |
@@ -82,11 +82,11 @@ ends in the right bowl. Both were missing checks in the planner:
   -0.1 mm); the servo then winds up against the contact, so the commanded pose ends 12 to 21 mm inside it.
 - **Extra side view, "review"** (3 episodes, 3 layouts): the hover views come from a planner without this check. The planned pose itself overlaps the arm.
 
-### Fixed on 2026-12-16 (`f27a5e9`)
+### Fixed on 2026-12-16 (`2aa17a9`)
 
 Grasps closer than 2 mm to the own arm are ruled out, and hover views closer than 10 mm. Drift camera, same 800 episodes per arm:
 
-| | Acceptance `7a4a6b0` | First fix `c632161`, all 800 | Final `f27a5e9`, see below |
+| | Acceptance `7540704` | First fix `987d54c`, all 800 | Final `2aa17a9`, see below |
 | --- | ---: | ---: | ---: |
 | A: strict success | 784 | 790 | **791 (98.9 %)** |
 | B: strict success | 784 | 790 | **791 (98.9 %)** |
@@ -94,7 +94,7 @@ Grasps closer than 2 mm to the own arm are ruled out, and hover views closer tha
 | Self-contact / torque stalls, per arm | 8 / 7 | 0 / 0 | 0 / 0 |
 | Smallest distance to the own arm | contact | 6.4 mm | 6.4 mm |
 
-- **The last column is combined, not one full run.** `f27a5e9` was run on 86 episodes per arm: all 39 that the first fix had changed in arm A, and 47 controls. The other
+- **The last column is combined, not one full run.** `2aa17a9` was run on 86 episodes per arm: all 39 that the first fix had changed in arm A, and 47 controls. The other
   714 come from the first fix. In arm A 80 of the 86 are frame-identical to the first fix; the other 6 are the layouts whose grasp the last change gives back.
 - **The first fix cost one episode.** It also ranked grasps by their distance to the arm, which turned the gripper round in layouts that were already clear. In
   L4300185-D4 the brick was believed 5.4 mm off along the pinch axis, and the tight fixed jaw came down on it. The arm is now a minimum distance only.

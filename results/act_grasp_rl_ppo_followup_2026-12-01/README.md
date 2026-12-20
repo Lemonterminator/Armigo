@@ -22,7 +22,7 @@ A 的均值序列为 0.154、0.136、0.082、0.156、0.112、0.115。A 在较晚
 
 ## 归档与复核
 
-- [机器可读结果](pilot_summary.json) 附累积回合、解析 KL、固定输入重放、基线、checkpoint 文件及归档代码 SHA-256。Git 基线为 `d70aaea`，实现来自工作区。三个拒绝 checkpoint 已保留供离线复核。
+- [机器可读结果](pilot_summary.json) 附累积回合、解析 KL、固定输入重放、基线、checkpoint 文件及归档代码 SHA-256。Git 基线为 `4d3acf7`，实现来自工作区。三个拒绝 checkpoint 已保留供离线复核。
 - [训练启动脚本](run_train.ps1) 固定 A/B/C 参数。每臂原始数据在 `pilot-{a,b,c}/{driver_params.json,episodes.jsonl,iterations.jsonl,stop.json}`。训练布局从 `9725001` 开始，历史评测与两个封存块保持隔离。
 - r1 复跑位于 `aa-first` 和 `r1-dev120`。后者每个案例的 `policy_inputs.json.gz` 保存送入原服务的请求和输出，`first_telemetry.npz` 保留第一次抓取的关节命令、状态、位姿及双爪法向力。基线、离线重放和 critic 的汇总 JSON 位于实验根目录。
 - 真实训练冒烟 8/8 回合，8/8 状态恢复一致。驱动、奖励与交接测试 48 通过、1 跳过，ACT 端到端测试 12 通过。新的分析入口用 360 行 r1 自比验证配对网格和先导门槛，用合成样本校验重复、缺失、严重失败及开发门槛。

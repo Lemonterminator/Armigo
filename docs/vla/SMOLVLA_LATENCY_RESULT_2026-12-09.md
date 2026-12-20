@@ -63,7 +63,7 @@ All arms ran on the CUDA-graph server. `identical` counts layouts whose (outcome
 S3 and DSRL with 5 steps were cancelled once S5 failed.
 
 ¹ C10 shared the machine with a 24-layout eager diagnostic run, so its wall time is inflated.
-² Not a graph effect. The 12-06 DSRL reference predates the DSRL commit fe98e68 (run at 07:09, commit at 07:42). On 24 layouts, today's eager server and the graph server agree on 24/24, and both agree with the 12-06 run on 0/24 (`l2/check_eager_dsrl24`). Success is unchanged (372 vs 371). The CUDA graph is bitwise in the DSRL path too: `noise_latent` plus the returned pooled features.
+² Not a graph effect. The 12-06 DSRL reference predates the DSRL commit 471875b (run at 07:09, commit at 07:42). On 24 layouts, today's eager server and the graph server agree on 24/24, and both agree with the 12-06 run on 0/24 (`l2/check_eager_dsrl24`). Success is unchanged (372 vs 371). The CUDA graph is bitwise in the DSRL path too: `noise_latent` plus the returned pooled features.
 
 **Gates.**
 - **CUDA graph: Tier A, closed-loop identical.** 400/400 identical P1 outcomes.

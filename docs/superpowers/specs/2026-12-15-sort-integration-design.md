@@ -1,6 +1,6 @@
 # SmolVLA placement in the full agent: design and acceptance run
 
-Date: 2026-12-15. Branch: `claude/e2e-sort-integration` (from `origin/main` bc47c88).
+Date: 2026-12-15. Branch: `claude/e2e-sort-integration` (from `origin/main` 7a51826).
 Status: **approved 2026-12-15** (default scene for the acceptance run, 10 mm higher scripted release). The wrist-roll fix (section 1) is done.
 
 ## 1. Already done: wrist-roll stall

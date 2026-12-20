@@ -3,7 +3,7 @@
 状态：**定稿待执行，尚未开训**。v1 是 [ACT_GRASP_PLAN_2026-11-27.md](ACT_GRASP_PLAN_2026-11-27.md)，本版吸收了 Gemini 审核和 ChatGPT 二次审核（`docs/vla/ACT_GRASP_SECOND_REVIEW_2026-11-27.md`）的意见，并对审核中有分歧的事实做了实测复核。架构图：[act_grasp_architecture.svg](act_grasp_architecture.svg)（已按本版修订）。
 
 本文自包含，不依赖对话上下文。文中路径都在 Linan 的机器（MonsterAI）上：
-- 代码基线：`E:/digital_twin_armigo-collection` 工作树，提交 `8b13274`，已包含 reverse-act 分支尖端 `4eea841`。
+- 代码基线：`E:/digital_twin_armigo-collection` 工作树，提交 `6f40f8d`，已包含 reverse-act 分支尖端 `9599887`。
 - 实验输出：`E:/scratch`、`C:/scratch/reverse-act`。
 - 回合数据：`D:/Armigo_data_v2/runs`、`E:/Armigo_data_v2_r2/runs`。
 

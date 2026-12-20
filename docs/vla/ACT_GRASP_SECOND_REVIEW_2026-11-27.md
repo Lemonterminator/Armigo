@@ -6,7 +6,7 @@
 
 ## 1. 先修评测入口，直接使用已有代码
 
-当前 collection 工作树位于 `8b13274`，reverse-act 的尖端 `4eea841` 已是它的祖先。该树包含 `act_grasp.py`、反演生成器、bowl token、clamp wait、漂移告警和延迟渲染。由这个提交起步即可。Gemini 对学生臂的诊断准确。`eval_act_grasp.py` 的 `_student` 只透传 `ring_localise`，底层 `grasp_trial` 已支持 `localise` 和 `drift_alarm`。CLI 还会拒绝学生单跑告警的组合，而输出目录能带上实际未生效的 `-vote` 标签。
+当前 collection 工作树位于 `6f40f8d`，reverse-act 的尖端 `9599887` 已是它的祖先。该树包含 `act_grasp.py`、反演生成器、bowl token、clamp wait、漂移告警和延迟渲染。由这个提交起步即可。Gemini 对学生臂的诊断准确。`eval_act_grasp.py` 的 `_student` 只透传 `ring_localise`，底层 `grasp_trial` 已支持 `localise` 和 `drift_alarm`。CLI 还会拒绝学生单跑告警的组合，而输出目录能带上实际未生效的 `-vote` 标签。
 
 优先修透传和结果命名，把两臂实际用到的配置记入 manifest。复现 95% 基线要区分 vote 定位节点内部的腕环和 `--ring` 额外开启的抓前腕环。确认批次的目录是 `scripted-close1.3-vote-alarm`。明确双方的 roll 选择规则，当前 Hybrid 选 canonical，脚本按间隙评分。端到端产品比较可以保留各自规则，归因 ACT 时则应共享同一感知与规划快照。先固定执行规则对比 10k / 20k，再更改重规划频率。20k 的 MAE 为 0.01868 rad，End F1 为 0.883，闭环成绩仍待测。
 
@@ -58,4 +58,4 @@ P4 的触发条件也要跟研究目标对齐。若 BC 在标准布局已经达�
 
 图上宜区分可选的关爪指令早停保护 `CloseBeforeDoneGuard` 和实际进入 lift 前的夹稳判定 `clamp_wait`。ACT 当前输入是图像与本体信息，接触判据在执行层；报告中的“视觉纠偏”和“控制器确认夹稳”应分别归因。
 
-**核查来源。** 使用本机 collection 工作树 `8b13274` 的 `scripts/vla/{eval_act_grasp,reverse_grasp_demos}.py`、`src/digital_twin_armigo/agent/{act_grasp,student_rollout,twin_mujoco,grasp_loop,perturbations,deferred_video}.py`、`mujoco_cell/physics_expert.py`、`vla/{models,contract}.py`；对照两处 runs 数据、`C:/scratch/reverse-act/{train-01,gen-train,eval,drift-alarm-revision}`、S10、BOWL_SWAP、BOWL_CHANNEL_VALIDATION、CLAMP_WAIT_VALIDATION 和 11 月 24 日观测审核报告。以上结论来自代码、checkpoint、历史实验和只读数据统计。本轮没有重训、重渲染或新增闭环成绩。配对检验方法见 [Fagerland 等](https://doi.org/10.1002/sim.6148) 和 [配对二元非劣效方法](https://doi.org/10.1002/sim.1012)。
+**核查来源。** 使用本机 collection 工作树 `6f40f8d` 的 `scripts/vla/{eval_act_grasp,reverse_grasp_demos}.py`、`src/digital_twin_armigo/agent/{act_grasp,student_rollout,twin_mujoco,grasp_loop,perturbations,deferred_video}.py`、`mujoco_cell/physics_expert.py`、`vla/{models,contract}.py`；对照两处 runs 数据、`C:/scratch/reverse-act/{train-01,gen-train,eval,drift-alarm-revision}`、S10、BOWL_SWAP、BOWL_CHANNEL_VALIDATION、CLAMP_WAIT_VALIDATION 和 11 月 24 日观测审核报告。以上结论来自代码、checkpoint、历史实验和只读数据统计。本轮没有重训、重渲染或新增闭环成绩。配对检验方法见 [Fagerland 等](https://doi.org/10.1002/sim.6148) 和 [配对二元非劣效方法](https://doi.org/10.1002/sim.1012)。

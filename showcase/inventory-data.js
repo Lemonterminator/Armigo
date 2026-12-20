@@ -2,7 +2,7 @@ window.ARMIGO_SHOWCASE_DATA = {
   meta: {
     project: "Armigo Digital Twin",
     branch: "main",
-    commit: "b42abdc",
+    commit: "512fbbf",
     defaultLang: "zh",
     defaultTheme: "dark"
   },
