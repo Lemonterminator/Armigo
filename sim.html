@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="showcase/learn.css?v=r8">
   <link rel="stylesheet" href="showcase/detail.css?v=r7">
   <link rel="stylesheet" href="showcase/bar.css?v=2">
-  <script src="showcase/en-sim.js?v=tr2"></script>
+  <script src="showcase/en-sim.js?v=tr3"></script>
   <script src="showcase/prefs.js?v=r6"></script>
   <script src="showcase/bar.js?v=1" defer></script>
   <script src="showcase/detail.js?v=r5" defer></script>
@@ -111,7 +111,7 @@
 <p class="dt-next">想先弄懂这些引擎？技术入门里有 <a href="learn.html#mujoco">MuJoCo</a> 和 <a href="learn.html#isaac">Isaac</a> 的讲解。</p></div></section>
 <section class="dt-sec dt-end"><div class="wrap"><details class="dt-src">
           <summary>仿真与真实工位如何对齐？</summary>
-          <p>相机裁剪、D415 深度分层编码和 LeRobot v3 录制格式，都按 Junction 黑客松那套真实 SO-101 工位的录制来对齐。检测器的俯视训练样本只取真机相机 512×416 录制窗口里看得到的部分。</p><p>目前只有仿真闭环数据，真机还需验证相机噪声、标定漂移和控制延迟。</p>
+          <p>相机裁剪、D415 深度分层编码和 LeRobot v3 录制格式，都按 Junction 黑客松那套真实 SO-101 工位的录制来对齐。检测器的俯视训练样本只取真机相机 512×416 录制窗口里看得到的部分。</p><p>闭环数据目前只有仿真；真机上录过数据、跑通过抓取，相机噪声、标定漂移和控制延迟还需验证。</p>
         </details>
 <details class="dt-src"><summary>数据出处</summary><p>双引擎：<span class="mono">results/stage2</span>、<span class="mono">results/stage3/stage3_metrics.json</span>、<span class="mono">results/verification-physics-v2</span>。碗：<span class="mono">results/bowl-experiments</span>。夹爪：<span class="mono">results/gripper-state</span>。换引擎复测：<span class="mono">results/act_grasp_isaac_cross_engine_400_2026-11-28</span>。收尾抖动：<span class="mono">results/agent-bench/videos/cases.json</span>。</p></details><nav class="dt-pager" aria-label="上一页和下一页"><a href="overview.html"><span>上一页</span><strong>工程总览</strong></a><a href="agent.html"><span>下一页</span><strong>感知与智能体</strong></a></nav></div></section>
   </main>

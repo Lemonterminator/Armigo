@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="showcase/learn.css?v=r9">
   <link rel="stylesheet" href="showcase/detail.css?v=r7">
   <link rel="stylesheet" href="showcase/bar.css?v=2">
-  <script src="showcase/en-policy.js?v=tr3"></script>
+  <script src="showcase/en-policy.js?v=tr4"></script>
   <script src="showcase/prefs.js?v=r6"></script>
   <script src="showcase/bar.js?v=1" defer></script>
   <script src="showcase/detail.js?v=r5" defer></script>
@@ -100,14 +100,14 @@
 <p class="dt-note">严格成功：放对碗，而且全程没有卡住、滑落或碰撞。</p>
 <div class="dt-split is-even"><div><h3>兜底不能省</h3><p class="dt-p">791 次搬运里，SmolVLA 自己完成 728 次，有 63 次（8%）没做完，多数是超时，由脚本接手。接手后全部放对。</p><p class="dt-p">没有兜底，严格成功率大约只有 90%。</p></div><div><h3>抓取还是用脚本</h3><p class="dt-p">换成 ACT 抓取，少成功 22 局，低 2.75 个百分点。其中 19 局积木最后还是进了对的碗，但中途掉过或卡过，不算严格成功。</p><p class="dt-p">剩下 16 局共同的失败都发生在放置之前：8 局相机偏移后没找到积木，7 局腕部相机碰到手臂自己，1 局没看清那一面。</p></div></div>
 <p class="dt-note">测试于 2026 年 12 月 15 日完成。代码在分支 claude/e2e-sort-integration 上，还没有合并，两个策略默认关闭。</p></div></section>
-<section id="limits" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>换一种没见过的碗色，它就只会往左放</h2><p>92.75% 只对训练过的绿碗和粉碗成立。我们把碗换成随机颜色，指令里写上真实的颜色名，看它听不听得懂。</p></div>
-<div class="dt-split is-even"><div><table class="dt-table"><thead><tr><th>放对碗的次数</th><th>碗在左边</th><th>碗在右边</th></tr></thead><tbody><tr><td>训练过的颜色（绿、粉）</td><td>9 / 9</td><td>8 / 13</td></tr><tr><td>没训练过的六种颜色</td><td>31 / 37</td><td>1 / 36</td></tr></tbody></table><p class="dt-note">小样本试验，不是正式验收。脚本系统在类似场景放对 188 / 192，但它每局都被告知碗的真实颜色，两者不能直接比。</p></div><div><h3>新颜色的词没有起作用</h3><p class="dt-p">碗在左边时看起来很准，其实只是因为它总往左放。碗一换到右边，36 次只对 1 次。</p><p class="dt-p">所以建议是：绿碗和粉碗可以交给 SmolVLA，其他颜色交给脚本。</p></div></div>
+<section id="limits" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>换一种没见过的碗色，SmolVLA 会偏向左边</h2><p>92.75% 只对训练过的绿碗和粉碗成立。这个缺口从黑客松起就在，我们没有回避，而是放进孪生体里量化：把碗换成随机颜色，指令里写上真实的颜色名，看 SmolVLA 听不听得懂。</p></div>
+<div class="dt-split is-even"><div><table class="dt-table"><thead><tr><th>放对碗的次数</th><th>碗在左边</th><th>碗在右边</th></tr></thead><tbody><tr><td>训练过的颜色（绿、粉）</td><td>9 / 9</td><td>8 / 13</td></tr><tr><td>没训练过的六种颜色</td><td>31 / 37</td><td>1 / 36</td></tr></tbody></table><p class="dt-note">小样本试验，不是正式验收。脚本系统在类似场景放对 188 / 192，但它每局都被告知碗的真实颜色，两者不能直接比。</p></div><div><h3>新颜色的词没有起作用</h3><p class="dt-p">碗在左边时看起来很准，其实只是因为 SmolVLA 总往左放。碗一换到右边，36 次只对 1 次。</p><p class="dt-p">所以建议是：绿碗和粉碗可以交给 SmolVLA，其他颜色交给脚本。缺口在 SmolVLA 本身，孪生体负责把它量出来。</p></div></div>
 <div><h3>为什么不是画质问题：三渲染器受控对照</h3>
 <p class="dt-p">把完全相同的 3D 位姿、深度和状态分别渲染成 MuJoCo、Isaac 实时光追与 Isaac RTX 路径追踪，冻结模型几乎不受渲染画质影响：ACT 动作只偏 0.37°（6.4 mrad），SmolVLA P1+DSRL 只偏 0.50°（8.7 mrad，而切换指令的信号是 81.2 mrad），CrossNet AUROC 始终保持 1.000。限制泛化的不是像素逼真度，而是训练分布偏置（如没见过的碗色只对 1 / 36）与接触物理。</p>
 <figure class="dt-media"><button type="button" class="dt-zoom" data-zoom="showcase/media/three_renderer_compare.png?v=r1"><img src="showcase/media/three_renderer_compare.png?v=r1" alt="MuJoCo、Isaac 实时渲染与 Isaac + RTX 路径追踪在同一状态下的画面对比" loading="lazy"></button><figcaption>同一状态下的三种渲染输入。表观材质和阴影差异明显，但三个冻结模型的输出变化不到半度。</figcaption></figure>
 <div class="dt-scroll"><table class="dt-table"><thead><tr><th>冻结模型</th><th>MuJoCo</th><th>Isaac 实时渲染</th><th>Isaac + RTX 路径追踪</th></tr></thead><tbody><tr><td>CrossNet（32 局 AUROC / ρ）</td><td>1.000 / 1.000</td><td>1.000 / 0.878</td><td>1.000 / 0.940</td></tr><tr><td>ACT（160 锚点相对 MJ 偏移）</td><td>0.00 mrad</td><td>6.42 mrad (0.37°)</td><td>6.43 mrad (0.37°)</td></tr><tr><td>SmolVLA P1+DSRL（32 查询相对 MJ 偏移）</td><td>0.00 mrad</td><td>8.55 mrad (0.49°)</td><td>8.68 mrad (0.50°)</td></tr></tbody></table></div></div>
 <div id="negative-results"><h3>试过，没有用的方法</h3><div class="dt-scroll"><table class="dt-table"><thead><tr><th>方法</th><th>结果</th><th>原因</th></tr></thead><tbody><tr><td>SmolVLA：出错时教师接管，再学</td><td>低 13.3 个百分点</td><td>接管片段里“结束”的样本太多，修正后持平</td></tr><tr><td>SmolVLA：学自己成功的录像</td><td>低 16.75 和 24 个百分点</td><td>留下的录像偏慢，超时变多</td></tr><tr><td>SmolVLA：多加碗距很近的示范</td><td>低 12–19 个百分点</td><td>失败不是因为示范太少</td></tr><tr><td>ACT：出错时教师接管，再学</td><td>161，原来 162（共 200）</td><td>没有提升</td></tr><tr><td>ACT：用 PPO 专攻失败的布局</td><td>和 GRPO 版本持平</td><td>动作几乎没变</td></tr></tbody></table></div></div>
-<div class="dt-read"><h3>这些数字该怎么读</h3><ul><li>全部是仿真结果，还没有上真机。</li><li>训练和主要测试都在 MuJoCo 里，Isaac 只用来复查 ACT。</li><li>92.75% 测的是“搬运加放置”这一段，98.0% 测的是完整的一局，不能互相比较。</li></ul></div>
+<div class="dt-read"><h3>这些数字该怎么读</h3><ul><li>全部是仿真结果。真机上只录过数据、跑通过抓取，完整分拣还没有上真机。</li><li>训练和主要测试都在 MuJoCo 里，Isaac 只用来复查 ACT。</li><li>92.75% 测的是“搬运加放置”这一段，98.0% 测的是完整的一局，不能互相比较。</li></ul></div>
 <p class="dt-next">想先弄懂这些方法？技术入门里有 <a href="learn.html#act">ACT</a>、<a href="learn.html#smolvla">SmolVLA</a>、<a href="learn.html#grpo">GRPO</a> 和 <a href="learn.html#dsrl">DSRL</a> 的讲解。</p></div></section>
 <section class="dt-sec dt-end"><div class="wrap"><details class="dt-src" id="renderers">
           <summary>三渲染器逐项数据与实验边界</summary>

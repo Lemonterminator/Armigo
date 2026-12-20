@@ -9,13 +9,13 @@
   <link rel="stylesheet" href="showcase/style.css?v=r30">
   <link rel="stylesheet" href="showcase/home.css?v=r39">
   <link rel="stylesheet" href="showcase/home-light.css?v=r5">
-  <link rel="stylesheet" href="showcase/story.css?v=esc1">
+  <link rel="stylesheet" href="showcase/story.css?v=esc2">
   <link rel="stylesheet" href="showcase/home-timeline.css?v=r4">
   <link rel="stylesheet" href="showcase/overview.css?v=esc1">
   <link rel="stylesheet" href="showcase/bar.css?v=2">
   <script src="showcase/home-timeline.js?v=r4" defer></script>
   <script src="showcase/overview.js?v=4" defer></script>
-  <script src="showcase/en-overview.js?v=tr2"></script>
+  <script src="showcase/en-overview.js?v=tr5"></script>
   <script src="showcase/prefs.js?v=r6"></script>
   <script src="showcase/bar.js?v=1" defer></script>
   <script src="showcase/home.js?v=story2" defer></script>
@@ -247,7 +247,7 @@
           </article>
           <article class="build-step" id="step-4" aria-labelledby="question-4">
             <div class="build-copy">
-              <p class="build-tag"><b>04</b> <span>工具改进 · Harness Learning</span></p>
+              <p class="build-tag"><b>04</b> <span>工具迭代（harness）</span></p>
               <h2 id="question-4">把一次抓空变成一条新规则</h2>
               <p class="build-question">夹爪没夹住，先改抓取动作，还是先查相机？</p>
               <p>用种子 4100266 还原积木和碗的位置。把智能体的决策与机械臂轨迹按帧对齐，发现夹爪还没合拢，两次定位就已经偏了约 14 毫米。</p>
@@ -650,7 +650,7 @@
     <section id="evaluation" class="wrap chapter">
       <p class="folio">VALIDATION</p>
       <h2>一次只改一个变量</h2>
-      <p class="intro">这些结果来自仿真。用固定种子复现失败，用新布局做配对测试，最后在未参与训练的 Isaac 环境里复测。真机闭环仍待验证。</p>
+      <p class="intro">这些结果主要来自仿真：用固定种子复现失败，用新布局做配对测试，最后在未参与训练的 Isaac 环境里复测。真机上做过的是录数据和抓取，孪生体的相机裁剪、深度编码和录制格式都按那套工位对齐；完整分拣闭环、相机噪声、标定漂移和延迟仍待在真机上验证。</p>
       <div class="test-list" id="falsified">
         <a href="sim.html#stress">接触和摩擦变化时，抓取还能成功吗？</a>
         <a href="agent.html#evaluation">只看第一次松手，182 次“失败”里有 108 次其实重抓后放对了。</a>

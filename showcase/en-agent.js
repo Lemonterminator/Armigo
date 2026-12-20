@@ -1,7 +1,7 @@
 /* English dictionary for agent.html. Keys are the Chinese source strings with whitespace collapsed; see prefs.js. */
 window.ARMIGO_EN = {
   "感知与智能体 · ARMIGO": "Perception and agent · ARMIGO",
-  "相机怎么标定，六个面怎么看全，检测器和 Qwen 各管什么，以及三轮工具迭代怎么把整局成功率从 75.7% 提到 97.9%。": "How the cameras are calibrated, how all six faces get seen, what the detector and Qwen each do, and how three rounds of tool fixes took full-episode success from 75.7% to 97.9%.",
+  "相机怎么标定，六个面怎么看全，检测器和 Qwen 各管什么，以及三轮工具迭代怎么把整局成功率从 75.7% 提到 97.9%。": "How the cameras are calibrated, how all six faces get seen, what the detector and Qwen each do, and how three rounds of tool fixes took closed-loop sorting success from 75.7% to 97.9%.",
   "跳至正文内容": "Skip to main content",
   "主导航": "Main navigation",
   "ARMIGO 返回主页": "ARMIGO, back to the homepage",
@@ -29,7 +29,7 @@ window.ARMIGO_EN = {
   "主题切换": "Theme",
   "只改工具，不训练权重，整局成功率从 75.7% 到 97.9%": "Better tools instead of retraining: sorting success from 75.7% to 97.9%",
   "相机找到积木和碗，检测器给每一面打分，智能体决定下一步看哪里。每次失败都能追到具体一步，所以可以一类一类地修。": "The cameras find the brick and the bowls, the detector scores each face, and the agent decides where to look next. Every failure traces back to one step, so we can fix them one class at a time.",
-  "整局分拣成功率": "Full-episode sorting success",
+  "整局分拣成功率": "Closed-loop sorting success",
   "三轮迭代，每轮换一批新布局，测试条件不完全相同": "Three rounds, new layouts each time, test conditions not fully the same",
   "可见黑叉的召回率": "Recall on visible crosses",
   "正常画面误报 2.0%": "False alarms on normal views: 2.0%",
@@ -243,7 +243,7 @@ window.ARMIGO_EN = {
   "每轮都换新布局，所以上一轮的终点和下一轮的起点对不上，比如 96.5% 和 94.1%。": "Every round uses new layouts, so one round's end does not match the next one's start, such as 96.5% and 94.1%.",
   "前两轮合并了三种相机条件。第 3 轮只测相机漂移，提升不显著：置信区间是 0 到 1.6 个百分点。": "The first two rounds pool three camera conditions. Round 3 tests drift only, and its gain is not significant: the 95% interval runs from 0 to 1.6 percentage points.",
   "三轮的下一步选择都用规则，没有调用 Qwen。提升来自工具代码。": "All three rounds chose the next step with rules, not Qwen. The gain comes from the tool code.",
-  "全部在 MuJoCo 仿真里完成，还没有上真机。": "All of this is MuJoCo simulation. Nothing has run on a real arm yet.",
+  "这里的结果全部来自 MuJoCo 仿真。真机上录过数据、跑通过抓取，感知与决策闭环还没有上真机。": "All results here come from MuJoCo simulation. On the real arm we recorded data and ran grasping; the perception and decision loop has not run there yet.",
   "三道关的完整结果": "Full results of the three checks",
   "轮次": "Round",
   "失败库修好": "Saved failures fixed",

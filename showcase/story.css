@@ -179,10 +179,10 @@
 .flow li:not(:last-child)::after {
   content: "\002192";
   position: absolute;
-  top: 18px;
-  right: 12px;
+  top: 16px;
+  right: 10px;
   color: var(--signal);
-  font: 600 14px/1 var(--font-mono);
+  font: 600 17px/1 var(--font-mono);
 }
 .flow-role {
   font: 600 12px/1.4 var(--font-mono);
@@ -219,7 +219,7 @@
 .loop-note::before {
   content: "\0021ba";
   color: var(--signal);
-  font: 700 15px/1 var(--font-mono);
+  font: 600 15px/1 var(--font-mono);
   flex: none;
 }
 .measures, .module-index { margin-top: 38px; gap: 0; }
