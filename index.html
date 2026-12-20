@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="showcase/style.css?v=r29">
   <link rel="stylesheet" href="showcase/home.css?v=r38">
   <link rel="stylesheet" href="showcase/home-light.css?v=r4">
-  <link rel="stylesheet" href="showcase/story.css?v=1">
-  <script src="showcase/en-home.js?v=1"></script>
+  <link rel="stylesheet" href="showcase/story.css?v=2">
+  <script src="showcase/en-home.js?v=2"></script>
   <script src="showcase/prefs.js?v=r4"></script>
   <script src="showcase/home.js?v=story1" defer></script>
 </head>
@@ -117,15 +117,17 @@
       <h2>从上面看不到黑叉，就能分拣了吗？</h2>
       <div class="decision-grid">
         <div class="choices">
-          <p class="intro">还不能。检测器给看过的每一面打分。证据不足时，本地运行的 Qwen 会从可用动作中选一个，交给机械臂执行。</p>
+          <p class="intro">还不能。Qwen 不直接看原图，也不直接控制关节——看图交给专用检测器，动作交给机械臂，它只负责在证据不足时决定下一步看哪里。</p>
           <div class="choice-buttons" role="group" aria-label="选择观察动作演示" hidden>
             <button type="button" aria-controls="side" aria-pressed="true">
-              <strong>绕到侧面</strong>
-              <span>转动腕部相机，寻找被挡住的黑叉。</span>
+              <small class="choice-cue">已查顶面未见黑叉 · 侧面未查</small>
+              <strong>选：绕到侧面</strong>
+              <span>转动腕部相机绕积木一圈，补齐四个侧面。</span>
             </button>
             <button type="button" aria-controls="bottom" aria-pressed="false">
-              <strong>举起看底面</strong>
-              <span>夹起积木，让另一台相机看到贴着桌面的那一面。</span>
+              <small class="choice-cue">顶面与侧面均未见黑叉 · 仅剩底面</small>
+              <strong>选：举起看底面</strong>
+              <span>夹起积木，让另一台相机看清贴着桌面的底面。</span>
             </button>
           </div>
           <a class="story-link" href="agent.html#decide">对比同一局里规则和 Qwen 的选择 →</a>
@@ -141,9 +143,26 @@
           </video>
         </div>
       </div>
-      <ol class="flow">
-        <li>相机取景</li><li>检测黑叉</li><li>选择动作</li><li>再看一面或分拣</li>
-      </ol>
+      <div class="agent-loop" aria-label="智能体决策闭环">
+        <ol class="flow">
+          <li>
+            <span class="flow-role">01 · 看</span>
+            <strong>专用检测器打分</strong>
+            <p>只看相机画面，给当前可见的每一面打分，判断有没有黑叉。</p>
+          </li>
+          <li class="is-brain">
+            <span class="flow-role">02 · 想</span>
+            <strong>本地 Qwen 选动作</strong>
+            <p>只读已查过的面和分数，从可用动作里选下一步，不碰机械臂关节。</p>
+          </li>
+          <li>
+            <span class="flow-role">03 · 动</span>
+            <strong>机械臂执行并回传</strong>
+            <p>按选定动作调整角度，把新画面送回检测，直到证据足够再去分拣。</p>
+          </li>
+        </ol>
+        <p class="loop-note">证据不足就继续循环；一旦发现黑叉或六面查全，立即结束观察去分拣。</p>
+      </div>
     </section>
 
     <section id="replay" class="wrap chapter">
