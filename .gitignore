@@ -42,3 +42,6 @@ results/demos/
 data/inventory/
 # Isaac bridge probe replays (tens of MB of scene JSON); the compact probe summaries stay versionable.
 results/isaac-bridge/**/replay/
+
+# Raw agent/session transcripts hold private prompts and paths: never commit them.
+agent_logs/
