@@ -50,6 +50,7 @@ from .contract import (
 REPO = Path(__file__).resolve().parents[3]
 DEFAULT_ROOT = Path("D:/Armigo_data_v2")
 SUITES = REPO / "config/agent_bench/v2"
+POLICIES = SUITES / "policies.json"  # files and hashes of the learned policies (--placer, --grasp)
 CAMERA_MODE = {"fixed": "fixed", "recal": "jitter_extrinsic", "drift": "drift"}
 GIB, MIB = 1024**3, 1024**2
 MAX_ATTEMPTS = 3
@@ -110,6 +111,8 @@ def group_name(
 	segmenter: str = "lab",
 	localise: str = "top",
 	drift_alarm: bool = False,
+	grasp: str = "script",
+	placer: str = "script",
 ) -> str:
 	if sensing == "truth":
 		base = f"truth-{detector}" if strategy == "A" else f"truth-{strategy}-{detector}"
@@ -132,7 +135,44 @@ def group_name(
 		base = f"{base}-loc-{localise}"
 	if drift_alarm:
 		base = f"{base}-alarm"
+	if grasp != "script":
+		base = f"{base}-g-{grasp}"
+	if placer != "script":
+		base = f"{base}-p-{placer}"
 	return base
+
+
+def _policy_spec(name: str) -> dict:
+	"""The files of a learned policy, checked against the hashes in ``POLICIES``."""
+	spec = json.loads(POLICIES.read_text(encoding="utf-8"))[name]
+	for key in [k for k in spec if not k.endswith("_sha256")]:
+		path = Path(spec[key])
+		path = path / "model.safetensors" if path.is_dir() else path
+		if not path.is_file() or _sha256(path) != spec[f"{key}_sha256"]:
+			raise SystemExit(f"{name}: {key} is missing or does not match {POLICIES.name}: {path}")
+	return spec
+
+
+def _policy_names(a) -> tuple[str, str]:
+	"""``(grasp, placer)`` of an invocation; ``script`` by default."""
+	return getattr(a, "grasp", None) or "script", getattr(a, "placer", None) or "script"
+
+
+def _policies(a) -> dict | None:
+	"""What the workers need to reach the learned policies. Server addresses change between runs, so they stay out of
+	the plan's identity (``agent_options`` holds the file hashes)."""
+	grasp, placer = _policy_names(a)
+	out = {}
+	if placer != "script":
+		if not getattr(a, "sort_url", None):
+			raise SystemExit(f"--placer {placer} needs --sort-url")
+		spec = _policy_spec(placer)
+		out["placer"] = {"url": a.sort_url, "protocol": spec["protocol"], "actor": spec["actor"]}
+	if grasp != "script":
+		if not getattr(a, "act_url", None):
+			raise SystemExit(f"--grasp {grasp} needs --act-url")
+		out["grasp"] = {"url": a.act_url}
+	return out or None
 
 
 def _attempt_dir(group_dir: Path, cid: str, n: int) -> Path:
@@ -224,6 +264,7 @@ def _service(config: dict):
 		json.dumps(config["agent_options"], sort_keys=True),
 		config.get("review_llm_url"),
 		config.get("review_model"),
+		json.dumps(config.get("policies"), sort_keys=True),
 	)
 	svc = _SERVICES.get(key)
 	if svc is None:
@@ -249,9 +290,20 @@ def _service(config: dict):
 			sensing=config["sensing"],
 			agent_options=config["agent_options"],
 			review_llm_spec=review_spec,
+			policies=config.get("policies"),
 		)
 		_SERVICES[key] = svc
 	return svc
+
+
+def _renderer() -> str | None:
+	"""The GPU this process renders on (closed loops differ between GPUs); None without a GL context."""
+	try:
+		from ..mujoco_cell.handeye_rig import _gl_renderer
+
+		return str(_gl_renderer())
+	except Exception:  # noqa: BLE001 - a record, never a reason to fail the episode
+		return None
 
 
 def run_job(config: dict, job: dict) -> dict:
@@ -289,12 +341,18 @@ def run_job(config: dict, job: dict) -> dict:
 			cell_factory=cell_factory,
 		)
 		status.update(state="done", verdict=result.get("verdict"), label=result.get("label"))
+		# The script finished the episode, but the arm under test did not run: not a data point, rerun it.
+		if any(p["policy"] == "policy_error" for p in result.get("placements", ())) or any(
+			g["policy_fault"] for g in result.get("act_grasps", ())
+		):
+			status.update(state="infra_failed", error="policy server error, see the episode's events")
 	except KeyboardInterrupt:
 		status.update(state="interrupted", error="KeyboardInterrupt")
 		raise
 	except BaseException as exc:  # noqa: BLE001 - the record says what broke; the batch goes on
 		status.update(state="infra_failed", error=f"{type(exc).__name__}: {exc}", traceback=traceback.format_exc())
 	finally:
+		status["gl_renderer"] = _renderer() if config["engine"] == "mujoco" else None
 		status["finished"] = _now()
 		status["wall_s"] = round(time.perf_counter() - started, 2)
 		_write_json(path / "run_status.json", status)
@@ -360,6 +418,13 @@ def _group_setup(a) -> tuple[str, dict]:
 		agent_options["segmenter"] = segmenter
 	if oracle:
 		agent_options["oracle"] = list(oracle)
+	grasp, placer = _policy_names(a)
+	if (grasp, placer) != ("script", "script") and a.sensing != "realistic":
+		raise SystemExit("--grasp and --placer policies are only for realistic sensing")
+	for option, name in (("grasp_policy", grasp), ("placer", placer)):
+		if name != "script":
+			spec = _policy_spec(name)
+			agent_options[option] = {"name": name, **{k: v for k, v in spec.items() if k.endswith("_sha256")}}
 
 	from ..agent.twin_graph import Policy
 
@@ -379,6 +444,8 @@ def _group_setup(a) -> tuple[str, dict]:
 		segmenter=segmenter,
 		localise=localise,
 		drift_alarm=drift_alarm,
+		grasp=grasp,
+		placer=placer,
 	)
 	return group, {
 		"sensing": a.sensing,
@@ -518,6 +585,7 @@ def plan_group(a) -> tuple[dict, list[dict], Path]:
 		"scratch": str(root / "scratch" / f"{os.getpid()}"),
 		"review_llm_url": a.review_llm_url,
 		"review_model": a.review_model,
+		"policies": _policies(a),
 	}
 	jobs = []
 	budget = {"max_scored_views": max_views, "max_review_views": 2 if a.strategy != "A" else 0, **policy}
@@ -551,6 +619,8 @@ def plan_group(a) -> tuple[dict, list[dict], Path]:
 			"segmenter": segmenter,
 			"localise": agent_options.get("localise", "top"),
 			"drift_alarm": agent_options.get("drift_alarm", False),
+			"grasp_policy": _policy_names(a)[0],
+			"placer": _policy_names(a)[1],
 			"suite": a.suite,
 			"layout_id": layout_id(case[0]),
 			"case_id": cid,
@@ -676,6 +746,8 @@ def _pair_groups(a) -> list[argparse.Namespace]:
 			"segmenter": "lab",
 			"localise": "top",
 			"drift_alarm": False,
+			"grasp": "script",
+			"placer": "script",
 		}
 	)
 	return [truth, *(argparse.Namespace(**{**vars(a), "sensing": "realistic", "camera": cam}) for cam in cams)]
@@ -763,6 +835,10 @@ def _common(p, *, include_sensing: bool = True):
 		action=argparse.BooleanOptionalAction,
 		help="enable one top-camera recalibration (default for realistic drift); --no-drift-alarm disables it",
 	)
+	p.add_argument("--grasp", choices=("script", "act-r1"), default="script", help="who does the first grasps")
+	p.add_argument("--placer", choices=("script", "smolvla"), default="script", help="who carries to the bowl")
+	p.add_argument("--act-url", help="policy server of --grasp act-r1")
+	p.add_argument("--sort-url", help="policy server of --placer smolvla")
 	p.add_argument("--review-llm-url")
 	p.add_argument("--review-model", default="qwen3.8-vllm")
 

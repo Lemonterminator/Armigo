@@ -366,6 +366,46 @@ class HybridTwin(_Timed, StudentTwin, ExpertTracer):
 		return np.asarray(c["target"], dtype=np.float64).copy(), float(c["roll"]), float(c["open_g"])
 
 
+class ActGraspTwin(HybridTwin):
+	"""Full-agent twin: the ACT policy does each grasp until one fails, then the script does the rest of the episode.
+
+	``act_grasps`` logs the ACT attempts. A policy fault (dead server) counts as a failure and marks the episode for a
+	rerun (experiments/runner.py)."""
+
+	executor = "public"
+
+	def __init__(self, *args, clamp_wait: bool = True, clamp_wait_empty_rad: float | None = 0.03, **kwargs):
+		"""The clamp wait is on as in the policy's evaluation (:func:`_build_twin`): its end head often fires a few
+		frames before the clamp is confirmed."""
+		self.act_grasps: list[dict] = []
+		self.act_failed = False
+		self._act_busy = False
+		super().__init__(*args, clamp_wait=clamp_wait, clamp_wait_empty_rad=clamp_wait_empty_rad, **kwargs)
+
+	def _grasp(self):
+		if self.act_failed or self._act_busy:  # busy: the scripted regrasp inside _policy_fault
+			self.student_grasp = False
+			return super()._grasp()
+		from .handoff import GraspClock
+
+		self._act_busy, self.student_grasp = True, True
+		self.clock = GraspClock()
+		faults = getattr(self, "policy_faults", 0)
+		try:
+			error = super()._grasp()
+		finally:
+			self._act_busy, self.student_grasp, self.clock = False, False, None
+		if error is None and self.held is None:
+			error = "no_clamp"
+		fault = getattr(self, "policy_faults", 0) > faults
+		self.act_failed = error is not None or fault
+		self.act_grasps.append({"error": error, "policy_fault": fault})
+		return error
+
+	def evaluate(self, label, views, failures):
+		return {**super().evaluate(label, views, failures), "act_grasps": list(self.act_grasps)}
+
+
 def _build_twin(
 	case,
 	out: Path,

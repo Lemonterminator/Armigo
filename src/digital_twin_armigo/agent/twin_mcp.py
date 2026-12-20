@@ -132,7 +132,15 @@ class TwinService:
 		sensing="truth",
 		agent_options=None,
 		review_llm_spec=None,
+		policies=None,
 	):
+		# Learned policies: {"placer": {"url", "protocol", "actor"}, "grasp": {"url"}}; None: the script does it all.
+		self.policies = dict(policies or {})
+		self.placer = None
+		if spec := self.policies.get("placer"):
+			from ..vla.sort_placer import SmolVLAPlacer
+
+			self.placer = SmolVLAPlacer(spec["url"], spec["protocol"], spec["actor"])
 		self.sensing = sensing  # TwinMujoco sensing mode of every episode this service runs
 		# Extra TwinMujoco keyword arguments (strategy, max_scored_views, boundary, ...) for every episode.
 		self.agent_options = dict(agent_options or {})
@@ -214,6 +222,16 @@ class TwinService:
 		if self.review_llm:
 			self.review_llm.close()
 
+	def _twin_type(self):
+		"""``(twin class, its extra positional arguments)`` of an episode."""
+		if "grasp" not in self.policies:
+			return ExpertTracer, ()
+		from ..vla.client_policy import ChunkClientPolicy, RemoteChunkPredictor
+		from . import act_grasp
+
+		predictor = RemoteChunkPredictor(self.policies["grasp"]["url"], timeout_s=60.0)
+		return act_grasp.ActGraspTwin, (ChunkClientPolicy(predictor, replan_interval=50),)
+
 	def run(
 		self,
 		case,
@@ -248,10 +266,12 @@ class TwinService:
 			)
 			# The expert with segment labels (S0/S7): every recorded frame carries its motion segment, labelled by the
 			# same code the replay gate uses, so production recordings and replay-gate traces label identically.
-			backend = ExpertTracer(
+			twin_type, policy_args = self._twin_type()
+			backend = twin_type(
 				layout,
 				self.scorer,
 				trace,
+				*policy_args,
 				llm=self.llm if use_llm else None,
 				bottom_threshold=self.bottom_threshold,
 				crop_size=self.crop_size,
@@ -259,7 +279,9 @@ class TwinService:
 				on_frame=hook,
 				smooth_carry=carry_check is not None and carry_check.reference is not None,
 				sensing=self.sensing,
-				**self.agent_options,
+				# ``placer`` / ``grasp_policy`` there are the identity of the policies, for the record only.
+				**{k: v for k, v in self.agent_options.items() if k not in ("placer", "grasp_policy")},
+				**({"placer": self.placer} if self.placer is not None else {}),
 				**({"cell_factory": cell_factory} if cell_factory is not None else {}),
 				**({"review_llm": self.review_llm} if self.review_llm is not None else {}),
 			)

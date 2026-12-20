@@ -28,6 +28,7 @@ from .episode import PHYSICS_HZ, SUBSTEPS, WARMUP_STEPS, PhysicsEpisode, jaw_env
 from .episode_diagnostics import EVALUATOR_RELEASE_DELTA_RAD, episode_diagnostics, show_hold_measured
 from .grasp_geometry import Kinematics, jaw_pad_faces, jaw_sweep_low_point, quat_xyzw_to_mat
 from .gripper_state import GripperMonitor, GripperState
+from .orbit_scan import self_clearance
 
 if TYPE_CHECKING:
 	from ..inspection.oracle import InspectionResult
@@ -119,7 +120,7 @@ class ExpertParams:
 	roll_align_min: float = 0.98  # cosine between jaw axis and brick axis a roll candidate must reach
 	roll_penalty_m_per_rad: float = 0.002  # candidate score penalty per radian of wrist roll (m of clearance)
 	clearance_cap_m: float = 0.02  # clearance beyond this does not improve a grasp candidate's score
-	min_grasp_clearance_m: float = 0.002  # candidates closer than this to bowls / clutter count as blocked
+	min_grasp_clearance_m: float = 0.002  # candidates closer than this to bowls / clutter / own arm count as blocked
 	clearance_sweep_samples: int = 6  # gripper angles checked for clearance over the closing sweep
 	grasp_refine_iters: int = 3  # target / pad-face refinement iterations for one grasp candidate
 	place_servo_tol_m: float = 0.003  # release-point error accepted before opening
@@ -415,7 +416,10 @@ class ClosedLoopExpert:
 		q_hover: np.ndarray,
 		open_g: float | None = None,
 	) -> dict:
-		"""Grasp target, joints and clearance for wrist roll ``roll`` pinching across brick axis ``axis``."""
+		"""Grasp target, joints and clearance for wrist roll ``roll`` pinching across brick axis ``axis``. The clearance
+		is the smaller of ``env_clearance_m``, the distance to bowls / clutter, and ``self_clearance_m``, that of the
+		gripper and the wrist camera to the robot's own base, shoulder and upper arm: close to the base one of the two jaw
+		directions turns the camera mount into the shoulder."""
 		p = self.p
 		g_open = p.open_g if open_g is None else float(open_g)
 		bpos = self.obs["brick_pos"]
@@ -452,7 +456,9 @@ class ClosedLoopExpert:
 			qg = q.copy()
 			qg[5] = g
 			sweep.append(qg)
-		clear = self._clearance([q_pre, *sweep])
+		env_clear = self._clearance([q_pre, *sweep])
+		self_clear = self_clearance(self.cell, self.kin, [q_pre, *sweep], p.clearance_cap_m)
+		clear = min(env_clear, self_clear)
 		jaw_gap = float(moving_face - fixed_face)
 		min_gap = 2.0 * half_w + p.pad_clearance_m + 2.0 * p.servo_tol_m + 0.004
 		return {
@@ -462,6 +468,8 @@ class ClosedLoopExpert:
 			"open_g": g_open,
 			"close_g": float(g_close),
 			"clearance_m": clear,
+			"env_clearance_m": env_clear,
+			"self_clearance_m": self_clear,
 			"gap_ok": jaw_gap >= min_gap,
 			"ik_error_m": float(np.linalg.norm(pos - target)),
 			"info": {
@@ -509,7 +517,8 @@ class ClosedLoopExpert:
 
 		Candidates are the wrist rolls (local maxima over a scan of the roll range) that line the jaw axis up with
 		the brick's short axis (and, for a square brick, the other axis too), in either direction. Each is scored by
-		its clearance to bowls and clutter (capped) minus a small penalty on the roll magnitude.
+		its clearance to bowls and clutter (capped) minus a small penalty on the roll magnitude. The distance to the
+		robot's own arm is not in the score: :meth:`_off_own_arm` only asks for a minimum.
 		"""
 		p = self.p
 		g_open = p.open_g if open_g is None else float(open_g)
@@ -539,7 +548,7 @@ class ClosedLoopExpert:
 				if align[i] < p.roll_align_min:
 					continue
 				c = self._grasp_candidate(float(rolls[i]), sign * axis, half_w, q_hover, open_g=g_open)
-				c["score"] = min(c["clearance_m"], p.clearance_cap_m) - p.roll_penalty_m_per_rad * abs(c["roll"])
+				c["score"] = min(c["env_clearance_m"], p.clearance_cap_m) - p.roll_penalty_m_per_rad * abs(c["roll"])
 				c["pinched_faces"] = (2 * local, 2 * local + 1)  # the jaws cover the brick's +/- faces of this axis
 				cands.append(c)
 		cands.sort(key=lambda c: -c["score"])
@@ -551,6 +560,7 @@ class ClosedLoopExpert:
 		cands = self.grasp_candidates(open_g=open_g)
 		if not cands:
 			raise RuntimeError("no wrist roll lines the jaws up with the brick")
+		cands = self._off_own_arm(cands)
 		if self.planner is not None:
 			k = int(self.planner.choose_grasp(self, cands))
 			cands.insert(0, cands.pop(k))
@@ -566,6 +576,7 @@ class ClosedLoopExpert:
 				if g >= p.open_g - 1e-6:
 					continue
 				pool.extend(cand for cand in self.grasp_candidates(open_g=g) if cand["gap_ok"])
+			pool = self._off_own_arm(pool)
 			if self.planner is not None:  # keep the planner's choice of which faces the jaws cover
 				same = [cand for cand in pool if cand.get("pinched_faces") == c.get("pinched_faces")]
 				pool = same or pool
@@ -577,12 +588,18 @@ class ClosedLoopExpert:
 		self._close_g = float(c.get("close_g", self._active_open_g))
 		return c["target"], c["roll"], c["q"]
 
+	def _off_own_arm(self, cands: list[dict]) -> list[dict]:
+		"""The candidates that stay off the robot's own arm, or all of them when none does. A minimum and not a part of
+		the score: the distance to the own arm is exact, so more of it is worth nothing, while the one to the bowls may
+		hold a margin for where they are believed and must not bring back a grasp that touches the arm."""
+		return [c for c in cands if c["self_clearance_m"] >= self.p.min_grasp_clearance_m] or cands
+
 	def _next_clear_opening(self, current_open_g: float) -> float | None:
 		"""Next narrower rung in ``open_ladder`` whose best candidate clears obstacles and fits the brick."""
 		for g in self.p.open_ladder:
 			if g >= current_open_g - 1e-6:
 				continue
-			cands = [c for c in self.grasp_candidates(open_g=g) if c["gap_ok"]]
+			cands = self._off_own_arm([c for c in self.grasp_candidates(open_g=g) if c["gap_ok"]])
 			if cands and cands[0]["clearance_m"] >= self.p.min_grasp_clearance_m:
 				return float(g)
 		return None
@@ -963,6 +980,11 @@ class ClosedLoopExpert:
 		yield from self._carry(self._servo(np.array([rxy[0], rxy[1], z_tcp]), roll, "place", p.place_servo_tol_m))
 		if self.lost:
 			return
+		yield from self._open_and_retreat(roll)
+
+	def _open_and_retreat(self, roll: float):
+		"""Open the jaws where the arm is, let the brick settle, rise straight up."""
+		p = self.p
 		q_open = self.last.copy()
 		q_open[5] = p.open_g
 		yield from self._move(q_open, p.open_ramp_s, "place")
