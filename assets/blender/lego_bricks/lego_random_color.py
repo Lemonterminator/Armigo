@@ -1,4 +1,6 @@
-"""Import open-source 2x2, 2x3, and 2x4 LEGO brick STLs and apply random ABS plastic colors.
+"""Import the generated 2x2, 2x3 and 2x4 brick STLs and apply random ABS plastic colors.
+
+The STLs come from ``python scripts/sim/make_brick_meshes.py --stl assets/blender/lego_bricks/models``.
 
 Works both:
 1. Inside Blender GUI (Text Editor -> Run Script):
@@ -29,15 +31,15 @@ RECOLOR_ONLY = False
 DEFAULT_MODE = "palette"  # "palette" (classic LEGO ABS colors) or "hsv" (continuous random)
 DEFAULT_SEED: int | None = None  # Set to an int (e.g. 42) for reproducible colors, or None
 DEFAULT_COPIES_PER_TYPE = 4
-DEFAULT_SCALE = 0.001  # STLs are in mm -> 0.001 gives true 1:1 LEGO dimensions in meters
+DEFAULT_SCALE = 0.001  # STLs are in mm at half size (8 mm stud pitch) -> 0.001 gives meters
 
 COLLECTION_NAME = "LEGO_Bricks"
 STUDIO_COLLECTION = "Studio_Setup"
 
 BRICK_SPECS = (
-	("Brick_2x2", "3003_Brick_2x2.stl"),
-	("Brick_2x3", "3002_Brick_2x3.stl"),
-	("Brick_2x4", "3001_Brick_2x4.stl"),
+	("Brick_2x2", "duplo_2x2.stl"),
+	("Brick_2x3", "duplo_2x3.stl"),
+	("Brick_2x4", "duplo_2x4.stl"),
 )
 
 # Official-style LEGO ABS sRGB palette: (name, (R, G, B) in 0..255 sRGB)
@@ -78,7 +80,7 @@ def srgb_255_to_linear_rgba(rgb: tuple[int, int, int]) -> tuple[float, float, fl
 
 
 def resolve_models_dir() -> Path:
-	"""Locate the directory containing the downloaded STL brick files."""
+	"""Locate the directory containing the generated STL brick files."""
 	candidates: list[Path] = []
 	if "__file__" in globals():
 		candidates.append(Path(__file__).resolve().parent / "models")
@@ -86,11 +88,8 @@ def resolve_models_dir() -> Path:
 		blend_dir = Path(bpy.data.filepath).resolve().parent
 		candidates.append(blend_dir / "models")
 		candidates.append(blend_dir / "lego_bricks" / "models")
-	candidates.append(
-		Path(r"c:\Users\Jiang\.gemini\antigravity\scratch\hackjunction\artifacts\lego_bricks\models")
-	)
 	for path in candidates:
-		if path.is_dir() and (path / "3001_Brick_2x4.stl").exists():
+		if path.is_dir() and (path / "duplo_2x4.stl").exists():
 			return path
 	raise FileNotFoundError(f"Could not find LEGO STL models directory. Checked: {candidates}")
 

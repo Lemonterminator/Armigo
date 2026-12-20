@@ -18,6 +18,7 @@ CLEAN_CASE = (600001, False, 5)
 OCCLUDED_CASE = (600004, False, 5)
 
 # Values re-pinned on 2026-11-25 when the printed cell markers left the episode scene (sub-mm / few-px shifts).
+# Values that depend on the rendered brick were recorded again on 2026-12-20 with the generated brick meshes.
 LEGACY_600001 = {
 	"camera_calibration": {
 		"camera": "top",
@@ -38,11 +39,11 @@ LEGACY_600001 = {
 	},
 	"locate_brick": {
 		"found": True,
-		"position_m": [0.18471, -0.1171, 0.01151],
-		"yaw_deg": -13.758,
+		"position_m": [0.18474, -0.1171, 0.01151],
+		"yaw_deg": -14.299,
 		"size_class": "2x2",
 		"size_m": [0.0318, 0.0318, 0.0192],
-		"footprint_mm": [32.9, 32.38],
+		"footprint_mm": [32.76, 32.53],
 		"occlusion_correction_mm": [0.0, 0.0],
 	},
 	"scan_wrist": {
@@ -51,7 +52,7 @@ LEGACY_600001 = {
 				"id": "0:329:wrist_cam",
 				"camera": "wrist_cam",
 				"faces": [0, 3, 4],
-				"face_pixels": [2102, 5, 19, 2336, 11785, 0],
+				"face_pixels": [2102, 2, 19, 2337, 11787, 0],
 				"score": -1.0,
 				"threshold": 0.0,
 			},
@@ -59,7 +60,7 @@ LEGACY_600001 = {
 				"id": "0:535:wrist_cam",
 				"camera": "wrist_cam",
 				"faces": [1, 2, 4],
-				"face_pixels": [23, 2119, 2319, 2, 11793, 0],
+				"face_pixels": [23, 2120, 2319, 0, 11794, 0],
 				"score": -1.0,
 				"threshold": 0.0,
 			},
@@ -72,7 +73,7 @@ LEGACY_600001 = {
 				"id": "0:1044:top",
 				"camera": "top",
 				"faces": [5],
-				"face_pixels": [469, 0, 57, 56, 0, 5079],
+				"face_pixels": [469, 0, 55, 52, 0, 5085],
 				"score": -1.0,
 				"threshold": 0.0,
 			},

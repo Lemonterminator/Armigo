@@ -23,14 +23,8 @@ import bpy
 import mathutils
 
 # Import random coloring helpers from the LEGO script without duplicating shader logic
-_THIS_DIR = Path(__file__).resolve().parent if "__file__" in globals() else Path(
-	r"c:\Users\Jiang\.gemini\antigravity\scratch\hackjunction\artifacts\plate_bowl"
-)
+_THIS_DIR = Path(__file__).resolve().parent if "__file__" in globals() else Path(bpy.data.filepath).resolve().parent
 _LEGO_SCRIPT_DIR = _THIS_DIR.parent / "lego_bricks"
-if not _LEGO_SCRIPT_DIR.is_dir():
-	_LEGO_SCRIPT_DIR = Path(
-		r"c:\Users\Jiang\.gemini\antigravity\scratch\hackjunction\artifacts\lego_bricks"
-	)
 if str(_LEGO_SCRIPT_DIR) not in sys.path:
 	sys.path.insert(0, str(_LEGO_SCRIPT_DIR))
 

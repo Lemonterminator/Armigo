@@ -1,16 +1,18 @@
-"""Upgrade an exported MuJoCo sorting_cell Blender scene with real plate, Duplo brick, and fixed ArUco textures."""
+"""Upgrade an exported MuJoCo sorting_cell Blender scene with real plate, Duplo brick, and fixed ArUco textures.
+
+blender --background --python upgrade_sim_blend.py -- path/to/sorting_cell_sim_0000.blend
+"""
 
 from __future__ import annotations
 
 import math
+import sys
 from pathlib import Path
 
 import bpy
 
-REPO_ROOT = Path(r"c:\Users\Jiang\.gemini\antigravity\scratch\hackjunction")
-SRC_BLEND = Path(r"C:\tmp\hackjunction-sim\artifacts\blender\sorting_cell_sim_0000.blend")
-ASSETS_DIR = REPO_ROOT / "scripts" / "sim" / "assets"
-OUT_DIR = REPO_ROOT / "artifacts" / "blender_sim"
+OUT_DIR = Path(__file__).resolve().parent
+ASSETS_DIR = OUT_DIR.parents[1] / "meshes"
 OUT_BLEND = OUT_DIR / "sorting_cell_sim_0000_upgraded.blend"
 
 
@@ -106,8 +108,7 @@ def fix_aruco_uvs() -> None:
 
 
 def main() -> None:
-	OUT_DIR.mkdir(parents=True, exist_ok=True)
-	bpy.ops.wm.open_mainfile(filepath=str(SRC_BLEND))
+	bpy.ops.wm.open_mainfile(filepath=sys.argv[sys.argv.index("--") + 1])
 
 	plate_mesh, _ = import_obj_mesh(ASSETS_DIR / "plate_200mm.obj", "Plate_200mm_Shared")
 	duplo_mesh, _ = import_obj_mesh(ASSETS_DIR / "duplo_2x2.obj", "Duplo_2x2_Shared")
@@ -155,7 +156,7 @@ def main() -> None:
 	scene.render.resolution_y = 540
 	scene.render.resolution_percentage = 100
 
-	bpy.ops.wm.save_as_mainfile(filepath=str(OUT_BLEND))
+	bpy.ops.wm.save_as_mainfile(filepath=str(OUT_BLEND), compress=True)
 	print(f"SAVED_UPGRADED_BLEND: {OUT_BLEND}")
 
 	# Render 4 key frames across the 398-frame animation for visual verification
