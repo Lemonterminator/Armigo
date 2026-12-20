@@ -4,18 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>感知与智能体 · ARMIGO</title>
-  <meta name="description" content="相机怎么标定，六个面怎么看全，检测器和 Qwen 各管什么，以及三轮工具迭代怎么把整局成功率从 75.7% 提到 97.9%。">
-  <link rel="stylesheet" href="showcase/style.css?v=r29">
-  <link rel="stylesheet" href="showcase/home.css?v=r38">
-  <link rel="stylesheet" href="showcase/home-light.css?v=r4">
+  <title data-zh="感知与智能体 · ARMIGO">Perception and agent · ARMIGO</title>
+  <meta name="description" content="How the cameras are calibrated, how all six faces get seen, what the detector and Qwen each do, and how three rounds of tool fixes took whole-run success from 75.7% to 97.9%." data-zh="相机怎么标定，六个面怎么看全，检测器和 Qwen 各管什么，以及三轮工具迭代怎么把整局成功率从 75.7% 提到 97.9%。">
+  <link rel="stylesheet" href="showcase/style.css?v=r30">
+  <link rel="stylesheet" href="showcase/home.css?v=r39">
+  <link rel="stylesheet" href="showcase/home-light.css?v=r5">
   <link rel="stylesheet" href="showcase/learn.css?v=r9">
-  <link rel="stylesheet" href="showcase/detail.css?v=r4">
-  <script src="showcase/en-agent.js?v=story1"></script>
-  <script src="showcase/prefs.js?v=r4"></script>
+  <link rel="stylesheet" href="showcase/detail.css?v=r7">
+  <link rel="stylesheet" href="showcase/bar.css?v=2">
+  <script src="showcase/en-agent.js?v=tr2"></script>
+  <script src="showcase/prefs.js?v=r6"></script>
+  <script src="showcase/bar.js?v=1" defer></script>
   <script src="showcase/inventory-data.js?v=r23" defer></script>
-  <script src="showcase/site.js?v=r23" defer></script>
-  <script src="showcase/detail.js?v=r2" defer></script>
+  <script src="showcase/site.js?v=r24" defer></script>
+  <script src="showcase/detail.js?v=r5" defer></script>
   <script src="showcase/detector.js?v=1" defer></script>
 </head>
 <body class="home-page learn-page detail-page">
@@ -37,17 +39,12 @@
       </nav>
 
       <div class="home-bar-end">
-        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
         <details class="home-detail-menu" id="detail-menu">
-          <summary class="home-detail-nav">工程详情</summary>
+          <summary class="home-detail-nav is-current">工程详情</summary>
           <nav class="home-detail-panel" aria-label="工程详情页面">
             <a class="home-detail-item is-all" href="overview.html">
               <span class="home-detail-name">工程总览</span>
               <span class="home-detail-note">系统架构、开发历程与复现实验</span>
-            </a>
-            <a class="home-detail-item is-all is-learn" href="learn.html">
-              <span class="home-detail-name">技术入门</span>
-              <span class="home-detail-note">从零了解这个项目用到的技术</span>
             </a>
             <a class="home-detail-item" href="sim.html">
               <span class="home-detail-name">仿真与教师</span>
@@ -65,8 +62,13 @@
               <span class="home-detail-name">推理优化</span>
               <span class="home-detail-note">从 195 ms 到 19.8 ms</span>
             </a>
+            <a class="home-detail-item is-all is-learn" href="learn.html">
+              <span class="home-detail-name">技术入门</span>
+              <span class="home-detail-note">从零了解这个项目用到的技术</span>
+            </a>
           </nav>
         </details>
+        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
         <div class="controls" aria-label="显示偏好">
           <div class="seg" role="group" aria-label="语言切换" data-control="lang">
             <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
@@ -223,6 +225,17 @@
         <details class="learn-mid">
           <summary><span class="mid-badge">深度探究</span><span class="mid-title">积木太远看不全时，先搬近再看</span></summary>
           <div class="mid-body">
+            <div class="dt-split">
+              <figure class="dt-media">
+                <video controls muted loop playsinline preload="metadata" width="960" height="640" poster="showcase/media/motion_relocate.png" src="showcase/media/motion_relocate.mp4" aria-label="先把积木搬近，再绕着它看：外部视角和腕部相机画面"></video>
+                <figcaption>MuJoCo 实录，2 倍速。蓝色虚线是能垂直扫的范围（离底座 26 cm），右下角是腕部相机的画面。</figcaption>
+              </figure>
+              <ol class="dt-steps">
+                <li><strong>原地看不全</strong><p>积木离底座 36 cm。原地最好的扫法也只能看清 4 个面，剩下一面只露出 283 像素，看清一面至少要 800。我们把黑叉放在了这一面。</p></li>
+                <li><strong>夹起来，搬近 14 cm</strong><p>沿直线拖到离底座 22 cm 的地方放下。</p></li>
+                <li><strong>再绕着看</strong><p>腕部相机换两个角度，顶面和四个侧面都看清了，黑叉也露了出来。</p></li>
+              </ol>
+            </div>
             <p class="mid-p">在桌面上取 260 个位置逐个试：56 个能垂直扫，32 个要倾斜着扫，30 个要先搬近，54 个够不到，88 个落在碗里不用管。</p>
             <div class="dt-pair">
               <figure class="dt-media is-paper">
@@ -623,7 +636,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="mid-p">通过标准：失败库修好 70% 以上；变差的最多多出 1 局；新布局提升的区间下限不低于 −2 个百分点。标准都在开跑前写定。</p>
+            <p class="mid-p">通过标准：失败库修好 70% 以上；回归集上，新坏掉的局数减去新修好的局数不超过 1；新布局提升的区间下限不低于 −2 个百分点。标准都在开跑前写定。</p>
             <p class="mid-p">第 3 轮之后还剩 4 局失败，原因相同：一个面都还没看，智能体就提前停了。</p>
           </div>
         </details>
@@ -632,7 +645,7 @@
 
     <section id="evaluation" class="dt-sec">
       <div class="wrap">
-        <div class="dt-head"><h2>评测器也会出错</h2><p>复跑 182 局“失败”，有 108 局其实成功了：积木先暂放、重抓后进了碗，评测器只看了第一次松手。剩下的失败里，72 局是底面视图把正常件误报成缺陷。补上最后一轮判定、重训底面检测后，这 74 局全部通过。</p></div>
+        <div class="dt-head"><h2>评测器也会出错</h2><p>复跑 182 局“失败”，有 108 局其实成功了：积木先暂放、重抓后进了碗，评测器只看了第一次松手。剩下 74 局失败，其中 72 局是底面视图把正常件误报成缺陷。补上最后一轮判定、换上重训的底面检测器后重跑，这 74 局全部成功。</p></div>
       </div>
     </section>
     <section class="dt-sec dt-end">

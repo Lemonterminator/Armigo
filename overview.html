@@ -4,19 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>ARMIGO · 工程总览</title>
-  <meta name="description" content="从脚本教师到实时推理，沿着六个问题了解 Armigo 如何观察、决策和分拣。">
-  <link rel="stylesheet" href="showcase/style.css?v=r29">
-  <link rel="stylesheet" href="showcase/home.css?v=r38">
-  <link rel="stylesheet" href="showcase/home-light.css?v=r4">
-  <link rel="stylesheet" href="showcase/story.css?v=1">
+  <title data-zh="ARMIGO · 工程总览">ARMIGO · Engineering Overview</title>
+  <meta name="description" content="Follow six engineering questions from a scripted teacher to real-time inference in Armigo’s sorting cell." data-zh="从脚本教师到实时推理，沿着六个问题了解 Armigo 如何观察、决策和分拣。">
+  <link rel="stylesheet" href="showcase/style.css?v=r30">
+  <link rel="stylesheet" href="showcase/home.css?v=r39">
+  <link rel="stylesheet" href="showcase/home-light.css?v=r5">
+  <link rel="stylesheet" href="showcase/story.css?v=esc1">
   <link rel="stylesheet" href="showcase/home-timeline.css?v=r4">
-  <link rel="stylesheet" href="showcase/overview.css?v=3">
+  <link rel="stylesheet" href="showcase/overview.css?v=esc1">
+  <link rel="stylesheet" href="showcase/bar.css?v=2">
   <script src="showcase/home-timeline.js?v=r4" defer></script>
   <script src="showcase/overview.js?v=4" defer></script>
-  <script src="showcase/en-overview.js?v=4"></script>
-  <script src="showcase/prefs.js?v=r4"></script>
-  <script src="showcase/home.js?v=story1" defer></script>
+  <script src="showcase/en-overview.js?v=tr2"></script>
+  <script src="showcase/prefs.js?v=r6"></script>
+  <script src="showcase/bar.js?v=1" defer></script>
+  <script src="showcase/home.js?v=story2" defer></script>
 </head>
 <body class="home-page overview">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -36,17 +38,12 @@
       </nav>
 
       <div class="home-bar-end">
-        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
         <details class="home-detail-menu" id="detail-menu">
-          <summary class="home-detail-nav">工程详情</summary>
+          <summary class="home-detail-nav is-current">工程详情</summary>
           <nav class="home-detail-panel" aria-label="工程详情页面">
             <a class="home-detail-item is-all" href="overview.html" aria-current="page">
               <span class="home-detail-name">工程总览</span>
               <span class="home-detail-note">系统架构、开发历程与复现实验</span>
-            </a>
-            <a class="home-detail-item is-all is-learn" href="learn.html">
-              <span class="home-detail-name">技术入门</span>
-              <span class="home-detail-note">从零了解这个项目用到的技术</span>
             </a>
             <a class="home-detail-item" href="sim.html">
               <span class="home-detail-name">仿真与教师</span>
@@ -64,8 +61,13 @@
               <span class="home-detail-name">推理优化</span>
               <span class="home-detail-note">从 195 ms 到 19.8 ms</span>
             </a>
+            <a class="home-detail-item is-all is-learn" href="learn.html">
+              <span class="home-detail-name">技术入门</span>
+              <span class="home-detail-note">从零了解这个项目用到的技术</span>
+            </a>
           </nav>
         </details>
+        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
         <div class="controls" aria-label="显示偏好">
           <div class="seg" role="group" aria-label="语言切换" data-control="lang">
             <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
@@ -287,7 +289,7 @@
                     <div><b>共用序列</b><i>A</i><i>B</i><i>C</i><i>D</i></div>
                     <div><b>单独取样</b><i>A</i><i>X</i><i>B</i><i>C</i></div>
                   </div>
-                  <p class="scene-note">每帧都会抽取一次随机噪声。补拍用掉了 B，后续画面全变了。给补拍单独取一个 X，后续仍用 B、C，才好逐局对照。</p>
+                  <p class="scene-note">每帧都从同一串随机数里按顺序取噪声（A、B、C…）。补拍多取了一次，占掉了 B，后面每一帧都错开一位。给补拍单独取一个 X，后面的帧照旧用 B、C，新旧两次运行才能逐局对照。</p>
                 </div>
               </div>
             </figure>
@@ -619,7 +621,7 @@
           <article class="tl-card" id="tl-04-2" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-19</span><span class="mono">04</span><span>3D 全知 agent</span></p><h3 class="tl-card-title">规则 14/16 · Qwen 14/16</h3><p class="tl-card-body">16 局基准上规则和 Qwen 都做对 14 局，持平，每个分叉都能追溯到具体一步。LLM 的用处是证据不够时决定下一步看哪里。</p><p class="source-line">来源：<span class="mono">results/agent-bench/summary/llm_disagreement.json</span></p></article>
           <article class="tl-card" id="tl-05-0" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-18</span><span class="mono">05</span><span>顶视相机外参标定</span></p><h3 class="tl-card-title">持卡多姿态标定</h3><p class="tl-card-body">机械臂夹着 ArUco 标定卡摆出多种姿态，顶视相机拍下后解出外参（eye-to-hand），同时估计关节零偏，像素就能还原成桌面 3D 坐标。</p><p class="source-line">来源：<span class="mono">commit be98acd · f93928a</span></p></article>
           <article class="tl-card" id="tl-05-1" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-25</span><span class="mono">05</span><span>顶视相机外参标定</span></p><h3 class="tl-card-title">标定后撤掉标记</h3><p class="tl-card-body">标定一结束，场景里印刷的 ArUco 标记就撤掉，后面的感知不能再借标记。</p><p class="source-line">来源：<span class="mono">commit a7e22e7</span></p></article>
-          <article class="tl-card" id="tl-05-2" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-26</span><span class="mono">05</span><span>顶视相机外参标定</span></p><h3 class="tl-card-title">漂移报警 + 重标定</h3><p class="tl-card-body">相机被碰歪时先报警，再自动重标定。260 个布局上，重标定前总误差 P90 为 25.5 mm，重标定后积木顶面横向误差 P90 为 1.39 mm。</p><p class="source-line">来源：<span class="mono">commit 8d62665</span></p></article>
+          <article class="tl-card" id="tl-05-2" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-26</span><span class="mono">05</span><span>顶视相机外参标定</span></p><h3 class="tl-card-title">漂移报警 + 重标定</h3><p class="tl-card-body">相机被碰歪时先报警，再自动重标定。260 个布局上，重标定前总误差的 P90 是 25.5 mm；重标定后积木顶面横向误差的 P90 是 1.39 mm。两个数口径不同，不能直接对比。</p><p class="source-line">来源：<span class="mono">commit 8d62665</span></p></article>
           <article class="tl-card" id="tl-06-0" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-18</span><span class="mono">06</span><span>感知 agent</span></p><h3 class="tl-card-title">相机截图工具</h3><p class="tl-card-body">Agent 不再读仿真位姿，改成调用相机截图工具，从标定过的顶视相机定位积木。工作流开始前默认先标定。</p><p class="source-line">来源：<span class="mono">commit 3c40040</span></p></article>
           <article class="tl-card" id="tl-06-1" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-24</span><span class="mono">06</span><span>感知 agent</span></p><h3 class="tl-card-title">失败分诊闭环</h3><p class="tl-card-body">自动分诊规则 R1–R8、失败台账和三道闸门：失败库要修好、回归集不能退、新种子要提升。</p><p class="source-line">来源：<span class="mono">commit 16b32b5</span></p></article>
           <article class="tl-card" id="tl-06-2" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-25</span><span class="mono">06</span><span>感知 agent</span></p><h3 class="tl-card-title">投票定位 + 腕部环视</h3><p class="tl-card-body">形状规则和 Qwen 视觉模型各投一票选积木，有分歧就用腕部相机确认，再绕一圈精定位：俯视 xy 误差中位数 15 mm → 0.7 mm，抓取 27 → 50 / 60。</p><p class="source-line">来源：<span class="mono">commit 864211b</span></p></article>
@@ -628,7 +630,7 @@
           <article class="tl-card" id="tl-07-0" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-21</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">ACT 学生起步</h3><p class="tl-card-body">准备把抓取工具换成 ACT：看腕部画面和关节状态，直接输出一段连续关节动作。</p><p class="source-line">来源：<span class="mono">commit 6f95d1b</span></p></article>
           <article class="tl-card" id="tl-07-1" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-23</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">目标碗探针 0 / 237</h3><p class="tl-card-body">把目标碗对调，ACT 一次也没有跟着改（0 / 237）：它学会了动作，没学会听指令。放置因此交给能读指令的 VLA。</p><p class="source-line">来源：<span class="mono">commit 2558679</span></p></article>
           <article class="tl-card" id="tl-07-2" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-25</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">反向规划示范</h3><p class="tl-card-body">从抓取终点反向规划、正向录制，得到起点更分散的抓取示范。</p><p class="source-line">来源：<span class="mono">commit 0559635</span></p></article>
-          <article class="tl-card" id="tl-07-3" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-28</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">BC 162 → GRPO 192</h3><p class="tl-card-body">200 个种子：行为克隆 162，DAgger 161（没有提升），调学习率后的起点 183，再用 GRPO 在 MuJoCo 闭环里微调到 192。400 个种子上 383，教师 395。</p><p class="source-line">来源：<span class="mono">results/act_grasp_g0_per_seed_2026-11-28</span></p></article>
+          <article class="tl-card" id="tl-07-3" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-28</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">BC 162 → GRPO 192</h3><p class="tl-card-body">200 个种子：行为克隆 162，DAgger 161（没有提升），调学习率后的起点 183，再用 GRPO 在 MuJoCo 闭环里微调到 192。400 个种子上：GRPO 微调后的 ACT 383，教师 395。</p><p class="source-line">来源：<span class="mono">results/act_grasp_g0_per_seed_2026-11-28</span></p></article>
           <article class="tl-card" id="tl-07-4" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-30</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">封存评测 391–396</h3><p class="tl-card-body">预注册的 Isaac 封存测试：ACT 首抓加脚本重试，400 局成功 391–396 局。</p><p class="source-line">来源：<span class="mono">commit 5f060c6</span></p></article>
           <article class="tl-card" id="tl-07-5" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-01</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">PPO / GRPO 再训无增益</h3><p class="tl-card-body">只在失败布局上做 PPO，并用 GRPO 对照：两组都和 r1 持平，策略输出只移动约 0.3°。</p><p class="source-line">来源：<span class="mono">commit 4d3acf7</span></p></article>
           <article class="tl-card" id="tl-08-0" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-24</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">双指令配对数据</h3><p class="tl-card-body">同一布局录两条相反指令（绿盘 / 粉盘）的示范，加入多碗配色和指令改写。</p><p class="source-line">来源：<span class="mono">commit 2e8b2c7</span></p></article>
@@ -665,6 +667,7 @@
             </ol>
             <p>Isaac 的脚本在 <a href="https://github.com/Lemonterminator/Armigo/tree/main/scripts/isaac" target="_blank" rel="noopener">scripts/isaac</a>，另外需要 NVIDIA 显卡和 Isaac Lab。三维模型在 <a href="https://github.com/Lemonterminator/Armigo/tree/main/assets" target="_blank" rel="noopener">assets</a>。</p>
           </details>
+      <nav class="dt-pager" aria-label="上一页和下一页"><a href="index.html"><span>上一页</span><strong>主页</strong></a><a href="sim.html"><span>下一页</span><strong>仿真与教师</strong></a></nav>
     </section>
   </main>
 

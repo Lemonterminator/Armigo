@@ -1,4 +1,4 @@
-/* Engineering detail pages: section highlight, detail menu, picture zoom, figure tabs. */
+/* Engineering detail pages: section highlight, picture zoom, figure tabs. */
 (function () {
   "use strict";
 
@@ -20,18 +20,6 @@
     );
     links.forEach(function (l) {
       io.observe(document.querySelector(l.hash));
-    });
-  }
-
-  function menu() {
-    const m = document.getElementById("detail-menu");
-    document.addEventListener("click", function (ev) {
-      if (m.open && !m.contains(ev.target)) m.open = false;
-    });
-    document.addEventListener("keydown", function (ev) {
-      if (ev.key !== "Escape" || !m.open) return;
-      m.open = false;
-      m.querySelector("summary").focus();
     });
   }
 
@@ -75,9 +63,12 @@
   function wipe() {
     document.querySelectorAll("[data-wipe]").forEach(function (box) {
       const buttons = Array.from(box.querySelectorAll("button"));
-      box.querySelector("input").addEventListener("input", function (ev) {
-        box.style.setProperty("--x", ev.target.value + "%");
-      });
+      const range = box.querySelector("input");
+      const move = function () {
+        box.style.setProperty("--x", range.value + "%");
+      };
+      range.addEventListener("input", move);
+      move(); // the browser may restore an earlier position on reload
       buttons.forEach(function (b) {
         b.addEventListener("click", function () {
           buttons.forEach(function (o) {
@@ -98,6 +89,7 @@
   function translateLab() {
     const lab = document.getElementById("defect-detect");
     if (!lab || !window.ARMIGO_PREFS) return;
+    window.ARMIGO_PREFS.refresh(lab); // site.js rendered it after the page was translated
     new MutationObserver(function () {
       window.ARMIGO_PREFS.refresh(lab);
     }).observe(lab, { childList: true, characterData: true, subtree: true });
@@ -105,7 +97,6 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     spy();
-    menu();
     zoom();
     tabs();
     wipe();

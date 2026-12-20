@@ -194,7 +194,7 @@
   overflow-wrap: anywhere;
 }
 .build-diagram li + li::before {
-  content: "→";
+  content: "\002192";
   position: absolute;
   left: -29px;
   width: 28px;
@@ -370,8 +370,8 @@
   border-radius: 8px;
   border: 1px solid var(--line-strong);
 }
-.motion-switch .start::before { content: "▶"; }
-.motion-switch .stop::before { content: "Ⅱ"; }
+.motion-switch .start::before { content: "\0025b6"; }
+.motion-switch .stop::before { content: "\002161"; }
 .motion-switch span::before { margin-right: 5px; }
 .mechanism.cycling .start, .mechanism:not(.cycling) .stop { display: none; }
 .scene-options { display: flex; padding: 12px var(--gutter) 0; gap: 5px; }

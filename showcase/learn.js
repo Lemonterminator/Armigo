@@ -5,8 +5,8 @@
   const STORE = "armigo.learn.mid";
 
   function spy() {
-    const wrap = document.querySelector(".pills");
-    const links = Array.from(document.querySelectorAll(".pills a[data-nav-target]"));
+    const wrap = document.querySelector(".home-nav");
+    const links = Array.from(document.querySelectorAll(".home-nav a[data-nav-target]"));
     if (!links.length || !("IntersectionObserver" in window)) return;
 
     const io = new IntersectionObserver(

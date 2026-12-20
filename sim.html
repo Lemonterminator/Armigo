@@ -4,16 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>仿真与教师 · ARMIGO</title>
-  <meta name="description" content="两个物理引擎怎么分工，凹的碗怎么建碰撞体，夹爪卡住怎么自己发现，脚本教师能看到什么、看不到什么。">
-  <link rel="stylesheet" href="showcase/style.css?v=r29">
-  <link rel="stylesheet" href="showcase/home.css?v=r38">
-  <link rel="stylesheet" href="showcase/home-light.css?v=r4">
+  <title data-zh="仿真与教师 · ARMIGO">Simulation and teacher · ARMIGO</title>
+  <meta name="description" content="How two physics engines share the work, how to build a hollow bowl, how a gripper notices it is stuck, and what the scripted teacher can and cannot see." data-zh="两个物理引擎怎么分工，凹的碗怎么建碰撞体，夹爪卡住怎么自己发现，脚本教师能看到什么、看不到什么。">
+  <link rel="stylesheet" href="showcase/style.css?v=r30">
+  <link rel="stylesheet" href="showcase/home.css?v=r39">
+  <link rel="stylesheet" href="showcase/home-light.css?v=r5">
   <link rel="stylesheet" href="showcase/learn.css?v=r8">
-  <link rel="stylesheet" href="showcase/detail.css?v=r4">
-  <script src="showcase/en-sim.js?v=story1"></script>
-  <script src="showcase/prefs.js?v=r4"></script>
-  <script src="showcase/detail.js?v=r2" defer></script>
+  <link rel="stylesheet" href="showcase/detail.css?v=r7">
+  <link rel="stylesheet" href="showcase/bar.css?v=2">
+  <script src="showcase/en-sim.js?v=tr2"></script>
+  <script src="showcase/prefs.js?v=r6"></script>
+  <script src="showcase/bar.js?v=1" defer></script>
+  <script src="showcase/detail.js?v=r5" defer></script>
 </head>
 <body class="home-page learn-page detail-page">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -34,17 +36,12 @@
       </nav>
 
       <div class="home-bar-end">
-        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
         <details class="home-detail-menu" id="detail-menu">
-          <summary class="home-detail-nav">工程详情</summary>
+          <summary class="home-detail-nav is-current">工程详情</summary>
           <nav class="home-detail-panel" aria-label="工程详情页面">
             <a class="home-detail-item is-all" href="overview.html">
               <span class="home-detail-name">工程总览</span>
               <span class="home-detail-note">系统架构、开发历程与复现实验</span>
-            </a>
-            <a class="home-detail-item is-all is-learn" href="learn.html">
-              <span class="home-detail-name">技术入门</span>
-              <span class="home-detail-note">从零了解这个项目用到的技术</span>
             </a>
             <a class="home-detail-item" href="sim.html" aria-current="page">
               <span class="home-detail-name">仿真与教师</span>
@@ -62,8 +59,13 @@
               <span class="home-detail-name">推理优化</span>
               <span class="home-detail-note">从 195 ms 到 19.8 ms</span>
             </a>
+            <a class="home-detail-item is-all is-learn" href="learn.html">
+              <span class="home-detail-name">技术入门</span>
+              <span class="home-detail-note">从零了解这个项目用到的技术</span>
+            </a>
           </nav>
         </details>
+        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
         <div class="controls" aria-label="显示偏好">
           <div class="seg" role="group" aria-label="语言切换" data-control="lang">
             <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
@@ -83,8 +85,7 @@
 <section id="engines" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>MuJoCo 用来改，Isaac 用来验</h2><p>只在一个引擎里成功，可能只是碰巧钻了它的空子。所以日常修改都在 MuJoCo 里做，再拿到 Isaac 里复查。下面是同一个工位、同一个姿势。</p></div>
 <div class="dt-wipe" data-wipe>
 <div class="tab-pills" role="group" aria-label="选择对比的两张图"><button type="button" class="tab-pill is-active" aria-pressed="true" data-left="showcase/media/sim_mujoco_visual.png" data-right="showcase/media/sim_mujoco_mesh.png" data-left-name="外观" data-right-name="碰撞体">MuJoCo：外观和碰撞体</button><button type="button" class="tab-pill" aria-pressed="false" data-left="showcase/media/sim_isaac_visual.png" data-right="showcase/media/sim_isaac_mesh.png" data-left-name="外观" data-right-name="碰撞体">Isaac：外观和碰撞体</button><button type="button" class="tab-pill" aria-pressed="false" data-left="showcase/media/sim_mujoco_visual.png" data-right="showcase/media/sim_isaac_visual.png" data-left-name="MuJoCo" data-right-name="Isaac">外观：两个引擎</button><button type="button" class="tab-pill" aria-pressed="false" data-left="showcase/media/sim_mujoco_mesh.png" data-right="showcase/media/sim_isaac_mesh.png" data-left-name="MuJoCo" data-right-name="Isaac">碰撞体：两个引擎</button></div>
-<div class="dt-wipe-stage"><img src="showcase/media/sim_mujoco_mesh.png" alt="右侧画面" width="1280" height="720" data-side="right"><img src="showcase/media/sim_mujoco_visual.png" alt="左侧画面" width="1280" height="720" data-side="left"><i aria-hidden="true"></i><span data-name="left">外观</span><span data-name="right">碰撞体</span></div>
-<input type="range" min="0" max="100" value="50" aria-label="拖动分界线">
+<div class="dt-wipe-stage"><img src="showcase/media/sim_mujoco_mesh.png" alt="右侧画面" width="1280" height="720" data-side="right"><img src="showcase/media/sim_mujoco_visual.png" alt="左侧画面" width="1280" height="720" data-side="left"><i aria-hidden="true"></i><span data-name="left">外观</span><span data-name="right">碰撞体</span><input type="range" min="0" max="100" step="any" value="50" aria-label="拖动分界线"></div>
 </div>
 <div class="dt-split is-even"><div><table class="dt-table"><thead><tr><th></th><th>MuJoCo</th><th>Isaac Sim</th></tr></thead><tbody><tr><td>主要用途</td><td>改代码、跑回归</td><td>换引擎复查、批量渲染</td></tr><tr><td>跑在哪里</td><td>CPU</td><td>GPU，PhysX 和 RTX</td></tr><tr><td>凹的碗</td><td>要自己拆成小块</td><td>能自动拆分</td></tr><tr><td>重放</td><td>同一台机器逐位相同</td><td>只比较结果</td></tr></tbody></table></div><div><h3>轨迹接近，结论也可能不同</h3><p class="dt-p">同一段指令在两边播放，夹爪最后停的位置只差 3.20 mm。可 MuJoCo 判了失败，因为积木在碗里还在慢慢转；Isaac 判了成功。</p><p class="dt-p">所以我们分开报告两个引擎的成绩，不合并成一个数字。</p></div></div>
 <details class="learn-mid"><summary><span class="mid-badge">深度探究</span><span class="mid-title">Isaac 里的一整局，和它录下的四路画面</span></summary><div class="mid-body"><p class="mid-p">这一局只靠摩擦力夹住积木，没有把积木粘在夹爪上。两根手指的夹力约 47 N，一共 595 帧。</p><figure class="dt-media"><video controls muted loop playsinline preload="none" width="1280" height="1004" poster="showcase/media/hero_4view.png" aria-label="Isaac 里抓起并放下积木，四个视角"><source src="results/stage2/stage2_pure_physics_4view.mp4" type="video/mp4"></video><figcaption>四个视角同时看一整局。</figcaption></figure><div class="dt-four"><figure class="dt-media"><video controls muted loop playsinline preload="none" width="640" height="480" poster="showcase/media/stream_front.jpg" aria-label="前方相机的录像"><source src="results/stage2/lerobot/videos/observation.images.front/chunk-000/file-000.mp4" type="video/mp4"></video><figcaption>前方相机</figcaption></figure><figure class="dt-media"><video controls muted loop playsinline preload="none" width="640" height="480" poster="showcase/media/stream_wrist.jpg" aria-label="腕部相机的录像"><source src="results/stage2/lerobot/videos/observation.images.wrist/chunk-000/file-000.mp4" type="video/mp4"></video><figcaption>腕部相机</figcaption></figure><figure class="dt-media"><video controls muted loop playsinline preload="none" width="640" height="480" poster="showcase/media/stream_top_rgb.jpg" aria-label="顶视彩色录像"><source src="results/stage2/lerobot/videos/observation.images.top_rgb_v2/chunk-000/file-000.mp4" type="video/mp4"></video><figcaption>顶视，彩色</figcaption></figure><figure class="dt-media"><video controls muted loop playsinline preload="none" width="640" height="480" poster="showcase/media/stream_top_depth.jpg" aria-label="顶视深度录像"><source src="results/stage2/lerobot/videos/observation.images.top_depth_v2/chunk-000/file-000.mp4" type="video/mp4"></video><figcaption>顶视，深度</figcaption></figure></div><div class="dt-pair"><figure class="dt-media"><button type="button" class="dt-zoom" data-zoom="results/stage2/stage2_keyframes.png"><img src="results/stage2/stage2_keyframes.png" alt="六个关键时刻，三个视角" loading="lazy"></button><figcaption>六个关键时刻。</figcaption></figure><figure class="dt-media"><button type="button" class="dt-zoom" data-zoom="results/verification-physics-v2/stage2_d415_v2/stage2_keyframes.png"><img src="results/verification-physics-v2/stage2_d415_v2/stage2_keyframes.png" alt="碗里有其他积木时的六个关键时刻" loading="lazy"></button><figcaption>碗里已经有积木时，再跑一遍。</figcaption></figure></div></div></details>
@@ -106,13 +107,13 @@
 <section id="stress" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>换摩擦、换重量、加延迟，540 局全部成功</h2><p>真机的摩擦和重量不会正好等于仿真里的值。所以把它们一项一项改掉，看教师还能不能完成。</p></div>
 <div class="dt-split is-even"><div><div class="dt-bars" role="img" aria-label="MuJoCo 九种扰动的成功率：早期脚本 20%，现在 100%"><div><span>早期的固定轨迹</span><i style="--w:20%"></i><b>54 / 270</b></div><div class=is-ours><span>现在的教师</span><i style="--w:100%"></i><b>540 / 540</b></div></div><p class="dt-note">早期脚本只照着算好的轨迹走，每种扰动 30 局。现在的教师边走边调整，碗的碰撞体也换了，每种扰动 60 局。</p></div><div><h3>Isaac 里抓到一个反例</h3><p class="dt-p">同样九种扰动，在 Isaac 里各跑一局，成功 8 局。失败的那局积木加重到 1.4 倍，同时摩擦降到 0.7 倍，积木在夹爪里滑脱了。</p><p class="dt-p">每种只跑了一局，所以这只能说明“这里会出问题”，不能当成功率。</p></div></div>
 <details class="learn-mid"><summary><span class="mid-badge">深度探究</span><span class="mid-title">九种扰动的逐项结果</span></summary><div class="mid-body"><div class="dt-scroll"><table class="dt-table"><thead><tr><th>扰动</th><th>早期脚本，MuJoCo</th><th>Isaac，各一局</th></tr></thead><tbody><tr><td>2×2 积木，不加扰动</td><td>4 / 30</td><td>成功</td></tr><tr><td>2×3 积木</td><td>7 / 30</td><td>成功</td></tr><tr><td>2×4 积木</td><td>5 / 30</td><td>成功</td></tr><tr><td>每只碗里放 3 块杂物</td><td>11 / 30</td><td>成功</td></tr><tr><td>摩擦降到 0.65 倍</td><td>1 / 30</td><td>成功</td></tr><tr><td>积木加重到 1.6 倍</td><td>8 / 30</td><td>成功</td></tr><tr><td>延迟 2 帧，齿轮间隙 0.5°</td><td>6 / 30</td><td>成功</td></tr><tr><td>加重到 1.4 倍，摩擦 0.7 倍</td><td>4 / 30</td><td>失败，积木滑脱</td></tr><tr><td>所有扰动一起加</td><td>8 / 30</td><td>成功</td></tr></tbody></table></div><p class="mid-p">MuJoCo 的仿真代码也重写过：同样 3 局，从 25.53 秒降到 3.81 秒。能这样反复跑几百局，靠的就是这一步。</p></div></details>
-<div class="dt-read"><h3>这些数字该怎么读</h3><ul><li>摩擦、重量和电机参数都是估计值，还没有用真机标定。</li><li>540 局和 120 局测的是脚本教师，不是看像素的策略。</li><li>2.30 mm 是在 MuJoCo 3.12.0 上测的，其余 MuJoCo 结果用的是 4.0.1。</li></ul></div>
+<div class="dt-read"><h3>这些数字该怎么读</h3><ul><li>摩擦、重量和电机参数都是估计值，还没有用真机标定。</li><li>540 局和 120 局测的是脚本教师，不是看像素的策略。</li><li>两个引擎的轨迹差 2.30 mm 是在 MuJoCo 3.12.0 上测的，其余 MuJoCo 结果用的是 4.0.1。</li></ul></div>
 <p class="dt-next">想先弄懂这些引擎？技术入门里有 <a href="learn.html#mujoco">MuJoCo</a> 和 <a href="learn.html#isaac">Isaac</a> 的讲解。</p></div></section>
 <section class="dt-sec dt-end"><div class="wrap"><details class="dt-src">
           <summary>仿真与真实工位如何对齐？</summary>
           <p>相机裁剪、D415 深度分层编码和 LeRobot v3 录制格式，都按 Junction 黑客松那套真实 SO-101 工位的录制来对齐。检测器的俯视训练样本只取真机相机 512×416 录制窗口里看得到的部分。</p><p>目前只有仿真闭环数据，真机还需验证相机噪声、标定漂移和控制延迟。</p>
         </details>
-<details class="dt-src"><summary>数据出处</summary><p>双引擎：<span class="mono">results/stage2</span>、<span class="mono">results/stage3/stage3_metrics.json</span>、<span class="mono">results/verification-physics-v2</span>。碗：<span class="mono">results/bowl-experiments</span>。夹爪：<span class="mono">results/gripper-state</span>。换引擎复测：<span class="mono">results/act_grasp_isaac_cross_engine_400_2026-11-28</span>。收尾抖动：<span class="mono">results/agent-bench/videos/cases.json</span>。</p></details><nav class="dt-pager" aria-label="上一页和下一页"><a href="index.html"><span>上一页</span><strong>主页</strong></a><a href="agent.html"><span>下一页</span><strong>感知与智能体</strong></a></nav></div></section>
+<details class="dt-src"><summary>数据出处</summary><p>双引擎：<span class="mono">results/stage2</span>、<span class="mono">results/stage3/stage3_metrics.json</span>、<span class="mono">results/verification-physics-v2</span>。碗：<span class="mono">results/bowl-experiments</span>。夹爪：<span class="mono">results/gripper-state</span>。换引擎复测：<span class="mono">results/act_grasp_isaac_cross_engine_400_2026-11-28</span>。收尾抖动：<span class="mono">results/agent-bench/videos/cases.json</span>。</p></details><nav class="dt-pager" aria-label="上一页和下一页"><a href="overview.html"><span>上一页</span><strong>工程总览</strong></a><a href="agent.html"><span>下一页</span><strong>感知与智能体</strong></a></nav></div></section>
   </main>
 
   <dialog class="dt-dialog" id="zoom-dialog" aria-label="放大图片">

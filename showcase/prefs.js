@@ -2,10 +2,11 @@
  *
  * Loaded on every page before the page's own script. Both choices persist in localStorage.
  * Theme: sets <html data-theme>; style.css (and home-light.css on the homepage) carry the tokens.
- * Language: pages are authored in Chinese. A page that has a dictionary in window.ARMIGO_EN
- * (the homepage, see en-home.js) is translated in place by swapping Chinese text nodes and
- * attributes; switching back restores the originals. Scripts that render text at runtime call
- * ARMIGO_PREFS.t(zh) and re-render on the "armigo:langchange" event.
+ * Language: English is the default. Page bodies are authored in Chinese and translated in place
+ * from the dictionary in window.ARMIGO_EN (see en-home.js) by swapping Chinese text nodes and
+ * attributes; switching back restores the originals. The title and description are in English in
+ * the source, for search engines and link previews, with the Chinese in data-zh. Scripts that
+ * render text at runtime call ARMIGO_PREFS.t(zh) and re-render on the "armigo:langchange" event.
  */
 (function () {
   "use strict";
@@ -33,12 +34,21 @@
   }
 
   var state = {
-    lang: read(STORE_LANG, ["zh", "en"], "zh"),
+    lang: read(STORE_LANG, ["zh", "en"], "en"),
     theme: read(STORE_THEME, ["dark", "light"], "dark"),
   };
 
   // Apply the theme before first paint (this script is loaded without defer in <head>).
   document.documentElement.setAttribute("data-theme", state.theme);
+
+  // In English, keep the Chinese source text hidden until it is translated.
+  var veil = null;
+  if (state.lang === "en" && window.ARMIGO_EN) {
+    document.documentElement.setAttribute("lang", "en");
+    veil = document.createElement("style");
+    veil.textContent = "body > * { visibility: hidden; }";
+    document.head.appendChild(veil);
+  }
 
   function norm(s) {
     return s.replace(/\s+/g, " ").trim();
@@ -56,6 +66,19 @@
     return hit == null ? zh : hit;
   }
 
+  /* A node that is only full-width punctuation between inline elements ("、" between two links,
+   * "（−9）" after a number) has no dictionary entry: map the marks to their ASCII forms. */
+  var PUNCT = { "、": ", ", "，": ", ", "。": ". ", "：": ": ", "；": "; ", "！": "! ", "？": "? ", "（": " (", "）": ")" };
+  function punct(s) {
+    var out = s.replace(/[、，。：；！？（）]/g, function (c) {
+      return PUNCT[c];
+    });
+    if (out === s || CJK.test(out)) return null;
+    // Keep the space before "(" so "374（−9）" reads "374 (−9)"; translateText re-adds the space after.
+    out = out.replace(/ {2,}/g, " ").replace(/\s+$/, "");
+    return /^ \(/.test(out) ? out : out.replace(/^\s+/, "");
+  }
+
   /* Original Chinese per text node / per element attribute, so zh can be restored exactly. */
   var textOrig = new WeakMap();
   var attrOrig = new WeakMap();
@@ -68,6 +91,7 @@
       var key = norm(cur);
       var d = dict();
       var en = d && d[key];
+      if (en == null) en = punct(cur);
       if (en == null) {
         missing.add(key);
         return;
@@ -165,19 +189,14 @@
     });
   }
 
-  var titleZh = null;
-  var descZh = null;
-
   function applyLang(lang) {
-    var d = dict();
-    var toEn = lang === "en" && !!d;
+    var toEn = lang === "en" && !!dict();
     document.documentElement.setAttribute("lang", toEn ? "en" : "zh-CN");
 
+    var title = document.querySelector("title");
     var desc = document.querySelector('meta[name="description"]');
-    if (titleZh === null) titleZh = document.title;
-    if (desc && descZh === null) descZh = desc.getAttribute("content");
-    document.title = toEn ? (d[norm(titleZh)] || titleZh) : titleZh;
-    if (desc) desc.setAttribute("content", toEn ? (d[norm(descZh)] || descZh) : descZh);
+    document.title = toEn ? t(title.dataset.zh) : title.dataset.zh;
+    desc.setAttribute("content", toEn ? t(desc.dataset.zh) : desc.dataset.zh);
 
     walk(document.body, toEn);
     swapMedia(toEn);
@@ -263,6 +282,10 @@
     });
 
     syncButtons();
-    if (state.lang === "en") applyLang("en");
+    try {
+      applyLang(state.lang);
+    } finally {
+      if (veil) veil.remove();
+    }
   });
 })();

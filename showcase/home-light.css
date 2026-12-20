@@ -1,98 +1,7 @@
-/* Homepage: header controls (both themes) and light-theme overrides for home.css.
- * Loaded after home.css. Media frames (videos, wrist crops) and the architecture SVG keep a
- * dark stage in light mode, because their artwork is drawn for a dark background.
+/* Homepage: light-theme overrides for home.css. Loaded after home.css. Media frames (videos, wrist crops)
+ * and the architecture SVG keep a dark stage in light mode, because their artwork is drawn for a dark background.
  */
 
-.home-bar-end {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-/* Phones have no room for a third button; the link moves into the detail menu instead. */
-.home-detail-item.is-learn {
-  display: none;
-}
-
-@media (max-width: 1140px) {
-  .home-bar-inner {
-    gap: 10px;
-  }
-  .home-nav {
-    gap: 2px;
-  }
-  .home-nav-link {
-    padding-inline: 8px;
-  }
-  .home-bar-end {
-    gap: 6px;
-  }
-  .home-bar-end .seg-btn {
-    padding-inline: 6px;
-  }
-  .home-bar-end .home-detail-nav {
-    padding-inline: 9px;
-  }
-}
-
-@media (max-width: 960px) {
-  .home-bar-inner {
-    flex-wrap: wrap;
-  }
-  .home-nav {
-    order: 3;
-    width: 100%;
-    justify-content: safe center;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .home-nav-link {
-    flex: 0 0 auto;
-  }
-  /* Anchor the detail menu to the whole bar, so it never leaves the screen. */
-  .home-detail-menu {
-    position: static;
-  }
-  .home-detail-panel {
-    top: calc(100% + 6px);
-    right: 16px;
-  }
-}
-
-/* Phones: keep brand, detail menu and both toggles on one row. */
-@media (max-width: 520px) {
-  .home-bar-inner {
-    column-gap: 6px;
-    padding-inline: 12px;
-  }
-  .home-bar-inner .home-brand {
-    gap: 6px;
-    font-size: 14px;
-  }
-  .home-bar-end {
-    gap: 5px;
-  }
-  .home-learn-nav {
-    display: none;
-  }
-  .home-detail-item.is-learn {
-    display: grid;
-  }
-  .home-bar-end .controls {
-    gap: 4px;
-  }
-  .home-bar-end .seg-btn {
-    padding-inline: 6px;
-  }
-  .home-detail-menu > .home-detail-nav {
-    padding-inline: 9px;
-  }
-  .home-detail-item {
-    padding: 9px 8px;
-  }
-}
-
-/* ---------- Light theme ---------- */
 [data-theme="light"] {
   --accent: #0284c7;
   --accent-soft: rgba(2, 132, 199, 0.1);
@@ -111,10 +20,6 @@
   background:
     radial-gradient(1000px 460px at 50% -120px, rgba(2, 132, 199, 0.07), transparent 65%),
     var(--bg);
-}
-
-[data-theme="light"] .home-brand-dot {
-  box-shadow: 0 0 10px rgba(2, 132, 199, 0.45);
 }
 
 /* Cards that home.css paints with a dark gradient */

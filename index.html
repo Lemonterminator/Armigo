@@ -4,15 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>ARMIGO · 会换角度观察的机械臂</title>
-  <meta name="description" content="在 SO-101 数字孪生里，看 Armigo 如何检查积木的六个面、选择动作并完成分拣。">
-  <link rel="stylesheet" href="showcase/style.css?v=r29">
-  <link rel="stylesheet" href="showcase/home.css?v=r38">
-  <link rel="stylesheet" href="showcase/home-light.css?v=r4">
-  <link rel="stylesheet" href="showcase/story.css?v=2">
-  <script src="showcase/en-home.js?v=2"></script>
-  <script src="showcase/prefs.js?v=r4"></script>
-  <script src="showcase/home.js?v=story1" defer></script>
+  <title data-zh="ARMIGO · 会换角度观察的机械臂">ARMIGO · A robot arm that knows where to look</title>
+  <meta name="description" content="Watch Armigo inspect all six faces of a brick, choose its next action and sort it in a digital twin of the SO-101." data-zh="在 SO-101 数字孪生里，看 Armigo 如何检查积木的六个面、选择动作并完成分拣。">
+  <link rel="stylesheet" href="showcase/style.css?v=r30">
+  <link rel="stylesheet" href="showcase/home.css?v=r39">
+  <link rel="stylesheet" href="showcase/home-light.css?v=r5">
+  <link rel="stylesheet" href="showcase/story.css?v=esc1">
+  <link rel="stylesheet" href="showcase/bar.css?v=2">
+  <script src="showcase/en-home.js?v=tr4"></script>
+  <script src="showcase/prefs.js?v=r6"></script>
+  <script src="showcase/bar.js?v=1" defer></script>
+  <script src="showcase/home.js?v=story2" defer></script>
 </head>
 <body class="home-page tour">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -33,17 +35,12 @@
       </nav>
 
       <div class="home-bar-end">
-        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
         <details class="home-detail-menu" id="detail-menu">
           <summary class="home-detail-nav">工程详情</summary>
           <nav class="home-detail-panel" aria-label="工程详情页面">
             <a class="home-detail-item is-all" href="overview.html">
               <span class="home-detail-name">工程总览</span>
               <span class="home-detail-note">系统架构、开发历程与复现实验</span>
-            </a>
-            <a class="home-detail-item is-all is-learn" href="learn.html">
-              <span class="home-detail-name">技术入门</span>
-              <span class="home-detail-note">从零了解这个项目用到的技术</span>
             </a>
             <a class="home-detail-item" href="sim.html">
               <span class="home-detail-name">仿真与教师</span>
@@ -61,8 +58,13 @@
               <span class="home-detail-name">推理优化</span>
               <span class="home-detail-note">从 195 ms 到 19.8 ms</span>
             </a>
+            <a class="home-detail-item is-all is-learn" href="learn.html">
+              <span class="home-detail-name">技术入门</span>
+              <span class="home-detail-note">从零了解这个项目用到的技术</span>
+            </a>
           </nav>
         </details>
+        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
         <div class="controls" aria-label="显示偏好">
           <div class="seg" role="group" aria-label="语言切换" data-control="lang">
             <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
@@ -81,7 +83,7 @@
       <div class="opening-copy">
         <p class="folio">SO-101 / <span>开源数字孪生</span></p>
         <h1>看不清，<br><em>换个角度。</em></h1>
-        <p class="intro">积木上的黑叉可能藏在任何一面。Armigo 会自己决定接下来看哪里，再把积木放进对应的碗。</p>
+        <p class="intro">完整任务：检查积木的六个面有没有黑叉（缺陷），再按结果分拣：合格的放进一只碗，有叉的放进另一只。黑叉可能藏在任何一面，所以 Armigo 要自己决定下一步看哪里。</p>
         <div class="actions">
           <a class="action" href="#decision">看它如何决策 <span aria-hidden="true">↓</span></a>
           <a class="story-link" href="overview.html">工程总览</a>
@@ -117,20 +119,20 @@
       <h2>从上面看不到黑叉，就能分拣了吗？</h2>
       <div class="decision-grid">
         <div class="choices">
-          <p class="intro">还不能。Qwen 不直接看原图，也不直接控制关节——看图交给专用检测器，动作交给机械臂，它只负责在证据不足时决定下一步看哪里。</p>
+          <p class="intro">还不能。智能体不看原图，也不控制关节，只在证据不足时挑下一个视角。机械臂按写好的动作程序把腕部相机转过去，再由专用检测器给每个视角打分。</p>
           <div class="choice-buttons" role="group" aria-label="选择观察动作演示" hidden>
             <button type="button" aria-controls="side" aria-pressed="true">
-              <small class="choice-cue">已查顶面未见黑叉 · 侧面未查</small>
+              <small class="choice-cue">情景：已查顶面未见黑叉 · 侧面未查</small>
               <strong>选：绕到侧面</strong>
               <span>转动腕部相机绕积木一圈，补齐四个侧面。</span>
             </button>
             <button type="button" aria-controls="bottom" aria-pressed="false">
-              <small class="choice-cue">顶面与侧面均未见黑叉 · 仅剩底面</small>
+              <small class="choice-cue">情景：顶面与侧面均未见黑叉 · 仅剩底面</small>
               <strong>选：举起看底面</strong>
               <span>夹起积木，让另一台相机看清贴着桌面的底面。</span>
             </button>
           </div>
-          <a class="story-link" href="agent.html#decide">对比同一局里规则和 Qwen 的选择 →</a>
+          <a class="story-link" href="agent.html#decide">对比同一局里规则和智能体的选择 →</a>
         </div>
         <div class="inspection">
           <video id="side" controls muted loop playsinline preload="none" width="960" height="640"
@@ -206,14 +208,14 @@
       <p class="folio">04 / <span>深入了解</span></p>
       <h2>从哪里开始？</h2>
       <div class="paths">
-        <a href="learn.html"><strong>技术入门</strong><span>用交互演示理解数字孪生、视觉检测和运动控制。</span></a>
         <a href="overview.html"><strong>工程总览</strong><span>查看系统架构、开发时间线和四个模块的实验记录。</span></a>
+        <a href="learn.html"><strong>技术入门</strong><span>用交互演示理解数字孪生、视觉检测和运动控制。</span></a>
       </div>
     </section>
 
     <section id="contact" class="wrap chapter">
       <p class="folio" id="collaborate">05 / <span>合作</span></p>
-      <h2>你想复现哪一次抓取失败？</h2>
+      <h2>你想用智能体机器人来自动化哪些任务？</h2>
       <p class="intro">欢迎带上你的工位录像或任务描述，一起看看能否在仿真里复现。</p>
       <div class="actions">
         <a class="story-link" href="mailto:jianglinan1030@gmail.com">jianglinan1030@gmail.com</a>

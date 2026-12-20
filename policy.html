@@ -4,16 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>策略学习 · ARMIGO</title>
-  <meta name="description" content="ACT 学抓取，SmolVLA 学分拣。两个策略只看相机画面和关节状态。这里讲它们怎么学、学到多好、在哪里会失败。">
-  <link rel="stylesheet" href="showcase/style.css?v=r29">
-  <link rel="stylesheet" href="showcase/home.css?v=r38">
-  <link rel="stylesheet" href="showcase/home-light.css?v=r4">
+  <title data-zh="策略学习 · ARMIGO">Policy learning · ARMIGO</title>
+  <meta name="description" content="ACT learns to grasp and SmolVLA learns to sort, both from camera pictures and joint readings. How they learn, how good they get and where they fail." data-zh="ACT 学抓取，SmolVLA 学分拣。两个策略只看相机画面和关节状态。这里讲它们怎么学、学到多好、在哪里会失败。">
+  <link rel="stylesheet" href="showcase/style.css?v=r30">
+  <link rel="stylesheet" href="showcase/home.css?v=r39">
+  <link rel="stylesheet" href="showcase/home-light.css?v=r5">
   <link rel="stylesheet" href="showcase/learn.css?v=r9">
-  <link rel="stylesheet" href="showcase/detail.css?v=r4">
-  <script src="showcase/en-policy.js?v=story1"></script>
-  <script src="showcase/prefs.js?v=r4"></script>
-  <script src="showcase/detail.js?v=r2" defer></script>
+  <link rel="stylesheet" href="showcase/detail.css?v=r7">
+  <link rel="stylesheet" href="showcase/bar.css?v=2">
+  <script src="showcase/en-policy.js?v=tr3"></script>
+  <script src="showcase/prefs.js?v=r6"></script>
+  <script src="showcase/bar.js?v=1" defer></script>
+  <script src="showcase/detail.js?v=r5" defer></script>
 </head>
 <body class="home-page learn-page detail-page">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -34,17 +36,12 @@
       </nav>
 
       <div class="home-bar-end">
-        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
         <details class="home-detail-menu" id="detail-menu">
-          <summary class="home-detail-nav">工程详情</summary>
+          <summary class="home-detail-nav is-current">工程详情</summary>
           <nav class="home-detail-panel" aria-label="工程详情页面">
             <a class="home-detail-item is-all" href="overview.html">
               <span class="home-detail-name">工程总览</span>
               <span class="home-detail-note">系统架构、开发历程与复现实验</span>
-            </a>
-            <a class="home-detail-item is-all is-learn" href="learn.html">
-              <span class="home-detail-name">技术入门</span>
-              <span class="home-detail-note">从零了解这个项目用到的技术</span>
             </a>
             <a class="home-detail-item" href="sim.html">
               <span class="home-detail-name">仿真与教师</span>
@@ -62,8 +59,13 @@
               <span class="home-detail-name">推理优化</span>
               <span class="home-detail-note">从 195 ms 到 19.8 ms</span>
             </a>
+            <a class="home-detail-item is-all is-learn" href="learn.html">
+              <span class="home-detail-name">技术入门</span>
+              <span class="home-detail-note">从零了解这个项目用到的技术</span>
+            </a>
           </nav>
         </details>
+        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
         <div class="controls" aria-label="显示偏好">
           <div class="seg" role="group" aria-label="语言切换" data-control="lang">
             <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
@@ -115,7 +117,7 @@
                     <tbody>
                       <tr><td><strong>CrossNet 缺陷检测</strong><br>WideResNet-50-2 + LoRA</td><td>32 局（16 缺陷 / 16 正常）<br>AUROC / 排序相关性 ρ</td><td>AUROC <strong>1.000</strong><br>ρ = 1.000</td><td>AUROC <strong>1.000</strong><br>ρ = 0.878</td><td>AUROC <strong>1.000</strong><br>ρ = 0.940</td></tr>
                       <tr><td><strong>ACT 抓取策略</strong><br>ResNet18 + Transformer</td><td>160 个锚点帧<br>相对 MJ 偏移 / 教师误差</td><td>0.00 mrad<br>教师 MAE 14.91</td><td><strong>6.42 mrad</strong> (0.37°)<br>教师 MAE 15.78 (+0.86)</td><td><strong>6.43 mrad</strong> (0.37°)<br>教师 MAE 16.00 (+1.09)</td></tr>
-                      <tr><td><strong>SmolVLA P1 + DSRL</strong><br>451M VLA + 噪声 RL</td><td>32 次双指令查询<br>相对 MJ 偏移（指令信号 81.2 mrad）</td><td>0.00 mrad<br>结束步偏移 0.00 帧</td><td><strong>8.55 mrad</strong> (0.49°)<br>结束步偏移 0.00 帧</td><td><strong>8.68 mrad</strong> (0.50°)<br>结束步偏移 0.00 帧</td></tr>
+                      <tr><td><strong>SmolVLA P1 + DSRL</strong><br>451M VLA + 噪声 RL</td><td>32 次双指令查询<br>相对 MJ 偏移（指令信号 81.2 mrad）</td><td>0.00 mrad<br>终止帧偏移 0.00 帧</td><td><strong>8.55 mrad</strong> (0.49°)<br>终止帧偏移 0.00 帧</td><td><strong>8.68 mrad</strong> (0.50°)<br>终止帧偏移 0.00 帧</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -124,7 +126,7 @@
                     <thead><tr><th>改变哪个因素</th><th>对照实验</th><th>实测变化</th><th>判断</th></tr></thead>
                     <tbody>
                       <tr><td><strong>只换画面渲染</strong></td><td>MuJoCo → Isaac / RTX / 5090</td><td>ACT 仅偏 0.37° · SmolVLA 仅偏 0.50°<br>SmolVLA 5090 渲染 1,113 → 1,121 / 1,200</td><td><strong>不是瓶颈</strong><br>无需为画质烧训练算力</td></tr>
-                      <tr><td><strong>换接触物理引擎</strong></td><td>MuJoCo → Isaac PhysX（同 400 种子）</td><td>不看图的脚本 395 → 383（−12）<br>ACT 383 → 374（−9）</td><td><strong>真实瓶颈 #1</strong><br>硬接触放大擦边容错差异</td></tr>
+                      <tr><td><strong>换接触物理引擎</strong></td><td>MuJoCo → Isaac PhysX（同 400 种子）</td><td>定位后不再看图的脚本 395 → 383（−12）<br>ACT 383 → 374（−9）</td><td><strong>真实瓶颈 #1</strong><br>硬接触放大擦边容错差异</td></tr>
                       <tr><td><strong>换目标或颜色分布</strong></td><td>对调目标碗 / 未见碗色</td><td>ACT 换目标 0 / 237<br>SmolVLA 未见碗色在右 1 / 36</td><td><strong>真实瓶颈 #2</strong><br>训练集偏置锁死泛化上界</td></tr>
                     </tbody>
                   </table>

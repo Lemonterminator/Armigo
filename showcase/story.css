@@ -9,7 +9,6 @@
   --body-text: #52565b;
 }
 [hidden] { display: none !important; }
-.home-brand-dot { background: var(--signal); box-shadow: none; }
 .home-page :focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
 .home-page :is(section, #collaborate, #falsified) { scroll-margin-top: 72px; }
 :where(.home-page) :where(.folio, .intro, figure, h1, .chapter h2) { margin: 0; }
@@ -67,7 +66,7 @@
 .action span { font-size: 19px; line-height: 1; }
 .action:hover { background: #ffe780; }
 .story-link:hover, .copy:hover { color: var(--signal); text-decoration: underline; text-underline-offset: 6px; }
-.opening .story-link::after { content: "↗"; margin-left: 9px; }
+.opening .story-link::after { content: "\002197"; margin-left: 9px; }
 .copy { color: var(--body-text); font-size: 14px; }
 
 /* All angles are quadrants of one recording. Without JS the full video has native controls. */
@@ -178,7 +177,7 @@
   border-left: 1px solid var(--line);
 }
 .flow li:not(:last-child)::after {
-  content: "→";
+  content: "\002192";
   position: absolute;
   top: 18px;
   right: 12px;
@@ -218,7 +217,7 @@
   color: var(--body-text);
 }
 .loop-note::before {
-  content: "↺";
+  content: "\0021ba";
   color: var(--signal);
   font: 700 15px/1 var(--font-mono);
   flex: none;
@@ -244,7 +243,7 @@
 .module-index small { font: 13px var(--font-mono); color: var(--signal); margin-bottom: 8px; }
 .test-list { margin: 36px 0; }
 .test-list a { display: flex; gap: 10px; justify-content: space-between; padding-block: 18px; border-bottom: 1px solid var(--line); text-decoration: none; }
-.test-list a::after, .paths a::after, .module-index a::after, .measures a::after { content: "↗"; color: var(--grey); }
+.test-list a::after, .paths a::after, .module-index a::after, .measures a::after { content: "\002197"; color: var(--grey); }
 :is(.paths, .module-index, .measures) a::after { position: absolute; top: 20px; right: 20px; }
 :is(.test-list, .paths, .module-index, .measures) a:hover { color: var(--signal); border-color: var(--signal); }
 .overview .closing-run { margin: 32px 0 0; max-width: 100%; }
@@ -275,7 +274,7 @@
   .flow { grid-template-columns: minmax(0, 1fr); }
   .flow li { padding: 16px 0; }
   .flow li + li { padding-left: 0; border-left: none; border-top: 1px solid var(--line); }
-  .flow li:not(:last-child)::after { content: "↓"; top: 16px; right: 4px; }
+  .flow li:not(:last-child)::after { content: "\002193"; top: 16px; right: 4px; }
   .measures { gap: 0; }
   .measures a + a { border-left: none; padding-left: 0; }
   .camera-row { padding: 6px 10px; }
@@ -284,19 +283,14 @@
   .opening .action { padding-inline: 14px; gap: 8px; font-size: 14px; }
   .paths { gap: 12px; }
   .actions { gap: 10px 18px; }
-  .home-nav { justify-content: space-evenly; }
-  .home-nav-link { padding-inline: 7px; }
 }
 @media (max-width: 480px) {
   .module-index { grid-template-columns: 1fr; }
   .chapter h2 { font-size: 28px; }
   .module-index a + a { padding-left: 0; border-left: none; }
   .module-index a { padding-block: 18px; }
-  .home-nav-link { padding-inline: 5px; font-size: 12px; }
 }
 @media (max-width: 370px) {
   .camera-row .mono { display: none; }
-  .home-bar-end .seg-btn { padding-inline: 4px; }
-  .home-bar-end .seg-btn, .home-detail-menu > .home-detail-nav { font-size: 11px; }
   .camera-row { justify-content: space-evenly; }
 }

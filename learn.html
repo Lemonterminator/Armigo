@@ -4,13 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>技术入门 · ARMIGO Digital Twin</title>
-  <meta name="description" content="用一个机械臂分拣项目，讲清楚仿真、逆运动学、缺陷检测、相机标定、智能体、机器人策略训练和推理加速里的常见技术。">
-  <link rel="stylesheet" href="showcase/style.css?v=r29">
-  <link rel="stylesheet" href="showcase/learn.css?v=r9">
-  <script src="showcase/en-learn.js?v=story1"></script>
-  <script src="showcase/prefs.js?v=r4"></script>
-  <script src="showcase/learn.js?v=r7" defer></script>
+  <title data-zh="技术入门 · ARMIGO Digital Twin">Learn the tech · ARMIGO Digital Twin</title>
+  <meta name="description" content="Common techniques in simulation, inverse kinematics, defect detection, camera calibration, agents, robot policy training and fast inference, explained through one brick-sorting project." data-zh="用一个机械臂分拣项目，讲清楚仿真、逆运动学、缺陷检测、相机标定、智能体、机器人策略训练和推理加速里的常见技术。">
+  <link rel="stylesheet" href="showcase/style.css?v=r30">
+  <link rel="stylesheet" href="showcase/learn.css?v=r12">
+  <link rel="stylesheet" href="showcase/bar.css?v=2">
+  <script src="showcase/en-learn.js?v=tr3"></script>
+  <script src="showcase/prefs.js?v=r6"></script>
+  <script src="showcase/bar.js?v=1" defer></script>
+  <script src="showcase/learn.js?v=r8" defer></script>
   <script src="showcase/learn-demos.js?v=r7" defer></script>
   <script src="showcase/ik-lab.js?v=r22" defer></script>
 </head>
@@ -19,42 +21,62 @@
   <svg class="learn-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><marker id="ar" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.8 L9 5 L0 9.2 Z" class="ar"/></marker><marker id="ar-hot" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.8 L9 5 L0 9.2 Z" class="ar-hot"/></marker><marker id="ar-acc" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.8 L9 5 L0 9.2 Z" class="ar-acc"/></marker><marker id="ar-bad" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.8 L9 5 L0 9.2 Z" class="ar-bad"/></marker></defs></svg>
 
   <header class="bar" aria-label="主导航">
-    <div class="bar-inner">
-      <a class="home" href="index.html" aria-label="返回主页">
-        <span class="home-dot" aria-hidden="true"></span>
-        <span>Armigo Twin</span>
+    <div class="home-bar-inner">
+      <a class="home-brand" href="index.html" aria-label="ARMIGO 返回主页">
+        <span class="home-brand-dot" aria-hidden="true"></span>
+        <span>ARMIGO</span>
       </a>
 
-      <div class="view-tabs" role="navigation" aria-label="视图切换">
-        <a class="view-tab" href="index.html">主页</a>
-        <a class="view-tab" href="overview.html">工程总览</a>
-        <a class="view-tab is-active" href="learn.html" aria-current="page">技术入门</a>
-      </div>
-
-      <nav class="pills" aria-label="页面区块导航">
-        <a class="pill" href="#platform" data-nav-target="platform">仿真平台</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill" href="#motion" data-nav-target="motion">运动控制</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill" href="#vision" data-nav-target="vision">视觉检测</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill" href="#calibration" data-nav-target="calibration">相机标定</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill" href="#agent" data-nav-target="agent">智能体系统</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill" href="#learning" data-nav-target="learning">策略与训练</a>
-        <span class="sep" aria-hidden="true">·</span>
-        <a class="pill" href="#inference" data-nav-target="inference">推理优化</a>
+      <nav class="home-nav" aria-label="本页章节">
+        <a class="home-nav-link" href="#platform" data-nav-target="platform">平台</a>
+        <a class="home-nav-link" href="#motion" data-nav-target="motion">控制</a>
+        <a class="home-nav-link" href="#vision" data-nav-target="vision">视觉</a>
+        <a class="home-nav-link" href="#calibration" data-nav-target="calibration">标定</a>
+        <a class="home-nav-link" href="#agent" data-nav-target="agent">智能体</a>
+        <a class="home-nav-link" href="#learning" data-nav-target="learning">策略</a>
+        <a class="home-nav-link" href="#inference" data-nav-target="inference">推理</a>
       </nav>
 
-      <div class="controls" aria-label="显示偏好">
-        <div class="seg" role="group" aria-label="语言切换" data-control="lang">
-          <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
-          <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
-        </div>
-        <div class="seg" role="group" aria-label="主题切换" data-control="theme">
-          <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">Dark</button>
-          <button type="button" class="seg-btn" data-theme="light" aria-pressed="false">Light</button>
+      <div class="home-bar-end">
+        <details class="home-detail-menu" id="detail-menu">
+          <summary class="home-detail-nav">工程详情</summary>
+          <nav class="home-detail-panel" aria-label="工程详情页面">
+            <a class="home-detail-item is-all" href="overview.html">
+              <span class="home-detail-name">工程总览</span>
+              <span class="home-detail-note">系统架构、开发历程与复现实验</span>
+            </a>
+            <a class="home-detail-item" href="sim.html">
+              <span class="home-detail-name">仿真与教师</span>
+              <span class="home-detail-note">双引擎、接触和脚本教师</span>
+            </a>
+            <a class="home-detail-item" href="agent.html">
+              <span class="home-detail-name">感知与智能体</span>
+              <span class="home-detail-note">标定、检测、决策和三轮迭代</span>
+            </a>
+            <a class="home-detail-item" href="policy.html">
+              <span class="home-detail-name">策略学习</span>
+              <span class="home-detail-note">只看像素的 ACT 和 SmolVLA</span>
+            </a>
+            <a class="home-detail-item" href="inference.html">
+              <span class="home-detail-name">推理优化</span>
+              <span class="home-detail-note">从 195 ms 到 19.8 ms</span>
+            </a>
+            <a class="home-detail-item is-all is-learn" href="learn.html" aria-current="page">
+              <span class="home-detail-name">技术入门</span>
+              <span class="home-detail-note">从零了解这个项目用到的技术</span>
+            </a>
+          </nav>
+        </details>
+        <a class="home-detail-nav home-learn-nav is-current" href="learn.html" aria-current="page">技术入门</a>
+        <div class="controls" aria-label="显示偏好">
+          <div class="seg" role="group" aria-label="语言切换" data-control="lang">
+            <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+            <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
+          </div>
+          <div class="seg" role="group" aria-label="主题切换" data-control="theme">
+            <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">Dark</button>
+            <button type="button" class="seg-btn" data-theme="light" aria-pressed="false">Light</button>
+          </div>
         </div>
       </div>
     </div>
@@ -107,7 +129,7 @@
               <small>相机标定</small>
             </a>
             <div class="learn-chips">
-            <a href="#handeye">相机外参标定</a>
+            <a href="#handeye">相机外参</a>
             </div>
           </li>
           <li class="learn-step">
@@ -127,7 +149,7 @@
             <a class="learn-step-head" href="#learning">
               <span class="mono">06</span>
               <strong>最后会学</strong>
-              <small>策略与训练</small>
+              <small>策略训练</small>
             </a>
             <div class="learn-chips">
             <a href="#act">ACT</a>
@@ -1503,7 +1525,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
                 <div class="mid-eq"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>o</mi><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><mspace width="0.1667em"></mspace><msub><mi>I</mi><mi>o</mi></msub><mo separator="true">,</mo><mspace width="0.2778em"></mspace><msub><mi>π</mi><mi>o</mi></msub><mo separator="true">,</mo><mspace width="0.2778em"></mspace><msub><mi>β</mi><mi>o</mi></msub><mspace width="0.1667em"></mspace><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow></mrow></math></div>
                 <dl class="mid-terms"><div><dt><math><msub><mi>I</mi><mi>o</mi></msub></math></dt><dd>什么时候允许开始。对应每一步的允许列表：底面看过了，就不再提供“看底面”。</dd></div>
 <div><dt><math><msub><mi>π</mi><mi>o</mi></msub></math></dt><dd>开始之后怎么做。可以是脚本，也可以是 ACT 或 SmolVLA，上层不需要知道。</dd></div>
-<div><dt><math><msub><mi>β</mi><mi>o</mi></msub></math></dt><dd>什么时候结束。脚本看流程，学出来的策略看结束步头，出错则看错误码。</dd></div></dl>
+<div><dt><math><msub><mi>β</mi><mi>o</mi></msub></math></dt><dd>什么时候结束。脚本看流程，学出来的策略看终止判断头（判断这一段做完没有），出错则看错误码。</dd></div></dl>
               </section>
               <section class="mid-defs">
                 <h4>让它靠得住的规矩</h4>
@@ -1606,7 +1628,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
 <path d="M846 177 L886 177" class="e " marker-end="url(#ar)"/>
 <text x="1030" y="86" class="t b" text-anchor="end" style="font-size:13.5px">共 5,200 万参数</text>
 <rect x="694" y="300" width="150" height="62" rx="9" class="n hot"/>
-<text x="769" y="327.225" class="t b" text-anchor="middle" style="font-size:15px">结束步头</text>
+<text x="769" y="327.225" class="t b" text-anchor="middle" style="font-size:15px">终止判断头</text>
 <text x="769" y="346.04" class="t g" text-anchor="middle" style="font-size:12.5px">这段何时做完</text>
 <rect x="890" y="300" width="140" height="62" rx="9" class="n acc"/>
 <text x="960" y="327.225" class="t b" text-anchor="middle" style="font-size:15px">102 个类别</text>
@@ -1633,7 +1655,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
 <div><dt>编码器</dt><dd>用注意力让每个 token 参考其他所有 token，例如把腕部画面和关节角对上号。</dd></div>
 <div><dt>解码器</dt><dd>100 个查询各自去问“第 k 帧该在哪里”，一次全部答完，不用一帧接一帧地等。</dd></div>
 <div><dt>潜变量 z</dt><dd>同一个场景，人可能有几种做法。训练时 z 负责记住是哪一种，使用时取 0，也就是最常见的做法。</dd></div>
-<div><dt>结束步头</dt><dd>我们加的部分。它预测这段动作在第几帧做完，流程才知道何时切到下一步。</dd></div></dl>
+<div><dt>终止判断头</dt><dd>我们加的部分。它预测这段动作在第几帧做完，流程才知道何时切到下一步。</dd></div></dl>
               </section>
               <section class="mid-math">
                 <h4>训练目标</h4>
@@ -1642,7 +1664,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
 <div><dt><math><mi>V</mi></math></dt><dd>有效帧。动作已经结束的那些帧不算分。</dd></div>
 <div><dt><math><msub><mi>D</mi><mpadded lspace="0"><mi>KL</mi></mpadded></msub></math></dt><dd>不让 z 藏太多信息。否则训练时靠 z 作弊，使用时 z = 0 就不会做了。</dd></div>
 <div><dt><math><mrow><mi>β</mi><mo>=</mo><mn>10</mn></mrow></math></dt><dd>上一项的力度。</dd></div>
-<div><dt><math><mrow><msub><mi>λ</mi><mtext>end</mtext></msub><mo>=</mo><mn>0.1</mn></mrow></math></dt><dd>结束步分类的权重，不让它抢走主任务。</dd></div></dl>
+<div><dt><math><mrow><msub><mi>λ</mi><mtext>end</mtext></msub><mo>=</mo><mn>0.1</mn></mrow></math></dt><dd>终止判断的权重，不让它抢走主任务。</dd></div></dl>
               </section>
               <section class="mid-ours">
                 <h4>在 ARMIGO 里的具体设置</h4>
@@ -1705,7 +1727,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
 <path d="M342 157 L388 157" class="e " marker-end="url(#ar)"/>
 <path d="M342 233 L388 233" class="e " marker-end="url(#ar)"/>
 <rect x="740" y="26" width="290" height="62" rx="9" class="n hot"/>
-<text x="885" y="53.225" class="t b" text-anchor="middle" style="font-size:15px">结束步头</text>
+<text x="885" y="53.225" class="t b" text-anchor="middle" style="font-size:15px">终止判断头</text>
 <text x="885" y="72.04" class="t g" text-anchor="middle" style="font-size:12.5px">这段动作在第几帧结束</text>
 <path d="M644 57 L736 57" class="e " marker-end="url(#ar)"/>
 <text x="740" y="130" class="t b" text-anchor="start" style="font-size:13.5px">动作专家的两种层，交替出现：</text>
@@ -1762,7 +1784,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
               </section>
               <section class="mid-ours">
                 <h4>在 ARMIGO 里的具体设置</h4>
-                <ul><li>共 4.51 亿参数，真正训练的约 1 亿：动作专家、状态和动作的输入输出层、结束步头。</li><li>从公开的 smolvla_base 权重出发，用仿真示范微调。</li><li>10 步不能直接砍成 5 步，成功率会掉 5 个百分点。先蒸馏一个 5 步学生，再配上 DSRL，才和原来持平（1,117 对 1,121 / 1,200）。</li></ul>
+                <ul><li>共 4.51 亿参数，真正训练的约 1 亿：动作专家、状态和动作的输入输出层、终止判断头。</li><li>从公开的 smolvla_base 权重出发，用仿真示范微调。</li><li>10 步不能直接砍成 5 步，成功率会掉 5 个百分点。先蒸馏一个 5 步学生，再配上 DSRL，才和原来持平（1,117 对 1,121 / 1,200）。</li></ul>
               </section>
             </div>
           </details>
@@ -2253,7 +2275,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
                 <div class="mid-eq"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi class="mathcal">ℒ</mi><mi>π</mi></msub><mo>=</mo><mi>𝔼</mi><mrow><mo fence="true" form="prefix" symmetric="true" minsize="1.8em" maxsize="1.8em">[</mo><mi>β</mi><mspace width="0.1667em"></mspace><msub><mi>D</mi><mpadded lspace="0"><mi>KL</mi></mpadded></msub><mrow><mo fence="true" form="prefix" symmetric="true" minsize="1.2em" maxsize="1.2em">(</mo><mi class="mathcal">𝒩</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>μ</mi><mi>ϕ</mi></msub><mo separator="true">,</mo><msubsup><mi>σ</mi><mi>ϕ</mi><mn>2</mn></msubsup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mspace width="0.1667em"></mspace><mi>‖</mi><mspace width="0.1667em"></mspace><mi class="mathcal">𝒩</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mi>I</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" symmetric="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><mo>−</mo><munder><mi>min</mi><mi>i</mi></munder><mo>⁡</mo><mspace width="0.1667em"></mspace><msub><mi>Q</mi><mi>i</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mi>w</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" symmetric="true" minsize="1.8em" maxsize="1.8em">]</mo></mrow></mrow></math></div>
                 <dl class="mid-terms"><div><dt><math><mrow><mo form="prefix" stretchy="false">−</mo><msub><mi>min</mi><mi>i</mi></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><msub><mi>Q</mi><mi>i</mi></msub></mrow></math></dt><dd>往评论家认为分高的噪声移动。</dd></div>
 <div><dt><math><msub><mi>D</mi><mpadded lspace="0"><mi>KL</mi></mpadded></msub></math></dt><dd>离标准正态噪声有多远。SmolVLA 训练时只见过这种噪声。</dd></div>
-<div><dt><math><mrow><mi>β</mi><mo>=</mo><mn>0.01</mn></mrow></math></dt><dd>两者的平衡。太小会跑偏，太大就什么也学不到。</dd></div></dl>
+<div><dt><math><mrow><mi>β</mi><mo>=</mo><mn>0.01</mn></mrow></math></dt><dd>上面两项之间的权重。太小会跑偏，太大就什么也学不到。</dd></div></dl>
               </section>
               <section class="mid-ours">
                 <h4>在 ARMIGO 里的具体设置</h4>
@@ -2650,7 +2672,7 @@ action = static_out.clone()</code></pre>
               </section>
               <section class="mid-ours">
                 <h4>在 ARMIGO 里的具体设置</h4>
-                <ul><li>整条路径都录进去：视觉编码、语言前缀、10 步去噪、结束步判断。</li><li>kernel 几乎一个没少（15,554 个），少掉的是中间的等待。34.3 毫秒已经贴近显卡自己的用时 33.1 毫秒。</li><li>结果逐位相同，属于“数值不变”的改动，通过比特比对就能验收。</li></ul>
+                <ul><li>整条路径都录进去：视觉编码、语言前缀、10 步去噪、终止判断。</li><li>kernel 几乎一个没少（15,554 个），少掉的是中间的等待。34.3 毫秒已经贴近显卡自己的用时 33.1 毫秒。</li><li>结果逐位相同，属于“数值不变”的改动，通过比特比对就能验收。</li></ul>
               </section>
             </div>
           </details>
@@ -2871,7 +2893,7 @@ action = static_out.clone()</code></pre>
             <summary><span class="mid-badge">深度探究</span><span class="mid-title">14 毫秒花在哪，新数据包长什么样</span></summary>
             <div class="mid-body">
               <div class="mid-fig" tabindex="0" role="group" aria-label="结构图，可左右滑动"><svg class="learn-svg fig-wide" viewBox="0 0 1040 356" role="img" aria-label="JSON 和二进制两种传输的用时，以及二进制数据包的结构">
-<text x="10" y="22" class="t b" text-anchor="start" style="font-size:15px">JSON：共 15.1 毫秒</text>
+<text x="10" y="22" class="t b" text-anchor="start" style="font-size:15px">JSON：空模型往返共 15.1 毫秒</text>
 <rect x="10" y="34" width="313.483" height="54" rx="6" class="n bad"/>
 <text x="166.742" y="56.53" class="t b" text-anchor="middle" style="font-size:14px">图片转文本</text>
 <text x="166.742" y="76.0976" class="t g" text-anchor="middle" style="font-size:13px">4.7</text>
@@ -3091,7 +3113,7 @@ action = static_out.clone()</code></pre>
               </section>
               <section class="mid-ours">
                 <h4>在 ARMIGO 里的具体设置</h4>
-                <ul><li>动作误差的底线是 1.53 毫弧度，来自 16 位本身的舍入。整个模型换成 8 位（FP8）是 8.28，换成 4 位（NVFP4）是 29.6。</li><li>最敏感的是语言部分的前 4 层，因为后面所有模块都要用它的输出。</li><li>一次算 1 份时，视觉部分估计能省 1.5 毫秒，动作专家反而多花 7.5 毫秒，所以没有采用，也没有继续做 QAT。</li></ul>
+                <ul><li>动作误差的底线是 1.53 毫弧度，来自 16 位本身的舍入。整个模型换成 8 位（FP8），平均动作误差是 8.28 毫弧度；换成 4 位（NVFP4）是 29.6 毫弧度。</li><li>最敏感的是语言部分的前 4 层，因为后面所有模块都要用它的输出。</li><li>一次算 1 份时，视觉部分估计能省 1.5 毫秒，动作专家反而多花 7.5 毫秒，所以没有采用，也没有继续做 QAT。</li></ul>
               </section>
             </div>
           </details>
@@ -3235,7 +3257,7 @@ action = static_out.clone()</code></pre>
               </section>
               <section class="mid-ours">
                 <h4>在 ARMIGO 里的具体设置</h4>
-                <ul><li>只训练动作专家，约 1 亿参数。视觉、语言和结束步判断都冻结，老师和学生共用一份结果。</li><li>一半样本用普通噪声，一半用 DSRL 实际挑过的噪声。共 4,000 步，约 3.5 小时。</li><li>5 步学生的动作误差是 1.46 毫弧度，达标（门槛 2.0）。2 步学生是 3.14，没有通过。</li><li>不配 DSRL 时，5 步学生会低 2.5 到 4 个百分点，所以两者要一起用。模型耗时预计从 16.7 降到约 13.3 毫秒，这个组合还没有实测。</li></ul>
+                <ul><li>只训练动作专家，约 1 亿参数。视觉、语言和终止判断都冻结，老师和学生共用一份结果。</li><li>一半样本用普通噪声，一半用 DSRL 实际挑过的噪声。共 4,000 步，约 3.5 小时。</li><li>5 步学生的动作误差是 1.46 毫弧度，达标（门槛 2.0）。2 步学生是 3.14，没有通过。</li><li>不配 DSRL 时，5 步学生会低 2.5 到 4 个百分点，所以两者要一起用。模型耗时预计从 16.7 降到约 13.3 毫秒，这个组合还没有实测。</li></ul>
               </section>
             </div>
           </details>
@@ -3271,11 +3293,12 @@ action = static_out.clone()</code></pre>
         </div>
       </div>
     </section>
+    <nav class="wrap dt-pager" aria-label="上一页和下一页"><a href="inference.html"><span>上一页</span><strong>推理优化</strong></a></nav>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div><strong>Armigo Twin</strong> · <span>开源 SO-101 数字孪生分拣工位</span></div>
+      <div><strong>ARMIGO</strong> · <span>开源 SO-101 数字孪生分拣工位</span></div>
       <div class="footer-links">
         <a href="#top">返回顶部 ↑</a>
         <a href="index.html">主页</a>

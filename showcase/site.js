@@ -1349,6 +1349,11 @@
       return node;
     }
 
+    /* One decimal, without the "-0.0" that rounding noise around zero would flash. */
+    function mm1(v) {
+      return (Math.round(v * 10) / 10 || 0).toFixed(1);
+    }
+
     function computePoint(mode, deg) {
       const rad = (deg * Math.PI) / 180;
       const hu = Number(mode.halfUMm) || 15.9;
@@ -1547,8 +1552,8 @@
       if (phiValEl) phiValEl.textContent = Math.round(phiDeg) + "°";
 
       if (telValNodes.phi) telValNodes.phi.textContent = Math.round(phiDeg) + "°";
-      if (telValNodes.cam) telValNodes.cam.textContent = pt.camX.toFixed(1) + ", " + pt.camY.toFixed(1) + " mm";
-      if (telValNodes.jaw) telValNodes.jaw.textContent = pt.jawX.toFixed(1) + ", " + pt.jawY.toFixed(1) + " mm";
+      if (telValNodes.cam) telValNodes.cam.textContent = mm1(pt.camX) + ", " + mm1(pt.camY) + " mm";
+      if (telValNodes.jaw) telValNodes.jaw.textContent = mm1(pt.jawX) + ", " + mm1(pt.jawY) + " mm";
       if (telValNodes.ecc) telValNodes.ecc.textContent = pt.ecc.toFixed(1) + " mm";
       if (telValNodes.dist) telValNodes.dist.textContent = pt.surfDist.toFixed(1) + " mm";
     }

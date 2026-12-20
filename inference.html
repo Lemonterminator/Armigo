@@ -4,16 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>推理优化 · ARMIGO</title>
-  <meta name="description" content="SmolVLA 的推理延迟怎么从 195 ms 降到 19.8 ms：先找到时间花在哪里，再录图、改传输、合并计算。哪些方法没用，也写在这里。">
-  <link rel="stylesheet" href="showcase/style.css?v=r29">
-  <link rel="stylesheet" href="showcase/home.css?v=r38">
-  <link rel="stylesheet" href="showcase/home-light.css?v=r4">
+  <title data-zh="推理优化 · ARMIGO">Inference · ARMIGO</title>
+  <meta name="description" content="How SmolVLA’s inference delay went from 195 ms to 19.8 ms: find where the time goes, then record the graph, change the transport and merge small computations. What did not work is here too." data-zh="SmolVLA 的推理延迟怎么从 195 ms 降到 19.8 ms：先找到时间花在哪里，再录图、改传输、合并计算。哪些方法没用，也写在这里。">
+  <link rel="stylesheet" href="showcase/style.css?v=r30">
+  <link rel="stylesheet" href="showcase/home.css?v=r39">
+  <link rel="stylesheet" href="showcase/home-light.css?v=r5">
   <link rel="stylesheet" href="showcase/learn.css?v=r8">
-  <link rel="stylesheet" href="showcase/detail.css?v=r4">
-  <script src="showcase/en-inference.js?v=story1"></script>
-  <script src="showcase/prefs.js?v=r4"></script>
-  <script src="showcase/detail.js?v=r2" defer></script>
+  <link rel="stylesheet" href="showcase/detail.css?v=r7">
+  <link rel="stylesheet" href="showcase/bar.css?v=2">
+  <script src="showcase/en-inference.js?v=tr1"></script>
+  <script src="showcase/prefs.js?v=r6"></script>
+  <script src="showcase/bar.js?v=1" defer></script>
+  <script src="showcase/detail.js?v=r5" defer></script>
 </head>
 <body class="home-page learn-page detail-page">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -34,17 +36,12 @@
       </nav>
 
       <div class="home-bar-end">
-        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
         <details class="home-detail-menu" id="detail-menu">
-          <summary class="home-detail-nav">工程详情</summary>
+          <summary class="home-detail-nav is-current">工程详情</summary>
           <nav class="home-detail-panel" aria-label="工程详情页面">
             <a class="home-detail-item is-all" href="overview.html">
               <span class="home-detail-name">工程总览</span>
               <span class="home-detail-note">系统架构、开发历程与复现实验</span>
-            </a>
-            <a class="home-detail-item is-all is-learn" href="learn.html">
-              <span class="home-detail-name">技术入门</span>
-              <span class="home-detail-note">从零了解这个项目用到的技术</span>
             </a>
             <a class="home-detail-item" href="sim.html">
               <span class="home-detail-name">仿真与教师</span>
@@ -62,8 +59,13 @@
               <span class="home-detail-name">推理优化</span>
               <span class="home-detail-note">从 195 ms 到 19.8 ms</span>
             </a>
+            <a class="home-detail-item is-all is-learn" href="learn.html">
+              <span class="home-detail-name">技术入门</span>
+              <span class="home-detail-note">从零了解这个项目用到的技术</span>
+            </a>
           </nav>
         </details>
+        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
         <div class="controls" aria-label="显示偏好">
           <div class="seg" role="group" aria-label="语言切换" data-control="lang">
             <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
