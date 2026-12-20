@@ -633,3 +633,24 @@
   .film-cues span { visibility: visible; grid-area: auto; }
   .scene-options button { cursor: auto; }
 }
+
+/* Step 3 three-question breakdown paired with right-hand tabbed mechanism */
+.step3-parts {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+}
+.step3-part {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.step3-part h3 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: clamp(17px, 1.35vw, 19px);
+  line-height: 1.4;
+  letter-spacing: -.015em;
+}
+.mech-3 .film video {
+  aspect-ratio: 16 / 9;
+}

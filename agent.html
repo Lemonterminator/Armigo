@@ -10,9 +10,9 @@
   <link rel="stylesheet" href="showcase/home.css?v=r39">
   <link rel="stylesheet" href="showcase/home-light.css?v=r5">
   <link rel="stylesheet" href="showcase/learn.css?v=r9">
-  <link rel="stylesheet" href="showcase/detail.css?v=r7">
+  <link rel="stylesheet" href="showcase/detail.css?v=r8">
   <link rel="stylesheet" href="showcase/bar.css?v=2">
-  <script src="showcase/en-agent.js?v=tr4"></script>
+  <script src="showcase/en-agent.js?v=tr5"></script>
   <script src="showcase/prefs.js?v=r6"></script>
   <script src="showcase/bar.js?v=1" defer></script>
   <script src="showcase/inventory-data.js?v=r23" defer></script>
@@ -32,6 +32,7 @@
 
       <nav class="home-nav" aria-label="本页章节">
         <a class="home-nav-link" href="#calibration" data-spy>标定</a>
+        <a class="home-nav-link" href="#coarse-locate" data-spy>定位</a>
         <a class="home-nav-link" href="#views" data-spy>看六面</a>
         <a class="home-nav-link" href="#detector" data-spy>检测</a>
         <a class="home-nav-link" href="#decide" data-spy>决策</a>
@@ -110,7 +111,7 @@
             <figcaption>机械臂夹着标定板摆 40 个姿态，右上角是顶视相机看到的画面。这一次解出的相机位置误差 0.63 mm、0.12°。</figcaption>
           </figure>
           <ol class="dt-steps">
-            <li><strong>开工前标定</strong><p>260 个布局上，相机位置误差中位数 1.92 mm，九成在 3.94 mm 以内。</p></li>
+            <li><strong>开工前标定</strong><p>机械臂夹着 2×2 ArUco 标定卡摆出 40 个姿态，每帧用 PnP 解出标定卡相对相机的位姿，再结合关节读数算出的夹爪位姿，先用 Park–Martin 方法求初值，再用 Levenberg–Marquardt 联合最小化角点重投影误差，解出顶视相机外参、标定卡夹持偏置和 3 个中间关节的零偏。标定结束后撤掉标定卡，后续不再依赖人工标记。260 个布局上，相机位置误差中位数 1.92 mm，九成在 3.94 mm 以内。</p></li>
             <li><strong>中途发现漂移</strong><p>腕部复核的修正量超过 6.5 mm，或桌面高度差超过 3 mm，就报警并重新标定。</p></li>
             <li><strong>抓取前再看一圈</strong><p>相机漂移时，顶视图给出的积木位置会偏 15 mm。腕部相机绕着看 8 个角度后，误差降到 0.7 mm（中位数，60 个漂移布局里找对积木的 43 个）。</p></li>
           </ol>
@@ -148,6 +149,55 @@
           </div>
         </details>
         <p class="dt-next">想看从坐标系闭环到 AX = XB 的图解和完整公式？技术入门里有 <a href="learn.html#handeye">相机外参标定</a> 的讲解。</p>
+      </div>
+    </section>
+
+    <!-- 1b 顶视粗定位 -->
+    <section id="coarse-locate" class="dt-sec">
+      <div class="wrap">
+        <div class="dt-head">
+          <h2>顶视深度先粗定位：从点云里找到积木在哪</h2>
+          <p>把顶视深度图按标定外参反投影到机器人坐标系，先用最小二乘拟合桌面平面（避免相机旋转误差让桌面倾斜）。再筛选高出桌面 6–50 mm、在臂展内且在两个碗外的点云，按 1 mm 网格聚类取最大团块，提取顶面 4 mm 点带并拟最小外接矩形，得到积木的粗略中心、朝向和尺寸类别（2×2 或 2×4）。</p>
+        </div>
+        <div class="dt-split">
+          <figure class="dt-media">
+            <video controls muted loop playsinline preload="metadata" width="1920" height="1080" poster="showcase/media/step3_top_depth_localise.png" aria-label="Isaac RTX 实测 · 顶视深度图粗定位（外参漂移下中心偏 24.1 mm）">
+              <source src="showcase/media/step3_top_depth_localise.mp4" type="video/mp4">
+              <a href="showcase/media/step3_top_depth_localise.mp4">Isaac RTX 实测 · 顶视深度图粗定位（外参漂移下中心偏 24.1 mm）</a>
+            </video>
+            <figcaption>Isaac RTX 实测（外参漂移下）：深度点云准确识别 2×4 尺寸（63.6 × 31.8 mm）与朝向（偏差 1.72°），但受相机漂移影响，中心仍有 24.1 mm 偏差。</figcaption>
+          </figure>
+          <ol class="dt-steps">
+            <li><strong>先拟桌面，抗倾角漂移</strong><p>外参存在轻微旋转误差时，按固定高度切平面会丢掉一端点云。先对桌面点做最小二乘平面拟合，再算每个点相对桌面的法向高度。</p></li>
+            <li><strong>过滤背景与双碗</strong><p>只保留高出桌面 6–50 mm、在臂展内且在两只碗之外的点云，按 1 mm 网格聚类并取最大团块。</p></li>
+            <li><strong>顶面 4 mm 点带定粗位姿</strong><p>提取团块最高 4 mm 点带拟合最小外接矩形，输出粗略中心、朝向与尺寸类别（2×2 或 2×4），把机械臂先引导到积木上方。</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1c 腕部精定位 -->
+    <section id="wrist-refine" class="dt-sec">
+      <div class="wrap">
+        <div class="dt-head">
+          <h2>腕部绕看一圈：从十几毫米偏差压到 1 毫米内</h2>
+          <p>顶视给出的朝向已经能让夹爪对准积木较窄的一边，但相机漂移时中心仍可能偏出十几毫米。于是夹爪悬停在粗定位上方 40 mm，带动偏置约 57 mm 的腕部相机绕看最多 8 个角度（遇自碰撞则取最长无碰撞弧段）。每帧只用关节读数和设计安装位置推算相机位姿，去掉桌面阴影后把已知尺寸的 3D 长方体轮廓投回画面，搜索 (x, y, yaw) 使区域对比度最大；被截断（CLIPPED）或有歧义（AMBIGUOUS）的单帧直接拒收。</p>
+          <p>腕部安装偏置会让单帧估计值随滚转角转圈——拍满一整圈取逐轴中位数即可互相抵消，只拍到弧段则用最小二乘连同偏置一起解出。在线流程用精修后的中心 (x, y) 替换顶视估计，朝向、高度和尺寸沿用顶视结果。定位结束后，再把裁剪画面交给 CrossNet 检测黑叉。</p>
+        </div>
+        <div class="dt-split">
+          <figure class="dt-media">
+            <video controls muted loop playsinline preload="metadata" width="1920" height="1080" poster="showcase/media/step3_wrist_ring_localise.png" aria-label="Isaac RTX + PhysX 实测 · 8 视角环视精定位（7/8 有效，24.1 → 0.94 mm）">
+              <source src="showcase/media/step3_wrist_ring_localise.mp4" type="video/mp4">
+              <a href="showcase/media/step3_wrist_ring_localise.mp4">Isaac RTX + PhysX 实测 · 8 视角环视精定位（7/8 有效，24.1 → 0.94 mm）</a>
+            </video>
+            <figcaption>Isaac RTX + PhysX 实测：8 个无碰撞视角中第 2 帧因出画被拒收（CLIPPED），其余 7 帧逐轴中位数融合后，中心误差从 24.13 mm 降到 0.94 mm。</figcaption>
+          </figure>
+          <ol class="dt-steps">
+            <li><strong>只用关节读数推算相机</strong><p>不依赖顶视外参也不读仿真真值，每帧腕部相机位姿仅靠关节编码器与设计安装位姿推算，规划前先滤掉自碰撞角度。</p></li>
+            <li><strong>3D 轮廓对比度匹配</strong><p>去阴影分割前景后，把已知尺寸的 3D 长方体轮廓投影回画面搜索 (x, y, yaw) 使区域对比度最大，被截断或有歧义的单帧直接拒收。</p></li>
+            <li><strong>整圈抵消偏置，只替换中心</strong><p>拍满整圈取逐轴中位数抵消安装偏置，残弧则用最小二乘联合解出；在线流程只替换中心 (x, y)，朝向、高度和尺寸沿用顶视，随后把裁剪画面交给 CrossNet。</p></li>
+          </ol>
+        </div>
       </div>
     </section>
 

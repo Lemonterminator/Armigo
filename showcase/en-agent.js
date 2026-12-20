@@ -290,7 +290,7 @@ window.ARMIGO_EN = {
   "相机外参标定": "camera extrinsic calibration",
   "的讲解。": "."
 };
-window.ARMIGO_EN_MEDIA = ["wrist_orbit_side_defect", "stage2_agent_outer", "stage2_agent_inner", "stage2_mcp_omniscient", "stage2_mcp_realistic", "crossnet_architecture"];
+window.ARMIGO_EN_MEDIA = ["wrist_orbit_side_defect", "stage2_agent_outer", "stage2_agent_inner", "stage2_mcp_omniscient", "stage2_mcp_realistic", "crossnet_architecture", "step3_top_depth_localise", "step3_wrist_ring_localise"];
 
 Object.assign(window.ARMIGO_EN, {
   "配对测试记录 ·": "Paired test record ·",
@@ -346,5 +346,28 @@ Object.assign(window.ARMIGO_EN, {
   "工程总览": "Engineering overview",
   "系统架构、开发历程与复现实验": "Architecture, timeline and reproducibility",
   "在同一个布局中，规则先做腕扫，Qwen 先看底面。两条路径都分拣正确。": "In the same layout, the rule chose a wrist scan while Qwen checked the underside first. Both sorted the brick correctly.",
-  "评测器也会出错": "When the evaluator gets it wrong"
+  "评测器也会出错": "When the evaluator gets it wrong",
+  "定位": "Locate",
+  "机械臂夹着 2×2 ArUco 标定卡摆出 40 个姿态，每帧用 PnP 解出标定卡相对相机的位姿，再结合关节读数算出的夹爪位姿，先用 Park–Martin 方法求初值，再用 Levenberg–Marquardt 联合最小化角点重投影误差，解出顶视相机外参、标定卡夹持偏置和 3 个中间关节的零偏。标定结束后撤掉标定卡，后续不再依赖人工标记。260 个布局上，相机位置误差中位数 1.92 mm，九成在 3.94 mm 以内。": "The arm moves a 2×2 ArUco card through 40 poses. Each frame solves the card pose via PnP and pairs it with the gripper pose from joint readings: Park–Martin provides an initial estimate, then Levenberg–Marquardt jointly minimizes corner reprojection error to solve the overhead camera’s extrinsics, card grip offset, and three intermediate joint zero offsets. Once done, the card leaves the scene. Across 260 layouts the median camera position error is 1.92 mm, and 90% are within 3.94 mm.",
+  "顶视深度先粗定位：从点云里找到积木在哪": "Coarse pose from overhead depth: finding the brick in the point cloud",
+  "把顶视深度图按标定外参反投影到机器人坐标系，先用最小二乘拟合桌面平面（避免相机旋转误差让桌面倾斜）。再筛选高出桌面 6–50 mm、在臂展内且在两个碗外的点云，按 1 mm 网格聚类取最大团块，提取顶面 4 mm 点带并拟最小外接矩形，得到积木的粗略中心、朝向和尺寸类别（2×2 或 2×4）。": "Using the calibrated extrinsics, the overhead depth map back-projects into the robot frame and fits the table plane by least squares so camera tilt does not break the height threshold. Points 6–50 mm above the table, inside reach, and outside both bowls are clustered on a 1 mm grid; a min-area rectangle on the top 4 mm band yields the brick’s coarse center, yaw, and size class (2×2 or 2×4).",
+  "Isaac RTX 实测 · 顶视深度图粗定位（外参漂移下中心偏 24.1 mm）": "Isaac RTX run · Overhead depth localization (24.1 mm off under drift)",
+  "Isaac RTX 实测（外参漂移下）：深度点云准确识别 2×4 尺寸（63.6 × 31.8 mm）与朝向（偏差 1.72°），但受相机漂移影响，中心仍有 24.1 mm 偏差。": "Isaac RTX run (under camera drift): the depth point cloud recovers the 2×4 size (63.6 × 31.8 mm) and yaw (1.72° error), yet camera drift still leaves the center 24.1 mm off.",
+  "先拟桌面，抗倾角漂移": "Fit the table first against tilt",
+  "外参存在轻微旋转误差时，按固定高度切平面会丢掉一端点云。先对桌面点做最小二乘平面拟合，再算每个点相对桌面的法向高度。": "With slight rotational error in the extrinsics, a flat height cut slices off one end of the brick. Fitting the table plane by least squares first lets us measure true height normal to the table.",
+  "过滤背景与双碗": "Filter background and bowls",
+  "只保留高出桌面 6–50 mm、在臂展内且在两只碗之外的点云，按 1 mm 网格聚类并取最大团块。": "Keep only points 6–50 mm above the table, within arm reach, and outside both bowls, then cluster them on a 1 mm grid and take the largest blob.",
+  "顶面 4 mm 点带定粗位姿": "Top 4 mm band gives coarse pose",
+  "提取团块最高 4 mm 点带拟合最小外接矩形，输出粗略中心、朝向与尺寸类别（2×2 或 2×4），把机械臂先引导到积木上方。": "A minimum-area rectangle on the top 4 mm slice yields the coarse center, yaw, and size class (2×2 or 2×4) to guide the arm over the brick.",
+  "腕部绕看一圈：从十几毫米偏差压到 1 毫米内": "Circling with the wrist camera: cutting error below 1 mm",
+  "顶视给出的朝向已经能让夹爪对准积木较窄的一边，但相机漂移时中心仍可能偏出十几毫米。于是夹爪悬停在粗定位上方 40 mm，带动偏置约 57 mm 的腕部相机绕看最多 8 个角度（遇自碰撞则取最长无碰撞弧段）。每帧只用关节读数和设计安装位置推算相机位姿，去掉桌面阴影后把已知尺寸的 3D 长方体轮廓投回画面，搜索 (x, y, yaw) 使区域对比度最大；被截断（CLIPPED）或有歧义（AMBIGUOUS）的单帧直接拒收。": "The overhead yaw already aligns the jaws across the brick’s narrow side, yet camera drift can still push the center off by over a centimeter. The gripper hovers 40 mm above the coarse estimate and swings the wrist camera (offset ~57 mm) through up to 8 views (or the longest collision-free arc). Each frame derives its camera pose strictly from joint readings and the designed mount, removes table shadows, and projects the known 3D brick cuboid into the image to maximize region contrast over (x, y, yaw). Clipped or ambiguous frames are rejected.",
+  "腕部安装偏置会让单帧估计值随滚转角转圈——拍满一整圈取逐轴中位数即可互相抵消，只拍到弧段则用最小二乘连同偏置一起解出。在线流程用精修后的中心 (x, y) 替换顶视估计，朝向、高度和尺寸沿用顶视结果。定位结束后，再把裁剪画面交给 CrossNet 检测黑叉。": "Wrist-mount error makes single-view estimates orbit around the true center as the wrist rolls: a full ring takes the per-axis median to cancel it, while a partial arc solves the offset by least squares. At runtime the refined (x, y) replaces the overhead center while yaw, height, and size stay from the top view. CrossNet then crops around the brick to inspect for the black cross.",
+  "Isaac RTX + PhysX 实测 · 8 视角环视精定位（7/8 有效，24.1 → 0.94 mm）": "Isaac RTX + PhysX run · 8-view wrist ring (7/8 valid, 24.1 → 0.94 mm)",
+  "Isaac RTX + PhysX 实测：8 个无碰撞视角中第 2 帧因出画被拒收（CLIPPED），其余 7 帧逐轴中位数融合后，中心误差从 24.13 mm 降到 0.94 mm。": "Isaac RTX + PhysX run: view 2 of 8 is rejected as CLIPPED; fusing the remaining 7 views by per-axis median cuts center error from 24.13 mm to 0.94 mm.",
+  "只用关节读数推算相机": "Camera pose from joints alone",
+  "不依赖顶视外参也不读仿真真值，每帧腕部相机位姿仅靠关节编码器与设计安装位姿推算，规划前先滤掉自碰撞角度。": "Without overhead extrinsics or simulator ground truth, each wrist view is posed solely from joint encoders and the designed mount, with self-colliding angles filtered out up front.",
+  "3D 轮廓对比度匹配": "3D silhouette contrast matching",
+  "去阴影分割前景后，把已知尺寸的 3D 长方体轮廓投影回画面搜索 (x, y, yaw) 使区域对比度最大，被截断或有歧义的单帧直接拒收。": "After shadow-invariant foreground segmentation, the known 3D brick cuboid projects into the frame to maximize region contrast over (x, y, yaw); clipped or ambiguous views are rejected.",
+  "整圈抵消偏置，只替换中心": "Cancel mount bias, replace center only",
+  "拍满整圈取逐轴中位数抵消安装偏置，残弧则用最小二乘联合解出；在线流程只替换中心 (x, y)，朝向、高度和尺寸沿用顶视，随后把裁剪画面交给 CrossNet。": "A full ring cancels mount offset via the per-axis median while a partial arc solves it by least squares; at runtime only (x, y) is updated, keeping yaw, height, and size from the top view before CrossNet inspects the crop."
 });

@@ -11,11 +11,11 @@
   <link rel="stylesheet" href="showcase/home-light.css?v=r5">
   <link rel="stylesheet" href="showcase/story.css?v=esc2">
   <link rel="stylesheet" href="showcase/home-timeline.css?v=r4">
-  <link rel="stylesheet" href="showcase/overview.css?v=esc1">
+  <link rel="stylesheet" href="showcase/overview.css?v=esc4">
   <link rel="stylesheet" href="showcase/bar.css?v=2">
   <script src="showcase/home-timeline.js?v=r4" defer></script>
   <script src="showcase/overview.js?v=4" defer></script>
-  <script src="showcase/en-overview.js?v=tr5"></script>
+  <script src="showcase/en-overview.js?v=tr12"></script>
   <script src="showcase/prefs.js?v=r6"></script>
   <script src="showcase/bar.js?v=1" defer></script>
   <script src="showcase/home.js?v=story2" defer></script>
@@ -85,7 +85,7 @@
     <section id="top" class="wrap build-intro">
       <p class="folio">ARMIGO / <span>工程总览</span></p>
       <h1>一块积木，六个工程问题</h1>
-      <p>让 SO-101 找出带黑叉的积木，放进对应的碗。我们从一段能读坐标的脚本开始，逐步让机械臂自己观察、决策和行动。</p>
+      <p>让 SO-101 找出带黑叉的积木，放进对应的碗。我们从一段直读精确 3D 坐标的脚本开始，逐步移除特权真值信息，把观察、决策和行动交给机械臂智能体。</p>
     </section>
     <section id="architecture" class="wrap build" aria-label="分拣系统的六次改进">
       <nav class="step-index" aria-label="跳转到工程阶段">
@@ -135,10 +135,10 @@
           <article class="build-step" id="step-2" aria-labelledby="question-2">
             <div class="build-copy">
               <p class="build-tag"><b>02</b> <span>智能体 · 主动视觉</span></p>
-              <h2 id="question-2">让大模型决定下一步</h2>
+              <h2 id="question-2">让智能体决定下一步</h2>
               <p class="build-question">看了五个面都没发现黑叉，能放进绿碗了吗？</p>
-              <p>还差底面。原先脚本按固定顺序观察。现在，LangGraph 每次都把看过的面和检测分数送回决策节点。若有多个动作可选，本地 Qwen 再根据这些证据和剩余观察次数选下一步。</p>
-              <p>这一局，Qwen 先选腕部环视。两张照片覆盖五个面，只剩底面要看，规则直接让机械臂举起积木。底面得分 +0.86，超过阈值 0，系统改走缺陷件路线，放进粉碗。</p>
+              <p>还差底面未查。原先脚本按固定顺序观察。现在，LangGraph 作为显式状态机，每次都把看过的面和检测分数送回决策节点。若有多个动作可选，本地 Qwen3.8-27B 再根据这些证据和剩余观察次数选下一步。</p>
+              <p>这一局，Qwen 先选腕部环视。两张照片覆盖五个面，只剩底面要看，规则直接让机械臂举起积木。底面得分 +0.86，超过阈值 0，系统判定积木有缺陷，放进粉碗。</p>
             </div>
             <figure class="build-figure mechanism mech-2" aria-labelledby="caption-2">
               <figcaption>
@@ -216,23 +216,73 @@
               <p class="build-tag"><b>03</b> <span>相机标定 · CrossNet</span></p>
               <h2 id="question-3">拿走上帝视角</h2>
               <p class="build-question">拿不到仿真坐标，只靠相机和关节读数，夹爪还能对准吗？</p>
-              <p>用 40 个姿态标定顶视相机，先估计积木在哪。再从 8 个角度拍腕部照片，用关节读数算出每次的拍摄位置，把轮廓投到同一平面，重新估算积木中心。CrossNet 负责找黑叉。</p>
-            </div>
-            <figure class="build-figure" aria-labelledby="caption-3">
-              <div class="build-media">
-                <video controls muted loop playsinline preload="none" poster="showcase/media/stage2_handeye_calib.png" aria-label="相机标定 · 用不同姿态校准顶视相机">
-                  <source src="showcase/media/stage2_handeye_calib.mp4" type="video/mp4">
-                  <a href="showcase/media/stage2_handeye_calib.mp4">相机标定 · 用不同姿态校准顶视相机</a>
-                </video>
+              <div class="step3-parts">
+                <section class="step3-part" id="step-3-calib">
+                  <h3>1. 相机在机械臂的坐标系的什么位置？</h3>
+                  <p>机械臂夹着 ArUco 标定卡摆出 40 个姿态。结合关节读数，系统算出顶视相机的位姿和关节零偏。标定完就撤掉标定卡，后面不再依赖任何标记。</p>
+                </section>
+                <section class="step3-part" id="step-3-coarse">
+                  <h3>2. 积木在哪里，大概要把机械臂移动到桌子上的什么位置？</h3>
+                  <p>顶视深度图把画面转成三维点。系统先拟出桌面，去掉背景和两只碗，再从积木顶面读出大致中心、朝向和尺寸，把机械臂先带到积木上方。</p>
+                </section>
+                <section class="step3-part" id="step-3-refine">
+                  <h3>3. 怎么精细估计它的姿态来从窄的一边抓起积木？</h3>
+                  <p>顶视图已经能把夹爪对准积木窄边，但相机一漂移，中心仍会偏出十几毫米。夹爪悬停在上方，带腕部相机绕看最多 8 个角度，靠三维轮廓匹配和多视角合并把中心误差压到 1 毫米以内，再把裁剪画面交给 CrossNet 找黑叉。</p>
+                </section>
               </div>
-              <figcaption id="caption-3">相机标定 · 用不同姿态校准顶视相机</figcaption>
-              <div class="build-diagram">
-                <ol aria-label="本阶段系统架构">
-                  <li class="changed"><small>输入</small><strong><a href="agent.html#calibration">相机与关节</a></strong></li>
-                  <li><small>决策</small><strong><a href="agent.html#decide">Qwen 选动作</a></strong></li>
-                  <li><small>执行</small><strong><a href="sim.html#gripper">脚本动作</a></strong></li>
-                </ol>
-                <p>撤掉仿真坐标，位置和缺陷都从画面中获取。</p>
+            </div>
+            <figure class="build-figure mechanism mech-3" aria-labelledby="caption-3">
+              <figcaption>
+                <strong id="caption-3">无真值定位三步流水线</strong>
+                <button type="button" class="motion-switch" hidden>
+                  <span class="stop">暂停</span><span class="start">播放</span>
+                </button>
+              </figcaption>
+              <div class="scene-options" role="group" aria-labelledby="caption-3">
+                <button type="button" aria-controls="scene-3-1">1 相机标定</button>
+                <button type="button" aria-controls="scene-3-2">2 深度粗定位</button>
+                <button type="button" aria-controls="scene-3-3">3 腕部精定位</button>
+              </div>
+              <div class="scene-stack">
+                <div class="scene film" id="scene-3-1">
+                  <div class="film-body">
+                    <video controls playsinline muted preload="none" poster="showcase/media/stage2_handeye_calib.png" aria-label="手眼标定 · 40 个姿态解出顶视相机外参">
+                      <source src="showcase/media/stage2_handeye_calib.mp4" type="video/mp4">
+                      <a href="showcase/media/stage2_handeye_calib.mp4">手眼标定 · 40 个姿态解出顶视相机外参</a>
+                    </video>
+                    <div class="seek" hidden>
+                      <input type="range" min="0" max="10.5" value="0" step="0.05" aria-label="拖动查看回放">
+                      <span>0:00 / 0:10</span>
+                    </div>
+                  </div>
+                  <p class="scene-note">手眼标定 · 40 个姿态解出顶视相机外参、夹持偏置与 3 个中间关节零偏。</p>
+                </div>
+                <div class="scene film" id="scene-3-2">
+                  <div class="film-body">
+                    <video controls playsinline muted preload="none" poster="showcase/media/step3_top_depth_localise.png" aria-label="Isaac RTX 实测 · 顶视深度图粗定位（外参漂移下中心偏 24.1 mm）">
+                      <source src="showcase/media/step3_top_depth_localise.mp4" type="video/mp4">
+                      <a href="showcase/media/step3_top_depth_localise.mp4">Isaac RTX 实测 · 顶视深度图粗定位（外参漂移下中心偏 24.1 mm）</a>
+                    </video>
+                    <div class="seek" hidden>
+                      <input type="range" min="0" max="12" value="0" step="0.05" aria-label="拖动查看回放">
+                      <span>0:00 / 0:12</span>
+                    </div>
+                  </div>
+                  <p class="scene-note">Isaac RTX 实测 · 顶视深度图粗定位（外参漂移下中心偏 24.1 mm，尺寸与朝向准确）。</p>
+                </div>
+                <div class="scene film" id="scene-3-3">
+                  <div class="film-body">
+                    <video controls playsinline muted preload="none" poster="showcase/media/step3_wrist_ring_solo.png" aria-label="Isaac RTX + PhysX 实测 · 8 视角环视精定位（7/8 有效，24.1 → 0.94 mm）">
+                      <source src="showcase/media/step3_wrist_ring_solo.mp4" type="video/mp4">
+                      <a href="showcase/media/step3_wrist_ring_solo.mp4">Isaac RTX + PhysX 实测 · 8 视角环视精定位（7/8 有效，24.1 → 0.94 mm）</a>
+                    </video>
+                    <div class="seek" hidden>
+                      <input type="range" min="0" max="14.92" value="0" step="0.05" aria-label="拖动查看回放">
+                      <span>0:00 / 0:14</span>
+                    </div>
+                  </div>
+                  <p class="scene-note">Isaac RTX + PhysX 实测 · 8 视角环视精定位（7/8 有效，中心误差 24.1 → 0.94 mm）。</p>
+                </div>
               </div>
             </figure>
             <div class="build-evidence">
