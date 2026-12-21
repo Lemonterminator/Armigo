@@ -1,6 +1,6 @@
 """Anomaly scorers for the main simulator venv (numpy only, no torch).
 
-The image detector lives in a separate environment (``E:/venvs/armigo-anomaly``). :class:`SubprocessAnomalyScorer`
+The image detector lives in a separate environment (``ARMIGO_ANOMALY_PYTHON``). :class:`SubprocessAnomalyScorer`
 keeps ``scripts/anomaly/score_server.py`` running and exchanges one line-delimited JSON request/response per crop.
 :class:`FixedScorer` is the in-process stand-in for tests and offline replays, and :class:`AnomalyScorer` is the
 small interface the inspection pipeline depends on.
@@ -26,7 +26,8 @@ import numpy as np
 from ..core.paths import project_root, require_checkout
 
 REPO_ROOT = project_root()
-DEFAULT_ANOMALY_PYTHON = Path("E:/venvs/armigo-anomaly/Scripts/python.exe")
+# Python with PyTorch that runs the score server; the default is the environment of the development machine.
+DEFAULT_ANOMALY_PYTHON = Path(os.environ.get("ARMIGO_ANOMALY_PYTHON") or "E:/venvs/armigo-anomaly/Scripts/python.exe")
 DEFAULT_SERVER_SCRIPT = REPO_ROOT / "scripts" / "anomaly" / "score_server.py"
 _SERVER_NEEDS = "the anomaly score server (scripts/anomaly/score_server.py)"
 
@@ -94,6 +95,12 @@ class SubprocessAnomalyScorer:
 			if not isinstance(ready, dict) or not ready.get("ready"):
 				raise ScoreServerError(f"anomaly score server did not send a ready line: {ready!r}")
 			self._cameras = dict(ready.get("cameras") or {})
+		except FileNotFoundError as err:
+			self.close()
+			raise ScoreServerError(
+				f"cannot start the anomaly score server: no Python at {python_exe}. "
+				"Set ARMIGO_ANOMALY_PYTHON to a Python that has PyTorch (see README.md)"
+			) from err
 		except Exception:
 			self.close()
 			raise

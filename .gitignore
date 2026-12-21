@@ -45,3 +45,7 @@ results/isaac-bridge/**/replay/
 
 # Raw agent/session transcripts hold private prompts and paths: never commit them.
 agent_logs/
+
+# README examples: downloaded weights and local example runs.
+/models/
+/results/my_*/
