@@ -27,9 +27,10 @@ from pathlib import Path
 
 import numpy as np
 
+from ..core.paths import project_root, require_checkout
 from . import codec
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = project_root()
 SERVER_SCRIPT = ROOT / "scripts" / "isaac" / "bridge_server.py"
 ISAAC_PYTHON = r"E:\il\v\Scripts\python.exe"
 SCENE_VERSION = 1
@@ -63,6 +64,7 @@ class IsaacBridge:
 		self._conn = None
 		self.log_path: Path | None = None
 		if address is None:
+			require_checkout("starting the Isaac bridge server (scripts/isaac/bridge_server.py)")
 			if log_dir is None:
 				log_dir = ROOT / "results" / "isaac-bridge" / "logs"
 			log_dir = Path(log_dir)

@@ -19,6 +19,7 @@ from typing import Any
 import numpy as np
 
 from ..core.constants import BOWL_H, BOWL_R, FPS
+from ..core.paths import project_root, require_checkout
 from .contract import (
 	POLICY_FIELDS,
 	STATE_DIM,
@@ -64,7 +65,7 @@ SPLIT_SEED_STARTS: dict[str, int] = {
 	"train_narrow": 6_600_001,
 }
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = project_root()
 DEFAULT_DETECTOR = REPO_ROOT / "results/agent-bench/sup-v7bot-local.json"
 DEFAULT_SCRATCH_ROOT = Path("F:/scratch/smolvla-sort-2026-12-02")
 
@@ -2010,6 +2011,7 @@ def managed_sort_policy_server(
 			ready_file = Path(tmp_dir) / "ready.json"
 			log_file = Path(tmp_dir) / "server.log"
 			ready_file.unlink(missing_ok=True)
+			require_checkout("starting the sort policy server (scripts/vla/sort_policy_server.py)")
 			env = {**os.environ, "PYTHONPATH": str(REPO_ROOT / "src")}
 			cmd = [
 				str(lerobot_python),

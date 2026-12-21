@@ -12,6 +12,7 @@ import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from digital_twin_armigo.core import paths
 from digital_twin_armigo.inventory import scan, taxonomy
 
 TRAJECTORY_COLUMNS = (
@@ -41,7 +42,7 @@ JSON_COLUMNS = {"brick_size", "layout", "summary", "tags", "categories", "rerun_
 
 
 def project_root() -> Path:
-	return Path(__file__).resolve().parents[3]
+	return paths.project_root()
 
 
 def load_overrides(path: Path) -> list[dict]:

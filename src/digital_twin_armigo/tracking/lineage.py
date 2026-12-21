@@ -13,9 +13,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from digital_twin_armigo.core.paths import project_root
 from digital_twin_armigo.runtime.canonical import sha256_file, sha256_json
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = project_root()
 MANIFEST_NAME = "dataset_manifest.json"
 MANIFEST_SCHEMA = "dataset-manifest/v1"
 

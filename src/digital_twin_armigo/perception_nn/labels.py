@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..core.constants import SO101_MJCF_DIR
+from ..core.paths import robot_workdir
 
 __all__ = ["TOP_XY", "_demo_cell", "brick_corners_world", "corner_labels"]
 
@@ -42,6 +42,6 @@ def _demo_cell(seed: int = 3_000_101, *, positive: bool = False, face: int = 0, 
 	from ..mujoco_cell.cell import Cell
 
 	layout = sample_case(seed, positive=positive, face=face, options={"scene": "v3", "cameras": "wide", "split": split})
-	cell = Cell(layout, SO101_MJCF_DIR, dynamic_clutter=True, assisted_grasp=False, face_probes=True)
+	cell = Cell(layout, robot_workdir(), dynamic_clutter=True, assisted_grasp=False, face_probes=True)
 	cell.set_joints(INITIAL_Q)
 	return cell

@@ -21,9 +21,10 @@ import numpy as np
 
 from ..core.benchmarks import SENSITIVITY_MATRIX
 from ..core.camera import CameraPose, look_from
-from ..core.constants import BOWL_R, FPS, PHASES, REST_U, SO101_MJCF_DIR
+from ..core.constants import BOWL_R, FPS, PHASES, REST_U
 from ..core.joints import normalized_to_rad
 from ..core.metrics import evaluate_episode_health, motion_smoothness
+from ..core.paths import config_dir, project_root, robot_workdir
 from ..core.physics import NonIdealityCfg, load_physics_spec
 from ..experiments.contract import (
 	EVIDENCE,
@@ -71,7 +72,7 @@ from .sensing import GripperContact
 from .twin_graph import RECALIBRATE, RECALIBRATION_FAILED, Policy, decision, select_skill
 from .wrist_localize import FuseCfg, _blob, believed_wrist_from_cam, fuse, localize_from_wrist, wrist_k
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = project_root()
 INITIAL_Q = np.array([*normalized_to_rad(np.array(REST_U, dtype=np.float64))[:5], ExpertParams().open_g])
 STATE_SPEC = mujoco.mjtState.mjSTATE_INTEGRATION
 
@@ -268,7 +269,7 @@ def sample_case(seed: int, positive: bool, face: int, options: dict | None = Non
 	if type(face) is not int or not 0 <= face < 6:
 		raise ValueError("face must be in [0, 5]")
 	opts = _case_options(options)
-	raw = json.loads((ROOT / "config/sim/top_camera_joint.json").read_text(encoding="utf-8"))
+	raw = json.loads((config_dir() / "sim" / "top_camera_joint.json").read_text(encoding="utf-8"))
 	prior = list(_layout_prior(opts["prior"])) if opts["prior"] else None
 	layout = sample_layout(np.random.default_rng(seed), CameraPose(**raw["camera"]), defective=positive, prior=prior)
 	layout.defect_kind = "cross_var"
@@ -859,7 +860,7 @@ class TwinMujoco:
 		# ``cell_factory`` swaps the physics engine (e.g. isaac_bridge.mirror.IsaacMirrorCell): the factory gets the
 		# same arguments as Cell and returns a Cell whose ``step`` advances that engine and mirrors its state.
 		self.cell = (cell_factory or Cell)(
-			layout, SO101_MJCF_DIR, physics=self.spec, dynamic_clutter=True, assisted_grasp=False, face_probes=True
+			layout, robot_workdir(), physics=self.spec, dynamic_clutter=True, assisted_grasp=False, face_probes=True
 		)
 		self.engine = getattr(self.cell, "engine", "mujoco")
 		self.ep = PhysicsEpisode(self.cell, INITIAL_Q, layout.brick_xy, layout.brick_yaw_deg, cfg)
@@ -1335,7 +1336,7 @@ class TwinMujoco:
 			lay.wrist_cam_offset = None
 			lay.clutter, lay.distractors = [], []
 			bc = Cell(
-				lay, SO101_MJCF_DIR, physics=self.spec, dynamic_clutter=False, assisted_grasp=False, face_probes=True
+				lay, robot_workdir(), physics=self.spec, dynamic_clutter=False, assisted_grasp=False, face_probes=True
 			)
 			set_cv_camera(bc, "top", self._cam_est)
 			self._belief_cells[size] = bc

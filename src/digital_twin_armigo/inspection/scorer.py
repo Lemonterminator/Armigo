@@ -23,9 +23,12 @@ from typing import Protocol, Self
 
 import numpy as np
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+from ..core.paths import project_root, require_checkout
+
+REPO_ROOT = project_root()
 DEFAULT_ANOMALY_PYTHON = Path("E:/venvs/armigo-anomaly/Scripts/python.exe")
 DEFAULT_SERVER_SCRIPT = REPO_ROOT / "scripts" / "anomaly" / "score_server.py"
+_SERVER_NEEDS = "the anomaly score server (scripts/anomaly/score_server.py)"
 
 
 class ScoreServerError(RuntimeError):
@@ -289,6 +292,7 @@ class FixedScorer:
 
 def default_scorer(models_root: str | Path) -> SubprocessAnomalyScorer:
 	"""Scorer for per-camera models exported by ``train_eval.py --export-scopes patchcore/top,...``."""
+	require_checkout(_SERVER_NEEDS)
 	root = Path(models_root)
 	return SubprocessAnomalyScorer(
 		DEFAULT_ANOMALY_PYTHON,
@@ -303,6 +307,7 @@ def default_sup_scorer(spec_path: str | Path) -> SubprocessAnomalyScorer:
 	Scores are standardised views ``u`` (see ``scripts/anomaly/sup_scorer.py``) shared by both cameras, so the detection
 	threshold of every camera is ``0.0`` unless the caller overrides it (``HeuristicPlanner(thresholds=...)``).
 	"""
+	require_checkout(_SERVER_NEEDS)
 	return SubprocessAnomalyScorer(
 		DEFAULT_ANOMALY_PYTHON, DEFAULT_SERVER_SCRIPT, {}, extra_args=("--sup", str(spec_path))
 	)

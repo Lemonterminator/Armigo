@@ -43,12 +43,13 @@ from ..agent.twin_mujoco import (
 )
 from ..agent.twin_record import EpisodeTrace, Segment, policy_inputs, segment_labels
 from ..core.constants import PHASES
+from ..core.paths import project_root
 from ..governance.segments import assert_train_case
 from ..mujoco_cell.gripper_state import GripperMonitor, GripperMonitorParams, GripperState
 from .contract import ACTION_DIM
 from .contract import INITIAL_Q as CONTRACT_INITIAL_Q
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = project_root()
 DEFAULT_FORBID_SUITES: tuple[str, ...] = (
 	"config/vla/val.json",
 	"config/vla/test.json",

@@ -112,7 +112,7 @@ def test_pyproject_entrypoints_and_wheel_assets_exist():
 		.get("force-include", {})
 	)
 	for src_rel in force_include:
-		assert (REPO / src_rel).is_file(), f"Missing force-include asset: {src_rel}"
+		assert (REPO / src_rel).exists(), f"Missing force-include asset: {src_rel}"
 
 	for name, target in data.get("project", {}).get("scripts", {}).items():
 		mod_name, attr = target.split(":", 1)

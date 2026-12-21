@@ -36,10 +36,10 @@ from pathlib import Path
 import numpy as np
 
 from ..core.constants import FPS
+from ..core.paths import config_dir
 from ..core.presentation import FACES
 
-ROOT = Path(__file__).resolve().parents[3]
-REFERENCE_PATH = ROOT / "config/vla/grader_reference.json"
+REFERENCE_PATH = config_dir() / "vla" / "grader_reference.json"
 CHECKS = ("eligible", "decision_crop", "belief_error", "collisions", "smoothness")
 # Used when no reference file is given or a key is missing. See config/vla/grader_reference.json for the reasons.
 DEFAULT_THRESHOLDS = {

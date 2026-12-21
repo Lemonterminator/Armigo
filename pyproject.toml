@@ -62,6 +62,22 @@ packages = ["src/digital_twin_armigo"]
 "src/digital_twin_armigo/catalog/index.html" = "digital_twin_armigo/catalog/index.html"
 "src/digital_twin_armigo/viewer/viewer.html" = "digital_twin_armigo/viewer/viewer.html"
 "src/digital_twin_armigo/viewer/inventory.html" = "digital_twin_armigo/viewer/inventory.html"
+# Read-only resources that library code opens at run time (see core/paths.py). The cell writes next to so101.xml, so
+# the installed package copies that folder to a cache folder first; results/, scripts/ and benchmark suites stay out.
+"assets/so101_mjcf" = "digital_twin_armigo/_data/assets/so101_mjcf"
+"assets/so101_usd" = "digital_twin_armigo/_data/assets/so101_usd"
+"assets/meshes" = "digital_twin_armigo/_data/assets/meshes"
+"assets/props" = "digital_twin_armigo/_data/assets/props"
+"assets/ASSETS.md" = "digital_twin_armigo/_data/assets/ASSETS.md"
+"assets/licenses" = "digital_twin_armigo/_data/assets/licenses"
+"config/sim" = "digital_twin_armigo/_data/config/sim"
+"config/vla/grader_reference.json" = "digital_twin_armigo/_data/config/vla/grader_reference.json"
+"config/experiments/precursor_thresholds.json" = "digital_twin_armigo/_data/config/experiments/precursor_thresholds.json"
+
+[tool.hatch.build.targets.sdist]
+# Source, tests and the files the wheel packages; no results, data, docs media or Blender sources.
+include = ["/src", "/tests", "/config", "/assets", "/README.md", "/LICENSE", "/NOTICE", "/pyproject.toml", "/uv.lock"]
+exclude = ["/assets/blender"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "tests"]

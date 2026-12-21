@@ -32,14 +32,15 @@ from pathlib import Path
 
 import numpy as np
 
-from ..core.constants import REST_U, SO101_MJCF_DIR
+from ..core.constants import REST_U
+from ..core.paths import robot_workdir
 from .calibration import fit_camera, layout_prior
 from .pipeline import _log_setup, render_views, simulate
 
 
 def main(argv: list[str] | None = None) -> int:
 	parser = argparse.ArgumentParser(description="MuJoCo SO-101 sorting cell: fit, simulate and render synthetic data.")
-	parser.add_argument("--menagerie", type=Path, default=SO101_MJCF_DIR, help="directory holding so101.xml")
+	parser.add_argument("--menagerie", type=Path, default=None, help="directory holding so101.xml")
 	sub = parser.add_subparsers(dest="cmd", required=True)
 	f = sub.add_parser("fit-camera")
 	f.add_argument("dataset", type=Path)
@@ -67,6 +68,8 @@ def main(argv: list[str] | None = None) -> int:
 	r.add_argument("--workers", type=int, default=1)
 	args = parser.parse_args(argv)
 	_log_setup()
+	if args.menagerie is None:
+		args.menagerie = robot_workdir()
 	if args.cmd == "fit-camera":
 		fit_camera(args.dataset, args.menagerie, args.frames, args.out)
 	elif args.cmd == "simulate":

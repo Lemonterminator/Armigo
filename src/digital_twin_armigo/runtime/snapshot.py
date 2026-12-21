@@ -19,7 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from digital_twin_armigo.core.constants import REPO_ROOT
+from digital_twin_armigo.core import paths
 from digital_twin_armigo.runtime.canonical import canonical_json, sha256_bytes, sha256_file, sha256_json
 from digital_twin_armigo.runtime.errors import (
 	IdentityMismatchError,
@@ -84,18 +84,23 @@ def hash_tree(root: Path, patterns: Sequence[str], exclude: Sequence[str] = ()) 
 	return sha256_json([[rel, sha256_file(found[rel])] for rel in sorted(found)])
 
 
-def current_identity(engine: str, engine_version: str, *, repo_root: Path = REPO_ROOT) -> ExperimentIdentity:
-	"""Identity of the code, assets, config, and environment in the working tree."""
+def current_identity(engine: str, engine_version: str, *, repo_root: Path | None = None) -> ExperimentIdentity:
+	"""Identity of the code, assets, config, and environment in the working tree (or the installed package)."""
+	if repo_root is not None:
+		code_dir = repo_root / "src" / "digital_twin_armigo"
+		assets_root, config_root = repo_root / "assets", repo_root / "config" / "sim"
+	else:
+		# Checkout: the repository folders, as before. Installed: the same files packaged inside the library.
+		code_dir = Path(__file__).resolve().parents[1]
+		assets_root, config_root = paths.assets_dir(), paths.config_dir() / "sim"
 	assets = {
-		"so101_mjcf": hash_tree(
-			repo_root / "assets" / "so101_mjcf", ["**/*"], exclude=["_sorting_cell_*.xml", "_marker_*.png"]
-		),
-		"meshes": hash_tree(repo_root / "assets" / "meshes", ["**/*"]),
+		"so101_mjcf": hash_tree(assets_root / "so101_mjcf", ["**/*"], exclude=["_sorting_cell_*.xml", "_marker_*.png"]),
+		"meshes": hash_tree(assets_root / "meshes", ["**/*"]),
 	}
 	return ExperimentIdentity(
-		code_sha256=hash_tree(repo_root / "src" / "digital_twin_armigo", ["**/*.py"]),
+		code_sha256=hash_tree(code_dir, ["**/*.py"]),
 		assets_sha256=sha256_json(assets),
-		config_sha256=hash_tree(repo_root / "config" / "sim", ["**/*"]),
+		config_sha256=hash_tree(config_root, ["**/*"]),
 		engine=engine,
 		engine_version=engine_version,
 		python_version=_platform.python_version(),

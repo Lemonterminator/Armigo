@@ -8,13 +8,17 @@ top at z = 0) unless a name says otherwise.
 from __future__ import annotations
 
 import math
-from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-ASSETS_DIR = REPO_ROOT / "assets"
+from . import paths
+
+# Checkout: the repository folders. Installed: the read-only copies inside the package, and the folder the project
+# defaults (data, results) hang off. SO101_MJCF_DIR is read-only when installed; code that builds a cell uses
+# ``paths.robot_workdir()`` instead, which is a writable copy there.
+REPO_ROOT = paths.project_root()
+ASSETS_DIR = paths.assets_dir()
 SIM_ASSETS_DIR = ASSETS_DIR / "meshes"
 SO101_MJCF_DIR = ASSETS_DIR / "so101_mjcf"
-CONFIG_DIR = REPO_ROOT / "config" / "sim"
+CONFIG_DIR = paths.config_dir() / "sim"
 
 FPS = 30
 JOINTS = ("shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper")

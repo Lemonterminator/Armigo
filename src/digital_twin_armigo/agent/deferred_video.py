@@ -262,8 +262,8 @@ def rerender_student_videos(
 
 	# Lazy imports so verification-only callers (e.g. lerobot-cuda) never need mujoco.
 	from ..core.benchmarks import SENSITIVITY_MATRIX
-	from ..core.constants import SO101_MJCF_DIR
 	from ..core.depth import layered_height_image
+	from ..core.paths import robot_workdir
 	from ..core.physics import NonIdealityCfg, load_physics_spec
 	from ..core.sensor_noise import DEFAULT_D415_NOISE, degrade_depth_height
 	from ..mujoco_cell import Cell
@@ -293,7 +293,7 @@ def rerender_student_videos(
 		np.random.default_rng(int(getattr(layout, "defect_seed", 0)) + 40_000) if _is_realistic(manifest) else None
 	)
 
-	cell = Cell(layout, SO101_MJCF_DIR, physics=spec, dynamic_clutter=True, assisted_grasp=False, face_probes=True)
+	cell = Cell(layout, robot_workdir(), physics=spec, dynamic_clutter=True, assisted_grasp=False, face_probes=True)
 	streams: dict[str, Video] = {}
 	max_err = 0.0
 	try:

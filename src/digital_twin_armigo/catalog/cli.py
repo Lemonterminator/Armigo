@@ -7,12 +7,13 @@ import json
 import sys
 from pathlib import Path
 
+from ..core.paths import project_root
 from .store import Catalog, dumps
 
 
 def main(argv=None):
 	p = argparse.ArgumentParser(description="Local experiment catalog; nothing exports automatically.")
-	p.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[3])
+	p.add_argument("--root", type=Path, default=project_root())
 	p.add_argument("--home", type=Path)
 	s = p.add_subparsers(dest="command", required=True)
 	i = s.add_parser("import")

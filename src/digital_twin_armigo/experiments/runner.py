@@ -32,6 +32,7 @@ from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
+from ..core.paths import checkout_root, project_root, require_checkout
 from .contract import (
 	CAMERA_CONDITIONS,
 	DETECTORS,
@@ -47,7 +48,7 @@ from .contract import (
 	layout_id,
 )
 
-REPO = Path(__file__).resolve().parents[3]
+REPO = project_root()
 DEFAULT_ROOT = Path("D:/Armigo_data_v2")
 SUITES = REPO / "config/agent_bench/v2"
 POLICIES = SUITES / "policies.json"  # files and hashes of the learned policies (--placer, --grasp)
@@ -72,6 +73,8 @@ def _write_json(path: Path, data) -> None:
 
 
 def code_commit() -> str:
+	if checkout_root() is None:
+		return "unknown"
 	try:
 		head = subprocess.run(
 			["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
@@ -206,6 +209,7 @@ def _resolve_suite_src(suites_dir: Path, name: str, meta: dict) -> Path:
 
 
 def _suite_source(name: str, suites_dir: Path) -> tuple[Path, dict, dict]:
+	require_checkout("the benchmark suites (config/agent_bench/v2)")
 	manifest = json.loads((suites_dir / "manifest.json").read_text(encoding="utf-8"))
 	meta = manifest["suites"].get(name)
 	if meta is None:
@@ -231,6 +235,7 @@ def _freeze_suite(root: Path, name: str, *, suites_dir: Path | None = None) -> t
 
 
 def detector_path(name: str) -> Path:
+	require_checkout("the detector specs listed in config/agent_bench/v2/manifest.json")
 	manifest = json.loads((SUITES / "manifest.json").read_text(encoding="utf-8"))
 	return REPO / manifest["detectors"][name]
 

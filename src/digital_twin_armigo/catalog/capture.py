@@ -195,7 +195,7 @@ class MujocoCapture(MotionCapture):
 		# mj_saveLastXML keeps the original mesh directory relative to its old location.
 		import xml.etree.ElementTree as ET
 
-		from digital_twin_armigo.core.constants import SO101_MJCF_DIR
+		from digital_twin_armigo.core.paths import robot_workdir
 
 		tree = ET.parse(out / "scene.xml")
 		compiler = tree.getroot().find("compiler")
@@ -205,7 +205,7 @@ class MujocoCapture(MotionCapture):
 		for tag, attr in (("mesh", "meshdir"), ("texture", "texturedir")):
 			dir_ = Path(compiler.get(attr, "")) if compiler is not None else Path()
 			if not dir_.is_absolute():
-				dir_ = SO101_MJCF_DIR / dir_
+				dir_ = robot_workdir() / dir_
 			for asset in tree.getroot().findall("./asset/" + tag):
 				file = asset.get("file")
 				if not file:

@@ -25,7 +25,8 @@ from typing import Any
 import numpy as np
 
 from ..core.camera import CameraPose
-from ..core.constants import FPS, SO101_MJCF_DIR
+from ..core.constants import FPS
+from ..core.paths import robot_workdir
 from ..core.physics import ActuatorCommandFilter, NonIdealityCfg, PhysicsSpec, physics_spec_from_dict
 from ..runtime.errors import IdentityMismatchError, SnapshotCorruptError
 from ..runtime.simulator import (
@@ -158,7 +159,8 @@ class MujocoSession:
 
 	engine = "mujoco"
 
-	def __init__(self, scene_spec: Mapping[str, Any], menagerie: Path = SO101_MJCF_DIR) -> None:
+	def __init__(self, scene_spec: Mapping[str, Any], menagerie: Path | None = None) -> None:
+		menagerie = menagerie or robot_workdir()
 		if mujoco is None:
 			raise RuntimeError("the 'mujoco' extra is not installed")
 		if scene_spec.get("schema") != MUJOCO_SCENE_SCHEMA:
@@ -426,8 +428,8 @@ class MujocoAdapter:
 
 	engine = "mujoco"
 
-	def __init__(self, menagerie: Path = SO101_MJCF_DIR) -> None:
-		self.menagerie = menagerie
+	def __init__(self, menagerie: Path | None = None) -> None:
+		self.menagerie = menagerie or robot_workdir()
 		self.engine_version: str = mujoco.__version__ if mujoco is not None else "unavailable"
 
 	def open(self, scene_spec: Mapping[str, Any]) -> MujocoSession:

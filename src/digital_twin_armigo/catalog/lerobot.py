@@ -11,10 +11,10 @@ import zipfile
 from importlib.metadata import version as distribution_version
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+SRC_DIR = Path(__file__).resolve().parents[2]  # the folder holding digital_twin_armigo (src/ in a checkout)
 # Direct execution must not shadow the installed `lerobot` package with this filename.
 sys.path = [p for p in sys.path if Path(p or ".").resolve() != Path(__file__).resolve().parent]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(SRC_DIR))
 
 
 def convert(request: dict, out: Path):

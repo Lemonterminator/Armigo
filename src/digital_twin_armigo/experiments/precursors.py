@@ -12,6 +12,8 @@ from pathlib import Path
 
 import numpy as np
 
+from ..core.paths import config_dir
+
 MECHANISMS = (
 	"calibration_drift",
 	"brick_pose_error",
@@ -32,7 +34,7 @@ DEFAULT_THRESHOLDS = {
 	"bowl_xy_mm": 8.0,
 	"view_belief_mm": 8.0,
 }
-THRESHOLDS_FILE = Path(__file__).resolve().parents[3] / "config" / "experiments" / "precursor_thresholds.json"
+THRESHOLDS_FILE = config_dir() / "experiments" / "precursor_thresholds.json"
 RELEVANT = {
 	"grasp_or_path_failure": ("brick_pose_error", "brick_yaw_error"),
 	"recovery_failure": ("brick_pose_error", "brick_yaw_error"),

@@ -13,7 +13,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..core.constants import HANDOFF_Q, SO101_MJCF_DIR, TOP_FULL
+from ..core.constants import HANDOFF_Q, TOP_FULL
+from ..core.paths import robot_workdir
 from . import handeye as he
 from ._mj import mujoco
 from .cell import Cell
@@ -48,8 +49,9 @@ class Rig:
 
 	def __init__(self, layout: Layout, seed: int, card_jitter: bool = True):
 		self.layout = layout
-		he.write_card_texture(SO101_MJCF_DIR)
-		self.cell = Cell(layout, SO101_MJCF_DIR, extra_xml=he.card_xml())
+		robot_dir = robot_workdir()
+		he.write_card_texture(robot_dir)
+		self.cell = Cell(layout, robot_dir, extra_xml=he.card_xml())
 		m = self.cell.model
 		body = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "calib_card")
 		self.mocap = int(m.body_mocapid[body])

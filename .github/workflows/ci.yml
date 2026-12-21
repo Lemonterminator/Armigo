@@ -19,3 +19,14 @@ jobs:
       - run: uv run --no-sync ruff check src tests
       - run: uv run --no-sync ruff format --check src tests
       - run: uv run --no-sync pytest tests/repo/test_repo_invariants.py tests/governance/test_wp2_guards.py tests/vla/test_vla_suites.py tests/experiments/test_precursors.py tests/experiments/test_triage.py tests/governance/test_gov_bronze.py tests/governance/test_gov_pairs.py tests/governance/test_gov_silver.py tests/governance/test_gov_gold.py -q
+
+  installed-wheel:
+    runs-on: ubuntu-latest
+    env:
+      MUJOCO_GL: disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      # Builds the wheel from the sdist, installs it (not editable) with the mujoco extra in a clean venv, then builds
+      # and steps one cell from an empty folder without rendering; nothing may be written into the venv.
+      - run: uv run --no-project python scripts/ci/check_installed_wheel.py

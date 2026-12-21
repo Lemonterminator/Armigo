@@ -8,7 +8,9 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-REPO = Path(__file__).resolve().parents[3]
+from ..core.paths import project_root
+
+REPO = project_root()
 _CASE_SEED_RE = re.compile(r"^L(\d+)(?:[-_]|$)")
 LEGACY_UPPER = 3_000_000
 DEFAULT_SEED_RANGES: dict[str, tuple[int, int]] = {

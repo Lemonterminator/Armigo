@@ -692,7 +692,10 @@ def write_marker_textures(directory: Path, ids: set[int]) -> None:
 		img = cv2.copyMakeBorder(img, 24, 24, 24, 24, cv2.BORDER_CONSTANT, value=255)
 		tmp = directory / f"_marker_{i}.{os.getpid()}.{threading.get_ident()}.tmp.png"
 		if not cv2.imwrite(str(tmp), img):
-			raise OSError(f"could not write marker texture {path}")
+			# cv2.imwrite returns False without a reason; the usual cause is a missing or read-only folder.
+			if not directory.is_dir():
+				raise OSError(f"could not write marker texture {path}: the folder {directory} does not exist")
+			raise OSError(f"could not write marker texture {path}: the folder {directory} is not writable")
 		try:
 			for attempt in range(50):
 				try:

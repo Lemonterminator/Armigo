@@ -9,7 +9,9 @@ import sqlite3
 import subprocess
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[3]
+from ..core.paths import checkout_root, project_root
+
+REPO = project_root()
 MARKERS = ("run_status.json", "episode.json")
 FILES = {
 	"sha_episode": "episode.json",
@@ -31,6 +33,8 @@ def _sha(p: Path) -> str | None:
 
 
 def _commit() -> str | None:
+	if checkout_root() is None:
+		return None
 	try:
 		out = subprocess.run(
 			["git", "-C", str(REPO), "rev-parse", "HEAD"],
