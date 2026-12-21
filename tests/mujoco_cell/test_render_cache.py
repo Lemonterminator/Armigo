@@ -154,6 +154,16 @@ def test_changed_robot_model_renders_again(rig):
 	assert FakeCell.built == 2
 
 
+def test_changed_object_mesh_renders_again(rig, monkeypatch, tmp_path):
+	meshes = tmp_path / "meshes"
+	meshes.mkdir()
+	(meshes / "brick.obj").write_text("v 0 0 0", encoding="utf-8")
+	monkeypatch.setattr(pipeline, "SIM_ASSETS_DIR", meshes)
+	first = rig.render()["episodes"][0]["fingerprint"]
+	(meshes / "brick.obj").write_text("v 0 0 1", encoding="utf-8")
+	assert rig.render()["episodes"][0]["fingerprint"] != first
+
+
 @pytest.mark.parametrize("damage", ["missing", "truncated", "corrupted", "emptied"])
 def test_damaged_npz_is_rendered_again(rig, caplog, damage):
 	rig.render()

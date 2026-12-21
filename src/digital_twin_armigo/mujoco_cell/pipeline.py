@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from ..core.camera import CameraPose, camera_forward, project
-from ..core.constants import BOWL_H, BOWL_R, CAMERA_SHAPES, FPS, PHASES, STATE_NAMES, TASKS, TOP_CROP
+from ..core.constants import BOWL_H, BOWL_R, CAMERA_SHAPES, FPS, PHASES, SIM_ASSETS_DIR, STATE_NAMES, TASKS, TOP_CROP
 from ..core.joints import normalized_to_rad, rad_to_normalized
 from ..core.presentation import FACES, camera_view_ok, show_points
 from . import render_cache
@@ -193,7 +193,7 @@ def _show_frames_ok(cell: Cell, qpos: np.ndarray, frames: np.ndarray, defective:
 
 def _render_request(job: tuple) -> dict:
 	"""Everything that decides the pixels and the stored arrays of one rendered episode."""
-	menagerie, nominal, meta_path, out, k, seed, stride, model_sha = job
+	menagerie, nominal, meta_path, out, k, seed, stride, model_shas = job
 	return {
 		"render_format": render_cache.RENDER_FORMAT,
 		"stride": stride,
@@ -202,13 +202,13 @@ def _render_request(job: tuple) -> dict:
 		"source_npz_sha256": render_cache.sha256_file(meta_path.with_suffix(".npz")),
 		"source_json_sha256": render_cache.sha256_file(meta_path),
 		"camera": render_cache.sha256_json(asdict(nominal)),
-		"robot_model_sha256": model_sha,
+		**model_shas,
 		"mujoco": getattr(mujoco, "__version__", ""),
 	}
 
 
 def _render_one(job: tuple) -> dict | None:
-	menagerie, nominal, meta_path, out, k, seed, stride, model_sha = job
+	menagerie, nominal, meta_path, out, k, seed, stride, model_shas = job
 	meta = render_cache.read_json(meta_path, "simulated episode")
 	name = f"{meta['name']}_v{k:02d}.npz"
 	request = _render_request(job)
@@ -238,7 +238,7 @@ def _render_one(job: tuple) -> dict | None:
 
 def _render_episode(job: tuple, meta: dict) -> tuple[dict, dict] | None:
 	"""Render one episode under a random plausible camera pair; returns the arrays and the entry, or ``None``."""
-	menagerie, nominal, meta_path, out, k, seed, stride, model_sha = job
+	menagerie, nominal, meta_path, out, k, seed, stride, model_shas = job
 	name = f"{meta['name']}_v{k:02d}.npz"
 	rng = np.random.default_rng([seed, int(meta["name"].split("_")[1]), k])
 	traj = np.load(meta_path.with_suffix(".npz"))
@@ -353,7 +353,7 @@ def render_views(
 	Writes the ``offline_pipeline`` format (``index.json`` + one ``.npz`` per rendered episode), which
 	``python -m digital_twin_armigo.vla.lerobot_export --video --robot-type SO101_Follower`` turns into a dataset shaped like sort-depth-v2.
 	Each finished episode also gets a ``.json`` sidecar with the fingerprint of its request (stride, seed, view, source
-	files, camera, robot model, render format) and the size and SHA-256 of its NPZ. Rerunning into the same ``out``
+	files, camera, robot model, object meshes, render format) and the size and SHA-256 of its NPZ. Rerunning into the same ``out``
 	reuses an episode only when both still match, so an interrupted run resumes and a changed request renders again.
 	Files from an earlier, larger run stay in ``out`` but are not listed in ``index.json``, which is written last.
 	An episode holds about 2 GB of frames in memory while it renders: keep ``workers`` times 2 GB below the RAM.
@@ -367,8 +367,11 @@ def render_views(
 		raise ValueError(f"no successful simulated episodes in {sim_dir}")
 	nominal = CameraPose(**json.loads(camera_file.read_text())["camera"])
 	out.mkdir(parents=True, exist_ok=True)
-	model_sha = render_cache.model_sha256(menagerie)
-	jobs = [(menagerie, nominal, p, out, k, seed, stride, model_sha) for p in metas for k in range(views)]
+	model_shas = {
+		"robot_model_sha256": render_cache.model_sha256(menagerie),
+		"object_meshes_sha256": render_cache.model_sha256(SIM_ASSETS_DIR),
+	}
+	jobs = [(menagerie, nominal, p, out, k, seed, stride, model_shas) for p in metas for k in range(views)]
 	if workers <= 1:
 		results = [_render_one(j) for j in jobs]
 	else:

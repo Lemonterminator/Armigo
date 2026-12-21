@@ -64,6 +64,14 @@ def privileged_rows(data: Any, episode_index: int, first_index: int, length: int
 	return rows
 
 
+def whole_fps(index: dict) -> int:
+	"""The frame rate of the recording; LeRobot datasets accept whole numbers only."""
+	fps = index["fps"]
+	if fps != int(fps) or fps < 1:
+		raise ValueError(f"LeRobot needs a whole frame rate, got {fps}: render with a --stride that divides 30")
+	return int(fps)
+
+
 def export(
 	record_dir: Path,
 	out: Path,
@@ -81,7 +89,7 @@ def export(
 	index = json.loads((record_dir / "index.json").read_text(encoding="utf-8"))
 	dataset = LeRobotDataset.create(
 		repo_id=repo_id,
-		fps=index["fps"],
+		fps=whole_fps(index),
 		features=lerobot_features(index, video=video),
 		root=out,
 		robot_type=robot_type,
