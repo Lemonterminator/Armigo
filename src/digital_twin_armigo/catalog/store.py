@@ -53,6 +53,34 @@ def now() -> str:
 	return datetime.now(UTC).isoformat()
 
 
+def observations_problem(path: Path, row: dict, check_hash: bool = True) -> str | None:
+	"""Why the observations file of an index row cannot be trusted, or ``None`` when it can.
+
+	A row written by ``armigo-sim render`` records ``npz_size`` and ``npz_sha256``: the file must match both. An older
+	row has none, so only two things are known: the file exists and opens as an NPZ archive listing at least one array.
+	That catches a missing or cut-off file but not a changed one. ``check_hash=False`` skips the hash, for callers that
+	compare the file with an artifact they hashed already.
+	"""
+	if not path.is_file():
+		return f"{path.name} is missing"
+	if check_hash and isinstance(row.get("npz_sha256"), str):
+		if path.stat().st_size != row.get("npz_size") or sha256_file(path) != row["npz_sha256"]:
+			return f"{path.name} does not match the size and SHA-256 recorded in the index"
+	if path.suffix == ".npz":
+		import zipfile
+		import zlib
+
+		import numpy as np
+
+		try:
+			with np.load(path, allow_pickle=False) as archive:
+				if not archive.files:
+					return f"{path.name} holds no arrays"
+		except (OSError, ValueError, EOFError, zipfile.BadZipFile, zlib.error) as exc:
+			return f"{path.name} is unreadable ({type(exc).__name__}: {exc})"
+	return None
+
+
 class Catalog:
 	def __init__(self, root: Path, home: Path | None = None):
 		self.root = Path(root).resolve()
@@ -230,7 +258,9 @@ class Catalog:
 				# Explicit data schemas only, never transcripts or configuration files.
 				try:
 					obj = json.loads(item.read_text(encoding="utf-8"))
-				except (ValueError, UnicodeError):
+				except (ValueError, UnicodeError) as exc:
+					if item.name in ("stage2_metrics.json", "index.json"):
+						raise ValueError(f"{item} is unreadable ({exc})") from exc
 					continue
 				if isinstance(obj, dict) and (
 					"episodes_detail" in dumps(list(obj.keys()))
@@ -372,6 +402,11 @@ class Catalog:
 				)
 				metrics = p.parent.parent / "stage2_metrics.json"
 				result = json.loads(metrics.read_text()) if metrics.is_file() else row
+				# The index may declare an episode whose observations are gone or damaged: that is no SUCCESS, and a
+				# damaged file is not registered, so its hash never becomes the reference.
+				problem = observations_problem(p.parent / row["file"], row)
+				if problem:
+					result = {**result, "verdict": "UNKNOWN", "verdict_reason": problem}
 				e = self.add_episode(
 					p,
 					f"/episodes/{i}",
@@ -380,7 +415,8 @@ class Catalog:
 					result,
 					{**prov, "recording_index": d, "original_metrics": result if metrics.is_file() else None},
 				)
-				self.add_artifact(e, p.parent / row["file"], "observations")
+				if problem is None:
+					self.add_artifact(e, p.parent / row["file"], "observations")
 				ids.append(e)
 		elif p.name == "stage2_metrics.json":
 			ids = [self.add_episode(p, "/", str(p.parent.relative_to(self.root)), "isaac", d, prov)]
@@ -595,7 +631,56 @@ class Catalog:
 				p = self.project_path(a["path"])
 				if not p.is_file() or p.stat().st_size != a["size"] or sha256_file(p) != a["sha256"]:
 					errors.append({"artifact": a["id"], "path": str(p), "error": "missing_or_changed"})
+			errors.extend(self.index_declaration_errors(ident))
 		return {"ok": not errors, "checked": len(seen), "errors": errors}
+
+	def index_declaration_errors(self, ident: str) -> list[dict]:
+		"""Errors for an episode imported from a render ``index.json`` whose declared observations file is not sound.
+
+		The catalog holds an observations artifact only for a file that was intact at import, so a missing artifact
+		means the file was missing or damaged then. The artifact hash is also compared with the index's own record.
+		"""
+		e = self.episode(ident)
+		located = re.fullmatch(r"/episodes/(\d+)", e["locator"])
+		rows = (e["provenance"].get("recording_index") or {}).get("episodes")
+		if not located or not isinstance(rows, list) or int(located[1]) >= len(rows):
+			return []
+		row = rows[int(located[1])]
+		observed = [a for a in e["artifacts"] if a["role"] == "observations"]
+		if not observed:
+			path = self.project_path(e["source_path"]).parent / row["file"]
+			return [
+				{
+					"episode": ident,
+					"path": str(path),
+					"error": "observations_not_recorded",
+					"detail": observations_problem(path, row) or "the file was not usable when the index was imported",
+				}
+			]
+		errors = []
+		for a in observed:
+			if isinstance(row.get("npz_sha256"), str) and a["sha256"] != row["npz_sha256"]:
+				errors.append(
+					{
+						"episode": ident,
+						"artifact": a["id"],
+						"path": a["path"],
+						"error": "observations_differ_from_index",
+					}
+				)
+			elif (problem := observations_problem(Path(a["path"]), row, check_hash=False)) and Path(
+				a["path"]
+			).is_file():
+				errors.append(
+					{
+						"episode": ident,
+						"artifact": a["id"],
+						"path": a["path"],
+						"error": "observations_unreadable",
+						"detail": problem,
+					}
+				)
+		return errors
 
 	def backup(self, out: Path) -> dict:
 		out = self.project_path(out)

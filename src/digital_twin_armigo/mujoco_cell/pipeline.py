@@ -13,6 +13,7 @@ from ..core.camera import CameraPose, camera_forward, project
 from ..core.constants import BOWL_H, BOWL_R, CAMERA_SHAPES, FPS, PHASES, STATE_NAMES, TASKS, TOP_CROP
 from ..core.joints import normalized_to_rad, rad_to_normalized
 from ..core.presentation import FACES, camera_view_ok, show_points
+from . import render_cache
 from ._mj import mujoco
 from .cell import Cell
 from .expert import (
@@ -90,13 +91,16 @@ def _simulate_one(job: tuple) -> dict:
 	brick = cell.brick_pos()
 	success = bool(np.hypot(*(brick[:2] - bowl)) < BOWL_R and brick[2] < 0.05)
 	name = f"sim_{e:04d}"
-	np.savez_compressed(
+	# NPZ first, then the JSON that marks the episode as finished; both are written atomically
+	render_cache.write_npz(
 		out / f"{name}.npz",
-		qpos=np.array(qpos),
-		state=np.array(state, np.float32),
-		action=np.array(action, np.float32),
-		tcp=np.array(tcp),
-		phase=np.array(phase, np.uint8),
+		{
+			"qpos": np.array(qpos),
+			"state": np.array(state, np.float32),
+			"action": np.array(action, np.float32),
+			"tcp": np.array(tcp),
+			"phase": np.array(phase, np.uint8),
+		},
 	)
 	entry = {
 		"name": name,
@@ -118,7 +122,7 @@ def _simulate_one(job: tuple) -> dict:
 		},
 		"layout": {k: v for k, v in asdict(layout).items() if k not in ("top", "front")},
 	}
-	(out / f"{name}.json").write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
+	render_cache.write_json(out / f"{name}.json", entry)
 	cell.renderer.close()
 	logger.info(
 		"simulated %s: %d frames, %s bowl, face %d, grasped=%s, shown=%d poses (best %.0f px), success=%s",
@@ -187,12 +191,55 @@ def _show_frames_ok(cell: Cell, qpos: np.ndarray, frames: np.ndarray, defective:
 	return True, ""
 
 
+def _render_request(job: tuple) -> dict:
+	"""Everything that decides the pixels and the stored arrays of one rendered episode."""
+	menagerie, nominal, meta_path, out, k, seed, stride, model_sha = job
+	return {
+		"render_format": render_cache.RENDER_FORMAT,
+		"stride": stride,
+		"seed": seed,
+		"view": k,
+		"source_npz_sha256": render_cache.sha256_file(meta_path.with_suffix(".npz")),
+		"source_json_sha256": render_cache.sha256_file(meta_path),
+		"camera": render_cache.sha256_json(asdict(nominal)),
+		"robot_model_sha256": model_sha,
+		"mujoco": getattr(mujoco, "__version__", ""),
+	}
+
+
 def _render_one(job: tuple) -> dict | None:
-	menagerie, nominal, meta_path, out, k, seed, stride = job
-	meta = json.loads(meta_path.read_text())
+	menagerie, nominal, meta_path, out, k, seed, stride, model_sha = job
+	meta = render_cache.read_json(meta_path, "simulated episode")
 	name = f"{meta['name']}_v{k:02d}.npz"
-	if (out / f"{name}.json").exists():  # finished by an earlier, interrupted run
-		return json.loads((out / f"{name}.json").read_text())
+	request = _render_request(job)
+	fingerprint = render_cache.sha256_json(request)
+	entry, why = render_cache.finished(out, name, fingerprint, request)
+	if entry is not None:
+		return entry
+	logger.info("rendering %s: %s", name, why)
+	rendered = _render_episode(job, meta)
+	if rendered is None:
+		return None
+	arrays, entry = rendered
+	# NPZ first, then the sidecar that records its size and hash; the index is written last by render_views
+	size, digest = render_cache.write_npz(out / name, arrays)
+	entry.update(
+		stride=stride,
+		render_format=render_cache.RENDER_FORMAT,
+		fingerprint=fingerprint,
+		request=request,
+		npz_size=size,
+		npz_sha256=digest,
+	)
+	render_cache.write_json(out / f"{name}.json", entry)
+	logger.info("rendered %s (%d frames)", name, entry["length"])
+	return entry
+
+
+def _render_episode(job: tuple, meta: dict) -> tuple[dict, dict] | None:
+	"""Render one episode under a random plausible camera pair; returns the arrays and the entry, or ``None``."""
+	menagerie, nominal, meta_path, out, k, seed, stride, model_sha = job
+	name = f"{meta['name']}_v{k:02d}.npz"
 	rng = np.random.default_rng([seed, int(meta["name"].split("_")[1]), k])
 	traj = np.load(meta_path.with_suffix(".npz"))
 	qpos = traj["qpos"]
@@ -267,16 +314,14 @@ def _render_one(job: tuple) -> dict | None:
 		defect_px[i] = vis["defect"] if meta["defective"] else 0
 		brick_px[i] = vis["brick"]
 	cell.renderer.close()
-	np.savez_compressed(
-		out / name,
-		state=traj["state"][frames],
-		action=traj["action"][frames],
-		phase=phase[frames],
-		defect_px=defect_px,
-		brick_px=brick_px,
+	arrays = {
+		"state": traj["state"][frames],
+		"action": traj["action"][frames],
+		"phase": phase[frames],
+		"defect_px": defect_px,
+		"brick_px": brick_px,
 		**cams,
-	)
-	logger.info("rendered %s (%d frames)", name, len(frames))
+	}
 	entry = {
 		"file": name,
 		"length": len(frames),
@@ -290,8 +335,7 @@ def _render_one(job: tuple) -> dict | None:
 		"front_camera": asdict(side),
 		"rejected_cameras": rejected,
 	}
-	(out / f"{name}.json").write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
-	return entry
+	return arrays, entry
 
 
 def render_views(
@@ -308,13 +352,23 @@ def render_views(
 
 	Writes the ``offline_pipeline`` format (``index.json`` + one ``.npz`` per rendered episode), which
 	``python -m digital_twin_armigo.vla.lerobot_export --video --robot-type SO101_Follower`` turns into a dataset shaped like sort-depth-v2.
-	Each finished episode also gets a ``.json`` entry, so rerunning into the same ``out`` resumes an interrupted run.
+	Each finished episode also gets a ``.json`` sidecar with the fingerprint of its request (stride, seed, view, source
+	files, camera, robot model, render format) and the size and SHA-256 of its NPZ. Rerunning into the same ``out``
+	reuses an episode only when both still match, so an interrupted run resumes and a changed request renders again.
+	Files from an earlier, larger run stay in ``out`` but are not listed in ``index.json``, which is written last.
 	An episode holds about 2 GB of frames in memory while it renders: keep ``workers`` times 2 GB below the RAM.
 	"""
+	if stride < 1:
+		raise ValueError(f"stride must be a positive integer, got {stride}")
+	if not sim_dir.is_dir():
+		raise FileNotFoundError(f"simulated episodes folder not found: {sim_dir}")
+	metas = [p for p in sorted(sim_dir.glob("sim_*.json")) if render_cache.read_json(p, "simulated episode")["success"]]
+	if not metas:
+		raise ValueError(f"no successful simulated episodes in {sim_dir}")
 	nominal = CameraPose(**json.loads(camera_file.read_text())["camera"])
 	out.mkdir(parents=True, exist_ok=True)
-	metas = [p for p in sorted(sim_dir.glob("sim_*.json")) if json.loads(p.read_text())["success"]]
-	jobs = [(menagerie, nominal, p, out, k, seed, stride) for p in metas for k in range(views)]
+	model_sha = render_cache.model_sha256(menagerie)
+	jobs = [(menagerie, nominal, p, out, k, seed, stride, model_sha) for p in metas for k in range(views)]
 	if workers <= 1:
 		results = [_render_one(j) for j in jobs]
 	else:
@@ -322,7 +376,11 @@ def render_views(
 			results = list(pool.map(_render_one, jobs))
 	episodes = [r for r in results if r is not None]
 	index = {
-		"fps": FPS // stride,
+		"fps": FPS // stride if FPS % stride == 0 else FPS / stride,
+		"stride": stride,
+		"seed": seed,
+		"views": views,
+		"render_format": render_cache.RENDER_FORMAT,
 		"state_names": STATE_NAMES,
 		"cameras": CAMERA_SHAPES,
 		"source": "mujoco-sim",
@@ -336,5 +394,5 @@ def render_views(
 		"episodes": episodes,
 		"rejected_cameras": sum(r["rejected_cameras"] for r in episodes),
 	}
-	(out / "index.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
+	render_cache.write_json(out / "index.json", index)
 	return index
