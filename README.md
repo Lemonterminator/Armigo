@@ -14,3 +14,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full map and layering r
 - `scripts/<area>/` — command-line entry points
 - `tests/<package>/` — pytest suite mirroring the library; `tests/repo/` holds repository invariants
 - `config/`, `assets/` — configs and models; `results/` — compact experiment records; `docs/` — write-ups and diagrams
+
+## License
+
+Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). The SO-101 robot model comes from MuJoCo Menagerie and The Robot Studio, also under Apache-2.0; [assets/ASSETS.md](assets/ASSETS.md) lists the origin of every asset.

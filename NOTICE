@@ -1,0 +1,8 @@
+Armigo Digital Twin
+Copyright 2026 Lemonterminator
+
+This product includes a robot description of the SO-101 arm by The Robot Studio
+(https://github.com/TheRobotStudio/SO-ARM100), in the MJCF version of MuJoCo Menagerie
+(https://github.com/google-deepmind/mujoco_menagerie, directory robotstudio_so101,
+commit 370c43965323c0944b433b202aac5058b5f907a9), licensed under the Apache License 2.0.
+The USD version in assets/so101_usd was converted from it and modified. Details are in assets/ASSETS.md.
