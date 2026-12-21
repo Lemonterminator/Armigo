@@ -36,8 +36,8 @@ SO101_MJCF_DIR = ASSETS_DIR / "so101_mjcf"
 FULL_RES = (1280, 720)
 BOWL_RES = (960, 640)
 
-CELL_EYE = (0.70, -0.32, 0.35)
-CELL_TARGET = (0.24, 0.06, 0.04)
+CELL_EYE = (0.825, -0.280, 0.387)
+CELL_TARGET = (0.310, 0.145, 0.040)
 CELL_H_APERTURE = 20.955
 CELL_FOCAL_MM = 18.0
 CELL_FOVY_DEG = 2.0 * math.degrees(
@@ -46,6 +46,23 @@ CELL_FOVY_DEG = 2.0 * math.degrees(
 
 BOWL_FOVY_DEG = 38.0
 BRICK_YAW_DEG = 20.0
+MIN_BOWL_CENTER_DIST_M = 0.240  # 40 mm rim gap between 200 mm plates
+
+
+def _separate_bowls(
+	green_xy: tuple[float, float],
+	pink_xy: tuple[float, float],
+	min_dist: float = MIN_BOWL_CENTER_DIST_M,
+) -> tuple[tuple[float, float], tuple[float, float]]:
+	"""Push pink bowl away from green bowl along their connecting axis if rims overlap or sit too close."""
+	gx, gy = green_xy
+	px, py = pink_xy
+	dx, dy = px - gx, py - gy
+	dist = math.hypot(dx, dy)
+	if dist < 1e-9 or dist >= min_dist:
+		return green_xy, pink_xy
+	scale = min_dist / dist
+	return (gx, gy), (gx + dx * scale, gy + dy * scale)
 
 
 def _load_showcase_pose() -> tuple[dict, tuple[float, float], np.ndarray]:
@@ -106,6 +123,7 @@ def _mujoco_wireframe_composite(
 ) -> np.ndarray:
 	"""Render shaded solid pass blended with depth-occluded crisp wireframe edges."""
 	import mujoco
+	import numpy as np
 
 	solid_rgba_backup = model.geom_rgba.copy()
 	solid_grp_backup = model.geom_group.copy()
@@ -167,7 +185,7 @@ def _load_mujoco_xml(xml_str: str):
 		tmp_path.unlink(missing_ok=True)
 
 
-def render_mujoco() -> None:
+def render_mujoco(group: str = "all") -> None:
 	import mujoco
 	import numpy as np
 	from digital_twin_armigo.core.constants import BRICK_COLOURS, DUPLO_2X2, JOINTS
@@ -179,8 +197,10 @@ def render_mujoco() -> None:
 
 	OUT_DIR.mkdir(parents=True, exist_ok=True)
 	ep2_prior, brick_xy, q_rad = _load_showcase_pose()
-	gx, gy = float(ep2_prior["green"][0]), float(ep2_prior["green"][1])
-	px, py = float(ep2_prior["pink"][0]), float(ep2_prior["pink"][1])
+	(gx, gy), (px, py) = _separate_bowls(
+		(float(ep2_prior["green"][0]), float(ep2_prior["green"][1])),
+		(float(ep2_prior["pink"][0]), float(ep2_prior["pink"][1])),
+	)
 
 	layout = Layout(
 		green=(gx, gy),
@@ -189,9 +209,9 @@ def render_mujoco() -> None:
 		brick_yaw_deg=BRICK_YAW_DEG,
 		defective=False,
 		brick_rgb=BRICK_COLOURS[0],
-		table_rgb=(0.76, 0.76, 0.76),
+		table_rgb=(0.66, 0.68, 0.71),
 		light_dir=(0.18, -0.15, -1.0),
-		light_level=0.90,
+		light_level=0.84,
 		tile_m=0.35,
 	)
 
@@ -209,15 +229,15 @@ def render_mujoco() -> None:
 	xml = xml.replace('<quality shadowsize="1024"/>', '<quality shadowsize="4096"/>')
 	xml = xml.replace(
 		'<headlight diffuse="0.27 0.27 0.27" ambient="0.32 0.32 0.32" specular="0 0 0"/>',
-		'<headlight diffuse="0.42 0.42 0.42" ambient="0.40 0.40 0.40" specular="0 0 0"/>',
+		'<headlight diffuse="0.39 0.39 0.39" ambient="0.37 0.37 0.37" specular="0 0 0"/>',
 	)
 	xml = xml.replace(
 		'<geom name="table" type="plane" size="3 3 0.05" material="table"/>',
-		'<geom name="table" type="box" size="0.9 0.9 0.02" pos="0.25 0 -0.02" rgba="0.78 0.80 0.83 1"/>',
+		'<geom name="table" type="box" size="0.9 0.9 0.02" pos="0.25 0 -0.02" rgba="0.65 0.67 0.71 1"/>',
 	)
 	xml = xml.replace(
 		'rgb1="0.75 0.75 0.78" rgb2="0.45 0.45 0.5"',
-		'rgb1="0.93 0.94 0.96" rgb2="0.82 0.84 0.88"',
+		'rgb1="0.72 0.74 0.78" rgb2="0.58 0.60 0.64"',
 	)
 
 	model = _load_mujoco_xml(xml)
@@ -241,55 +261,59 @@ def render_mujoco() -> None:
 	]
 	mujoco.mj_forward(model, data)
 
-	# 1. sim_mujoco_visual.png (1280x720)
-	renderer_full = mujoco.Renderer(model, FULL_RES[1], FULL_RES[0])
-	opt = mujoco.MjvOption()
-	opt.geomgroup[:] = [1, 1, 1, 0, 0, 0]
-	renderer_full.update_scene(data, camera="showcase_cell", scene_option=opt)
-	rgb_vis = renderer_full.render().copy()
-	_save_rgb(OUT_DIR / "sim_mujoco_visual.png", rgb_vis)
+	if group in ("all", "cell"):
+		# 1. sim_mujoco_visual.png (1280x720)
+		renderer_full = mujoco.Renderer(model, FULL_RES[1], FULL_RES[0])
+		opt = mujoco.MjvOption()
+		opt.geomgroup[:] = [1, 1, 1, 0, 0, 0]
+		renderer_full.update_scene(data, camera="showcase_cell", scene_option=opt)
+		rgb_vis = renderer_full.render().copy()
+		_save_rgb(OUT_DIR / "sim_mujoco_visual.png", rgb_vis)
 
-	# 2. sim_mujoco_mesh.png (1280x720)
-	for g in range(model.ngeom):
-		gname = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, g) or ""
-		if gname == "table":
+		# 2. sim_mujoco_mesh.png (1280x720)
+		for g in range(model.ngeom):
+			gname = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, g) or ""
+			if gname == "table":
+				model.geom_matid[g] = -1
+				model.geom_rgba[g] = [0.65, 0.67, 0.71, 1.0]
+				continue
+			if model.geom_contype[g] == 0 and model.geom_conaffinity[g] == 0:
+				model.geom_group[g] = 2
+				continue
+
 			model.geom_matid[g] = -1
-			model.geom_rgba[g] = [0.78, 0.80, 0.83, 1.0]
-			continue
-		if model.geom_contype[g] == 0 and model.geom_conaffinity[g] == 0:
-			model.geom_group[g] = 2
-			continue
+			body_id = int(model.geom_bodyid[g])
+			body_name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_BODY, body_id) or ""
+			gtype = int(model.geom_type[g])
+			grp = int(model.geom_group[g])
 
-		model.geom_matid[g] = -1
-		body_id = int(model.geom_bodyid[g])
-		body_name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_BODY, body_id) or ""
-		gtype = int(model.geom_type[g])
-		grp = int(model.geom_group[g])
+			if body_name in ("green_bowl", "pink_bowl"):
+				if gtype == mujoco.mjtGeom.mjGEOM_BOX:
+					model.geom_rgba[g] = [0.96, 0.66, 0.10, 1.0]
+				else:
+					data_id = int(model.geom_dataid[g])
+					mname = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_MESH, data_id) or ""
+					parts = mname.split("_")
+					p_idx = int(parts[2]) if len(parts) >= 4 else 0
+					k_idx = int(parts[3]) if len(parts) >= 4 else g
+					model.geom_rgba[g] = [0.10, 0.72, 0.45, 1.0] if (p_idx + k_idx) % 2 == 0 else [0.06, 0.52, 0.60, 1.0]
+			elif gname == "brick_col":
+				model.geom_rgba[g] = [0.98, 0.40, 0.05, 1.0]
+			elif grp == 4:
+				model.geom_rgba[g] = [0.95, 0.34, 0.32, 1.0]
+			elif grp == 3:
+				if "jaw" in gname or "camera" in gname:
+					model.geom_rgba[g] = [0.95, 0.48, 0.28, 1.0]
+				else:
+					model.geom_rgba[g] = [0.14, 0.74, 0.88, 1.0]
 
-		if body_name in ("green_bowl", "pink_bowl"):
-			if gtype == mujoco.mjtGeom.mjGEOM_BOX:
-				model.geom_rgba[g] = [0.96, 0.66, 0.10, 1.0]
-			else:
-				data_id = int(model.geom_dataid[g])
-				mname = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_MESH, data_id) or ""
-				parts = mname.split("_")
-				p_idx = int(parts[2]) if len(parts) >= 4 else 0
-				k_idx = int(parts[3]) if len(parts) >= 4 else g
-				model.geom_rgba[g] = [0.10, 0.72, 0.45, 1.0] if (p_idx + k_idx) % 2 == 0 else [0.06, 0.52, 0.60, 1.0]
-		elif gname == "brick_col":
-			model.geom_rgba[g] = [0.98, 0.40, 0.05, 1.0]
-		elif grp == 4:
-			model.geom_rgba[g] = [0.95, 0.34, 0.32, 1.0]
-		elif grp == 3:
-			if "jaw" in gname or "camera" in gname:
-				model.geom_rgba[g] = [0.95, 0.48, 0.28, 1.0]
-			else:
-				model.geom_rgba[g] = [0.14, 0.74, 0.88, 1.0]
+		opt_mesh = mujoco.MjvOption()
+		opt_mesh.geomgroup[:] = [1, 0, 0, 1, 1, 0]
+		rgb_mesh = _mujoco_wireframe_composite(model, data, renderer_full, "showcase_cell", opt_mesh)
+		_save_rgb(OUT_DIR / "sim_mujoco_mesh.png", rgb_mesh)
 
-	opt_mesh = mujoco.MjvOption()
-	opt_mesh.geomgroup[:] = [1, 0, 0, 1, 1, 0]
-	rgb_mesh = _mujoco_wireframe_composite(model, data, renderer_full, "showcase_cell", opt_mesh)
-	_save_rgb(OUT_DIR / "sim_mujoco_mesh.png", rgb_mesh)
+	if group not in ("all", "bowl"):
+		return
 
 	def _standalone_bowl_xml(assets_xml: str, body_xml: str) -> str:
 		return f"""<mujoco model="standalone_bowl">
@@ -493,7 +517,7 @@ def _extract_mesh_edges_from_usd(mesh_prim) -> tuple[list, list[tuple[int, int]]
 	return pts, sorted(edges_set)
 
 
-def render_isaac(remaining_argv: list[str]) -> None:
+def render_isaac(remaining_argv: list[str], group: str = "all") -> None:
 	os.environ.setdefault("OMNI_KIT_ACCEPT_EULA", "yes")
 	from isaaclab.app import add_launcher_args, launch_simulation
 
@@ -517,8 +541,10 @@ def render_isaac(remaining_argv: list[str]) -> None:
 
 	_phys = load_physics_spec()
 	ep2_prior, brick_xy, q_rad = _load_showcase_pose()
-	gx, gy = float(ep2_prior["green"][0]), float(ep2_prior["green"][1])
-	px, py = float(ep2_prior["pink"][0]), float(ep2_prior["pink"][1])
+	(gx, gy), (px, py) = _separate_bowls(
+		(float(ep2_prior["green"][0]), float(ep2_prior["green"][1])),
+		(float(ep2_prior["pink"][0]), float(ep2_prior["pink"][1])),
+	)
 
 	bowl_eye = np.array([gx + 0.165, gy - 0.175, 0.155], dtype=np.float64)
 	bowl_target = np.array([gx, gy, 0.010], dtype=np.float64)
@@ -533,17 +559,17 @@ def render_isaac(remaining_argv: list[str]) -> None:
 			spawn=sim_utils.CuboidCfg(
 				size=(1.8, 1.8, 0.04),
 				collision_props=sim_utils.CollisionPropertiesCfg(),
-				visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.74, 0.76, 0.79), roughness=0.85),
+				visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.16, 0.17, 0.20), roughness=0.90),
 			),
 			init_state=AssetBaseCfg.InitialStateCfg(pos=(0.25, 0.0, -0.02)),
 		)
 		dome_light = AssetBaseCfg(
 			prim_path="/World/DomeLight",
-			spawn=sim_utils.DomeLightCfg(intensity=1200.0, color=(0.95, 0.95, 0.95)),
+			spawn=sim_utils.DomeLightCfg(intensity=360.0, color=(0.74, 0.77, 0.82)),
 		)
 		sun_light = AssetBaseCfg(
 			prim_path="/World/SunLight",
-			spawn=sim_utils.DistantLightCfg(intensity=2200.0, color=(1.0, 0.98, 0.94), angle=2.0),
+			spawn=sim_utils.DistantLightCfg(intensity=1150.0, color=(1.0, 0.98, 0.95), angle=2.5),
 			init_state=AssetBaseCfg.InitialStateCfg(rot=(0.22, 0.12, 0.0, 0.968)),
 		)
 		robot = ArticulationCfg(
@@ -658,8 +684,9 @@ def render_isaac(remaining_argv: list[str]) -> None:
 			scene.update(sim.get_physics_dt())
 
 		# 3. sim_isaac_visual.png (1280x720)
-		front_rgb = scene["front_cam"].data.output["rgb"][0, ..., :3].cpu().numpy().astype(np.uint8)
-		_save_rgb(OUT_DIR / "sim_isaac_visual.png", front_rgb)
+		if group in ("all", "cell"):
+			front_rgb = scene["front_cam"].data.output["rgb"][0, ..., :3].cpu().numpy().astype(np.uint8)
+			_save_rgb(OUT_DIR / "sim_isaac_visual.png", front_rgb)
 
 		# Convert stage to PhysX collision mesh visualization
 		stage = omni.usd.get_context().get_stage()
@@ -723,7 +750,7 @@ def render_isaac(remaining_argv: list[str]) -> None:
 		# Also darken table slightly for mesh mode so light hulls + dark wireframes pop cleanly
 		table_mesh = stage.GetPrimAtPath("/World/Table/geometry/mesh")
 		if table_mesh:
-			mat_table_mesh = _create_flat_material(stage, "/World/CollisionMats/Table", (0.76, 0.78, 0.82), roughness=0.90)
+			mat_table_mesh = _create_flat_material(stage, "/World/CollisionMats/Table", (0.44, 0.45, 0.49), roughness=0.90)
 			UsdShade.MaterialBindingAPI.Apply(table_mesh).Bind(mat_table_mesh)
 
 		cube_tris = [
@@ -850,8 +877,12 @@ def render_isaac(remaining_argv: list[str]) -> None:
 			scene.update(sim.get_physics_dt())
 
 		# 4. sim_isaac_mesh.png (1280x720)
-		front_mesh_rgb = scene["front_cam"].data.output["rgb"][0, ..., :3].cpu().numpy().astype(np.uint8)
-		_save_rgb(OUT_DIR / "sim_isaac_mesh.png", front_mesh_rgb)
+		if group in ("all", "cell"):
+			front_mesh_rgb = scene["front_cam"].data.output["rgb"][0, ..., :3].cpu().numpy().astype(np.uint8)
+			_save_rgb(OUT_DIR / "sim_isaac_mesh.png", front_mesh_rgb)
+
+		if group not in ("all", "bowl"):
+			return
 
 		# 8. bowl_isaac_mesh.png (960x640): isolate GreenPlate cleanly
 		for hide_path in ("/World/envs/env_0/Robot", "/World/envs/env_0/Brick", "/World/envs/env_0/PinkPlate"):
@@ -870,12 +901,13 @@ def render_isaac(remaining_argv: list[str]) -> None:
 def main() -> None:
 	parser = argparse.ArgumentParser(description="Render 8 Armigo Digital Twin showcase images.")
 	parser.add_argument("--engine", choices=("mujoco", "isaac", "all"), default="all")
+	parser.add_argument("--group", choices=("cell", "bowl", "all"), default="all")
 	args, remaining = parser.parse_known_args()
 
 	if args.engine in ("mujoco", "all"):
-		render_mujoco()
+		render_mujoco(group=args.group)
 	if args.engine in ("isaac", "all"):
-		render_isaac(remaining)
+		render_isaac(remaining, group=args.group)
 
 
 if __name__ == "__main__":

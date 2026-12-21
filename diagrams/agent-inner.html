@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title data-zh="内层状态机图 · ARMIGO">Inner state machine · ARMIGO</title>
+  <meta name="description" content="Interactive diagram of the Stage 2 inner LangGraph state machine, fault attribution, rewind recovery variants, context leak guard, and local vLLM engine." data-zh="阶段 2 内层交互式架构图：LangGraph 显式状态机、故障归因、快照回溯恢复、上下文硬守卫与本地 vLLM 闭环。">
+  <link rel="stylesheet" href="../showcase/style.css?v=r30">
+  <link rel="stylesheet" href="../showcase/home.css?v=r39">
+  <link rel="stylesheet" href="../showcase/home-light.css?v=r5">
+  <link rel="stylesheet" href="../showcase/bar.css?v=2">
+  <link rel="stylesheet" href="../showcase/diagram.css?v=5">
+  <script>
+    window.ARMIGO_EN = {
+      "内层状态机图 · ARMIGO": "Inner state machine · ARMIGO",
+      "阶段 2 内层交互式架构图：LangGraph 显式状态机、故障归因、快照回溯恢复、上下文硬守卫与本地 vLLM 闭环。": "Interactive diagram of the Stage 2 inner LangGraph state machine, fault attribution, rewind recovery variants, context leak guard, and local vLLM engine.",
+      "← 返回感知与智能体": "← Back to Perception & Agent",
+      "内层架构：LangGraph 状态机与 vLLM 闭环": "Inner layer: LangGraph & local vLLM loop",
+      "默认仅展示节点标题与核心标签。悬停或点击任意节点，高亮相关连线并在下方详情栏查看指标与规则。": "Nodes show only titles and key tags by default. Hover or click any box to highlight connected paths and inspect details below.",
+      "界面语言": "Language",
+      "界面主题": "Theme",
+      "切换到深色主题": "Switch to dark theme",
+      "切换到浅色主题": "Switch to light theme",
+      "深色": "Dark",
+      "浅色": "Light"
+    };
+  </script>
+  <script src="../showcase/prefs.js?v=r6"></script>
+  <script src="../showcase/diagrams/agent-inner-data.js?v=1" defer></script>
+  <script src="../showcase/diagram.js?v=5" defer></script>
+</head>
+<body class="dg-page-shell">
+  <header class="dg-page-bar">
+    <div class="dg-page-brand">
+      <a class="dg-back-link" href="../agent.html#decide">← 返回感知与智能体</a>
+      <h1 class="dg-page-title">内层架构：LangGraph 状态机与 vLLM 闭环</h1>
+    </div>
+    <div class="dg-page-controls">
+      <div class="seg" data-control="lang" role="group" aria-label="界面语言">
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+        <button type="button" data-lang="en" aria-pressed="true" class="is-active">EN</button>
+      </div>
+      <div class="seg" data-control="theme" role="group" aria-label="界面主题">
+        <button type="button" data-theme="dark" aria-pressed="true" class="is-active" aria-label="切换到深色主题">深色</button>
+        <button type="button" data-theme="light" aria-pressed="false" aria-label="切换到浅色主题">浅色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dg-page-main">
+    <p class="dg-page-sub">默认仅展示节点标题与核心标签。悬停或点击任意节点，高亮相关连线并在下方详情栏查看指标与规则。</p>
+    <div class="dg-host" data-diagram="agent-inner"></div>
+  </main>
+</body>
+</html>

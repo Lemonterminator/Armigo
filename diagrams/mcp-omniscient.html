@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title data-zh="全知模式 MCP 工具 · ARMIGO">Full-state mode MCP tools · ARMIGO</title>
+  <meta name="description" content="Interactive inventory of all 12 MCP tools in full-state mode (11 shared and 1 scene-truth tool) with hard isolation from defect truth." data-zh="全知模式下全部 12 项 MCP 工具的交互式清单（11 项通用 + 1 项场景真值工具），含缺陷真值硬隔离。">
+  <link rel="stylesheet" href="../showcase/style.css?v=r30">
+  <link rel="stylesheet" href="../showcase/home.css?v=r39">
+  <link rel="stylesheet" href="../showcase/home-light.css?v=r5">
+  <link rel="stylesheet" href="../showcase/bar.css?v=2">
+  <link rel="stylesheet" href="../showcase/diagram.css?v=5">
+  <script>
+    window.ARMIGO_EN = {
+      "全知模式 MCP 工具 · ARMIGO": "Full-state mode MCP tools · ARMIGO",
+      "全知模式下全部 12 项 MCP 工具的交互式清单（11 项通用 + 1 项场景真值工具），含缺陷真值硬隔离。": "Interactive inventory of all 12 MCP tools in full-state mode (11 shared and 1 scene-truth tool) with hard isolation from defect truth.",
+      "← 返回感知与智能体": "← Back to Perception & Agent",
+      "全知模式 · MCP 工具清单": "Full-state mode · MCP tool list",
+      "默认仅展示工具名称与标签。悬停或点击任意卡片，在下方详情栏查看完整说明与审计边界。": "Cards show only tool names and tags by default. Hover or click any card to inspect full behavior and audit boundaries below.",
+      "界面语言": "Language",
+      "界面主题": "Theme",
+      "切换到深色主题": "Switch to dark theme",
+      "切换到浅色主题": "Switch to light theme",
+      "深色": "Dark",
+      "浅色": "Light"
+    };
+  </script>
+  <script src="../showcase/prefs.js?v=r6"></script>
+  <script src="../showcase/diagrams/mcp-omniscient-data.js?v=1" defer></script>
+  <script src="../showcase/diagram.js?v=5" defer></script>
+</head>
+<body class="dg-page-shell">
+  <header class="dg-page-bar">
+    <div class="dg-page-brand">
+      <a class="dg-back-link" href="../agent.html#decide">← 返回感知与智能体</a>
+      <h1 class="dg-page-title">全知模式 · MCP 工具清单</h1>
+    </div>
+    <div class="dg-page-controls">
+      <div class="seg" data-control="lang" role="group" aria-label="界面语言">
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+        <button type="button" data-lang="en" aria-pressed="true" class="is-active">EN</button>
+      </div>
+      <div class="seg" data-control="theme" role="group" aria-label="界面主题">
+        <button type="button" data-theme="dark" aria-pressed="true" class="is-active" aria-label="切换到深色主题">深色</button>
+        <button type="button" data-theme="light" aria-pressed="false" aria-label="切换到浅色主题">浅色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dg-page-main">
+    <p class="dg-page-sub">默认仅展示工具名称与标签。悬停或点击任意卡片，在下方详情栏查看完整说明与审计边界。</p>
+    <div class="dg-host" data-diagram="mcp-omniscient"></div>
+  </main>
+</body>
+</html>

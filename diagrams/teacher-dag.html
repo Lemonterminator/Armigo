@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title data-zh="教师脚本流程图 · ARMIGO">Teacher script flowchart · ARMIGO</title>
+  <meta name="description" content="Interactive flowchart of the Stage 1 closed-loop scripted teacher: true 3D input, hard defect-truth isolation, steps 01–07, recovery loops, and the drop watchdog." data-zh="阶段 1 闭环脚本教师的交互式流程图：特权三维输入、缺陷真值硬隔离、01 至 07 主线、异常恢复与脱手看门狗。">
+  <link rel="stylesheet" href="../showcase/style.css?v=r30">
+  <link rel="stylesheet" href="../showcase/home.css?v=r39">
+  <link rel="stylesheet" href="../showcase/home-light.css?v=r5">
+  <link rel="stylesheet" href="../showcase/bar.css?v=2">
+  <link rel="stylesheet" href="../showcase/diagram.css?v=5">
+  <script>
+    window.ARMIGO_EN = {
+      "教师脚本流程图 · ARMIGO": "Teacher script flowchart · ARMIGO",
+      "阶段 1 闭环脚本教师的交互式流程图：特权三维输入、缺陷真值硬隔离、01 至 07 主线、异常恢复与脱手看门狗。": "Interactive flowchart of the Stage 1 closed-loop scripted teacher: true 3D input, hard defect-truth isolation, steps 01–07, recovery loops, and the drop watchdog.",
+      "← 返回仿真与教师": "← Back to Simulation",
+      "教师脚本流程图": "Teacher script flowchart",
+      "默认仅展示节点标题与核心标签。悬停或点击任意节点，高亮相关连线并在下方详情栏查看阈值与规则。": "Nodes show only titles and key tags by default. Hover or click any box to highlight connected paths and inspect thresholds below.",
+      "界面语言": "Language",
+      "界面主题": "Theme",
+      "切换到深色主题": "Switch to dark theme",
+      "切换到浅色主题": "Switch to light theme",
+      "深色": "Dark",
+      "浅色": "Light"
+    };
+  </script>
+  <script src="../showcase/prefs.js?v=r6"></script>
+  <script src="../showcase/diagrams/teacher-dag-data.js?v=4" defer></script>
+  <script src="../showcase/diagram.js?v=5" defer></script>
+</head>
+<body class="dg-page-shell">
+  <header class="dg-page-bar">
+    <div class="dg-page-brand">
+      <a class="dg-back-link" href="../sim.html#teacher">← 返回仿真与教师</a>
+      <h1 class="dg-page-title">教师脚本流程图</h1>
+    </div>
+    <div class="dg-page-controls">
+      <div class="seg" data-control="lang" role="group" aria-label="界面语言">
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+        <button type="button" data-lang="en" aria-pressed="true" class="is-active">EN</button>
+      </div>
+      <div class="seg" data-control="theme" role="group" aria-label="界面主题">
+        <button type="button" data-theme="dark" aria-pressed="true" class="is-active" aria-label="切换到深色主题">深色</button>
+        <button type="button" data-theme="light" aria-pressed="false" aria-label="切换到浅色主题">浅色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dg-page-main">
+    <p class="dg-page-sub">默认仅展示节点标题与核心标签。悬停或点击任意节点，高亮相关连线并在下方详情栏查看阈值与规则。</p>
+    <div class="dg-host" data-diagram="teacher-dag"></div>
+  </main>
+</body>
+</html>

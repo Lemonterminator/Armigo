@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="showcase/learn.css?v=r9">
   <link rel="stylesheet" href="showcase/detail.css?v=r8">
   <link rel="stylesheet" href="showcase/bar.css?v=2">
+  <link rel="stylesheet" href="showcase/diagram.css?v=5">
   <script src="showcase/en-agent.js?v=tr5"></script>
   <script src="showcase/prefs.js?v=r6"></script>
   <script src="showcase/bar.js?v=1" defer></script>
@@ -19,6 +20,11 @@
   <script src="showcase/site.js?v=r24" defer></script>
   <script src="showcase/detail.js?v=r5" defer></script>
   <script src="showcase/detector.js?v=1" defer></script>
+  <script src="showcase/diagrams/agent-outer-data.js?v=1" defer></script>
+  <script src="showcase/diagrams/agent-inner-data.js?v=1" defer></script>
+  <script src="showcase/diagrams/mcp-realistic-data.js?v=1" defer></script>
+  <script src="showcase/diagrams/mcp-omniscient-data.js?v=1" defer></script>
+  <script src="showcase/diagram.js?v=5" defer></script>
 </head>
 <body class="home-page learn-page detail-page">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -566,12 +572,12 @@
                 <button type="button" class="tab-pill" role="tab" aria-selected="false" data-tab="inner">内层：一局怎么跑</button>
                 <button type="button" class="tab-pill" role="tab" aria-selected="false" data-tab="full">早期总图</button>
               </div>
-              <figure class="dt-media is-dark" data-panel="outer">
-                <button type="button" class="dt-zoom" data-zoom="showcase/media/stage2_agent_outer.svg?v=r11"><img src="showcase/media/stage2_agent_outer.svg?v=r11" alt="外层架构图：MCP 网关、任务队列、检测进程和策略搜索" loading="lazy"></button>
+              <figure class="dt-media" data-panel="outer">
+                <div class="dg-host" data-diagram="agent-outer" data-standalone="diagrams/agent-outer.html"></div>
                 <figcaption>外面的程序通过 MCP 提交任务。多局并行时共用一个检测进程，约占 590 MiB 显存。</figcaption>
               </figure>
-              <figure class="dt-media is-dark" data-panel="inner" hidden>
-                <button type="button" class="dt-zoom" data-zoom="showcase/media/stage2_agent_inner.svg?v=r11"><img src="showcase/media/stage2_agent_inner.svg?v=r11" alt="内层架构图：LangGraph 状态机和本地 vLLM" loading="lazy"></button>
+              <figure class="dt-media" data-panel="inner" hidden>
+                <div class="dg-host" data-diagram="agent-inner" data-standalone="diagrams/agent-inner.html"></div>
                 <figcaption>一局就是一张 LangGraph 状态图。出错时退回存档，另开一条分支，失败的那条也保留下来。</figcaption>
               </figure>
               <figure class="dt-media is-paper" data-panel="full" hidden>
@@ -590,12 +596,12 @@
                 <button type="button" class="tab-pill is-active" role="tab" aria-selected="true" data-tab="real">真实感知</button>
                 <button type="button" class="tab-pill" role="tab" aria-selected="false" data-tab="omni">全知</button>
               </div>
-              <figure class="dt-media is-dark" data-panel="real">
-                <button type="button" class="dt-zoom" data-zoom="showcase/media/stage2_mcp_realistic.svg?v=r13"><img src="showcase/media/stage2_mcp_realistic.svg?v=r13" alt="真实感知模式的 MCP 工具" loading="lazy"></button>
+              <figure class="dt-media" data-panel="real">
+                <div class="dg-host" data-diagram="mcp-realistic" data-standalone="diagrams/mcp-realistic.html"></div>
                 <figcaption>11 项通用工具，加 3 项视觉定位工具。读不到仿真里的真实坐标。</figcaption>
               </figure>
-              <figure class="dt-media is-dark" data-panel="omni" hidden>
-                <button type="button" class="dt-zoom" data-zoom="showcase/media/stage2_mcp_omniscient.svg?v=r13"><img src="showcase/media/stage2_mcp_omniscient.svg?v=r13" alt="全知模式的 MCP 工具" loading="lazy"></button>
+              <figure class="dt-media" data-panel="omni" hidden>
+                <div class="dg-host" data-diagram="mcp-omniscient" data-standalone="diagrams/mcp-omniscient.html"></div>
                 <figcaption>11 项通用工具，加 1 项读取真实位置的工具，用来验证上限。缺陷答案在两种模式下都看不到。</figcaption>
               </figure>
             </div>
