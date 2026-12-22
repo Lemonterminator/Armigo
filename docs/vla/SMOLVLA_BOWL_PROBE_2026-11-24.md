@@ -1,6 +1,6 @@
 # SmolVLA 碗跟随探针：判据（2026-11-24）
 
-写于 SmolVLA 训练之前。问题定位见 [BOWL_SWAP_PROBE_2026-11-23.md](BOWL_SWAP_PROBE_2026-11-23.md)：冻结的 ACT（fit30k）在 val2–val4 上跟随 0/237。
+写于 SmolVLA 训练之前。问题由换碗探针 [bowl_swap_probe.py](../../scripts/vla/bowl_swap_probe.py) 定位：冻结的 ACT（fit30k）在 val2–val4 上跟随 0/237。
 
 ## 1. 问题
 

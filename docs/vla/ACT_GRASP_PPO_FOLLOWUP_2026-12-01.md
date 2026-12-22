@@ -19,7 +19,7 @@
 - 价值头在首次拟合批次 EV 为 0.54。其后在更新前测得 EV 为正的批次有 18/59，最后十轮中位 −0.056。该统计包含训练池复访。下一轮用未见布局分开验证价值头。
 - PPO 实际 4,384 回合、297 个不同布局，GRPO 3,880 回合、258 个不同布局。下一轮按启动的首次抓取 rollout 计费，分别报有效回合、不同布局、各场景、fresh/pool 和实际进入梯度的动作块。
 
-来源：[开发集报告](../../results/act_grasp_rl_ppo_2026-11-30/README.md)、[逐场景统计](../../results/act_grasp_rl_ppo_2026-11-30/dev/compare.json)、`F:/scratch/grpo/{rl-ppo,rl-grpo}/{iterations,episodes}.jsonl`、`F:/scratch/rl/dev/r1/<condition>/candidate/{results.jsonl,case-*/events.jsonl}`。
+来源：[开发集数据](../../results/act_grasp_rl_ppo_2026-11-30/dev)、[逐场景统计](../../results/act_grasp_rl_ppo_2026-11-30/dev/compare.json)、`F:/scratch/grpo/{rl-ppo,rl-grpo}/{iterations,episodes}.jsonl`、`F:/scratch/rl/dev/r1/<condition>/candidate/{results.jsonl,case-*/events.jsonl}`。
 
 ## 2. 隔离布局与先导测量
 
@@ -87,4 +87,4 @@
 | 早期 lift 动作明显变化，`BRICK_LOST` 减少但 `no_clamp` 上升，或首次交接仍无净改善 | 转做夹稳后 lift 单因素诊断。冻结 r1 至 public executor 的夹稳切换，从同一可恢复状态配对同一 ACT lift 的原路径与限垂向加速度版本。保持抓取段、夹爪命令和判据一致，先在已见失败及匹配成功布局量效应，再用新布局确认全样本结局。 |
 | 候选通过 MuJoCo、在 Isaac soft 丢掉提升且掉砖增加 | 单独开 contact DR 对照，固定起点、奖励、优化与回合预算，只比较 `off` 与一个预先定好的参数分布，用新开发布局跨引擎验证。r3 同时改过随机化和奖励，现有证据无法拆出 DR 的独立效果。 |
 
-部署参照为 M3 已评测的 `r1 + 一次脚本重试`。已知 static 场景下，脚本仍是速度与首次成功率的参照。来源：[M3 封存报告](../../results/act_grasp_speedacc_2026-11-29/final/README.md)、[r3 随机化报告](../../results/act_grasp_r3_2026-11-29/README.md)。
+部署参照为 M3 已评测的 `r1 + 一次脚本重试`。已知 static 场景下，脚本仍是速度与首次成功率的参照。来源：[M3 封存数据](../../results/act_grasp_speedacc_2026-11-29/final)、[r3 随机化数据](../../results/act_grasp_r3_2026-11-29/analysis.json)。

@@ -206,13 +206,9 @@ def test_contract_types_anti_leakage_and_triage_consistency():
 
 
 def test_markdown_relative_links_resolve():
-	md_files = [p for p in (REPO / "README.md", REPO / "AGENTS.md", REPO / "CLAUDE.md") if p.is_file()]
-	if (REPO / "docs").is_dir():
-		md_files.extend(
-			p
-			for p in sorted((REPO / "docs").rglob("*.md"))
-			if "superpowers/plans" not in p.as_posix() and "docs/vla/" not in p.as_posix()
-		)
+	md_files = [
+		p for p in _tracked_files() if p.suffix == ".md" and p.is_file() and "superpowers/plans" not in p.as_posix()
+	]
 	broken: list[str] = []
 	for md in md_files:
 		try:
