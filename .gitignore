@@ -53,3 +53,6 @@ agent_logs/
 /.venv-*/
 /models/
 /results/my_*/
+
+# Site checks and the 3D build
+node_modules/

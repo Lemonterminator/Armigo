@@ -1,0 +1,26 @@
+// English for the shared navigation and footer. Load it after the page's own dictionary and before prefs.js.
+Object.assign(window.ARMIGO_EN, {
+  "跳至正文内容": "Skip to main content",
+  "主导航": "Main navigation",
+  "首页": "Home",
+  "总览": "Overview",
+  "仿真": "Simulation",
+  "感知": "Perception",
+  "策略": "Policy",
+  "推理": "Inference",
+  "入门": "Learn",
+  "工程": "Details",
+  "工程详情页面": "Engineering detail pages",
+  "工程总览": "Engineering overview",
+  "仿真与教师": "Simulation & teacher",
+  "感知与智能体": "Perception & agent",
+  "策略学习": "Policy learning",
+  "推理优化": "Inference",
+  "技术入门": "Learn",
+  "语言": "Language",
+  "切换深色或浅色": "Switch between dark and light",
+  "本页章节": "On this page",
+  "开源 SO-101 数字孪生分拣工位": "A digital-twin sorting workcell for the open SO-101",
+  "完整技术详情入口": "Full technical details",
+  "返回顶部 ↑": "Back to top ↑"
+});

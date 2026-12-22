@@ -1,30 +1,5 @@
 /* Learn page (learn.html): layout on top of the style.css tokens. */
 
-.learn-page {
-  --accent: #38bdf8;
-  --accent-soft: rgba(56, 189, 248, 0.1);
-  --accent-line: rgba(56, 189, 248, 0.36);
-  /* Second voice: intermediate content, and whatever is being trained in a diagram. */
-  --hot: #f0a64a;
-  --hot-soft: rgba(240, 166, 74, 0.13);
-  --hot-line: rgba(240, 166, 74, 0.5);
-  --no: #f07068;
-}
-
-[data-theme="light"] .learn-page {
-  --accent: #0369a1;
-  --accent-soft: rgba(2, 132, 199, 0.08);
-  --accent-line: rgba(2, 132, 199, 0.35);
-  --hot: #a35200;
-  --hot-soft: rgba(217, 119, 6, 0.12);
-  --hot-line: rgba(180, 95, 6, 0.5);
-  --no: #c0332b;
-}
-
-.learn-page .wrap {
-  max-width: 1200px;
-}
-
 /* Opening + learning map */
 .learn-hero {
   padding-block: clamp(36px, 5vw, 64px) clamp(44px, 6vw, 72px);
@@ -1322,3 +1297,36 @@ i.lat-net {
   border: 0;
   background: none;
 }
+
+/* Topic list beside one topic */
+.learn-hero, .learn-group { padding: var(--pad); border-radius: var(--r-l); background: var(--s1); }
+.learn-group .learn-topic { padding: 0; border: 0; gap: 32px; }
+.learn-back { display: none; }
+.is-list .sec-head { display: none; }
+.is-list .learn-hero { padding: 24px 16px; }
+.is-list .learn-hero .wrap > :not(.learn-map) { margin-inline: 8px; }
+.is-list .learn-title { font-size: var(--title); line-height: 1.3; }
+.is-list .learn-sub { font-size: var(--label); }
+.is-list .learn-map { display: block; margin-top: 16px; }
+.is-list .learn-step { display: block; border: 0; padding-top: 12px; }
+.is-list .learn-step::before, .is-list .learn-step-head .mono, .is-list .learn-step-head strong { display: none; }
+.is-list .learn-step-head small { font-size: var(--label); font-weight: 500; color: var(--grey); padding-inline: 16px; }
+.is-list .learn-chips { display: block; margin-top: 4px; }
+.is-list .learn-chips a { display: block; padding: 9px 16px; border: 0; border-radius: 22px; background: none; font-size: var(--body); font-weight: 550; }
+.is-list .learn-chips a:hover { background: var(--s2); }
+.is-list .learn-chips a[aria-current] { background: var(--tone); color: var(--on-tone); }
+.is-list .learn-name { font-size: clamp(32px, 4.4vw, 60px); line-height: 1.1; letter-spacing: -.03em; }
+.is-list .learn-group .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.learn-us { background: var(--tone); color: var(--on-tone); border: 0; border-radius: var(--r-m); }
+.learn-us :is(h4, .learn-go) { color: inherit; }
+.learn-turn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+@media (min-width: 840px) {
+  .is-list { grid-template-columns: 280px minmax(0, 1fr); align-items: start; row-gap: 0; }
+  .is-list .learn-hero { grid-row: 1 / span 20; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .is-list > :not(.learn-hero) { grid-column: 2; margin-bottom: var(--gap); }
+}
+@media (max-width: 839.98px) {
+  .is-list[data-open] .learn-hero, .is-list:not([data-open]) > :not(.learn-hero) { display: none; }
+  .is-list[data-open] .learn-back { display: inline-flex; justify-self: start; }
+}
+.is-list .dt-pager { display: none; }
