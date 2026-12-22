@@ -134,13 +134,14 @@ def build_scene_cfg(p: dict, spec) -> InteractiveSceneCfg:
 	cams = p["cameras"]
 	top, front, wrist = cams["top"], cams["front"], cams["wrist_cam"]
 	level = float(p["light_level"]) / 0.7
+	lights = p.get("lights", {})  # optional: dome and sun intensity, sun size (deg); a larger sun gives softer shadows
 
 	@configclass
 	class BridgeSceneCfg(InteractiveSceneCfg):
 		table = RigidObjectCfg(
 			prim_path="{ENV_REGEX_NS}/Table",
 			spawn=sim_utils.CuboidCfg(
-				size=(1.6, 1.6, 0.04),
+				size=(*(float(v) for v in p["table"].get("size_m", (1.6, 1.6))), 0.04),
 				rigid_props=sim_utils.RigidBodyPropertiesCfg(kinematic_enabled=True),
 				collision_props=sim_utils.UsdPhysicsCollisionCfg(),
 				physics_material=sim_utils.RigidBodyMaterialCfg(
@@ -247,11 +248,19 @@ def build_scene_cfg(p: dict, spec) -> InteractiveSceneCfg:
 		)
 		dome_light = AssetBaseCfg(
 			prim_path="/World/DomeLight",
-			spawn=sim_utils.DomeLightCfg(intensity=650.0 * level, color=(0.95, 0.95, 0.95)),
+			spawn=sim_utils.DomeLightCfg(
+				intensity=float(lights.get("dome", 650.0)) * level,
+				color=(0.95, 0.95, 0.95),
+				visible_in_primary_ray=bool(lights.get("sky_visible", True)),
+			),
 		)
 		sun_light = AssetBaseCfg(
 			prim_path="/World/SunLight",
-			spawn=sim_utils.DistantLightCfg(intensity=1400.0 * level, color=(1.0, 0.98, 0.94), angle=2.0),
+			spawn=sim_utils.DistantLightCfg(
+				intensity=float(lights.get("sun", 1400.0)) * level,
+				color=(1.0, 0.98, 0.94),
+				angle=float(lights.get("sun_angle_deg", 2.0)),
+			),
 			init_state=AssetBaseCfg.InitialStateCfg(rot=(0.22, 0.12, 0.0, 0.968)),
 		)
 		top_cam = CameraCfg(

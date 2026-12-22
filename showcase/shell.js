@@ -11,8 +11,9 @@
         if (ev.newState !== "open") return;
         const b = button.getBoundingClientRect();
         const bottomBar = innerWidth < 600;
-        const left = bottomBar ? b.left + b.width / 2 - menu.offsetWidth / 2 : b.right + 12;
-        const top = bottomBar ? b.top - menu.offsetHeight - 16 : b.top + b.height / 2 - menu.offsetHeight / 2;
+        const corner = b.top < innerHeight / 2 && b.left > innerWidth / 2;
+        const left = corner ? b.right - menu.offsetWidth : bottomBar ? b.left + b.width / 2 - menu.offsetWidth / 2 : b.right + 12;
+        const top = corner ? b.bottom + 12 : bottomBar ? b.top - menu.offsetHeight - 16 : b.top + b.height / 2 - menu.offsetHeight / 2;
         menu.style.left = Math.max(8, Math.min(left, innerWidth - menu.offsetWidth - 8)) + "px";
         menu.style.top = Math.max(8, Math.min(top, innerHeight - menu.offsetHeight - 8)) + "px";
         (menu.querySelector('[aria-pressed="true"], [aria-current]') || menu.firstElementChild).focus();

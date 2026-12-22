@@ -16,241 +16,209 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="A simulated SO-101 robot arm inspecting and sorting a brick">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="showcase/style.css?v=r30">
-  <link rel="stylesheet" href="showcase/home.css?v=r39">
-  <link rel="stylesheet" href="showcase/home-light.css?v=r5">
-  <link rel="stylesheet" href="showcase/story.css?v=oss1">
-  <link rel="stylesheet" href="showcase/bar.css?v=2">
+  <link rel="stylesheet" href="showcase/site.css?v=1">
+  <link rel="stylesheet" href="showcase/front.css?v=1">
   <script src="showcase/en-home.js?v=oss1"></script>
+  <script src="showcase/en-shell.js?v=1"></script>
   <script src="showcase/prefs.js?v=r6"></script>
-  <script src="showcase/bar.js?v=1" defer></script>
-  <script src="showcase/home.js?v=story2" defer></script>
+  <script src="showcase/shell.js?v=1" defer></script>
+  <script src="showcase/front.js?v=1" defer></script>
+  <script src="showcase/cover.js?v=1" defer></script>
+  <script src="showcase/hero.js?v=1" defer></script>
 </head>
-<body class="home-page tour">
+<body class="at-cover">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
 
-  <header class="bar" aria-label="主导航">
-    <div class="home-bar-inner">
-      <a class="home-brand" href="#top" aria-label="ARMIGO 返回顶部">
-        <span class="home-brand-dot" aria-hidden="true"></span>
-        <span>ARMIGO</span>
-      </a>
-
-      <nav class="home-nav" aria-label="页面章节">
-        <a class="home-nav-link" href="#top" data-nav>演示</a>
-        <a class="home-nav-link" href="#decision" data-nav>决策</a>
-        <a class="home-nav-link" href="#replay" data-nav>复盘</a>
-        <a class="home-nav-link" href="#results" data-nav>结果</a>
-        <a class="home-nav-link" href="#contact" data-nav>合作</a>
-      </nav>
-
-      <div class="home-bar-end">
-        <details class="home-detail-menu" id="detail-menu">
-          <summary class="home-detail-nav">工程详情</summary>
-          <nav class="home-detail-panel" aria-label="工程详情页面">
-            <a class="home-detail-item is-all" href="overview.html">
-              <span class="home-detail-name">工程总览</span>
-              <span class="home-detail-note">系统架构、开发历程与复现实验</span>
-            </a>
-            <a class="home-detail-item" href="sim.html">
-              <span class="home-detail-name">仿真与教师</span>
-              <span class="home-detail-note">双引擎、接触和脚本教师</span>
-            </a>
-            <a class="home-detail-item" href="agent.html">
-              <span class="home-detail-name">感知与智能体</span>
-              <span class="home-detail-note">标定、检测、决策和三轮迭代</span>
-            </a>
-            <a class="home-detail-item" href="policy.html">
-              <span class="home-detail-name">策略学习</span>
-              <span class="home-detail-note">只看像素的 ACT 和 SmolVLA</span>
-            </a>
-            <a class="home-detail-item" href="inference.html">
-              <span class="home-detail-name">推理优化</span>
-              <span class="home-detail-note">从 195 ms 到 19.8 ms</span>
-            </a>
-            <a class="home-detail-item is-all is-learn" href="learn.html">
-              <span class="home-detail-name">技术入门</span>
-              <span class="home-detail-note">从零了解这个项目用到的技术</span>
-            </a>
-          </nav>
-        </details>
-        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
-        <div class="controls" aria-label="显示偏好">
-          <div class="seg" role="group" aria-label="语言切换" data-control="lang">
-            <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
-            <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
-          </div>
-          <div class="seg" role="group" aria-label="主题切换" data-control="theme">
-            <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">Dark</button>
-            <button type="button" class="seg-btn" data-theme="light" aria-pressed="false">Light</button>
-          </div>
-        </div>
-      </div>
+  <!-- shell: written by scripts/site/shell.mjs -->
+  <nav class="rail" aria-label="主导航">
+    <a class="brand" href="index.html">ARMIGO</a>
+    <a class="dest" href="index.html" aria-current="page"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></i>首页</a>
+    <button type="button" class="dest narrow" popovertarget="detail-menu"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></i>工程</button>
+    <a class="dest wide" href="overview.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></i>总览</a>
+    <a class="dest wide" href="sim.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></i>仿真</a>
+    <a class="dest wide" href="agent.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></i>感知</a>
+    <a class="dest wide" href="policy.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="8" cy="7" r="2.5"/><path d="M6.5 15.5l1-6M10.5 7.5L17 10M17 10l3-2M17 10l1 4"/></svg></i>策略</a>
+    <a class="dest wide" href="inference.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8.5 8.5 0 1 1 16 0M12 15l4-5"/></svg></i>推理</a>
+    <a class="dest" href="learn.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V19"/></svg></i>入门</a>
+    <div class="rail-end">
+      <button type="button" class="round" popovertarget="lang-menu" aria-label="语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg></button>
+      <button type="button" class="round" data-theme-toggle aria-label="切换深色或浅色"><svg class="half" viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M11.2 7.2a4.8 4.8 0 0 0 0 9.6zM13.2 4a8 8 0 0 1 0 16c2.3-2.1 3.5-4.9 3.5-8s-1.2-5.9-3.5-8z"/><path d="M10.3 2.9v1.5M10.3 19.6v1.5M1.9 12h1.7M4.2 5.7l1.2 1.2M4.2 18.3l1.2-1.2"/></svg></button>
     </div>
+  </nav>
+  <div class="menu" id="lang-menu" popover aria-label="语言" role="group" data-control="lang">
+    <button type="button" data-lang="en" lang="en" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>EN</span></button>
+    <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>中文</span></button>
+  </div>
+  <nav class="menu sheet" id="detail-menu" popover aria-label="工程详情页面">
+    <a href="overview.html">工程总览</a>
+    <a href="sim.html">仿真与教师</a>
+    <a href="agent.html">感知与智能体</a>
+    <a href="policy.html">策略学习</a>
+    <a href="inference.html">推理优化</a>
+  </nav>
+  <!-- /shell -->
+  <header class="cover" id="top">
+    <div class="cover-view">
+      <picture>
+        <source srcset="showcase/media/cover_tall.jpg" media="(max-aspect-ratio: 4/5)">
+        <img class="cover-still" src="showcase/media/cover.jpg" width="1920" height="1080" alt="SO-101 机械臂、绿色和粉色的碗，以及一块带黑叉的积木" fetchpriority="high">
+      </picture>
+      <div class="cover-scene"></div>
+    </div>
+    <h1 class="cover-title"><span class="cover-brand">ARMIGO</span> <span class="cover-line">SO-101 数字孪生中的智能体机器人</span></h1>
+    <div class="cover-foot" hidden>
+      <button type="button" class="cover-play" aria-label="播放"></button>
+      <p class="cover-now"></p>
+      <p class="cover-note"><span class="cover-hint">拖动画面，换个角度看</span> <span>脚本演示，3 倍速</span></p>
+      <input class="cover-bar" type="range" min="0" max="1" step="0.001" value="0" aria-label="演示进度">
+    </div>
+    <a class="cover-next" href="#main-content" aria-label="下一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v14M5.5 12.5l6.5 6.5 6.5-6.5"/></svg></a>
   </header>
+
+  <div class="pages">
   <main id="main-content">
-    <section id="top" class="wrap opening">
-      <div class="opening-copy">
-        <p class="folio">SO-101 / <span>数字孪生中的智能体机器人</span></p>
-        <h1>看不清，<br><em>换个角度。</em></h1>
-        <p class="intro">完整任务：检查积木的六个面有没有黑叉（缺陷），再按结果分拣：合格的放进一只碗，有叉的放进另一只。黑叉可能藏在任何一面，所以 Armigo 要自己决定下一步看哪里。</p>
-        <div class="actions">
-          <a class="action" href="#decision">看它如何决策 <span aria-hidden="true">↓</span></a>
-          <a class="story-link" href="https://github.com/Lemonterminator/Armigo" target="_blank" rel="noopener">GitHub</a>
-          <a class="story-link" href="overview.html">工程总览</a>
+    <section class="hero" id="intro">
+      <div class="hero-copy">
+        <h2>看不清，<br><em>换个角度。</em></h2>
+        <p class="lead">智能体检查积木的六个面有没有黑叉，再让机械臂把它放进对应的碗。黑叉可能藏在任何一面，所以下一步看哪里，由智能体自己决定。</p>
+        <div class="row">
+          <a class="btn main" href="#decision">看它如何决策</a>
+          <a class="btn" href="https://github.com/Lemonterminator/Armigo" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="overview.html">工程总览</a>
         </div>
-        <p class="opening-note">页面上的成绩都来自仿真，完整分拣还没有在真机上验证。</p>
+        <p class="muted">页面上的成绩都来自仿真，完整分拣还没有在真机上验证。</p>
       </div>
-      <figure class="camera">
-        <div class="screen">
-          <video id="hero-video" controls muted loop playsinline preload="metadata" width="1280" height="960"
-                 poster="showcase/media/hero_4view_clean.png" aria-label="SO-101 抓起、检查并分拣积木的四视角仿真片段">
-            <source src="showcase/media/hero_4view_clean.mp4" type="video/mp4">
-            <a href="showcase/media/hero_4view_clean.mp4">播放四视角仿真片段</a>
+      <figure class="show" id="hero" data-view="front">
+        <div class="stage">
+          <video id="hero-video" controls muted loop playsinline preload="metadata" width="2560" height="1920" poster="showcase/media/hero_isaac.jpg" aria-label="SO-101 远处抓起积木、放近、绕一圈检查侧面、举起看底面，再放进粉色碗的四视角仿真片段">
+            <source src="showcase/media/hero_isaac_small.mp4" type="video/mp4" media="(max-width: 640px)">
+            <source src="showcase/media/hero_isaac.mp4" type="video/mp4">
+            <a href="showcase/media/hero_isaac.mp4">播放四视角仿真片段</a>
           </video>
+          <span class="cam" hidden>正面相机</span>
         </div>
-        <figcaption class="console" hidden>
-          <div class="transport">
-            <button type="button" class="play" aria-controls="hero-video" aria-label="播放"></button>
-            <input type="range" min="0" max="100" step="0.05" value="0" aria-label="演示进度">
-            <span class="clock">0:00</span>
-          </div>
-          <div class="camera-row" role="group" aria-label="切换相机">
-            <span class="mono">仿真回放</span>
-            <button type="button" data-view="front" aria-pressed="true">正面</button>
-            <button type="button" data-view="wrist" aria-pressed="false">腕部</button>
-            <button type="button" data-view="top" aria-pressed="false">俯视</button>
-            <button type="button" data-view="all" aria-pressed="false">四视角</button>
-          </div>
-        </figcaption>
+        <div class="dock" hidden>
+          <button type="button" class="play" aria-controls="hero-video" aria-label="播放"></button>
+          <input type="range" min="0" max="100" step="0.05" value="0" aria-label="演示进度">
+          <span class="clock">0:00</span>
+          <p class="muted">脚本演示，2 倍速</p>
+        </div>
+        <div class="views" role="group" aria-label="切换相机" hidden>
+          <button type="button" data-view="front" aria-pressed="true"><strong>正面</strong><span>整个工位</span></button>
+          <button type="button" data-view="wrist" aria-pressed="false"><strong>腕部</strong><span>绕一圈，看侧面</span></button>
+          <button type="button" data-view="top" aria-pressed="false"><strong>俯视</strong><span>找积木，看底面</span></button>
+          <button type="button" data-view="all" aria-pressed="false"><strong>四视角</strong><span>同一时刻</span></button>
+        </div>
       </figure>
     </section>
 
-    <section id="decision" class="wrap chapter">
-      <p class="folio">01 / <span>主动观察</span></p>
-      <h2>从上面看不到黑叉，就能分拣了吗？</h2>
-      <div class="decision-grid">
-        <div class="choices">
-          <p class="intro">还不能。智能体不看原图，也不控制关节，只在证据不足时挑下一个视角。机械臂按写好的动作程序把腕部相机转过去，再由专用检测器给每个视角打分。</p>
-          <div class="choice-buttons" role="group" aria-label="选择观察动作演示" hidden>
-            <button type="button" aria-controls="side" aria-pressed="true">
-              <small class="choice-cue">情景：已查顶面未见黑叉 · 侧面未查</small>
-              <strong>选：绕到侧面</strong>
-              <span>转动腕部相机绕积木一圈，补齐四个侧面。</span>
-            </button>
-            <button type="button" aria-controls="bottom" aria-pressed="false">
-              <small class="choice-cue">情景：顶面与侧面均未见黑叉 · 仅剩底面</small>
-              <strong>选：举起看底面</strong>
-              <span>夹起积木，让另一台相机看清贴着桌面的底面。</span>
-            </button>
-          </div>
-          <a class="story-link" href="agent.html#decide">对比同一局里规则和智能体的选择 →</a>
-        </div>
-        <div class="inspection">
-          <video id="side" controls muted loop playsinline preload="none" width="960" height="640"
-                 aria-label="腕部相机绕积木检查侧面" poster="showcase/media/wrist_orbit_side_defect.png">
+    <section class="panel" id="decision">
+      <div class="head">
+        <h2>从上面看不到黑叉，就能分拣了吗？</h2>
+        <p class="lead">还不能。智能体不看原图，也不控制关节，只在证据不足时挑下一个视角。</p>
+      </div>
+      <div class="pane">
+        <div class="clips">
+          <video id="side" controls muted loop playsinline preload="none" width="960" height="640" poster="showcase/media/wrist_orbit_side_defect.png" aria-label="腕部相机绕积木检查侧面">
             <source src="showcase/media/wrist_orbit_side_defect.mp4" type="video/mp4">
           </video>
-          <video id="bottom" controls muted loop playsinline preload="none" width="960" height="640"
-                 aria-label="抬起积木检查底面" poster="showcase/media/motion_bottom_check.png">
+          <video id="bottom" controls muted loop playsinline preload="none" width="960" height="640" poster="showcase/media/motion_bottom_check.png" aria-label="抬起积木检查底面">
             <source src="showcase/media/motion_bottom_check.mp4" type="video/mp4">
           </video>
         </div>
+        <div class="stack">
+          <div class="stack picks" role="group" aria-label="选择观察动作演示" hidden>
+            <button type="button" class="pick" aria-controls="side" aria-pressed="true"><small>顶面没有黑叉，侧面还没查</small><strong>绕到侧面</strong><span>转动腕部相机绕积木一圈，补齐四个侧面。</span></button>
+            <button type="button" class="pick" aria-controls="bottom" aria-pressed="false"><small>顶面和侧面都没有，只剩底面</small><strong>举起看底面</strong><span>夹起积木，让另一台相机看清贴着桌面的底面。</span></button>
+          </div>
+          <p><a class="link" href="agent.html#decide">对比规则和智能体的选择</a></p>
+        </div>
       </div>
-      <div class="agent-loop" aria-label="智能体决策闭环">
-        <ol class="flow">
-          <li>
-            <span class="flow-role">01 · 看</span>
-            <strong>专用检测器打分</strong>
-            <p>只看相机画面，给当前可见的每一面打分，判断有没有黑叉。</p>
-          </li>
-          <li class="is-brain">
-            <span class="flow-role">02 · 想</span>
-            <strong>本地 Qwen 选动作</strong>
-            <p>只读已查过的面和分数，从可用动作里选下一步，不碰机械臂关节。</p>
-          </li>
-          <li>
-            <span class="flow-role">03 · 动</span>
-            <strong>机械臂执行并回传</strong>
-            <p>按选定动作调整角度，把新画面送回检测，直到证据足够再去分拣。</p>
-          </li>
-        </ol>
-        <p class="loop-note">证据不足就继续循环；一旦发现黑叉或六面查全，立即结束观察去分拣。</p>
-      </div>
+      <ol class="steps" aria-label="智能体决策闭环">
+        <li class="card"><h3>专用检测器打分</h3><p>给当前可见的每一面打分，判断有没有黑叉。</p></li>
+        <li class="card"><h3>本地 Qwen 选动作</h3><p>只读已查过的面和分数，从可用动作里选下一步。</p></li>
+        <li class="card"><h3>机械臂执行并回传</h3><p>调整角度，把新画面送回检测，证据足够再去分拣。</p></li>
+      </ol>
     </section>
 
-    <section id="replay" class="wrap chapter">
-      <p class="folio">02 / <span>失败复盘</span></p>
-      <h2>夹爪为什么卡在碗边？</h2>
-      <p class="intro">积木离碗太近，张开的夹爪撞上了碗沿。我们在仿真里重放同一局，只把夹爪在下降前收窄了一点。</p>
-      <div class="comparison">
+    <section class="panel" id="replay">
+      <div class="head">
+        <h2>夹爪为什么卡在碗边？</h2>
+        <p class="lead">积木离碗太近，张开的夹爪撞上了碗沿。重放同一局，只把夹爪在下降前收窄了一点。</p>
+      </div>
+      <div class="pane two">
         <figure>
-          <video id="sim-fail-video" controls muted playsinline preload="none" width="960" height="640"
-                 poster="showcase/media/stage1_idx32_fail.png" aria-label="修改前同一布局抓取失败回放：夹爪卡在绿碗壁缘">
+          <video id="sim-fail-video" controls muted playsinline preload="none" width="960" height="640" poster="showcase/media/stage1_idx32_fail.png" aria-label="修改前同一布局抓取失败回放：夹爪卡在绿碗壁缘">
             <source src="showcase/media/stage1_idx32_fail.mp4" type="video/mp4">
           </video>
-          <figcaption>修改前 · 指尖撞上碗沿</figcaption>
+          <figcaption>修改前：指尖撞上碗沿</figcaption>
         </figure>
         <figure>
-          <video id="sim-pass-video" controls muted playsinline preload="none" width="960" height="640"
-                 poster="showcase/media/stage1_idx32_recovered.png" aria-label="修改后同一布局抓取成功回放：预收窄开口绕开碗壁">
+          <video id="sim-pass-video" controls muted playsinline preload="none" width="960" height="640" poster="showcase/media/stage1_idx32_recovered.png" aria-label="修改后同一布局抓取成功回放：预收窄开口绕开碗壁">
             <source src="showcase/media/stage1_idx32_recovered.mp4" type="video/mp4">
           </video>
-          <figcaption>修改后 · 避开碗沿，抓取成功</figcaption>
+          <figcaption>修改后：避开碗沿，抓取成功</figcaption>
         </figure>
       </div>
-      <div class="actions">
-        <button type="button" class="action" id="paired-sync-btn" hidden>同步重播对照</button>
-        <a class="story-link" href="sim.html#gripper">如何检测卡滞并重试 →</a>
+      <div class="row">
+        <button type="button" class="btn main" id="paired-sync-btn" hidden>同步播放对照</button>
+        <a class="link" href="sim.html#gripper">如何检测卡滞并重试</a>
       </div>
     </section>
 
-    <section id="results" class="wrap chapter">
-      <p class="folio">03 / <span>实验结果</span></p>
-      <h2>分拣有多准，动作有多快？</h2>
-      <p class="intro">三项独立的仿真测试。点击数字查看实验条件与局限。</p>
-      <div class="measures">
-        <a href="agent.html#rounds"><strong>97.9%</strong><span>整局分拣成功率</span><small>只改工具，第三轮在新布局上测得。</small></a>
-        <a href="policy.html#smolvla"><strong>+10.6 <abbr>百分点</abbr></strong><span>双指令分拣成功率提升</span><small>同一布局，两条相反指令都放对才算成功。</small></a>
-        <a href="inference.html#inf-overview"><strong>19.8 <abbr>ms</abbr></strong><span>单次动作推理延迟</span><small>在 RTX 5090 上，单次请求原本需要 195 毫秒。</small></a>
+    <section class="panel" id="results">
+      <div class="head">
+        <h2>性能表现</h2>
+        <p class="lead">三项独立的仿真测试。点击数字查看实验条件与局限。</p>
+      </div>
+      <div class="nums">
+        <a class="num star" href="agent.html#rounds"><b>97.9%</b><span>整局分拣成功率</span><small>只改工具，第三轮在新布局上测得。</small></a>
+        <a class="num" href="policy.html#smolvla"><b>+10.6 <abbr>百分点</abbr></b><span>双指令分拣成功率提升</span><small>同一布局，两条相反指令都放对才算成功。</small></a>
+        <a class="num" href="inference.html#inf-overview"><b>19.8 <abbr>ms</abbr></b><span>单次动作推理延迟</span><small>在 RTX 5090 上，单次请求原本需要 195 毫秒。</small></a>
       </div>
     </section>
 
-    <section id="explore" class="wrap chapter">
-      <p class="folio">04 / <span>深入了解</span></p>
-      <h2>从哪里开始？</h2>
-      <div class="paths">
-        <a href="overview.html"><strong>工程总览</strong><span>查看系统架构、开发时间线和四个模块的实验记录。</span></a>
-        <a href="learn.html"><strong>技术入门</strong><span>用交互演示理解数字孪生、视觉检测和运动控制。</span></a>
+    <section class="panel" id="explore">
+      <div class="head"><h2>从哪里开始？</h2></div>
+      <div class="feed">
+        <a class="tile" href="overview.html"><img src="showcase/media/stage1_idx32_recovered.png" alt="" loading="lazy"><h3>工程总览</h3><p>系统架构、开发历程与复现实验</p></a>
+        <a class="tile" href="sim.html"><img src="showcase/media/sim_isaac_visual.png" alt="" loading="lazy"><h3>仿真与教师</h3><p>双引擎、接触和脚本教师</p></a>
+        <a class="tile" href="agent.html"><img src="showcase/media/motion_bottom_check.png" alt="" loading="lazy"><h3>感知与智能体</h3><p>标定、检测、决策和三轮迭代</p></a>
+        <a class="tile" href="policy.html"><img src="showcase/media/policy_smolvla_sort.png" alt="" loading="lazy"><h3>策略学习</h3><p>只看像素的 ACT 和 SmolVLA</p></a>
+        <a class="tile" href="inference.html"><img src="showcase/media/sim_mujoco_visual.png" alt="" loading="lazy"><h3>推理优化</h3><p>从 195 ms 到 19.8 ms</p></a>
+        <a class="tile" href="learn.html"><img src="showcase/media/langgraph-loop.webp" alt="" loading="lazy"><h3>技术入门</h3><p>从零了解这个项目用到的 24 项技术</p></a>
       </div>
     </section>
 
-    <section id="contact" class="wrap chapter">
-      <p class="folio" id="collaborate">05 / <span>合作</span></p>
-      <h2>你想用智能体机器人来自动化哪些任务？</h2>
-      <p class="intro">欢迎带上你的工位录像或任务描述，一起看看能否在仿真里复现。</p>
-      <div class="actions">
-        <a class="story-link" href="mailto:jianglinan1030@gmail.com">jianglinan1030@gmail.com</a>
-        <button class="copy" type="button" id="copy-email-btn" data-copy-text="jianglinan1030@gmail.com">复制邮箱</button>
-        <a class="story-link" href="https://github.com/Lemonterminator/Armigo" target="_blank" rel="noopener">GitHub ↗</a>
+    <section class="panel" id="contact">
+      <div class="head" id="collaborate">
+        <h2>你想用智能体机器人来自动化哪些任务？</h2>
+        <p class="lead">欢迎带上你的工位录像或任务描述，一起看看能否在仿真里复现。</p>
+      </div>
+      <div class="row">
+        <a class="btn main" href="mailto:jianglinan1030@gmail.com">写邮件</a>
+        <button type="button" class="btn" id="copy-email-btn" data-copy-text="jianglinan1030@gmail.com">复制邮箱</button>
+        <a class="btn" href="https://github.com/Lemonterminator/Armigo" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="https://huggingface.co/LemonTerminator" target="_blank" rel="noopener">Hugging Face</a>
+        <a class="btn" href="https://www.linkedin.com/in/linan-jiang-176801191/" target="_blank" rel="noopener">LinkedIn</a>
       </div>
     </section>
   </main>
 
-  <footer class="home-footer">
-    <div class="wrap home-footer-inner">
-      <div><strong>ARMIGO</strong> · 开源 SO-101 数字孪生分拣工位</div>
-      <nav class="home-footer-links" aria-label="完整技术详情入口">
-        <a href="overview.html">工程总览</a>
-        <a href="sim.html">仿真与教师</a>
-        <a href="agent.html">感知与智能体</a>
-        <a href="policy.html">策略学习</a>
-        <a href="inference.html">推理优化</a>
-        <a href="learn.html">技术入门</a>
-        <a href="#top">返回顶部 ↑</a>
-      </nav>
-    </div>
+  <footer class="site-footer">
+    <p><strong>ARMIGO</strong> · <span>开源 SO-101 数字孪生分拣工位</span></p>
+    <nav aria-label="完整技术详情入口">
+      <a href="index.html">首页</a>
+      <a href="overview.html">工程总览</a>
+      <a href="sim.html">仿真与教师</a>
+      <a href="agent.html">感知与智能体</a>
+      <a href="policy.html">策略学习</a>
+      <a href="inference.html">推理优化</a>
+      <a href="learn.html">技术入门</a>
+      <a href="#main-content">返回顶部 ↑</a>
+    </nav>
   </footer>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
