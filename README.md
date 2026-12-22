@@ -73,6 +73,10 @@ This took about 45 seconds on an RTX 5090. The summary at the end should show `"
 
 The run uses fixed decision rules. With `--use-llm --llm-url <url> --model <name>` a language model behind an OpenAI-compatible server makes the open decisions instead; `scripts/agent/serve_armigo_qwen.sh` shows the vLLM setup used here.
 
+## Rerun the experiments
+
+[docs/REPRODUCE.md](docs/REPRODUCE.md) has the commands that rerun the three rounds of the improvement loop, before and after each fix. The seeds of the main published experiments are in `config/seeds/`.
+
 ## What is not covered yet
 
 - **ACT and SmolVLA** need a separate LeRobot environment, and several of their scripts still hold paths of the author's machine.

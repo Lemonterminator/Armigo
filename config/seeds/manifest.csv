@@ -1,0 +1,58 @@
+name,role,study,seeds,n_layouts,conditions,source,note
+round_00_clutter_60,development and regression,improvement loop,4100101-4100130,30,fixed; recal; drift,config/agent_bench/v2/round_00_clutter_60.json,layout 4100116 is clipped by the image border; the rounds still ran it
+round_00_clutter_audited_60,development,improvement loop,4100101-4100115 4100117-4100130 4100142,30,fixed; recal; drift,config/agent_bench/v2/round_00_clutter_audited_60.json,4100116 replaced by 4100142
+round_01_fresh_192,"new layouts of round 1, regression afterwards",improvement loop,4100201-4100296,96,fixed; recal; drift,config/agent_bench/v2/round_01_fresh_192.json,436 -> 556 of 576
+round_02_fresh_192,new layouts of the rejected first version of round 2,improvement loop,4100301-4100396,96,fixed; recal; drift,config/agent_bench/v2/round_02_fresh_192.json,
+round_02b_fresh_192,"new layouts of round 2, regression afterwards",improvement loop,4100401-4100496,96,fixed; recal; drift,config/agent_bench/v2/round_02b_fresh_192.json,542 -> 563 of 576
+round_03_fresh_192,new layouts of round 3,improvement loop,4100501-4100596,96,drift,config/agent_bench/v2/round_03_fresh_192.json,187 -> 188 of 192
+failure bank round 2,failure bank,improvement loop,4100122-4100123 4100126 4100228 4100259 4100266 4100268 4100288 4100290,9,fixed; recal; drift,config/agent_bench/failure_bank/round-02b-grasp-20261127-8902081.json,"22 cases, listed in the file under bank_ids"
+regression round 2,regression,improvement loop,4100101-4100130 4100201-4100265 4100267-4100296,125,fixed; recal; drift,config/agent_bench/failure_bank/round-02b-grasp-20261127-8902081.json,"723 cases, listed in the file under regression_ids"
+failure bank round 3,failure bank,improvement loop,4100122 4100268 4100288 4100461,4,drift,config/agent_bench/failure_bank/round-03-drift-20261127-5f36960.json,"7 cases, listed in the file under bank_ids"
+regression round 3,regression,improvement loop,4100101-4100129 4100201-4100267 4100269-4100287 4100289-4100296 4100401-4100460 4100463-4100495,216,drift,config/agent_bench/failure_bank/round-03-drift-20261127-5f36960.json,"428 cases, listed in the file under regression_ids"
+collect_clutter_204,data collection,improvement loop,4200001-4200102,102,several,config/agent_bench/v2/collect_clutter_204.json,
+probe_clutter_12,development,improvement loop,4100001-4100006,6,several,config/agent_bench/v2/probe_clutter_12.json,
+e2e_smoke_16,smoke test,full system,4300901-4300908,8,drift,config/agent_bench/v2/e2e_smoke_16.json,
+e2e_sort_800,acceptance,full system,4300001-4300400,400,drift,config/agent_bench/v2/e2e_sort_800.json,"784/800 at commit 7540704, 791/800 after the fix 2aa17a9; layouts 4300001-4300080 also calibrated the bowl colour bands of the Isaac cell"
+bench16,development,inspection agent,600001-600008,8,see the run,config/agent_bench/v2/bench16.json,
+dev_suite_700001,development,inspection agent,700001-700024,24,see the run,config/agent_bench/v2/dev_suite_700001.json,
+p2_dev12,development,inspection agent,700001-700012,12,see the run,config/agent_bench/v2/p2_dev12.json,
+loop_01_96,development,inspection agent,3600001-3600048,48,see the run,config/agent_bench/v2/loop_01_96.json,
+loop_02_400,development,inspection agent,3601001-3601200,200,see the run,config/agent_bench/v2/loop_02_400.json,
+p1_sealed,sealed,inspection agent,710001-710024,24,see the run,config/agent_bench/v2/p1_sealed.json,public seeds: use a new block for any future sealed test
+p2_sealed,sealed,inspection agent,720001-720024,24,see the run,config/agent_bench/v2/p2_sealed.json,public seeds: use a new block for any future sealed test
+vla-train,training,early VLA student,1100001-1100300,300,default,config/vla/train.json,
+vla-val,validation,early VLA student,1200001-1200060,60,default,config/vla/val.json,
+vla-val2,validation,early VLA student,1400001-1400100,100,default,config/vla/val2.json,
+vla-val3,validation,early VLA student,1500001-1500100,100,default,config/vla/val3.json,
+vla-val4,validation,early VLA student,1600001-1600100,100,default,config/vla/val4.json,
+vla-val5,validation,early VLA student,1700001-1700100,100,default,config/vla/val5.json,
+vla-test,sealed,early VLA student,1300001-1300100,100,default,config/vla/test.json,public seeds: use a new block for any future sealed test
+act-demos-train,training,ACT grasp,3000001-3001000,1000,drift,scripts/vla/reverse_grasp_demos.py,--seed0 3000001 --n 1000; 985 grasps succeeded and were kept
+act-demos-val,validation,ACT grasp,3001001-3001100,100,drift,scripts/vla/reverse_grasp_demos.py,--seed0 3001001 --n 100
+act-dagger-r1v3,training (rejected round),ACT grasp,3010001-3010300,300,drift,scripts/vla/reverse_grasp_demos.py,starts reached by the student on 298 of these layouts
+act-grpo-r1,training,ACT grasp,6100001-6100780,780,drift,results/act_grasp_speedacc_2026-11-29/manifest.json,the published ACT model
+act-grpo-r2,training,ACT grasp,6300001-6300721,721,drift,results/act_grasp_speedacc_2026-11-29/manifest.json,
+act-m2b-shift,training,ACT grasp,9720001-9720200,200,drift; brick shifted in two directions,scripts/vla/m2b_shift_demos.py,--seed0 9720001 --n 200
+act-m2b-static,training,ACT grasp,9720001-9720400,400,drift,scripts/vla/m2b_shift_demos.py,--seed0 9720001 --n 400 --no-shift
+act-g0,development,ACT grasp,5100001-5100200,200,drift,src/digital_twin_armigo/vla/eval_seeds.py,half of 383/400
+act-det200,development (picked checkpoints),ACT grasp,7100001-7100200,200,drift,src/digital_twin_armigo/vla/eval_seeds.py,other half of 383/400
+act-m2a60,development,ACT grasp,9700001-9700060,60,static; bias; shift,src/digital_twin_armigo/vla/eval_seeds.py,
+act-confirm,development,ACT grasp,9710001-9710200,200,static; bias; shift,results/act_grasp_speedacc_2026-11-29/manifest.json,
+act-final,"sealed, opened once",ACT grasp,8100001-8100400,400,static; bias; shift,src/digital_twin_armigo/vla/eval_seeds.py,386/400 (script 394); public seeds: use a new block for any future sealed test
+act-sealed-2,"sealed, never run",ACT grasp,8100401-8100800,400,-,src/digital_twin_armigo/vla/eval_seeds.py,public seeds: use a new block for any future sealed test
+smolvla-calib64,calibration,SmolVLA sort,6100001..6100145,64,brick held at the start; two instructions,config/seeds/smolvla_sort.json,exact list in the file; height above the bowl rim
+smolvla-dev128,development,SmolVLA sort,6200002..6200269,128,brick held at the start; two instructions,config/seeds/smolvla_sort.json,exact list in the file; first development set
+smolvla-dev128b,development,SmolVLA sort,6700001..6700305,128,brick held at the start; two instructions,config/seeds/smolvla_sort.json,exact list in the file; second development set
+smolvla-dev400c,development,SmolVLA sort,6950001..6950904,400,brick held at the start; two instructions,config/seeds/smolvla_sort.json,exact list in the file; selected the DSRL inference mode; latency gates
+smolvla-confirm400,confirmation,SmolVLA sort,6900002..6900819,400,brick held at the start; two instructions,config/seeds/smolvla_sort.json,"exact list in the file; 92.75 %; evaluated for several models (P0, P1, DSRL, 5-step), so it is not a single-use test"
+smolvla-train128,training,SmolVLA sort,6300002..6300254,128,brick held at the start; two instructions,config/seeds/smolvla_sort.json,exact list in the file; contained in train512
+smolvla-train512,training,SmolVLA sort,6300002..6400835,512,brick held at the start; two instructions,config/seeds/smolvla_sort.json,exact list in the file; BC training of P1; DSRL pool
+smolvla-train_narrow,training,SmolVLA sort,6600002..6601818,192,brick held at the start; two instructions,config/seeds/smolvla_sort.json,exact list in the file; bowls close together; DSRL pool
+smolvla-train_selfimit_narrow,training,SmolVLA sort,6500017..6515640,256,brick held at the start; two instructions,config/seeds/smolvla_sort.json,exact list in the file; self-imitation round (rejected); DSRL pool
+smolvla-train_dagger_r1_narrow,training,SmolVLA sort,6800009..6803742,48,brick held at the start; two instructions,config/seeds/smolvla_sort.json,exact list in the file; DAgger round (rejected); DSRL pool
+smolvla-train_dagger_r1_wide,training,SmolVLA sort,6850005..6850190,80,brick held at the start; two instructions,config/seeds/smolvla_sort.json,exact list in the file; DAgger round (rejected); DSRL pool
+detector-v4,"training (normal crops), validation and test",brick detector,--task cross_var --n 400 --seed 2031,400,-,scripts/anomaly/render_dataset.py,the generator draws the split per layout
+detector-v5def,training (defective crops),brick detector,--task cross_var --n 400 --seed 2031 (defective training layouts),400,-,scripts/anomaly/render_dataset.py,the generator draws the split per layout; the same 400 layouts as detector-v4
+detector-v6,threshold calibration and evaluation,brick detector,--task cross_var --n 600 --seed 4049,600,-,scripts/anomaly/render_dataset.py,the generator draws the split per layout; normal crops of the training split set the thresholds of the published model
+detector-v6def,evaluation,brick detector,--task cross_var --n 600 --seed 4049 (defective training layouts),600,-,scripts/anomaly/render_dataset.py,the generator draws the split per layout; the same 600 layouts as detector-v6
+detector-v7bot,"training, validation and test",brick detector,--n 300 --seed 7001 --seed-start 800001,300,-,scripts/anomaly/render_bottom.py,the generator draws the split per layout
