@@ -122,7 +122,7 @@ def extract(path) -> dict:
 		raise FileNotFoundError(f"{path}: replay/scene.json, replay/motion.npz and branch-0/actions.npz are required")
 	with np.load(motion) as z:
 		poses = np.asarray(z["poses"], dtype=np.float64)
-	with np.load(actions, allow_pickle=True) as a:
+	with np.load(actions, allow_pickle=False) as a:
 		phase = np.asarray(a["phase"]).astype(str)
 		gripper = np.asarray(a["gripper_cmd"], dtype=np.float64)
 	n = min(len(poses), len(phase))
