@@ -721,7 +721,7 @@
             <summary>想先自己跑一遍？</summary>
             <p>需要 <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a> 和 Python 3.12。在仓库根目录依次运行：</p>
             <ol>
-              <li><span>下载代码</span><code>git clone https://github.com/Lemonterminator/Armigo.git &amp;&amp; cd Armigo</code></li>
+              <li><span>下载代码</span><code>git clone https://github.com/Lemonterminator/Armigo.git; cd Armigo</code></li>
               <li><span>安装依赖</span><code>uv sync --extra mujoco --extra agent --extra twin --extra catalog</code></li>
               <li><span>在 MuJoCo 里跑 3 局</span><code>uv run --no-sync armigo-sim simulate --camera config/sim/top_camera_joint.json --prior config/sim/prior_grasp.json --out results/my_sim --episodes 3 --seed 0</code></li>
               <li><span>渲染这 3 局的画面</span><code>uv run --no-sync armigo-sim render --camera config/sim/top_camera_joint.json --sim results/my_sim --out results/my_render --views 1 --stride 5</code></li>

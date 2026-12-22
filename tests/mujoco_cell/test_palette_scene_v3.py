@@ -9,7 +9,7 @@ import sys
 
 import numpy as np
 import pytest
-from repo_paths import REPO_ROOT
+from repo_paths import REPO_ROOT, needs_windows_reference
 
 from digital_twin_armigo.agent.twin_mujoco import FIXED_TOP, sample_case
 from digital_twin_armigo.mujoco_cell.palette import HELD_OUT_PAIRS, PALETTE, hue_gap, jitter_rgb
@@ -148,6 +148,7 @@ def _to_json_comparable(val):
 	return val
 
 
+@needs_windows_reference
 def test_old_cases_unchanged_by_v3_fields():
 	lay = sample_case(1100001, False, 5)
 	assert lay.bowl_rgb is None and lay.bowl_names is None and lay.extra_bowls == [] and lay.table_texture is None

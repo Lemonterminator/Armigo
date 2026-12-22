@@ -14,7 +14,7 @@ import sys
 
 import numpy as np
 import pytest
-from repo_paths import REPO_ROOT
+from repo_paths import REPO_ROOT, needs_windows_reference
 
 from digital_twin_armigo.agent import step_mcp as sm
 from digital_twin_armigo.agent.twin_mujoco import FIXED_TOP, ROOT, TwinMujoco, sample_case
@@ -314,6 +314,7 @@ def test_ood_cam_samples_all_seven_camera_axes():
 # ---------------------------------------------------------------------------
 
 
+@needs_windows_reference
 def test_light_k_wired_into_v3_mjcf_and_legacy_unchanged():
 	pytest.importorskip("mujoco")
 

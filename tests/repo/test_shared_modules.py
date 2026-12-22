@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ctypes.util
 import math
 import os
 import platform
@@ -178,6 +179,9 @@ def test_fit_table_pose_recovers_height_tilt_and_roll():
 	assert np.abs(est - truth).max() < 1e-6
 
 
+@pytest.mark.skipif(
+	platform.system() == "Linux" and ctypes.util.find_library("EGL") is None, reason="libEGL is not installed"
+)
 def test_mujoco_gl_backend_is_only_forced_on_linux():
 	"""``MUJOCO_GL=egl`` is invalid on Windows and macOS: importing the cell there must leave the variable alone."""
 	env = {k: v for k, v in os.environ.items() if k != "MUJOCO_GL"}

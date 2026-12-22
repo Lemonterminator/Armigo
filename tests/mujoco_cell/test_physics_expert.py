@@ -8,7 +8,7 @@ import sys
 
 import numpy as np
 import pytest
-from repo_paths import REPO_ROOT
+from repo_paths import REPO_ROOT, needs_windows_reference
 
 mujoco = pytest.importorskip("mujoco")
 
@@ -196,6 +196,7 @@ OPEN_LOOP_REFERENCE = (
 )
 
 
+@needs_windows_reference
 @pytest.mark.parametrize(("name", "seed", "verdict", "reasons", "floats"), OPEN_LOOP_REFERENCE)
 @pytest.mark.skipif(mujoco.__version__ != "4.0.1", reason="reference values were captured on MuJoCo 4.0.1")
 def test_open_loop_path_is_bit_identical(name, seed, verdict, reasons, floats) -> None:
@@ -378,6 +379,7 @@ def _telemetry_hash(row: dict) -> str:
 	return h.hexdigest()
 
 
+@needs_windows_reference
 def test_observing_gripper_state_does_not_change_the_trajectory() -> None:
 	_load_bench()
 	if str(ROOT / "scripts" / "bench") not in sys.path:

@@ -34,3 +34,18 @@ jobs:
       # Builds the wheel from the sdist, installs it (not editable) with the mujoco extra in a clean venv, then builds
       # and steps one cell from an empty folder without rendering; nothing may be written into the venv.
       - run: uv run --no-project python scripts/ci/check_installed_wheel.py
+
+  linux-quick-start:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      # Software rendering: no graphics card on the runner.
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libegl1 libgl1 libglx-mesa0 libegl-mesa0 libgl1-mesa-dri
+      - run: uv sync --frozen --extra agent --extra twin --extra catalog --extra mujoco
+      # The quick start of README.md, with one episode and fewer frames.
+      - run: uv run --no-sync armigo-sim simulate --camera config/sim/top_camera_joint.json --prior config/sim/prior_grasp.json --out results/my_sim --episodes 1 --seed 0
+      - run: uv run --no-sync armigo-sim render --camera config/sim/top_camera_joint.json --sim results/my_sim --out results/my_render --views 1 --stride 60
+      - run: uv run --no-sync armigo-data import results/my_render/index.json

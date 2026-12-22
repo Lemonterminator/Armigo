@@ -65,6 +65,7 @@ To check for regressions on older layouts, add `--suite`: `round_00_clutter_60` 
 
 - **Brick meshes.** The original runs used other brick meshes that cannot be redistributed. The script uses the generated meshes of this repository. Their shape is slightly different, so a borderline grasp or drop can end differently.
 - **Graphics card.** Renderings differ slightly between graphics cards and drivers, and this can change single episodes.
+- **Operating system.** The published runs are from Windows. On Linux the last digits of the physics differ, and in contact this grows into different trajectories.
 - **Two settings.** The old code holds a fixed path to the detector's Python and does not know the later suites. `scripts/experiments/rerun_round_arm.py` sets both when it starts; everything else is the code of the listed commit.
 
 ### What a rerun gave
