@@ -9,6 +9,7 @@ There is no tagged release yet. `main` is the version to use.
 - Apache-2.0 licence, public model weights on Hugging Face, public seed lists and the commands that rerun the three rounds of the improvement loop.
 - Instructions to run the ACT and SmolVLA policies with the published weights.
 - One place for the locations of weights, environments and run folders: environment variables or `~/.armigo/local.json`.
+- CI runs all tests that need no rendering, and the quick start on Linux.
 - Console commands name the missing extra when an optional package is not installed.
 
 ### Changed

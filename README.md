@@ -17,7 +17,7 @@ cd Armigo
 uv sync --extra mujoco --extra agent --extra twin --extra catalog
 ```
 
-Run every command below from the repository root. The examples were tested on Windows 11 with an NVIDIA GPU. On Linux, rendering uses EGL and has not been tested.
+Run every command below from the repository root. The examples were tested on Windows 11 with an NVIDIA GPU. On Linux, CI runs the quick start with software rendering; the agent and the policies have not been tested there.
 
 ## Quick start: simulate and render
 
