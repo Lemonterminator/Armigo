@@ -496,18 +496,6 @@ window.ARMIGO_SHOWCASE_DATA = {
       tags: ["Suites", "Sealed Test", "VLA"],
       previewType: "none",
       previewSrc: ""
-    },
-    {
-      id: "cfg-graphify",
-      category: "config",
-      subcategory: "代码知识图谱",
-      title: "Graphify 全仓结构知识图谱（交互式）",
-      path: "graphify-out/graph.html",
-      summary: "覆盖 172 文件的语义与结构提取，揭示 2,911 个节点、7,209 条边与 154 个功能社区的依赖拓扑。",
-      metric: "2,911 节点 · 7,209 边 · 154 社区",
-      tags: ["Graphify", "知识图谱", "HTML"],
-      previewType: "link",
-      previewSrc: "graphify-out/graph.html"
     }
   ],
 
