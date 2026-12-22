@@ -1,4 +1,4 @@
-// Write the shared navigation, the page tabs and the footer into the seven pages.
+// Write the shared navigation and the footer into the seven pages.
 // The pages stay plain HTML files that are edited by hand; this only keeps the shared parts identical.
 // Usage: node scripts/site/shell.mjs [page ...]      (from the repository root)
 import fs from "node:fs";
@@ -64,15 +64,8 @@ const wanted = process.argv.slice(2);
 for (const page of wanted.length ? wanted : PAGES.map((p) => p[0])) {
   const file = `${page}.html`;
   let html = fs.readFileSync(file, "utf8");
-  // First run on an old page: its section links become the page tabs.
-  const old = html.match(/<nav class="home-nav"[^]*?<\/nav>/);
-  const tabs = old && ["overview", "sim", "agent", "policy", "inference"].includes(page)
-    ? `\n    <nav class="tabs" aria-label="本页章节">\n${[...old[0].matchAll(/href="(#[^"]+)"[^>]*>([^<]+)</g)].map((m) => `      <a href="${m[1]}">${m[2]}</a>`).join("\n")}\n    </nav>`
-    : "";
-  html = once(html, /<header class="bar"[^]*?<\/header>|<!-- shell: [^]*?<!-- \/shell -->/, shell(page), "header or shell", page);
-  if (tabs) html = html.replace(/(<main id="main-content">[^]*?<\/section>)/, (m) => m + tabs);
-  if (/<footer/.test(html)) html = once(html, /<footer[^]*?<\/footer>/, FOOTER, "footer", page);
-  else html = html.replace("</main>", `</main>\n\n  ${FOOTER}`);
+  html = once(html, /<!-- shell: [^]*?<!-- \/shell -->/, shell(page), "shell", page);
+  html = once(html, /<footer[^]*?<\/footer>/, FOOTER, "footer", page);
   fs.writeFileSync(file, html);
   console.log(file);
 }
