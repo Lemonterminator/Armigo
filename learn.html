@@ -16,16 +16,16 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="A simulated SO-101 robot arm inspecting and sorting a brick">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="showcase/site.css?v=1">
-  <link rel="stylesheet" href="showcase/learn.css?v=r12">
-  <link rel="stylesheet" href="showcase/ik-lab.css?v=1">
-  <script src="showcase/en-learn.js?v=oss1"></script>
-  <script src="showcase/en-shell.js?v=1"></script>
+  <link rel="stylesheet" href="showcase/site.css?v=2">
+  <link rel="stylesheet" href="showcase/learn.css?v=r14">
+  <link rel="stylesheet" href="showcase/ik-lab.css?v=3">
+  <script src="showcase/en-learn.js?v=oss2"></script>
+  <script src="showcase/en-shell.js?v=2"></script>
   <script src="showcase/prefs.js?v=r6"></script>
-  <script src="showcase/shell.js?v=1" defer></script>
-  <script src="showcase/learn.js?v=r8" defer></script>
+  <script src="showcase/shell.js?v=2" defer></script>
+  <script src="showcase/learn.js?v=r10" defer></script>
   <script src="showcase/learn-demos.js?v=r7" defer></script>
-  <script src="showcase/ik-lab.js?v=r22" defer></script>
+  <script src="showcase/ik-lab.js?v=r24" defer></script>
 </head>
 <body class="learn-page" id="top">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -487,7 +487,7 @@
               <div class="ik-toolbar" role="toolbar" aria-label="实验控制">
                 <div class="tab-pills" id="ik-presets" role="group" aria-label="选一个动作"></div>
                 <button type="button" class="tab-pill is-active" id="ik-lock-btn" aria-pressed="true">夹爪朝下：开</button>
-                <button type="button" class="small-btn ik-play-btn" id="ik-play-btn">播放动作</button>
+                <button type="button" class="btn main" id="ik-play-btn">播放动作</button>
               </div>
               <div class="ik-lab-grid">
                 <div class="ik-canvas-col">
@@ -535,7 +535,7 @@
               <div class="ik-joint"><span>腕部俯仰</span><span class="ik-track"><i data-ik-dot="2"></i></span><output data-ik-q="2">0°</output></div>
               <label class="demo-check"><input type="checkbox" data-ik-down> <span>夹爪必须朝下</span></label>
               <label class="demo-range"><span>阻尼 λ：越大越稳，也越慢</span><input type="range" min="0" max="100" value="35" data-ik-lam></label>
-              <button type="button" class="demo-btn" data-ik-play>慢放每一次修正</button>
+              <button type="button" class="btn main" data-ik-play>慢放每一次修正</button>
             </div>
           </div>
         </div>
@@ -2281,7 +2281,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
             </div>
             <div class="demo-bar">
               <label class="demo-range"><span>推一把，力度</span><input type="range" min="0" max="48" value="26" data-drift-push></label>
-              <button type="button" class="demo-btn" data-drift-play>再推一次</button>
+              <button type="button" class="btn main" data-drift-play>再推一次</button>
             </div>
             <p class="learn-note">色带是训练数据覆盖过的范围。这是帮助理解的示意模型，不是项目的实验数据。</p>
           </div>
@@ -2307,7 +2307,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
           <h3 class="learn-name">PPO、GRPO、DSRL 各改哪里</h3>
           <p class="learn-one">切换方法，看图里哪一块在学习（橙色），得分又绕到哪里变成反馈（蓝色）。</p>
           <div class="rl-demo" data-method="ppo">
-            <div class="demo-tabs" role="group" aria-label="选择强化学习方法"><button type="button" class="demo-tab" data-rl="ppo" aria-pressed="true">PPO</button><button type="button" class="demo-tab" data-rl="grpo" aria-pressed="false">GRPO</button><button type="button" class="demo-tab" data-rl="dsrl" aria-pressed="false">DSRL</button></div>
+            <div class="demo-tabs" role="group" aria-label="选择强化学习方法"><button type="button" class="btn" data-rl="ppo" aria-pressed="true">PPO</button><button type="button" class="btn" data-rl="grpo" aria-pressed="false">GRPO</button><button type="button" class="btn" data-rl="dsrl" aria-pressed="false">DSRL</button></div>
             <div class="mid-fig" tabindex="0" role="group" aria-label="流程图，可左右滑动"><svg class="learn-svg fig-wide" viewBox="0 0 1040 330" role="img" aria-label="强化学习的闭环：噪声和场景进策略，动作进仿真，得分变成反馈，再更新被训练的部分">
 <g class="rl rl-noise">
 <rect x="10" y="30" width="196" height="92" rx="9" class="n "/>
@@ -3250,7 +3250,7 @@ action = static_out.clone()</code></pre>
               <label class="lat-sw"><input type="checkbox" data-lat="binary"><span><b>二进制传输</b><small>图片直接发原始字节</small></span></label>
               <label class="lat-sw"><input type="checkbox" data-lat="compile" disabled><span><b>自动算子融合</b><small>torch.compile，需要先开 CUDA Graph</small></span></label>
               <label class="lat-sw"><input type="checkbox" data-lat="fuse" disabled><span><b>去重与矩阵合并</b><small>需要先开自动算子融合</small></span></label>
-              <button type="button" class="demo-btn" data-lat-play>从头依次打开</button>
+              <button type="button" class="btn main" data-lat-play>从头依次打开</button>
             </div>
             <div class="lat-out">
               <p class="demo-verdict" aria-live="polite"><span data-ok hidden>一帧之内算完</span><span data-no>超过一帧</span></p>

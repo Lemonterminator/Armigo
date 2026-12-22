@@ -22,12 +22,16 @@
     back.href = "#main-content";
     const turn = document.createElement("nav");
     turn.className = "learn-turn";
-    main.querySelector(".learn-hero").after(back);
-    main.append(turn);
+    const side = main.querySelector(".learn-hero");
     let current = -1;
 
     function chip(i) {
       return chips.find(function (a) { return a.hash === "#" + topics[i].id; });
+    }
+    /* Keep the current topic in view in the list, clear of the fade, without moving the page. */
+    function reveal(a) {
+      const y = a.getBoundingClientRect().top - side.getBoundingClientRect().top;
+      if (y < 8 || y > side.clientHeight - 96) side.scrollTop += y - side.clientHeight / 3;
     }
     function labels() {
       back.textContent = T("全部主题");
@@ -58,7 +62,10 @@
         document.querySelectorAll(".learn-group").forEach(function (g) { g.hidden = g !== topics[next].group; });
         chips.forEach(function (a) { a.removeAttribute("aria-current"); });
         chip(next).setAttribute("aria-current", "true");
-        chip(next).scrollIntoView({ block: "nearest" });
+        const wrap = topics[next].group.querySelector(".wrap");
+        wrap.prepend(back);
+        wrap.append(turn);
+        reveal(chip(next));
         labels();
       }
       if (el && el.id !== topics[current].id && el !== topics[current].group && main !== el) el.scrollIntoView();

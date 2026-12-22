@@ -417,7 +417,7 @@
 
 .dt-ladder u {
   height: 30px;
-  background: var(--accent);
+  background: var(--arm);
   border-radius: 4px 0 0 4px;
 }
 
@@ -433,7 +433,7 @@
 }
 
 .dt-ladder .is-ours b {
-  color: var(--ok);
+  color: var(--key);
 }
 
 /* Hand-eye matrix */
@@ -986,7 +986,7 @@
 }
 
 /* Panels, cards and bars of the 2026 layout */
-.dt-hero, .dt-sec { padding: var(--pad); border: 0; border-radius: var(--r-l); background: var(--s1); scroll-margin-top: 80px; }
+.dt-hero, .dt-sec { padding: var(--pad); border: 0; border-radius: var(--r-l); background: var(--s1); scroll-margin-top: 0; }
 .wrap { min-width: 0; }
 .dt-sub, .dt-head p { font-size: var(--lead); }
 .dt-nums > div:first-child { background: var(--arm); color: var(--on-arm); }
@@ -998,6 +998,13 @@
 .dt-sec > .wrap > .learn-mid + .learn-mid { margin-top: calc(var(--gap) - 32px); }
 .learn-mid { border: 0; border-radius: var(--r-m); background: var(--s2); }
 .mid-badge { border: 0; border-radius: 12px; background: var(--s3); color: var(--ink); }
+
+.dt-table .is-ours td { background: var(--tone); color: var(--on-tone); }
+.dt-table .is-ours td:first-child { padding-left: 12px; border-radius: var(--r-s) 0 0 var(--r-s); }
+.dt-table .is-ours td:last-child { border-radius: 0 var(--r-s) var(--r-s) 0; }
+.learn-mid :is(.dt-scroll, .dt-split > div) { padding: 0; border-radius: 0; background: none; }
+.mid-steps ol { padding-left: 0; list-style: none; }
+.dt-choice > div, .dt-dialog { border: 0; }
 
 /* Folded notes at the end of a page look like the deep dives */
 .dt-src { margin: 0; padding: 0; border: 0; border-radius: var(--r-m); background: var(--s2); }

@@ -45,7 +45,8 @@
   }
 
   function measure() {
-    const headerHeight = Math.ceil(bar.getBoundingClientRect().height) + 12;
+    // Bar height plus its 12 px top offset and its 12 px halo above the step index.
+    const headerHeight = Math.ceil(bar.getBoundingClientRect().height) + 24;
     const indexHeight = Math.ceil(index.getBoundingClientRect().height);
     readingTop = headerHeight + indexHeight;
     document.body.style.setProperty("--bar-height", headerHeight + "px");

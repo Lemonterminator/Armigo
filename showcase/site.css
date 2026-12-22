@@ -85,7 +85,8 @@
 
 /* Base */
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 88px; background: var(--bg); }
+html { scroll-behavior: smooth; scroll-padding-top: 12px; background: var(--bg); }
+html:has(.tabs) { scroll-padding-top: 88px; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--body)/1.7 var(--font-sans); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4, p, figure, ol, ul, dl, dd { margin: 0; }
 img, video { display: block; max-width: 100%; }
@@ -155,7 +156,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); ma
 
 @media (max-width: 599.98px) {
   :root { --r-l: 24px; --gap: 8px; }
-  html { scroll-padding-top: 80px; }
+  html:has(.tabs) { scroll-padding-top: 80px; }
   main { margin: 0; padding: 8px; }
   .site-footer { margin: 0; padding-bottom: 112px; }
   .rail { inset: auto 0 0; width: auto; height: 80px; flex-direction: row; justify-content: space-around; padding: 0 8px; overflow: visible; background: var(--s2); }

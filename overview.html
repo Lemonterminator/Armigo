@@ -16,17 +16,15 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="A simulated SO-101 robot arm inspecting and sorting a brick">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="showcase/site.css?v=1">
-  <link rel="stylesheet" href="showcase/overview-base.css?v=1">
-  <link rel="stylesheet" href="showcase/home-timeline.css?v=r4">
-  <link rel="stylesheet" href="showcase/overview.css?v=esc4">
+  <link rel="stylesheet" href="showcase/site.css?v=2">
+  <link rel="stylesheet" href="showcase/home-timeline.css?v=p5">
+  <link rel="stylesheet" href="showcase/overview.css?v=p5">
   <script src="showcase/home-timeline.js?v=r4" defer></script>
-  <script src="showcase/overview.js?v=4" defer></script>
+  <script src="showcase/overview.js?v=6" defer></script>
   <script src="showcase/en-overview.js?v=oss1"></script>
-  <script src="showcase/en-shell.js?v=1"></script>
+  <script src="showcase/en-shell.js?v=2"></script>
   <script src="showcase/prefs.js?v=r6"></script>
-  <script src="showcase/shell.js?v=1" defer></script>
-  <script src="showcase/home.js?v=story2" defer></script>
+  <script src="showcase/shell.js?v=2" defer></script>
 </head>
 <body class="home-page overview">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -60,7 +58,7 @@
   </nav>
   <!-- /shell -->
   <main id="main-content">
-    <section id="top" class="wrap build-intro">
+    <section id="top" class="panel build-intro">
       <p class="folio">ARMIGO / <span>工程总览</span></p>
       <h1>一块积木，六个工程问题</h1>
       <p>让 SO-101 找出带黑叉的积木，放进对应的碗。我们从一段直读精确 3D 坐标的脚本开始，逐步移除特权真值信息，把观察、决策和行动交给机械臂智能体。</p>
@@ -71,7 +69,7 @@
       <a href="#timeline">历程</a>
       <a href="#evaluation">验证</a>
     </nav>
-    <section id="architecture" class="wrap build" aria-label="分拣系统的六次改进">
+    <section id="architecture" class="panel build" aria-label="分拣系统的六次改进">
       <nav class="step-index" aria-label="跳转到工程阶段">
         <a href="#step-1"><b>01</b><span>写脚本</span></a>
         <a href="#step-2"><b>02</b><span>选视角</span></a>
@@ -493,7 +491,7 @@
         <div class="build-screen" hidden></div>
       </div>
     </section>
-    <section id="timeline" class="beat-section tl-section" aria-labelledby="tl-heading">
+    <section id="timeline" class="panel tl-section" aria-labelledby="tl-heading">
       <div class="wrap">
         <div class="beat-header">
           <div class="beat-header-main">
@@ -681,7 +679,7 @@
         <p class="beat-takeaway tl-takeaway">这些实验共享同一套分拣任务，但测试条件各有不同。比较结果时，请以各项实验的配对测试为准。</p>
       </div>
     </section>
-    <section id="evaluation" class="wrap chapter">
+    <section id="evaluation" class="panel chapter">
       <p class="folio">VALIDATION</p>
       <h2>一次只改一个变量</h2>
       <p class="intro">这些结果主要来自仿真：用固定种子复现失败，用新布局做配对测试，最后在未参与训练的 Isaac 环境里复测。真机上做过的是录数据和抓取，孪生体的相机裁剪、深度编码和录制格式都按那套工位对齐；完整分拣闭环、相机噪声、标定漂移和延迟仍待在真机上验证。</p>
@@ -704,8 +702,8 @@
             </ol>
             <p>Isaac 的脚本在 <a href="https://github.com/Lemonterminator/Armigo/tree/main/scripts/isaac" target="_blank" rel="noopener">scripts/isaac</a>，另外需要 NVIDIA 显卡和 Isaac Lab。三维模型在 <a href="https://github.com/Lemonterminator/Armigo/tree/main/assets" target="_blank" rel="noopener">assets</a>。</p>
           </details>
-      <nav class="dt-pager" aria-label="上一页和下一页"><a href="index.html"><span>上一页</span><strong>主页</strong></a><a href="sim.html"><span>下一页</span><strong>仿真与教师</strong></a></nav>
     </section>
+    <nav class="dt-pager" aria-label="上一页和下一页"><a href="index.html"><span>上一页</span><strong>主页</strong></a><a href="sim.html"><span>下一页</span><strong>仿真与教师</strong></a></nav>
   </main>
 
   <footer class="site-footer">

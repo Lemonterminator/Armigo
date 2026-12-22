@@ -1381,21 +1381,19 @@
     svg.appendChild(dynamicGroup);
 
     const fovPoly = svgEl("polygon", {
-      fill: "rgba(69, 196, 214, 0.14)",
-      stroke: "rgba(69, 196, 214, 0.45)",
+      class: "orb-fov",
       "stroke-width": "0.9"
     });
     const strutLine = svgEl("line", {
-      stroke: "#e6a23c",
+      class: "orb-strut",
       "stroke-width": "2.2",
       "stroke-linecap": "round"
     });
-    const jawDot = svgEl("circle", { r: "4.2", fill: "#e6a23c", stroke: "#0f1012", "stroke-width": "1.2" });
-    const camDot = svgEl("circle", { r: "4.6", fill: "#45c4d6", stroke: "#0f1012", "stroke-width": "1.2" });
+    const jawDot = svgEl("circle", { r: "4.2", class: "orb-jaw-dot", "stroke-width": "1.2" });
+    const camDot = svgEl("circle", { r: "4.6", class: "orb-cam-dot", "stroke-width": "1.2" });
     const strutLabel = svgEl("text", {
-      fill: "#e6a23c",
+      class: "orb-strut-label",
       "font-size": "7.2",
-      "font-family": "JetBrains Mono, Consolas, monospace",
       "text-anchor": "middle"
     });
     strutLabel.textContent = mountMm + " mm";
@@ -1431,14 +1429,14 @@
       clear(staticGroup);
 
       /* Subtle coordinate crosshairs */
-      staticGroup.appendChild(svgEl("line", { x1: -108, y1: 0, x2: 108, y2: 0, stroke: "#2a2d34", "stroke-width": "0.8" }));
-      staticGroup.appendChild(svgEl("line", { x1: 0, y1: -88, x2: 0, y2: 88, stroke: "#2a2d34", "stroke-width": "0.8" }));
+      staticGroup.appendChild(svgEl("line", { x1: -108, y1: 0, x2: 108, y2: 0, class: "orb-axis", "stroke-width": "0.8" }));
+      staticGroup.appendChild(svgEl("line", { x1: 0, y1: -88, x2: 0, y2: 88, class: "orb-axis", "stroke-width": "0.8" }));
 
-      const xLbl = svgEl("text", { x: 104, y: -4, fill: "#706e68", "font-size": "6.5", "text-anchor": "end", "font-family": "JetBrains Mono, Consolas, monospace" });
+      const xLbl = svgEl("text", { x: 104, y: -4, "font-size": "6.5", "text-anchor": "end" });
       xLbl.textContent = "+X (mm)";
       staticGroup.appendChild(xLbl);
 
-      const yLbl = svgEl("text", { x: 4, y: -81, fill: "#706e68", "font-size": "6.5", "font-family": "JetBrains Mono, Consolas, monospace" });
+      const yLbl = svgEl("text", { x: 4, y: -81, "font-size": "6.5" });
       yLbl.textContent = "+Y";
       staticGroup.appendChild(yLbl);
 
@@ -1452,8 +1450,7 @@
           width: hu * 2,
           height: hv * 2,
           rx: 2,
-          fill: "rgba(230, 126, 34, 0.22)",
-          stroke: "#e67e22",
+          class: "orb-brick",
           "stroke-width": "1.4"
         })
       );
@@ -1472,8 +1469,7 @@
       staticGroup.appendChild(
         svgEl("polygon", {
           points: camPts.join(" "),
-          fill: "none",
-          stroke: "#45c4d6",
+          class: "orb-cam-path",
           "stroke-width": "1.3",
           "stroke-dasharray": "4 3"
         })
@@ -1485,8 +1481,7 @@
             cx: 0,
             cy: 0,
             r: 5.8,
-            fill: "none",
-            stroke: "#e6a23c",
+            class: "orb-jaw-path",
             "stroke-width": "1.4"
           })
         );
@@ -1494,8 +1489,7 @@
         staticGroup.appendChild(
           svgEl("polygon", {
             points: jawPts.join(" "),
-            fill: "none",
-            stroke: "#e6a23c",
+            class: "orb-jaw-path",
             "stroke-width": "1.4"
           })
         );

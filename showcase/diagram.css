@@ -53,13 +53,38 @@
   --dg-sub: #54524c;
   --dg-faint: #79766f;
   --dg-muted: #8b887f;
-  --dg-cyan: #0284c7;
+  --dg-cyan: #0369a1;
   --dg-ok: #1f8a4c;
   --dg-amber: #b7791f;
   --dg-bad: #c53030;
   --dg-rose: #be185d;
   --dg-chip-bg: #e8e5de;
   --dg-glow: rgba(2, 132, 199, 0.16);
+}
+
+/* Detail pages: take surfaces and text from site.css so figures match their panel */
+:is(.detail-page, .dg-page-shell) .dg-root {
+  --dg-bg: var(--s1);
+  --dg-toolbar-bg: var(--s1);
+  --dg-node: var(--s2);
+  --dg-node-hover: var(--s3);
+  --dg-node-tint-ok: color-mix(in srgb, var(--ok) 10%, var(--s2));
+  --dg-node-tint-cyan: color-mix(in srgb, var(--dg-cyan) 10%, var(--s2));
+  --dg-node-tint-amber: color-mix(in srgb, var(--warn) 10%, var(--s2));
+  --dg-node-tint-bad: color-mix(in srgb, var(--bad) 10%, var(--s2));
+  --dg-node-tint-rose: color-mix(in srgb, var(--dg-rose) 10%, var(--s2));
+  --dg-inspector-bg: var(--s1);
+  --dg-line: var(--s3);
+  --dg-line-strong: var(--line-strong);
+  --dg-ink: var(--ink);
+  --dg-sub: var(--grey);
+  --dg-faint: var(--faint);
+  --dg-muted: var(--faint);
+  --dg-ok: var(--ok);
+  --dg-amber: var(--warn);
+  --dg-bad: var(--bad);
+  --dg-chip-bg: var(--s3);
+  border-color: transparent;
 }
 
 /* Toolbar */
@@ -732,3 +757,11 @@
   color: var(--grey);
   line-height: 1.6;
 }
+
+/* The diagram on a page of its own */
+.dg-page-shell .dg-page-main { display: block; max-width: none; margin: 0; }
+.dg-page-shell .dg-page-title { font-size: var(--title); line-height: 1.35; letter-spacing: -.01em; }
+.dg-page-shell .dg-page-bar { border: 0; background: var(--s1); }
+.dg-page-shell .seg { display: inline-flex; gap: 2px; padding: 4px; border-radius: 24px; background: var(--s3); }
+.dg-page-shell .seg button { min-height: 36px; padding: 0 14px; border-radius: 18px; font-size: var(--label); font-weight: 600; }
+.dg-page-shell .seg button.is-active { background: var(--tone); color: var(--on-tone); }

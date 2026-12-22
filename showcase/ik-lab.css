@@ -1,7 +1,13 @@
-.section {
-  padding-block: clamp(56px, 7.5vw, 108px);
-  border-top: 1px solid var(--line);
-  scroll-margin-top: 78px;
+/* The full IK lab and the section headings of the learn page. */
+body:has(.learn-group) {
+  --dia-cyan: #45c4d6;
+  --dia-rose: #f472b6;
+  --ik-arm: var(--arm);
+}
+[data-theme="light"] body:has(.learn-group) {
+  --dia-cyan: #0b7285;
+  --dia-rose: #b83280;
+  --ik-arm: var(--warn);
 }
 
 .sec-head {
@@ -40,34 +46,23 @@
 
 .status-badge {
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--label);
   font-weight: 600;
-  white-space: nowrap;
-  border: 1px solid var(--line-strong);
-  background: var(--paper);
+  background: var(--s1);
 }
 
 .status-badge.is-ok {
   color: var(--ok);
-  border-color: rgba(73, 179, 108, 0.45);
-  background: rgba(73, 179, 108, 0.1);
 }
 
 .status-badge.is-warn {
   color: var(--warn);
-  border-color: rgba(230, 162, 60, 0.45);
-  background: rgba(230, 162, 60, 0.1);
 }
 
 .status-badge.is-bad {
   color: var(--bad);
-  border-color: rgba(229, 83, 75, 0.45);
-  background: rgba(229, 83, 75, 0.1);
 }
 
 .legend-dot {
@@ -78,7 +73,7 @@
 }
 
 .legend-dot.is-cyan {
-  background: #45c4d6;
+  background: var(--dia-cyan);
 }
 
 .ik-toolbar {
@@ -88,18 +83,6 @@
   gap: 10px;
 }
 
-.ik-play-btn {
-  border-color: rgba(69, 196, 214, 0.48);
-  background: rgba(69, 196, 214, 0.14);
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.ik-play-btn:hover {
-  background: rgba(69, 196, 214, 0.24);
-  border-color: #45c4d6;
-}
-
 .ik-lab-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
@@ -107,7 +90,7 @@
   align-items: start;
 }
 
-@media (max-width: 980px) {
+@container (max-width: 700px) {
   .ik-lab-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -124,9 +107,8 @@
 .ik-canvas {
   width: 100%;
   aspect-ratio: 640 / 420;
-  background: #0f1116;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-media);
+  background: var(--s1);
+  border-radius: var(--r-m);
   touch-action: none;
   cursor: crosshair;
   user-select: none;
@@ -147,16 +129,16 @@
 }
 
 .legend-dot.is-emerald {
-  background: #49b36c;
+  background: var(--ok);
 }
 
 .legend-dot.is-workspace {
-  background: rgba(69, 196, 214, 0.25);
-  border: 1px solid rgba(69, 196, 214, 0.72);
+  background: color-mix(in srgb, var(--dia-cyan) 25%, transparent);
+  border: 1px solid var(--dia-cyan);
 }
 
 .legend-dot.is-rose {
-  background: #f472b6;
+  background: var(--dia-rose);
 }
 
 .ik-diag-strip {
@@ -167,8 +149,7 @@
 }
 
 .ik-diag-pill {
-  background: var(--paper);
-  border: 1px solid var(--line);
+  background: var(--s1);
   border-radius: var(--radius-pill);
   padding: 5px 11px;
   font-size: 13.5px;
@@ -182,9 +163,8 @@
 }
 
 .ik-subpanel {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  background: var(--s1);
+  border-radius: var(--r-m);
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -225,8 +205,7 @@
   position: relative;
   height: 10px;
   border-radius: 999px;
-  background: var(--card);
-  border: 1px solid var(--line);
+  background: var(--s3);
 }
 
 .ik-gauge-zero {
@@ -244,9 +223,9 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #45c4d6;
+  background: var(--dia-cyan);
   transform: translate(-50%, -50%);
-  box-shadow: 0 0 0 2px #0f1012;
+  box-shadow: 0 0 0 2px var(--s1);
   transition: left 0.06s linear;
 }
 
@@ -277,9 +256,8 @@
 .ik-curve-svg {
   width: 100%;
   aspect-ratio: 420 / 165;
-  background: #0d0f13;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  background: var(--s2);
+  border-radius: var(--r-s);
 }
 
 .ik-bench-foot {
