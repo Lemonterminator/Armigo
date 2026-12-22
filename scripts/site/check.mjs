@@ -78,7 +78,10 @@ await Promise.all(pages.map(async (page) => {
     await tab.goto(`${base}${page}.html`, { waitUntil: "load" });
     await tab.evaluate(() => new Promise((ok) => setTimeout(ok, 150)));
     for (const p of await tab.evaluate(inspect, lang)) note(page, p, where);
-    if (shots && [375, 1440].includes(width)) await tab.screenshot({ path: path.join(shots, `${page}-${width}-${lang}-${theme}.jpg`), type: "jpeg", quality: 70, fullPage: true });
+    if (shots && [375, 1440].includes(width)) {
+      await tab.evaluate(() => Promise.all([...document.images].map((i) => { i.loading = "eager"; return i.decode().catch(() => {}); })));
+      await tab.screenshot({ path: path.join(shots, `${page}-${width}-${lang}-${theme}.jpg`), type: "jpeg", quality: 70, fullPage: true });
+    }
   }
   await context.close();
 }));

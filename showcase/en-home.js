@@ -88,9 +88,9 @@ window.ARMIGO_EN = {
   "举起来，看底面": "Lift it to see underneath",
   "放下，重新抓取": "Put it down and grip it again",
   "有黑叉，放进粉色碗": "It has a cross: into the pink bowl",
-  "整个工位": "The whole cell",
-  "绕一圈，看侧面": "Circles to see the sides",
-  "找积木，看底面": "Finds the brick, sees underneath",
-  "同一时刻": "The same moment"
+  "整个工位": "Whole cell",
+  "夹爪旁边": "By the gripper",
+  "从上往下": "From above",
+  "一起看": "Side by side"
 };
 window.ARMIGO_EN_MEDIA = ["wrist_orbit_side_defect", "policy_smolvla_sort"];

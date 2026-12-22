@@ -82,6 +82,8 @@ async function step(viewport) {
   const h = viewport.height;
   const go = async (what, act, where, ms = 1300) => { await act(); await wait(ms); assert.deepEqual(await at(tab), [where, h], what); };
   await go("one notch of the wheel moves a full page", () => tab.mouse.wheel({ deltaY: 100 }), h);
+  const below = await tab.$eval("#intro", (e) => Math.round(e.getBoundingClientRect().bottom - innerHeight));
+  assert.ok(below <= 0, `the second screen fits the window, ${below} px too tall`);
   await go("and back", () => tab.mouse.wheel({ deltaY: -100 }), 0);
   await go("a trackpad flick moves one page, not more", async () => { for (let i = 0; i < 40; i++) { await tab.mouse.wheel({ deltaY: 60 - i }); await wait(30); } }, h, 600);
   await go("PageUp", () => tab.keyboard.press("PageUp"), 0);
@@ -155,7 +157,7 @@ async function links() {
   }
 }
 
-const parts = { webgpu: () => scene("", "WebGPU"), webgl: () => scene("?webgl", "WebGL2"), film, arrow, step: () => step(WIDE), "step 1280x640": () => step({ width: 1280, height: 640 }), clip, calm, links };
+const parts = { webgpu: () => scene("", "WebGPU"), webgl: () => scene("?webgl", "WebGL2"), film, arrow, step: () => step(WIDE), "step 1208x647": () => step({ width: 1208, height: 647 }), clip, calm, links };
 const results = await Promise.allSettled(Object.values(parts).map((run) => run()));
 results.forEach((r, i) => { if (r.status === "rejected") console.log(`${Object.keys(parts)[i]}: ${r.reason.message.split("\n").slice(0, 8).join(" ")}`); });
 const bad = results.filter((r) => r.status === "rejected").length;
