@@ -8,17 +8,19 @@ jobs:
   lint-and-fast-tests:
     runs-on: ubuntu-latest
     env:
-      # No rendering in the fast set, and the runner has no libEGL: keep mujoco from loading a GL backend on import
-      # (mujoco_cell._mj defaults MUJOCO_GL to egl on Linux; an explicit value wins).
+      # The runner has no graphics driver or libEGL: tests/conftest.py skips the tests that render, and mujoco must not
+      # load a GL backend on import (mujoco_cell._mj defaults MUJOCO_GL to egl on Linux; an explicit value wins).
       MUJOCO_GL: disable
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
       # mujoco brings opencv-python: vla.dagger -> agent.twin_mujoco -> wrist_localize imports cv2 at module level.
       - run: uv sync --frozen --extra agent --extra twin --extra catalog --extra mujoco
       - run: uv run --no-sync ruff check src tests
       - run: uv run --no-sync ruff format --check src tests
-      - run: uv run --no-sync pytest tests/repo/test_repo_invariants.py tests/repo/test_seed_manifest.py tests/governance/test_wp2_guards.py tests/vla/test_vla_suites.py tests/experiments/test_precursors.py tests/experiments/test_triage.py tests/governance/test_gov_bronze.py tests/governance/test_gov_pairs.py tests/governance/test_gov_silver.py tests/governance/test_gov_gold.py -q
+      - run: uv run --no-sync pytest -q -n 4 -m "not slow"
 
   installed-wheel:
     runs-on: ubuntu-latest
@@ -27,6 +29,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
       # Builds the wheel from the sdist, installs it (not editable) with the mujoco extra in a clean venv, then builds
       # and steps one cell from an empty folder without rendering; nothing may be written into the venv.
       - run: uv run --no-project python scripts/ci/check_installed_wheel.py

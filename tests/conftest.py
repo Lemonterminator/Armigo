@@ -7,6 +7,7 @@ Speed (see docs/TESTING.md): the suite is dominated by a few dozen MuJoCo end-to
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -30,6 +31,21 @@ def _slow_seconds() -> dict[str, float]:
 
 def pytest_configure(config):
 	config.addinivalue_line("markers", "slow: slow end-to-end simulation test")
+	if os.environ.get("MUJOCO_GL", "").lower() in ("disable", "disabled", "off", "false", "0"):
+		_skip_rendering()
+
+
+def _skip_rendering() -> None:
+	"""CI has no graphics driver: a test that opens a renderer is skipped there, all others run."""
+	try:
+		import mujoco
+	except ImportError:
+		return
+
+	def no_renderer(*_args, **_kwargs):
+		pytest.skip("needs rendering, and MUJOCO_GL is disabled")
+
+	mujoco.Renderer = no_renderer
 
 
 def pytest_collection_modifyitems(config, items):

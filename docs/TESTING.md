@@ -1,6 +1,6 @@
 # Running the tests
 
-The suite has about 1,200 tests. Almost all of the time goes to a few dozen MuJoCo end-to-end tests (render, perceive,
+The suite has about 1,500 tests. Almost all of the time goes to a few dozen MuJoCo end-to-end tests (render, perceive,
 record video, replay); the rest finish in a few minutes together.
 
 | Command | What it runs | Wall time (measured 2026-11-27, 32 threads, another sim batch running) |
@@ -8,6 +8,9 @@ record video, replay); the rest finish in a few minutes together.
 | `pytest` | everything, one process | 48 min |
 | `pytest -n 6` | everything, 6 worker processes | 10 min |
 | `pytest -n 6 -m "not slow"` | everything except the 67 `slow` tests | 3 min |
+
+On a machine without a graphics driver set `MUJOCO_GL=disable`; the tests that render are then skipped. CI runs
+`pytest -n 4 -m "not slow"` this way.
 
 `pytest-xdist` is in the `dev` dependency group (`uv sync --group dev`). Each worker opens its own MuJoCo GL context and
 uses one core, so choose `-n` by how busy the machine is (a running simulation batch needs its cores too); `-n auto`
