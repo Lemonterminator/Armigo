@@ -1,0 +1,13 @@
+{
+  "name": "armigo-hero3d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "meshoptimizer": "1.3.0",
+    "three": "0.188.0"
+  }
+}

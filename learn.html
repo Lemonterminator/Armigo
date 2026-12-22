@@ -16,81 +16,49 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="A simulated SO-101 robot arm inspecting and sorting a brick">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="showcase/style.css?v=r30">
-  <link rel="stylesheet" href="showcase/learn.css?v=r12">
-  <link rel="stylesheet" href="showcase/bar.css?v=2">
-  <script src="showcase/en-learn.js?v=oss1"></script>
+  <link rel="stylesheet" href="showcase/site.css?v=2">
+  <link rel="stylesheet" href="showcase/learn.css?v=r14">
+  <link rel="stylesheet" href="showcase/ik-lab.css?v=3">
+  <script src="showcase/en-learn.js?v=oss2"></script>
+  <script src="showcase/en-shell.js?v=2"></script>
   <script src="showcase/prefs.js?v=r6"></script>
-  <script src="showcase/bar.js?v=1" defer></script>
-  <script src="showcase/learn.js?v=r8" defer></script>
+  <script src="showcase/shell.js?v=2" defer></script>
+  <script src="showcase/learn.js?v=r10" defer></script>
   <script src="showcase/learn-demos.js?v=r7" defer></script>
-  <script src="showcase/ik-lab.js?v=r22" defer></script>
+  <script src="showcase/ik-lab.js?v=r24" defer></script>
 </head>
 <body class="learn-page" id="top">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
   <svg class="learn-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><marker id="ar" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.8 L9 5 L0 9.2 Z" class="ar"/></marker><marker id="ar-hot" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.8 L9 5 L0 9.2 Z" class="ar-hot"/></marker><marker id="ar-acc" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.8 L9 5 L0 9.2 Z" class="ar-acc"/></marker><marker id="ar-bad" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.8 L9 5 L0 9.2 Z" class="ar-bad"/></marker></defs></svg>
 
-  <header class="bar" aria-label="主导航">
-    <div class="home-bar-inner">
-      <a class="home-brand" href="index.html" aria-label="ARMIGO 返回主页">
-        <span class="home-brand-dot" aria-hidden="true"></span>
-        <span>ARMIGO</span>
-      </a>
-
-      <nav class="home-nav" aria-label="本页章节">
-        <a class="home-nav-link" href="#platform" data-nav-target="platform">平台</a>
-        <a class="home-nav-link" href="#motion" data-nav-target="motion">控制</a>
-        <a class="home-nav-link" href="#vision" data-nav-target="vision">视觉</a>
-        <a class="home-nav-link" href="#calibration" data-nav-target="calibration">标定</a>
-        <a class="home-nav-link" href="#agent" data-nav-target="agent">智能体</a>
-        <a class="home-nav-link" href="#learning" data-nav-target="learning">策略</a>
-        <a class="home-nav-link" href="#inference" data-nav-target="inference">推理</a>
-      </nav>
-
-      <div class="home-bar-end">
-        <details class="home-detail-menu" id="detail-menu">
-          <summary class="home-detail-nav">工程详情</summary>
-          <nav class="home-detail-panel" aria-label="工程详情页面">
-            <a class="home-detail-item is-all" href="overview.html">
-              <span class="home-detail-name">工程总览</span>
-              <span class="home-detail-note">系统架构、开发历程与复现实验</span>
-            </a>
-            <a class="home-detail-item" href="sim.html">
-              <span class="home-detail-name">仿真与教师</span>
-              <span class="home-detail-note">双引擎、接触和脚本教师</span>
-            </a>
-            <a class="home-detail-item" href="agent.html">
-              <span class="home-detail-name">感知与智能体</span>
-              <span class="home-detail-note">标定、检测、决策和三轮迭代</span>
-            </a>
-            <a class="home-detail-item" href="policy.html">
-              <span class="home-detail-name">策略学习</span>
-              <span class="home-detail-note">只看像素的 ACT 和 SmolVLA</span>
-            </a>
-            <a class="home-detail-item" href="inference.html">
-              <span class="home-detail-name">推理优化</span>
-              <span class="home-detail-note">从 195 ms 到 19.8 ms</span>
-            </a>
-            <a class="home-detail-item is-all is-learn" href="learn.html" aria-current="page">
-              <span class="home-detail-name">技术入门</span>
-              <span class="home-detail-note">从零了解这个项目用到的技术</span>
-            </a>
-          </nav>
-        </details>
-        <a class="home-detail-nav home-learn-nav is-current" href="learn.html" aria-current="page">技术入门</a>
-        <div class="controls" aria-label="显示偏好">
-          <div class="seg" role="group" aria-label="语言切换" data-control="lang">
-            <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
-            <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
-          </div>
-          <div class="seg" role="group" aria-label="主题切换" data-control="theme">
-            <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">Dark</button>
-            <button type="button" class="seg-btn" data-theme="light" aria-pressed="false">Light</button>
-          </div>
-        </div>
-      </div>
+  <!-- shell: written by scripts/site/shell.mjs -->
+  <nav class="rail" aria-label="主导航">
+    <a class="brand" href="index.html">ARMIGO</a>
+    <a class="dest" href="index.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></i>首页</a>
+    <button type="button" class="dest narrow" popovertarget="detail-menu"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></i>工程</button>
+    <a class="dest wide" href="overview.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></i>总览</a>
+    <a class="dest wide" href="sim.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></i>仿真</a>
+    <a class="dest wide" href="agent.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></i>感知</a>
+    <a class="dest wide" href="policy.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="8" cy="7" r="2.5"/><path d="M6.5 15.5l1-6M10.5 7.5L17 10M17 10l3-2M17 10l1 4"/></svg></i>策略</a>
+    <a class="dest wide" href="inference.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8.5 8.5 0 1 1 16 0M12 15l4-5"/></svg></i>推理</a>
+    <a class="dest" href="learn.html" aria-current="page"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V19"/></svg></i>入门</a>
+    <div class="rail-end">
+      <button type="button" class="round" popovertarget="lang-menu" aria-label="语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg></button>
+      <button type="button" class="round" data-theme-toggle aria-label="切换深色或浅色"><svg class="half" viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M11.2 7.2a4.8 4.8 0 0 0 0 9.6zM13.2 4a8 8 0 0 1 0 16c2.3-2.1 3.5-4.9 3.5-8s-1.2-5.9-3.5-8z"/><path d="M10.3 2.9v1.5M10.3 19.6v1.5M1.9 12h1.7M4.2 5.7l1.2 1.2M4.2 18.3l1.2-1.2"/></svg></button>
     </div>
-  </header>
+  </nav>
+  <div class="menu" id="lang-menu" popover aria-label="语言" role="group" data-control="lang">
+    <button type="button" data-lang="en" lang="en" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>EN</span></button>
+    <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>中文</span></button>
+  </div>
+  <nav class="menu sheet" id="detail-menu" popover aria-label="工程详情页面">
+    <a href="overview.html">工程总览</a>
+    <a href="sim.html">仿真与教师</a>
+    <a href="agent.html">感知与智能体</a>
+    <a href="policy.html">策略学习</a>
+    <a href="inference.html">推理优化</a>
+  </nav>
+  <!-- /shell -->
 
   <main id="main-content">
     <section class="learn-hero">
@@ -519,7 +487,7 @@
               <div class="ik-toolbar" role="toolbar" aria-label="实验控制">
                 <div class="tab-pills" id="ik-presets" role="group" aria-label="选一个动作"></div>
                 <button type="button" class="tab-pill is-active" id="ik-lock-btn" aria-pressed="true">夹爪朝下：开</button>
-                <button type="button" class="small-btn ik-play-btn" id="ik-play-btn">播放动作</button>
+                <button type="button" class="btn main" id="ik-play-btn">播放动作</button>
               </div>
               <div class="ik-lab-grid">
                 <div class="ik-canvas-col">
@@ -567,7 +535,7 @@
               <div class="ik-joint"><span>腕部俯仰</span><span class="ik-track"><i data-ik-dot="2"></i></span><output data-ik-q="2">0°</output></div>
               <label class="demo-check"><input type="checkbox" data-ik-down> <span>夹爪必须朝下</span></label>
               <label class="demo-range"><span>阻尼 λ：越大越稳，也越慢</span><input type="range" min="0" max="100" value="35" data-ik-lam></label>
-              <button type="button" class="demo-btn" data-ik-play>慢放每一次修正</button>
+              <button type="button" class="btn main" data-ik-play>慢放每一次修正</button>
             </div>
           </div>
         </div>
@@ -2313,7 +2281,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
             </div>
             <div class="demo-bar">
               <label class="demo-range"><span>推一把，力度</span><input type="range" min="0" max="48" value="26" data-drift-push></label>
-              <button type="button" class="demo-btn" data-drift-play>再推一次</button>
+              <button type="button" class="btn main" data-drift-play>再推一次</button>
             </div>
             <p class="learn-note">色带是训练数据覆盖过的范围。这是帮助理解的示意模型，不是项目的实验数据。</p>
           </div>
@@ -2339,7 +2307,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
           <h3 class="learn-name">PPO、GRPO、DSRL 各改哪里</h3>
           <p class="learn-one">切换方法，看图里哪一块在学习（橙色），得分又绕到哪里变成反馈（蓝色）。</p>
           <div class="rl-demo" data-method="ppo">
-            <div class="demo-tabs" role="group" aria-label="选择强化学习方法"><button type="button" class="demo-tab" data-rl="ppo" aria-pressed="true">PPO</button><button type="button" class="demo-tab" data-rl="grpo" aria-pressed="false">GRPO</button><button type="button" class="demo-tab" data-rl="dsrl" aria-pressed="false">DSRL</button></div>
+            <div class="demo-tabs" role="group" aria-label="选择强化学习方法"><button type="button" class="btn" data-rl="ppo" aria-pressed="true">PPO</button><button type="button" class="btn" data-rl="grpo" aria-pressed="false">GRPO</button><button type="button" class="btn" data-rl="dsrl" aria-pressed="false">DSRL</button></div>
             <div class="mid-fig" tabindex="0" role="group" aria-label="流程图，可左右滑动"><svg class="learn-svg fig-wide" viewBox="0 0 1040 330" role="img" aria-label="强化学习的闭环：噪声和场景进策略，动作进仿真，得分变成反馈，再更新被训练的部分">
 <g class="rl rl-noise">
 <rect x="10" y="30" width="196" height="92" rx="9" class="n "/>
@@ -3282,7 +3250,7 @@ action = static_out.clone()</code></pre>
               <label class="lat-sw"><input type="checkbox" data-lat="binary"><span><b>二进制传输</b><small>图片直接发原始字节</small></span></label>
               <label class="lat-sw"><input type="checkbox" data-lat="compile" disabled><span><b>自动算子融合</b><small>torch.compile，需要先开 CUDA Graph</small></span></label>
               <label class="lat-sw"><input type="checkbox" data-lat="fuse" disabled><span><b>去重与矩阵合并</b><small>需要先开自动算子融合</small></span></label>
-              <button type="button" class="demo-btn" data-lat-play>从头依次打开</button>
+              <button type="button" class="btn main" data-lat-play>从头依次打开</button>
             </div>
             <div class="lat-out">
               <p class="demo-verdict" aria-live="polite"><span data-ok hidden>一帧之内算完</span><span data-no>超过一帧</span></p>
@@ -3307,18 +3275,17 @@ action = static_out.clone()</code></pre>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div><strong>ARMIGO</strong> · <span>开源 SO-101 数字孪生分拣工位</span></div>
-      <div class="footer-links">
-        <a href="#top">返回顶部 ↑</a>
-        <a href="index.html">主页</a>
-        <a href="overview.html">工程总览</a>
-        <a href="sim.html">仿真与教师</a>
-        <a href="agent.html">感知与智能体</a>
-        <a href="policy.html">策略学习</a>
-        <a href="inference.html">推理优化</a>
-      </div>
-    </div>
+    <p><strong>ARMIGO</strong> · <span>开源 SO-101 数字孪生分拣工位</span></p>
+    <nav aria-label="完整技术详情入口">
+      <a href="index.html">首页</a>
+      <a href="overview.html">工程总览</a>
+      <a href="sim.html">仿真与教师</a>
+      <a href="agent.html">感知与智能体</a>
+      <a href="policy.html">策略学习</a>
+      <a href="inference.html">推理优化</a>
+      <a href="learn.html">技术入门</a>
+      <a href="#main-content">返回顶部 ↑</a>
+    </nav>
   </footer>
 </body>
 </html>

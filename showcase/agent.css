@@ -1,0 +1,509 @@
+/* Perception and agent page: orbit lab, detector viewer, Qwen comparison, decision record. */
+
+.detail-page {
+  --cam: #45c4d6;
+  --jaw: #ffb224;
+  --brick: #e4572e;
+}
+[data-theme="light"] .detail-page {
+  --cam: #0b7285;
+  --jaw: #a35c00;
+  --brick: #b53a16;
+}
+
+.muted-note {
+  margin: 0;
+  font-size: var(--label);
+  color: var(--grey);
+}
+
+/* Cards that sit directly in a section panel */
+.dt-compare,
+.crossnet-stage-card,
+.case-panel,
+.vlm-compare,
+.detail-page .dt-round {
+  min-width: 0;
+  padding: 24px;
+  border-radius: var(--r-m);
+  background: var(--s2);
+}
+
+/* Three rounds: one card each instead of ruled rows */
+.detail-page .dt-round {
+  border: 0;
+}
+.detail-page .dt-round + .dt-round {
+  margin-top: calc(var(--gap) - 32px);
+}
+
+/* Disagreement story: the columns already sit inside a card */
+.detail-page .dt-story .dt-split > div {
+  padding: 0;
+  background: none;
+}
+.detail-page .dt-story .dt-choice > div {
+  border: 0;
+  border-radius: var(--r-s);
+  background: var(--s1);
+}
+
+/* Orbit lab */
+.orbit-sim-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 24px;
+  align-items: center;
+}
+.orbit-canvas-wrap,
+.orbit-telemetry-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.orbit-svg {
+  width: 100%;
+  aspect-ratio: 230 / 190;
+  max-height: 390px;
+  border-radius: var(--r-s);
+  background: var(--s1);
+}
+.orbit-svg text {
+  font-family: var(--font-sans);
+  fill: var(--grey);
+}
+.orbit-svg .orb-axis { stroke: var(--line); }
+.orbit-svg .orb-brick { fill: color-mix(in srgb, var(--brick) 24%, transparent); stroke: var(--brick); }
+.orbit-svg .orb-cam-path { fill: none; stroke: var(--cam); }
+.orbit-svg .orb-jaw-path { fill: none; stroke: var(--jaw); }
+.orbit-svg .orb-fov { fill: color-mix(in srgb, var(--cam) 16%, transparent); stroke: color-mix(in srgb, var(--cam) 50%, transparent); }
+.orbit-svg .orb-strut { stroke: var(--jaw); }
+.orbit-svg .orb-jaw-dot { fill: var(--jaw); stroke: var(--s1); }
+.orbit-svg .orb-cam-dot { fill: var(--cam); stroke: var(--s1); }
+.orbit-svg .orb-strut-label { fill: var(--jaw); font-weight: 600; }
+.orbit-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: var(--label);
+  color: var(--grey);
+}
+.orbit-controls-row input[type="range"] {
+  flex: 1;
+  min-width: 130px;
+  accent-color: var(--key);
+  cursor: pointer;
+}
+.orbit-phi-val.mono {
+  min-width: 42px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink);
+}
+.orbit-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: var(--label);
+  color: var(--grey);
+}
+.orbit-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.legend-dot.is-cyan { background: var(--cam); }
+.legend-dot.is-amber { background: var(--jaw); }
+.legend-dot.is-brick { border-radius: 2px; background: var(--brick); }
+.mini-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.mini-stat {
+  padding: 12px 16px;
+  border-radius: var(--r-s);
+  background: var(--s1);
+}
+.mini-stat-val.mono {
+  display: block;
+  font: 650 var(--body)/1.5 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.mini-stat-lbl {
+  display: block;
+  font-size: var(--small);
+  color: var(--grey);
+}
+.orbit-mode-note {
+  padding: 12px 16px;
+  border-radius: var(--r-s);
+  background: var(--s1);
+}
+
+/* Detector viewer */
+.crossnet-stage-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.crossnet-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sample-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.sample-tab,
+.sync-btn {
+  min-height: 36px;
+  padding: 6px 16px;
+  border-radius: 18px;
+  background: var(--s3);
+  font-size: var(--label);
+  font-weight: 600;
+}
+.sample-tab:hover,
+.sync-btn:hover {
+  filter: brightness(1.12);
+}
+.sample-tab.is-active {
+  background: var(--tone);
+  color: var(--on-tone);
+}
+.crossnet-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.crop-box {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--r-s);
+  background: var(--s3);
+}
+.crop-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Sits on the picture, so it stays dark in both themes */
+.crop-label {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 3;
+  padding: 4px 12px;
+  border-radius: var(--r-s);
+  background: #0f1012d9;
+  color: #f3f2ee;
+  font-size: var(--small);
+  font-weight: 600;
+}
+.heat-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding: 24px;
+  background: color-mix(in srgb, var(--s3) 90%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-align: center;
+  transition: opacity .22s ease, visibility .22s ease;
+}
+.heat-veil.is-revealed {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.heat-veil-btn {
+  padding: 8px 20px;
+  border-radius: 20px;
+  background: var(--arm);
+  color: var(--on-arm);
+  font-size: var(--label);
+  font-weight: 700;
+}
+.heat-veil-hint {
+  max-width: 240px;
+  font-size: var(--label);
+  color: var(--grey);
+}
+.crossnet-score-bar {
+  padding: 12px 16px;
+  border-radius: var(--r-s);
+  background: var(--s1);
+  font-size: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+.crossnet-scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  color: var(--grey);
+}
+.crossnet-scores strong {
+  color: var(--ink);
+}
+
+/* Qwen looking at the picture directly, against CrossNet */
+.media-card-title {
+  font-size: var(--title);
+}
+.harness-sub {
+  margin-top: 8px;
+  max-width: 62em;
+  font-size: var(--label);
+  color: var(--grey);
+}
+.vlm-compare-head {
+  margin-bottom: 16px;
+}
+.vlm-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.vlm-sum-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border-radius: var(--r-s);
+  background: var(--s1);
+}
+.vlm-sum-cell.is-ours {
+  background: var(--tone);
+  color: var(--on-tone);
+}
+.vlm-sum-k,
+.vlm-sum-s {
+  font-size: var(--small);
+  color: var(--grey);
+}
+.vlm-sum-v {
+  font-size: var(--lead);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.vlm-sum-cell.is-ours :is(.vlm-sum-k, .vlm-sum-s) {
+  color: inherit;
+}
+.vlm-bins {
+  display: flex;
+  flex-direction: column;
+}
+.vlm-bin-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--label);
+}
+.vlm-bin-row .mono {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.vlm-bin-row.is-head {
+  padding-top: 0;
+  border-top: 0;
+}
+.vlm-bin-row.is-head,
+.vlm-bin-row em {
+  font-size: var(--small);
+  color: var(--grey);
+}
+.vlm-bin-row em {
+  display: block;
+  font-style: normal;
+}
+.vlm-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* The column header names grey for Qwen and green for CrossNet */
+.vlm-bar {
+  position: relative;
+  display: block;
+  width: var(--w);
+  min-width: 52px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--line-strong);
+}
+.vlm-bar.is-ours {
+  background: var(--ok);
+}
+.vlm-bar b {
+  position: absolute;
+  right: 8px;
+  top: 0;
+  font-size: var(--small);
+  line-height: 20px;
+  color: var(--ink);
+}
+.vlm-bar.is-ours b {
+  color: var(--bg);
+}
+.beat-takeaway {
+  margin-top: 16px;
+  max-width: 52em;
+  color: var(--grey);
+}
+.source-line {
+  margin-top: 12px;
+  font-size: var(--small);
+  color: var(--grey);
+  overflow-wrap: anywhere;
+}
+
+/* Paired decision record */
+.case-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.media-card-head,
+.branch-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.case-panel-note {
+  font-size: var(--label);
+  color: var(--grey);
+}
+.state-tag {
+  padding: 2px 12px;
+  border-radius: var(--radius-pill);
+  font-size: var(--small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.state-tag.is-ok {
+  background: var(--emerald-soft);
+  color: var(--ok);
+}
+.state-tag.is-amber {
+  background: var(--amber-soft);
+  color: var(--warn);
+}
+.branch-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-s);
+  background: var(--s1);
+}
+.branch-name {
+  font-weight: 650;
+}
+.branch-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--label);
+}
+.branch-step {
+  padding: 4px 12px;
+  border-radius: var(--r-s);
+  background: var(--s2);
+  white-space: nowrap;
+}
+.branch-step.is-choice,
+.branch-step.is-choice-qwen {
+  background: var(--tone);
+  color: var(--on-tone);
+  font-weight: 600;
+}
+.branch-arrow {
+  color: var(--grey);
+}
+.branch-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: var(--label);
+  color: var(--grey);
+  font-variant-numeric: tabular-nums;
+}
+.case-bench-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-size: var(--label);
+}
+.case-bench-score {
+  font-weight: 600;
+}
+.case-json-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--arm);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+@media (max-width: 900px) {
+  .orbit-sim-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 599.98px) {
+  .dt-compare,
+  .crossnet-stage-card,
+  .case-panel,
+  .vlm-compare,
+  .detail-page .dt-round,
+  .detail-page .dt-story {
+    padding: 16px;
+  }
+  .crossnet-pair-grid,
+  .vlm-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vlm-bin-row {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+  /* Label above the checkpoint so long names fit */
+  .detail-page .dt-choice > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detail-page .dt-choice span {
+    grid-row: auto;
+  }
+}

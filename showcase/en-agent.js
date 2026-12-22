@@ -1,6 +1,6 @@
 /* English dictionary for agent.html. Keys are the Chinese source strings with whitespace collapsed; see prefs.js. */
 window.ARMIGO_EN = {
-  "。种子和重跑方法见 ": ". For the seeds and how to rerun, see ",
+  "。种子和重跑方法见": ". For the seeds and how to rerun, see ",
   "。260 个布局的标定误差和 182 局复跑来自没有公开的逐局记录。": ". The calibration errors over 260 layouts and the 182 re-runs come from per-episode records that are not public.",
   "感知与智能体 · ARMIGO": "Perception and agent · ARMIGO",
   "相机怎么标定，六个面怎么看全，检测器和 Qwen 各管什么，以及三轮工具迭代怎么把整局成功率从 75.7% 提到 97.9%。": "How the cameras are calibrated, how all six faces get seen, what the detector and Qwen each do, and how three rounds of tool fixes took closed-loop sorting success from 75.7% to 97.9%.",

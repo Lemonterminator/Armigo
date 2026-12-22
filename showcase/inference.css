@@ -1,0 +1,20 @@
+/* Inference page only; sits on detail.css. */
+
+/* The main chart gets its own card. */
+.dt-ladder { padding: 24px; border-radius: var(--r-m); background: var(--s2); }
+
+/* Three merge steps as cards, side by side on wide screens. */
+.inf-steps { gap: var(--gap); }
+.inf-steps li { padding: 24px; border-radius: var(--r-m); background: var(--s2); }
+.inf-steps li::before { position: static; margin-bottom: 12px; background: var(--s3); }
+.inf-steps strong { display: block; }
+@media (min-width: 1200px) {
+  .inf-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Heading and table of the final choice share one card. */
+.inf-chose { min-width: 0; padding: 24px; border-radius: var(--r-m); background: var(--s2); }
+.inf-chose .dt-scroll { padding: 0; border-radius: 0; background: none; }
+
+/* Keep "1,610 s" on one line on phones; the first two rows may wrap. */
+.inf-runs tbody tr:nth-child(n + 3) td + td { white-space: nowrap; }

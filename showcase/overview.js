@@ -7,7 +7,7 @@
   const screen = layout.querySelector(".build-screen");
   const steps = Array.from(layout.querySelectorAll(".build-step"));
   const figures = steps.map(step => step.querySelector(".build-figure"));
-  const bar = document.querySelector(".bar");
+  const bar = document.querySelector(".tabs");
   const index = document.querySelector(".step-index");
   const links = Array.from(index.querySelectorAll("a"));
   const pin = matchMedia("(min-width: 961px) and (min-height: 570px)");
@@ -45,7 +45,8 @@
   }
 
   function measure() {
-    const headerHeight = Math.ceil(bar.getBoundingClientRect().height);
+    // Bar height plus its 12 px top offset and its 12 px halo above the step index.
+    const headerHeight = Math.ceil(bar.getBoundingClientRect().height) + 24;
     const indexHeight = Math.ceil(index.getBoundingClientRect().height);
     readingTop = headerHeight + indexHeight;
     document.body.style.setProperty("--bar-height", headerHeight + "px");

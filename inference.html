@@ -16,98 +16,73 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="A simulated SO-101 robot arm inspecting and sorting a brick">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="showcase/style.css?v=r30">
-  <link rel="stylesheet" href="showcase/home.css?v=r39">
-  <link rel="stylesheet" href="showcase/home-light.css?v=r5">
-  <link rel="stylesheet" href="showcase/learn.css?v=r8">
-  <link rel="stylesheet" href="showcase/detail.css?v=r7">
-  <link rel="stylesheet" href="showcase/bar.css?v=2">
+  <link rel="stylesheet" href="showcase/site.css?v=2">
+  <link rel="stylesheet" href="showcase/learn.css?v=r14">
+  <link rel="stylesheet" href="showcase/detail.css?v=r9">
+  <link rel="stylesheet" href="showcase/inference.css?v=1">
   <script src="showcase/en-inference.js?v=oss1"></script>
+  <script src="showcase/en-shell.js?v=2"></script>
   <script src="showcase/prefs.js?v=r6"></script>
-  <script src="showcase/bar.js?v=1" defer></script>
+  <script src="showcase/shell.js?v=2" defer></script>
   <script src="showcase/detail.js?v=r5" defer></script>
 </head>
 <body class="home-page learn-page detail-page">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
 
-  <header class="bar" aria-label="主导航">
-    <div class="home-bar-inner">
-      <a class="home-brand" href="index.html" aria-label="ARMIGO 返回主页">
-        <span class="home-brand-dot" aria-hidden="true"></span>
-        <span>ARMIGO</span>
-      </a>
-
-      <nav class="home-nav" aria-label="本页章节">
-        <a class="home-nav-link" href="#inf-overview" data-spy>瓶颈</a>
-        <a class="home-nav-link" href="#inf-cuda-graph" data-spy>录图</a>
-        <a class="home-nav-link" href="#inf-transport" data-spy>传输</a>
-        <a class="home-nav-link" href="#inf-fusion" data-spy>合并</a>
-        <a class="home-nav-link" href="#inf-quant" data-spy>压缩</a>
-      </nav>
-
-      <div class="home-bar-end">
-        <details class="home-detail-menu" id="detail-menu">
-          <summary class="home-detail-nav is-current">工程详情</summary>
-          <nav class="home-detail-panel" aria-label="工程详情页面">
-            <a class="home-detail-item is-all" href="overview.html">
-              <span class="home-detail-name">工程总览</span>
-              <span class="home-detail-note">系统架构、开发历程与复现实验</span>
-            </a>
-            <a class="home-detail-item" href="sim.html">
-              <span class="home-detail-name">仿真与教师</span>
-              <span class="home-detail-note">双引擎、接触和脚本教师</span>
-            </a>
-            <a class="home-detail-item" href="agent.html">
-              <span class="home-detail-name">感知与智能体</span>
-              <span class="home-detail-note">标定、检测、决策和三轮迭代</span>
-            </a>
-            <a class="home-detail-item" href="policy.html">
-              <span class="home-detail-name">策略学习</span>
-              <span class="home-detail-note">只看像素的 ACT 和 SmolVLA</span>
-            </a>
-            <a class="home-detail-item" href="inference.html" aria-current="page">
-              <span class="home-detail-name">推理优化</span>
-              <span class="home-detail-note">从 195 ms 到 19.8 ms</span>
-            </a>
-            <a class="home-detail-item is-all is-learn" href="learn.html">
-              <span class="home-detail-name">技术入门</span>
-              <span class="home-detail-note">从零了解这个项目用到的技术</span>
-            </a>
-          </nav>
-        </details>
-        <a class="home-detail-nav home-learn-nav" href="learn.html">技术入门</a>
-        <div class="controls" aria-label="显示偏好">
-          <div class="seg" role="group" aria-label="语言切换" data-control="lang">
-            <button type="button" class="seg-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
-            <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
-          </div>
-          <div class="seg" role="group" aria-label="主题切换" data-control="theme">
-            <button type="button" class="seg-btn is-active" data-theme="dark" aria-pressed="true">Dark</button>
-            <button type="button" class="seg-btn" data-theme="light" aria-pressed="false">Light</button>
-          </div>
-        </div>
-      </div>
+  <!-- shell: written by scripts/site/shell.mjs -->
+  <nav class="rail" aria-label="主导航">
+    <a class="brand" href="index.html">ARMIGO</a>
+    <a class="dest" href="index.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></i>首页</a>
+    <button type="button" class="dest narrow" popovertarget="detail-menu" aria-current="true"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></i>工程</button>
+    <a class="dest wide" href="overview.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></i>总览</a>
+    <a class="dest wide" href="sim.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></i>仿真</a>
+    <a class="dest wide" href="agent.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></i>感知</a>
+    <a class="dest wide" href="policy.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="8" cy="7" r="2.5"/><path d="M6.5 15.5l1-6M10.5 7.5L17 10M17 10l3-2M17 10l1 4"/></svg></i>策略</a>
+    <a class="dest wide" href="inference.html" aria-current="page"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8.5 8.5 0 1 1 16 0M12 15l4-5"/></svg></i>推理</a>
+    <a class="dest" href="learn.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V19"/></svg></i>入门</a>
+    <div class="rail-end">
+      <button type="button" class="round" popovertarget="lang-menu" aria-label="语言"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg></button>
+      <button type="button" class="round" data-theme-toggle aria-label="切换深色或浅色"><svg class="half" viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M11.2 7.2a4.8 4.8 0 0 0 0 9.6zM13.2 4a8 8 0 0 1 0 16c2.3-2.1 3.5-4.9 3.5-8s-1.2-5.9-3.5-8z"/><path d="M10.3 2.9v1.5M10.3 19.6v1.5M1.9 12h1.7M4.2 5.7l1.2 1.2M4.2 18.3l1.2-1.2"/></svg></button>
     </div>
-  </header>
+  </nav>
+  <div class="menu" id="lang-menu" popover aria-label="语言" role="group" data-control="lang">
+    <button type="button" data-lang="en" lang="en" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>EN</span></button>
+    <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>中文</span></button>
+  </div>
+  <nav class="menu sheet" id="detail-menu" popover aria-label="工程详情页面">
+    <a href="overview.html">工程总览</a>
+    <a href="sim.html">仿真与教师</a>
+    <a href="agent.html">感知与智能体</a>
+    <a href="policy.html">策略学习</a>
+    <a href="inference.html" aria-current="page">推理优化</a>
+  </nav>
+  <!-- /shell -->
 
   <main id="main-content">
 <section id="top" class="dt-hero"><div class="wrap"><p class="dt-page">推理优化</p><h1 class="dt-title">195 ms 降到 19.8 ms，动作几乎不变</h1><p class="dt-sub">机械臂每秒要 30 次新动作，也就是 33.3 ms 内算完一次。SmolVLA 一开始要用近六倍的时间。显卡其实很快，时间大多花在等 CPU 派活上。</p><dl class="dt-nums"><div><dt>一次请求的总延迟</dt><dd>195.2 → 19.8 ms</dd><p>快了 9.9 倍，RTX 5090，一次算一个请求</p></div><div><dt>占用实时预算</dt><dd>60%</dd><p>预算是 33.3 ms，每秒 30 帧</p></div><div><dt>闭环成功数</dt><dd>373 / 400</dd><p>和优化前的 371 相当</p></div></dl></div></section>
+    <nav class="tabs" aria-label="本页章节">
+      <a href="#inf-overview">瓶颈</a>
+      <a href="#inf-cuda-graph">录图</a>
+      <a href="#inf-transport">传输</a>
+      <a href="#inf-fusion">合并</a>
+      <a href="#inf-quant">压缩</a>
+    </nav>
 <section id="inf-overview" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>显卡只忙了 34 ms，其余时间都在等</h2><p>一次推理要 185 ms，真正在算的只有 33.8 ms。模型被拆成 15,685 个小计算，CPU 一个一个地派给显卡，每派一次约 11 微秒。</p></div>
 <div class="dt-ladder" role="img" aria-label="单次请求的总延迟，依次为 195.2、47.7、35.2、21.3、19.8 毫秒，实时线是 33.3 毫秒"><p class="dt-key"><span>模型计算</span><span>传输</span><span>实时线 33.3 ms</span></p><ol><li><span>起点<small>没有任何优化</small></span><i><u style="width:90.45%"></u><u style="width:7.15%"></u></i><b>195.2 ms</b></li><li><span>录成一张图<small>动作完全不变</small></span><i><u style="width:16.95%"></u><u style="width:6.90%"></u></i><b>47.7 ms</b></li><li><span>直接传原始字节<small>动作完全不变</small></span><i><u style="width:16.75%"></u><u style="width:0.85%"></u></i><b>35.2 ms</b></li><li><span>自动合并小计算<small>闭环测试通过</small></span><i><u style="width:9.80%"></u><u style="width:0.85%"></u></i><b>21.3 ms</b></li><li class=is-ours><span>再合并重复计算<small>闭环测试通过</small></span><i><u style="width:8.95%"></u><u style="width:0.95%"></u></i><b>19.8 ms</b></li></ol></div>
 <div class="dt-split is-even"><div><h3>先找准瓶颈，再动手</h3><p class="dt-p">如果是算得慢，一次算 8 份应该慢 8 倍。实际只从 185 ms 变成 249 ms。这说明显卡大部分时间闲着，压缩模型帮不上忙，减少派活的次数才有用。</p></div><div><h3>每一步都要先过检查</h3><p class="dt-p">动作逐位不变的，直接采用。动作有微小变化的，要在 400 个布局上和原版对跑，成功率的 95% 区间下限不能低于 −2 个百分点。</p></div></div>
 <details class="learn-mid"><summary><span class="mid-badge">深度探究</span><span class="mid-title">每种做法的完整耗时</span></summary><div class="mid-body"><div class="dt-scroll"><table class="dt-table"><thead><tr><th>做法</th><th>一次一个</th><th>显卡实际在算</th><th>一次八个</th><th>小计算次数</th></tr></thead><tbody><tr><td>起点</td><td>184.7 ms</td><td>33.8 ms</td><td>248.6 ms</td><td>15,685</td></tr><tr><td>录成一张图</td><td>34.3 ms</td><td>33.1 ms</td><td>95.6 ms</td><td>15,554</td></tr><tr><td>录图，加提前转换精度</td><td>33.5 ms</td><td>31.8 ms</td><td>94.6 ms</td><td>14,992</td></tr><tr><td>录图，换用内置注意力</td><td>37.0 ms</td><td>36.2 ms</td><td>95.4 ms</td><td>16,786</td></tr><tr class=is-ours><td>录图，加自动合并</td><td>19.7 ms</td><td>19.1 ms</td><td>64.2 ms</td><td>4,566</td></tr><tr><td>录图，加最大力度合并</td><td>17.0 ms</td><td>16.5 ms</td><td>57.2 ms</td><td>4,128</td></tr></tbody></table></div><p class="mid-p">只算模型，不含传输。内置注意力（SDPA）需要多传一个掩码，反而更慢，所以没用。最大力度合并启动时要编译 184 秒，普通合并只要 46 秒，所以默认用后者。</p></div></details></div></section>
 <section id="inf-cuda-graph" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>把一万五千次派活录下来，一次放完</h2><p>每次推理做的事其实完全一样。CUDA Graph 先把整套动作录一遍，之后 CPU 只说一句“重放”。185 ms 变成 34 ms，结果逐位相同。</p></div>
-<div class="dt-split is-even"><div><h3>难点：过程里不能有任何变化</h3><p class="dt-p">录下来的图只能照原样重放。所以四处每次重算或来回搬运的内容，都改成了固定的：</p><table class="dt-table"><thead><tr><th>原来</th><th>改成</th></tr></thead><tbody><tr><td>图像位置编号每次重算</td><td>只算一次，放在显卡上</td></tr><tr><td>图像掩码每次从 CPU 搬过去</td><td>提前放好</td></tr><tr><td>一些常数每一步重新创建</td><td>提前放好</td></tr><tr><td>输入每次占用新的内存</td><td>写进固定的位置</td></tr></tbody></table></div><div><h3>400 个布局，结果一模一样</h3><table class="dt-table"><thead><tr><th>400 个布局</th><th>起点</th><th>录图后</th></tr></thead><tbody><tr><td>SmolVLA 成功数</td><td>331</td><td>331，逐局相同</td></tr><tr><td>加 DSRL 的成功数</td><td>371</td><td>372</td></tr><tr><td>跑完一轮的时间，SmolVLA</td><td>1,610 s</td><td><b>1,131 s</b></td></tr><tr><td>跑完一轮的时间，加 DSRL</td><td>1,671 s</td><td><b>1,121 s</b></td></tr></tbody></table></div></div></div></section>
+<div class="dt-split is-even"><div><h3>难点：过程里不能有任何变化</h3><p class="dt-p">录下来的图只能照原样重放。所以四处每次重算或来回搬运的内容，都改成了固定的：</p><table class="dt-table"><thead><tr><th>原来</th><th>改成</th></tr></thead><tbody><tr><td>图像位置编号每次重算</td><td>只算一次，放在显卡上</td></tr><tr><td>图像掩码每次从 CPU 搬过去</td><td>提前放好</td></tr><tr><td>一些常数每一步重新创建</td><td>提前放好</td></tr><tr><td>输入每次占用新的内存</td><td>写进固定的位置</td></tr></tbody></table></div><div><h3>400 个布局，结果一模一样</h3><table class="dt-table inf-runs"><thead><tr><th>400 个布局</th><th>起点</th><th>录图后</th></tr></thead><tbody><tr><td>SmolVLA 成功数</td><td>331</td><td>331，逐局相同</td></tr><tr><td>加 DSRL 的成功数</td><td>371</td><td>372</td></tr><tr><td>跑完一轮的时间，SmolVLA</td><td>1,610 s</td><td><b>1,131 s</b></td></tr><tr><td>跑完一轮的时间，加 DSRL</td><td>1,671 s</td><td><b>1,121 s</b></td></tr></tbody></table></div></div></div></section>
 <section id="inf-transport" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>图片不再转成文字，直接传字节</h2><p>模型快了以后，14 ms 的传输就显眼了。原来三张相机图先转成文字，再塞进 JSON。现在把原始字节直接发过去，只剩 1.7 ms。</p></div>
 <div class="dt-split is-even"><div><h3>14 ms 花在哪里</h3><div class="dt-bars" role="img" aria-label="原来的传输开销：图片转文字 4.7 毫秒，打包 JSON 3.5，拆 JSON 1.9，文字转回图片 3.3，网络 1.6"><div><span>图片转成文字</span><i style="--w:100%"></i><b>4.7 ms</b></div><div><span>打包 JSON</span><i style="--w:74.5%"></i><b>3.5 ms</b></div><div><span>拆开 JSON</span><i style="--w:40.4%"></i><b>1.9 ms</b></div><div><span>文字转回图片</span><i style="--w:70.2%"></i><b>3.3 ms</b></div><div><span>网络传送</span><i style="--w:34%"></i><b>1.6 ms</b></div><div class=is-ours><span>现在，全部加起来</span><i style="--w:38.3%"></i><b>1.8 ms</b></div></div><p class="dt-note">用一个什么都不算的空模型测得：原来约 15 ms，现在 1.8 ms。接上真模型是 14 ms 和 1.7 ms。三张图共 2.2 MB。</p></div><div><h3>为什么不压缩图片</h3><table class="dt-table"><thead><tr><th>做法</th><th>没选的原因</th></tr></thead><tbody><tr><td>JPEG 或视频编码</td><td>会改动像素，动作就不再完全相同</td></tr><tr><td>PNG</td><td>压缩和解压比直接传还慢</td></tr><tr><td>共享内存</td><td>最多再省 1 ms，代码却复杂很多</td></tr></tbody></table><p class="dt-note">330 次对照请求，两种传法的结果逐位相同。</p></div></div></div></section>
 <section id="inf-fusion" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>把零碎的小计算合并成大块</h2><p>录图之后，显卡本身成了瓶颈。一次要整理动作 10 步，每步约 267 个小计算。合并它们，模型时间从 34 ms 降到 17 ms。</p></div>
-<ol class="dt-steps"><li><strong>自动合并</strong><p>用 torch.compile 找出可以连着做的小计算。总次数从 15,685 降到 4,566，模型时间降到 19.7 ms。</p></li><li><strong>重复的只算一次</strong><p>10 步里，画面信息没有变，相关的计算却做了 10 遍。提到循环外面，每次推理少 792 个小计算。</p></li><li><strong>几个窄矩阵拼成一个宽的</strong><p>又少派 320 次活。三步加起来，单独测模型是 16.8 ms；接上传输一起测，总共 19.8 ms。</p></li></ol>
-<div class="dt-split is-even"><div><h3>另一条路：自己写计算核</h3><p class="dt-p">用 Triton 手写 5 个计算核。每层网络原来约 17 个小计算，现在只要 5 个。每步从 2.67 ms 降到 0.58 ms，不用 46 秒的编译，启动只要 1 秒，模型时间 19.4 ms。</p><p class="dt-p">它和自动合并速度接近，两条路选一条就行。</p></div><div><table class="dt-table"><thead><tr><th>400 个布局的成功数</th><th>SmolVLA</th><th>加 DSRL</th></tr></thead><tbody><tr><td>优化前</td><td>331</td><td>371</td></tr><tr><td>自动合并，加两项手工合并</td><td>327</td><td><b>373</b></td></tr><tr><td>手写计算核</td><td>328</td><td><b>372</b></td></tr></tbody></table><p class="dt-note">实际使用的是加 DSRL 的版本，所以只拿它做验收。单用 SmolVLA 时，手写计算核低 1–3 个百分点，和两次重复测试之间的波动差不多。这些成功数在开发布局上测得，由一次算 8 份的批量服务完成；19.8 ms 是一次算 1 份的延迟，这个配置没有单独跑过闭环。</p></div></div>
+<ol class="dt-steps inf-steps"><li><strong>自动合并</strong><p>用 torch.compile 找出可以连着做的小计算。总次数从 15,685 降到 4,566，模型时间降到 19.7 ms。</p></li><li><strong>重复的只算一次</strong><p>10 步里，画面信息没有变，相关的计算却做了 10 遍。提到循环外面，每次推理少 792 个小计算。</p></li><li><strong>几个窄矩阵拼成一个宽的</strong><p>又少派 320 次活。三步加起来，单独测模型是 16.8 ms；接上传输一起测，总共 19.8 ms。</p></li></ol>
+<div class="dt-split is-even"><div><h3>另一条路：自己写计算核</h3><p class="dt-p">用 Triton 手写 5 个计算核。每层网络原来约 17 个小计算，现在只要 5 个。每步从 2.67 ms 降到 0.58 ms，不用 46 秒的编译，启动只要 1 秒，模型时间 19.4 ms。</p><p class="dt-p">它和自动合并速度接近，两条路选一条就行。</p></div><div><table class="dt-table"><thead><tr><th>400 个布局的成功数</th><th>SmolVLA</th><th>加 DSRL</th></tr></thead><tbody><tr><td>优化前</td><td>331</td><td>371</td></tr><tr class="is-ours"><td>自动合并，加两项手工合并</td><td>327</td><td><b>373</b></td></tr><tr><td>手写计算核</td><td>328</td><td><b>372</b></td></tr></tbody></table><p class="dt-note">实际使用的是加 DSRL 的版本，所以只拿它做验收。单用 SmolVLA 时，手写计算核低 1–3 个百分点，和两次重复测试之间的波动差不多。这些成功数在开发布局上测得，由一次算 8 份的批量服务完成；19.8 ms 是一次算 1 份的延迟，这个配置没有单独跑过闭环。</p></div></div>
 <details class="learn-mid"><summary><span class="mid-badge">深度探究</span><span class="mid-title">手写的 5 个计算核</span></summary><div class="mid-body"><div class="dt-scroll"><table class="dt-table"><thead><tr><th>计算核</th><th>做什么</th><th>用时</th></tr></thead><tbody><tr><td>1</td><td>归一化，算出 Q、K、V，加上位置信息</td><td>117 µs</td></tr><tr><td>2</td><td>注意力</td><td>135 µs</td></tr><tr><td>3</td><td>输出投影</td><td>62 µs</td></tr><tr><td>4</td><td>归一化，加前馈网络的前半</td><td>157 µs</td></tr><tr><td>5</td><td>前馈网络的后半</td><td>89 µs</td></tr></tbody></table></div><p class="mid-p">五个核合起来每步 560 µs。只受显存带宽限制的话，下限约 110 µs，所以还有空间。</p></div></details></div></section>
 <section id="inf-quant" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>把模型变小：量化不划算，少走几步可以</h2><p>常见的压缩方法，在这里不一定有用。瓶颈是许多很小的计算，而量化擅长的是大计算。</p></div>
 <div id="inf-distill-eval"><div class="dt-split is-even"><div><h3>量化：小计算反而变慢</h3><table class="dt-table"><thead><tr><th>8 位浮点（FP8）</th><th>每次推理的变化</th></tr></thead><tbody><tr><td>看图的部分</td><td>快 1.5 ms</td></tr><tr><td>读指令的部分</td><td>慢 0.5 ms</td></tr><tr><td>生成动作的部分</td><td>慢 7.5 ms</td></tr></tbody></table><p class="dt-note">4 位更不行：用在读指令的部分，动作平均偏 15–19 毫弧度，是正常舍入误差的十倍。</p></div><div><h3>少走几步：要重新教</h3><table class="dt-table"><thead><tr><th>10 步改成 5 步</th><th>成功率变化</th></tr></thead><tbody><tr><td>直接砍掉一半</td><td>低 5.0 个百分点</td></tr><tr><td>重新训练后</td><td>低 0.33 个百分点，<b>通过</b></td></tr></tbody></table><p class="dt-note">重新训练时，让 5 步的结果对齐原来的 10 步。在 1,200 次测试里成功 1,117 次，原来是 1,121 次。必须和 DSRL 一起用，单用会低 2.5–4.0 个百分点。</p></div></div></div>
 <details class="learn-mid"><summary><span class="mid-badge">深度探究</span><span class="mid-title">五种量化格式在各部分的误差</span></summary><div class="mid-body"><div class="dt-scroll"><table class="dt-table"><thead><tr><th>动作平均偏差，毫弧度</th><th>FP8</th><th>INT8</th><th>FP8，只压权重</th><th>INT4，只压权重</th><th>NVFP4</th></tr></thead><tbody><tr><td>看图，注意力</td><td>1.78</td><td>1.50</td><td>1.65</td><td>4.30</td><td>3.97</td></tr><tr><td>看图，前馈</td><td>1.98</td><td>2.11</td><td>1.82</td><td>7.88</td><td>4.58</td></tr><tr><td>读指令，注意力</td><td>5.21</td><td>5.99</td><td>3.52</td><td>15.2</td><td>19.4</td></tr><tr><td>读指令，前馈</td><td>6.34</td><td>5.07</td><td>4.14</td><td>18.4</td><td>19.3</td></tr><tr><td>生成动作，注意力</td><td>2.35</td><td>1.10</td><td>1.50</td><td>4.83</td><td>9.03</td></tr><tr><td>生成动作，前馈</td><td>1.54</td><td>0.92</td><td>1.28</td><td>4.56</td><td>5.58</td></tr><tr><td>整个模型</td><td>8.28</td><td>7.88</td><td>5.92</td><td>29.8</td><td>29.6</td></tr></tbody></table></div><p class="mid-p">半精度本身的舍入误差是 1.53 毫弧度，低于它就可以忽略。读指令的前四层最敏感。一次算 12 份时，看图的部分用 FP8 能快 12.3 ms，只适合批量评测。</p></div></details><details class="learn-mid"><summary><span class="mid-badge">深度探究</span><span class="mid-title">测试本身也要快，而且要可信</span></summary><div class="mid-body"><p class="mid-p">跑完 400 个布局原来要 1,131 秒。近一半时间花在每个进程启动时重新标定相机。把标定结果存下来，再让 12 个进程共用一个模型服务，降到 549–556 秒。</p><p class="mid-p">中途发现一个隐患：仿真画面悄悄从集成显卡换到了 RTX 5090，画面有极小的差别，同样的设置只有 3 / 48 局能完全复现，原来是 48 / 48。之后每次都记录画面由哪块显卡生成，对照组也全部重跑。</p></div></details>
-<div><h3>最后怎么选</h3><div class="dt-scroll"><table class="dt-table"><thead><tr><th>做法</th><th>效果</th><th>结论</th></tr></thead><tbody><tr><td>录成一张图</td><td>185 → 34 ms，逐位相同</td><td><b>采用</b></td></tr><tr><td>直接传原始字节</td><td>传输 14 → 1.7 ms，逐位相同</td><td><b>采用</b></td></tr><tr><td>自动合并，加两项手工合并</td><td>总延迟 19.8 ms</td><td><b>采用</b></td></tr><tr><td>手写计算核</td><td>模型 19.4 ms，不用编译</td><td>可替代自动合并</td></tr><tr><td>5 步的新模型</td><td>预计模型约 13 ms</td><td>已通过，和自动合并同用还没测</td></tr><tr><td>手写计算核，加 5 步</td><td>369，对照 373</td><td>未通过，不同时用</td></tr><tr><td>量化</td><td>小计算变慢，误差变大</td><td>不采用</td></tr></tbody></table></div></div>
+<div class="inf-chose"><h3>最后怎么选</h3><div class="dt-scroll"><table class="dt-table"><thead><tr><th>做法</th><th>效果</th><th>结论</th></tr></thead><tbody><tr class="is-ours"><td>录成一张图</td><td>185 → 34 ms，逐位相同</td><td><b>采用</b></td></tr><tr class="is-ours"><td>直接传原始字节</td><td>传输 14 → 1.7 ms，逐位相同</td><td><b>采用</b></td></tr><tr class="is-ours"><td>自动合并，加两项手工合并</td><td>总延迟 19.8 ms</td><td><b>采用</b></td></tr><tr><td>手写计算核</td><td>模型 19.4 ms，不用编译</td><td>可替代自动合并</td></tr><tr><td>5 步的新模型</td><td>预计模型约 13 ms</td><td>已通过，和自动合并同用还没测</td></tr><tr><td>手写计算核，加 5 步</td><td>369，对照 373</td><td>未通过，不同时用</td></tr><tr><td>量化</td><td>小计算变慢，误差变大</td><td>不采用</td></tr></tbody></table></div></div>
 <p class="dt-next">想先弄懂这些方法？技术入门里有 <a href="learn.html#profiling">找瓶颈</a>、<a href="learn.html#cuda-graph">CUDA Graph</a>、<a href="learn.html#quantization">量化</a> 和 <a href="learn.html#step-distill">减步蒸馏</a> 的讲解。</p></div></section>
 <section class="dt-sec dt-end"><div class="wrap"><details class="dt-src">
           <summary>减步和量化的失败记录</summary>
@@ -116,6 +91,20 @@
         </details>
 <details class="dt-src"><summary>数据出处</summary><p><span class="mono">docs/vla/SMOLVLA_LATENCY_RESULT_2026-12-09.md</span>、<span class="mono">SMOLVLA_TRANSPORT_RESULT_2026-12-09.md</span>、<span class="mono">SMOLVLA_FAST_EXPERT_RESULT_2026-12-10.md</span>、<span class="mono">SMOLVLA_FUSED_EXPERT_RESULT_2026-12-10.md</span>、<span class="mono">SMOLVLA_PTQ_RESULT_2026-12-10.md</span>、<span class="mono">SMOLVLA_STEP_DISTILL_PLAN_2026-12-10.md</span>、<span class="mono">SMOLVLA_LATENCY_ACCEPTANCE_2026-12-11.md</span>。</p></details><nav class="dt-pager" aria-label="上一页和下一页"><a href="policy.html"><span>上一页</span><strong>策略学习</strong></a><a href="learn.html"><span>下一页</span><strong>技术入门</strong></a></nav></div></section>
   </main>
+
+  <footer class="site-footer">
+    <p><strong>ARMIGO</strong> · <span>开源 SO-101 数字孪生分拣工位</span></p>
+    <nav aria-label="完整技术详情入口">
+      <a href="index.html">首页</a>
+      <a href="overview.html">工程总览</a>
+      <a href="sim.html">仿真与教师</a>
+      <a href="agent.html">感知与智能体</a>
+      <a href="policy.html">策略学习</a>
+      <a href="inference.html">推理优化</a>
+      <a href="learn.html">技术入门</a>
+      <a href="#main-content">返回顶部 ↑</a>
+    </nav>
+  </footer>
 
   <dialog class="dt-dialog" id="zoom-dialog" aria-label="放大图片">
     <button type="button" class="small-btn" data-close>关闭</button>

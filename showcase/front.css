@@ -1,0 +1,160 @@
+/* Homepage only. Shared parts are in site.css. */
+/* First screen: the 3D run fills the window. It looks the same in both themes, like a film. */
+/* No scroll padding here: the snap would stop short and leave a strip of the first screen. */
+html { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
+main [id]:not(#intro) { scroll-margin-top: 12px; }
+.cover, .pages { scroll-snap-align: start; scroll-snap-stop: always; }
+.cover { --glass: #ffffff24; --edge: clamp(20px, 3.2vw, 48px); --foot: calc(100lvh - 100dvh); position: relative; height: 100vh; height: 100lvh; overflow: hidden; background: #4b4c50; color: #fff; }
+.cover-view { position: absolute; inset: 0; translate: 0 calc(var(--p, 0) * 32%); }
+.cover-view::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0c0d0fb3, #0c0d0f00 34%, #0c0d0f00 66%, #0c0d0fb3), rgb(12 13 15 / calc(var(--p, 0) * .7)); pointer-events: none; }
+.cover-still, .cover-scene, .cover-film { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cover-still { object-fit: cover; }
+.cover-scene { opacity: 0; transition: opacity .6s; }
+.cover-scene.is-ready { opacity: 1; }
+.cover-scene canvas { display: block; width: 100% !important; height: 100% !important; cursor: grab; }
+.cover-scene canvas:active { cursor: grabbing; }
+.cover-scene canvas:focus-visible { outline-offset: -6px; }
+.cover-film { inset: 50% auto auto 50%; translate: -50% -50%; width: max(100vw, 133.34vh); height: auto; aspect-ratio: 4 / 3; overflow: hidden; }
+.cover-film video { position: absolute; left: -100.8%; top: 0; width: 200.8%; height: 200.8%; max-width: none; object-fit: fill; }
+
+.cover-title { position: absolute; left: var(--edge); top: calc(var(--edge) * .8); display: grid; gap: 6px; font: inherit; letter-spacing: 0; pointer-events: none; animation: cover-in .9s .1s both cubic-bezier(.2, .7, .2, 1); }
+.cover-brand { font-size: clamp(44px, 6.6vw, 104px); font-weight: 750; line-height: 1; letter-spacing: -.045em; }
+.cover-line { max-width: 24em; font-size: clamp(18px, 1.8vw, 26px); font-weight: 600; line-height: 1.4; text-wrap: balance; }
+@keyframes cover-in { from { opacity: 0; translate: 0 16px; } }
+
+.cover-foot { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 14px; padding: 0 var(--edge) var(--foot); font-size: var(--label); font-weight: 600; pointer-events: none; }
+.cover-foot > :is(button, input) { pointer-events: auto; }
+.cover-play { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--glass); backdrop-filter: blur(10px); }
+.cover-play:hover { background: #ffffff3d; }
+.cover-play::before { content: ""; width: 13px; height: 15px; background: currentColor; }
+.cover-play[data-state="playing"]::before { clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
+.cover-play[data-state="paused"]::before { margin-left: 3px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.cover-play[data-state="ended"]::before { width: 16px; height: 16px; border: 2.4px solid currentColor; border-right-color: transparent; border-radius: 50%; background: none; rotate: -20deg; }
+.cover-note { display: flex; gap: 20px; font-weight: 500; color: #ffffffd9; }
+.cover-hint { transition: opacity .4s; }
+.cover.is-turned .cover-hint { opacity: 0; }
+/* The bar itself is 4 px along the bottom; the control around it is taller so that it can be hit. */
+.cover-bar { grid-column: 1 / -1; width: calc(100% + 2 * var(--edge)); height: 32px; margin: 0 calc(-1 * var(--edge)); appearance: none; background: linear-gradient(90deg, #ffdc1db8 calc(var(--at, 0) * 100%), #ffffff3d 0) 0 100% / 100% 4px no-repeat; cursor: pointer; transition: background-size .2s; }
+.cover-bar:is(:hover, :focus-visible) { background-size: 100% 8px; }
+.cover-bar:focus-visible { outline-offset: -3px; outline-color: #fff; }
+.cover-bar::-webkit-slider-thumb { appearance: none; width: 20px; height: 32px; }
+.cover-bar::-moz-range-thumb { width: 20px; height: 32px; border: 0; background: none; }
+.cover-bar::-moz-range-track { background: none; }
+
+.cover-next { position: absolute; left: 50%; bottom: calc(var(--foot) + 52px); display: grid; place-items: center; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; background: var(--glass); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1.5px #ffffff59; opacity: 0; visibility: hidden; translate: 0 20px; transition: opacity .7s, translate .7s cubic-bezier(.2, .7, .2, 1), visibility .7s; }
+.cover-next:hover { background: #ffffff47; }
+.cover-next svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: nudge 1.8s infinite cubic-bezier(.5, 0, .3, 1); }
+.cover-next.is-on, .cover-next:focus-visible { opacity: 1; visibility: visible; translate: 0; }
+@keyframes nudge { 0%, 60%, 100% { translate: 0 -3px; } 30% { translate: 0 5px; } }
+
+/* On the first screen the rail is away; only the language and theme buttons stay, at the top right. */
+.rail { transition: background .4s; }
+.rail :is(.brand, .dest) { transition: opacity .4s, translate .6s cubic-bezier(.2, .7, .2, 1), visibility .4s; }
+.rail-end { animation: fade .6s both; }
+@media (scripting: enabled) {
+  .at-cover .rail { background: none; pointer-events: none; }
+  .at-cover .rail :is(.brand, .dest) { opacity: 0; visibility: hidden; translate: -40px 0; }
+  .at-cover .rail-end { position: fixed; top: calc(clamp(20px, 3.2vw, 48px) * .8); right: clamp(20px, 3.2vw, 48px); display: flex; margin: 0; padding: 0; color: #fff; pointer-events: auto; animation-name: fade-in; }
+  .at-cover .round { background: #ffffff24; backdrop-filter: blur(10px); }
+  .at-cover .round:hover { background: #ffffff3d; }
+  .at-cover .round:focus-visible { outline-color: #fff; }
+}
+@media (scripting: none) { .cover-next { opacity: 1; visibility: visible; translate: 0; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* Second screen */
+.pages { min-height: 100vh; background: var(--bg); }
+.hero { display: grid; min-height: calc(100vh - 2 * var(--gap)); min-height: calc(100svh - 2 * var(--gap)); overflow: hidden; border-radius: var(--r-l); background: var(--s1); }
+.hero-copy { display: grid; align-content: center; gap: clamp(14px, 2.6vh, 24px); padding: clamp(20px, 5vh, 56px) var(--pad); }
+.hero h2 { font-size: var(--display); line-height: 1.08; letter-spacing: -.035em; }
+.hero em { font-style: normal; color: var(--key); }
+[data-theme="light"] .hero em { background: linear-gradient(var(--arm), var(--arm)) 0 88% / 100% 26% no-repeat; }
+
+/* The recording is a 2 x 2 grid: top | front / wrist | depth. The extra 0.8 % hides the seam. */
+.show { display: grid; grid-template-rows: auto auto minmax(0, 1fr); min-width: 0; }
+.stage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #55585c; }
+.stage video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: fill; }
+.show:not([data-view="all"]) .stage video:not([controls]) { width: 200.8%; height: 200.8%; }
+.show[data-view="front"] .stage video:not([controls]) { left: -100.8%; }
+.show[data-view="wrist"] .stage video:not([controls]) { top: -100.8%; }
+.cam { position: absolute; left: 12px; top: 12px; padding: 6px 14px; border-radius: 16px; background: #17181b; color: #f3f2ee; font-size: var(--label); font-weight: 600; pointer-events: none; }
+.show[data-view="all"] .cam { display: none; }
+.dock { display: flex; align-items: center; gap: 16px; padding: 16px 20px 12px; }
+.play { display: grid; flex: none; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; background: var(--arm); color: var(--on-arm); }
+.play:hover { filter: brightness(1.08); }
+.play::before { content: ""; width: 14px; height: 16px; margin-left: 3px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.play.playing::before { margin-left: 0; clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
+.dock input { flex: 1 1 80px; min-width: 0; height: 44px; accent-color: var(--arm); cursor: pointer; }
+.clock { font-size: var(--label); font-variant-numeric: tabular-nums; color: var(--grey); }
+.views { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); align-items: stretch; padding: 0 20px 20px; }
+.views button { display: grid; align-content: center; gap: 2px; min-height: 72px; max-height: 128px; padding: 12px 16px; border-radius: var(--r-m); background: var(--s2); text-align: left; line-height: 1.4; }
+.views button:hover { background: var(--s3); }
+.views button[aria-pressed="true"] { background: var(--tone); color: var(--on-tone); }
+.views span { font-size: var(--label); color: var(--grey); }
+.views [aria-pressed="true"] span { color: inherit; }
+
+.pane { display: grid; gap: var(--gap); }
+.pane > * { min-width: 0; }
+.pane video { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r-m); background: #161719; }
+.clips { display: grid; gap: var(--gap); align-content: start; }
+figcaption { padding: 12px 4px 0; font-size: var(--label); color: var(--grey); }
+.stack { display: grid; gap: var(--gap); align-content: start; }
+.stack > p { padding: 12px 4px; }
+.pick { display: grid; gap: 4px; width: 100%; padding: 20px 24px; border-radius: var(--r-m); background: var(--s2); text-align: left; }
+.pick:hover { background: var(--s3); }
+.pick[aria-pressed="true"] { background: var(--tone); color: var(--on-tone); }
+.pick small { font-size: var(--label); }
+.pick strong { font-size: var(--lead); }
+.steps { display: grid; gap: var(--gap); margin-top: var(--gap); padding: 0; list-style: none; }
+.card { display: grid; align-content: start; gap: 12px; padding: 24px; border-radius: var(--r-m); background: var(--s2); }
+#replay .row { margin-top: 24px; gap: 12px 24px; }
+
+.nums { display: grid; gap: var(--gap); }
+.num { display: grid; align-content: start; gap: 4px; padding: 28px 24px; border-radius: var(--r-m); background: var(--s2); text-decoration: none; }
+.num:hover { background: var(--s3); }
+.num b { font-size: clamp(40px, 5vw, 64px); font-weight: 650; line-height: 1.1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.num abbr { font-size: var(--title); letter-spacing: 0; }
+.num span { font-weight: 600; }
+.num small { font-size: var(--label); line-height: 1.6; color: var(--grey); }
+.num.star { background: var(--arm); color: var(--on-arm); }
+.num.star:hover { background: #ffe75c; }
+.num.star small { color: #4a4000; }
+
+.feed { display: grid; gap: var(--gap); }
+.tile { overflow: hidden; padding-bottom: 24px; border-radius: var(--r-m); background: var(--s2); text-decoration: none; }
+.tile:hover { background: var(--s3); }
+.tile img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 20px; }
+.tile :is(h3, p) { padding-inline: 24px; }
+.tile p { font-size: var(--label); color: var(--grey); }
+
+@media (min-width: 600px) {
+  .nums, .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .feed, .pane.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 600px) and (max-width: 839.98px) {
+  .num { padding: 20px 14px; }
+  .num b { font-size: 32px; }
+  .num abbr { font-size: var(--lead); }
+}
+@media (min-width: 840px) {
+  /* The picture gives way so that the controls under it fit the window: 188 px for them, 4:3 above. */
+  .hero { grid-template-columns: minmax(0, 1fr) clamp(420px, calc((100svh - 2 * var(--gap) - 188px) * 4 / 3), 58%); }
+  .hero h2 { font-size: clamp(40px, min(5.4vw, 10vh), 88px); }
+  [lang="en"] .hero h2 { font-size: clamp(36px, min(4.5vw, 8.6vh), 76px); }
+  .pane:not(.two) { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
+}
+@media (min-width: 1200px) { .feed { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 599.98px) {
+  .dock { gap: 12px; padding: 12px 16px; }
+  .dock .muted { display: none; }
+  .views { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 16px 20px; }
+  .cover-hint { display: none; }
+  .cover-note { max-width: 7em; font-size: var(--small); text-align: right; }
+  .cover-next { bottom: calc(var(--foot) + 92px); }
+  .at-cover .rail { display: contents; }
+  .at-cover .rail .dest { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-title, .cover-next svg, .rail-end { animation: none; }
+}

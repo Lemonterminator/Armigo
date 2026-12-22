@@ -612,7 +612,7 @@
     const envGroup = svgEl("g");
     const arcEl = svgEl("polyline", {
       fill: "none",
-      stroke: "#45c4d6",
+      stroke: "var(--dia-cyan)",
       "stroke-width": "1.6",
       "stroke-dasharray": "5 4",
       opacity: "0.72"
@@ -620,7 +620,7 @@
     const startGhostGroup = svgEl("g", { opacity: "0.32" });
     const ghostGroup = svgEl("g");
     const errLine = svgEl("line", {
-      stroke: "#e5534b",
+      stroke: "var(--bad)",
       "stroke-width": "1.5",
       "stroke-dasharray": "4 3",
       visibility: "hidden"
@@ -632,27 +632,27 @@
     /* Millimeter grid (r: 0..450, z: 0..350) */
     for (let r = 0; r <= 450; r += 50) {
       const gx = rToX(r);
-      bgGroup.appendChild(svgEl("line", { x1: gx, y1: Y1, x2: gx, y2: zToY(0), stroke: "#1c2028", "stroke-width": "1" }));
+      bgGroup.appendChild(svgEl("line", { x1: gx, y1: Y1, x2: gx, y2: zToY(0), stroke: "var(--line)", "stroke-width": "1" }));
       if (r % 100 === 0) {
         bgGroup.appendChild(
-          svgEl("text", { x: gx, y: zToY(-22), fill: "#706e68", "font-size": "12", "text-anchor": "middle", "font-family": "JetBrains Mono, Consolas, monospace" }, r + "mm")
+          svgEl("text", { x: gx, y: zToY(-22), fill: "var(--faint)", "font-size": "12", "text-anchor": "middle", "font-family": "JetBrains Mono, Consolas, monospace" }, r + "mm")
         );
       }
     }
     for (let z = 0; z <= 350; z += 50) {
       const gy = zToY(z);
-      bgGroup.appendChild(svgEl("line", { x1: rToX(0), y1: gy, x2: X1, y2: gy, stroke: "#1c2028", "stroke-width": "1" }));
+      bgGroup.appendChild(svgEl("line", { x1: rToX(0), y1: gy, x2: X1, y2: gy, stroke: "var(--line)", "stroke-width": "1" }));
       if (z % 100 === 0) {
         bgGroup.appendChild(
-          svgEl("text", { x: rToX(-6), y: gy + 3, fill: "#706e68", "font-size": "12", "text-anchor": "end", "font-family": "JetBrains Mono, Consolas, monospace" }, z)
+          svgEl("text", { x: rToX(-6), y: gy + 3, fill: "var(--faint)", "font-size": "12", "text-anchor": "end", "font-family": "JetBrains Mono, Consolas, monospace" }, z)
         );
       }
     }
 
     /* Table surface z = 0 */
-    bgGroup.appendChild(svgEl("line", { x1: X0, y1: zToY(0), x2: X1, y2: zToY(0), stroke: "#41454f", "stroke-width": "2" }));
+    bgGroup.appendChild(svgEl("line", { x1: X0, y1: zToY(0), x2: X1, y2: zToY(0), stroke: "var(--line-strong)", "stroke-width": "2" }));
     bgGroup.appendChild(
-      svgEl("text", { x: rToX(455), y: zToY(6), fill: "#a09e97", "font-size": "12.5", "text-anchor": "end" }, "桌面")
+      svgEl("text", { x: rToX(455), y: zToY(6), fill: "var(--grey)", "font-size": "12.5", "text-anchor": "end" }, "桌面")
     );
 
     /* Dashed sorting bowl silhouette (r = 255..335 mm, height = 42 mm) */
@@ -663,8 +663,8 @@
     bgGroup.appendChild(
       svgEl("polygon", {
         points: bx0 + "," + byTop + " " + (bx0 + 10) + "," + byBot + " " + (bx1 - 10) + "," + byBot + " " + bx1 + "," + byTop,
-        fill: "rgba(244, 114, 182, 0.08)",
-        stroke: "#f472b6",
+        fill: "color-mix(in srgb, var(--dia-rose) 8%, transparent)",
+        stroke: "var(--dia-rose)",
         "stroke-width": "1.3",
         "stroke-dasharray": "4 3"
       })
@@ -680,13 +680,13 @@
         width: baseRight - baseLeft,
         height: zToY(0) - zToY(Z0),
         rx: 5,
-        fill: "#22252b",
-        stroke: "#41454f",
+        fill: "var(--s3)",
+        stroke: "var(--line-strong)",
         "stroke-width": "1.5"
       })
     );
     bgGroup.appendChild(
-      svgEl("text", { x: (baseLeft + baseRight) / 2, y: zToY(48), fill: "#a09e97", "font-size": "12.5", "text-anchor": "middle" }, "SO-101 基座")
+      svgEl("text", { x: (baseLeft + baseRight) / 2, y: zToY(48), fill: "var(--grey)", "font-size": "12.5", "text-anchor": "middle" }, "SO-101 基座")
     );
 
     svg.appendChild(bgGroup);
@@ -700,15 +700,15 @@
     svg.appendChild(targetGroup);
 
     /* Arm elements */
-    const link1Line = svgEl("line", { stroke: "#d9b44a", "stroke-width": "10", "stroke-linecap": "round" });
-    const link2Line = svgEl("line", { stroke: "#e4c56a", "stroke-width": "8.5", "stroke-linecap": "round" });
-    const link3Line = svgEl("line", { stroke: "#f3f2ee", "stroke-width": "5", "stroke-linecap": "round" });
-    const jawLeft = svgEl("polyline", { fill: "none", stroke: "#f3f2ee", "stroke-width": "2.4", "stroke-linecap": "round", "stroke-linejoin": "round" });
-    const jawRight = svgEl("polyline", { fill: "none", stroke: "#f3f2ee", "stroke-width": "2.4", "stroke-linecap": "round", "stroke-linejoin": "round" });
-    const pin0 = svgEl("circle", { r: "6", fill: "#1b1d21", stroke: "#d9b44a", "stroke-width": "2.2" });
-    const pin1 = svgEl("circle", { r: "5.2", fill: "#1b1d21", stroke: "#e4c56a", "stroke-width": "2" });
-    const pin2 = svgEl("circle", { r: "4.5", fill: "#1b1d21", stroke: "#f3f2ee", "stroke-width": "2" });
-    const tipDot = svgEl("circle", { r: "3.5", fill: "#45c4d6" });
+    const link1Line = svgEl("line", { stroke: "var(--ik-arm)", "stroke-width": "10", "stroke-linecap": "round" });
+    const link2Line = svgEl("line", { stroke: "var(--ik-arm)", "stroke-width": "8.5", "stroke-linecap": "round" });
+    const link3Line = svgEl("line", { stroke: "var(--ink)", "stroke-width": "5", "stroke-linecap": "round" });
+    const jawLeft = svgEl("polyline", { fill: "none", stroke: "var(--ink)", "stroke-width": "2.4", "stroke-linecap": "round", "stroke-linejoin": "round" });
+    const jawRight = svgEl("polyline", { fill: "none", stroke: "var(--ink)", "stroke-width": "2.4", "stroke-linecap": "round", "stroke-linejoin": "round" });
+    const pin0 = svgEl("circle", { r: "6", fill: "var(--s1)", stroke: "var(--ik-arm)", "stroke-width": "2.2" });
+    const pin1 = svgEl("circle", { r: "5.2", fill: "var(--s1)", stroke: "var(--ik-arm)", "stroke-width": "2" });
+    const pin2 = svgEl("circle", { r: "4.5", fill: "var(--s1)", stroke: "var(--ink)", "stroke-width": "2" });
+    const tipDot = svgEl("circle", { r: "3.5", fill: "var(--dia-cyan)" });
 
     armGroup.appendChild(link1Line);
     armGroup.appendChild(link2Line);
@@ -725,7 +725,7 @@
       const ring = svgEl("circle", { r: "14", fill: fillColor, stroke: strokeColor, "stroke-width": "1.6" });
       const ch = svgEl("line", { x1: -18, y1: 0, x2: 18, y2: 0, stroke: strokeColor, "stroke-width": "1.4" });
       const cv = svgEl("line", { x1: 0, y1: -18, x2: 0, y2: 18, stroke: strokeColor, "stroke-width": "1.4" });
-      const lbl = svgEl("text", { x: 16, y: -12, fill: "#f3f2ee", "font-size": "12.5", "font-family": "JetBrains Mono, Consolas, monospace" }, "");
+      const lbl = svgEl("text", { x: 16, y: -12, fill: "var(--ink)", "font-size": "12.5", "font-family": "JetBrains Mono, Consolas, monospace" }, "");
       group.appendChild(ring);
       group.appendChild(ch);
       group.appendChild(cv);
@@ -733,8 +733,8 @@
       return { ring: ring, ch: ch, cv: cv, lbl: lbl };
     }
 
-    const startCross = buildCrosshair(startGroup, "#49b36c", "rgba(73, 179, 108, 0.16)");
-    const targetCross = buildCrosshair(targetGroup, "#45c4d6", "rgba(69, 196, 214, 0.14)");
+    const startCross = buildCrosshair(startGroup, "var(--ok)", "color-mix(in srgb, var(--ok) 16%, transparent)");
+    const targetCross = buildCrosshair(targetGroup, "var(--dia-cyan)", "color-mix(in srgb, var(--dia-cyan) 14%, transparent)");
 
     /* Render workspace occupancy spans cleanly */
     let lastDrawnEnvLock = null;
@@ -750,7 +750,7 @@
             y: sp.y.toFixed(1),
             width: Math.max(0.5, sp.w).toFixed(1),
             height: Math.max(0.5, sp.h).toFixed(1),
-            fill: "rgba(69, 196, 214, 0.10)"
+            fill: "color-mix(in srgb, var(--dia-cyan) 10%, transparent)"
           })
         );
       });
@@ -831,10 +831,10 @@
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
-      chartSvg.appendChild(svgEl("line", { x1: padL, y1: padT + plotH, x2: W - padR, y2: padT + plotH, stroke: "#2a2d34", "stroke-width": "1" }));
-      chartSvg.appendChild(svgEl("line", { x1: padL, y1: padT, x2: padL, y2: padT + plotH, stroke: "#2a2d34", "stroke-width": "1" }));
-      chartSvg.appendChild(svgEl("text", { x: padL, y: H - 7, fill: "#706e68", "font-size": "12", "font-family": "JetBrains Mono, Consolas, monospace" }, "τ = 0.0"));
-      chartSvg.appendChild(svgEl("text", { x: W - padR, y: H - 7, fill: "#706e68", "font-size": "12", "text-anchor": "end", "font-family": "JetBrains Mono, Consolas, monospace" }, "τ = 1.0 (2.2s)"));
+      chartSvg.appendChild(svgEl("line", { x1: padL, y1: padT + plotH, x2: W - padR, y2: padT + plotH, stroke: "var(--line)", "stroke-width": "1" }));
+      chartSvg.appendChild(svgEl("line", { x1: padL, y1: padT, x2: padL, y2: padT + plotH, stroke: "var(--line)", "stroke-width": "1" }));
+      chartSvg.appendChild(svgEl("text", { x: padL, y: H - 7, fill: "var(--faint)", "font-size": "12", "font-family": "JetBrains Mono, Consolas, monospace" }, "τ = 0.0"));
+      chartSvg.appendChild(svgEl("text", { x: W - padR, y: H - 7, fill: "var(--faint)", "font-size": "12", "text-anchor": "end", "font-family": "JetBrains Mono, Consolas, monospace" }, "τ = 1.0 (2.2s)"));
 
       const N = 80;
       function mapPt(tau, normY) {
@@ -869,23 +869,23 @@
 
       if (activeCurveMode === "vel_jerk") {
         chartSvg.appendChild(
-          svgEl("line", { x1: padL, y1: padT + plotH * 0.5, x2: W - padR, y2: padT + plotH * 0.5, stroke: "#242830", "stroke-width": "1", "stroke-dasharray": "2 3" })
+          svgEl("line", { x1: padL, y1: padT + plotH * 0.5, x2: W - padR, y2: padT + plotH * 0.5, stroke: "var(--line)", "stroke-width": "1", "stroke-dasharray": "2 3" })
         );
-        chartSvg.appendChild(svgEl("polyline", { points: jerkPts.join(" "), fill: "none", stroke: "#e6a23c", "stroke-width": "1.6", "stroke-dasharray": "3 3" }));
+        chartSvg.appendChild(svgEl("polyline", { points: jerkPts.join(" "), fill: "none", stroke: "var(--warn)", "stroke-width": "1.6", "stroke-dasharray": "3 3" }));
       }
 
-      chartSvg.appendChild(svgEl("polyline", { points: linPts.join(" "), fill: "none", stroke: "#706e68", "stroke-width": "1.7", "stroke-dasharray": "5 4" }));
-      chartSvg.appendChild(svgEl("polyline", { points: mjPts.join(" "), fill: "none", stroke: "#45c4d6", "stroke-width": "2.3" }));
+      chartSvg.appendChild(svgEl("polyline", { points: linPts.join(" "), fill: "none", stroke: "var(--faint)", "stroke-width": "1.7", "stroke-dasharray": "5 4" }));
+      chartSvg.appendChild(svgEl("polyline", { points: mjPts.join(" "), fill: "none", stroke: "var(--dia-cyan)", "stroke-width": "2.3" }));
 
-      chartSvg.appendChild(svgEl("line", { x1: padL, y1: 11, x2: padL + 16, y2: 11, stroke: "#706e68", "stroke-width": "1.7", "stroke-dasharray": "4 3" }));
-      chartSvg.appendChild(svgEl("text", { x: padL + 20, y: 14, fill: "#a09e97", "font-size": "12" }, activeCurveMode === "pos" ? tr("匀速走") : tr("匀速走")));
+      chartSvg.appendChild(svgEl("line", { x1: padL, y1: 11, x2: padL + 16, y2: 11, stroke: "var(--faint)", "stroke-width": "1.7", "stroke-dasharray": "4 3" }));
+      chartSvg.appendChild(svgEl("text", { x: padL + 20, y: 14, fill: "var(--grey)", "font-size": "12" }, activeCurveMode === "pos" ? tr("匀速走") : tr("匀速走")));
 
-      chartSvg.appendChild(svgEl("line", { x1: padL + 132, y1: 11, x2: padL + 148, y2: 11, stroke: "#45c4d6", "stroke-width": "2.3" }));
-      chartSvg.appendChild(svgEl("text", { x: padL + 152, y: 14, fill: "#f3f2ee", "font-size": "12" }, activeCurveMode === "pos" ? tr("平滑走") : tr("平滑走")));
+      chartSvg.appendChild(svgEl("line", { x1: padL + 132, y1: 11, x2: padL + 148, y2: 11, stroke: "var(--dia-cyan)", "stroke-width": "2.3" }));
+      chartSvg.appendChild(svgEl("text", { x: padL + 152, y: 14, fill: "var(--ink)", "font-size": "12" }, activeCurveMode === "pos" ? tr("平滑走") : tr("平滑走")));
 
       if (activeCurveMode === "vel_jerk") {
-        chartSvg.appendChild(svgEl("line", { x1: padL + 244, y1: 11, x2: padL + 260, y2: 11, stroke: "#e6a23c", "stroke-width": "1.6", "stroke-dasharray": "3 2" }));
-        chartSvg.appendChild(svgEl("text", { x: padL + 264, y: 14, fill: "#e6a23c", "font-size": "12" }, tr("平滑走的加加速度")));
+        chartSvg.appendChild(svgEl("line", { x1: padL + 244, y1: 11, x2: padL + 260, y2: 11, stroke: "var(--warn)", "stroke-width": "1.6", "stroke-dasharray": "3 2" }));
+        chartSvg.appendChild(svgEl("text", { x: padL + 264, y: 14, fill: "var(--warn)", "font-size": "12" }, tr("平滑走的加加速度")));
       }
 
       playheadEl = svgEl("line", {
@@ -893,7 +893,7 @@
         y1: padT,
         x2: padL,
         y2: padT + plotH,
-        stroke: "#45c4d6",
+        stroke: "var(--dia-cyan)",
         "stroke-width": "1.6",
         visibility: animTau >= 0 ? "visible" : "hidden"
       });
@@ -942,7 +942,7 @@
         svgEl("polyline", {
           points: startPoly,
           fill: "none",
-          stroke: "#49b36c",
+          stroke: "var(--ok)",
           "stroke-width": "5",
           "stroke-linecap": "round",
           "stroke-linejoin": "round"
@@ -971,7 +971,7 @@
           svgEl("polyline", {
             points: poly,
             fill: "none",
-            stroke: activeFocus === "start" ? "#49b36c" : "#45c4d6",
+            stroke: activeFocus === "start" ? "var(--ok)" : "var(--dia-cyan)",
             "stroke-width": "4",
             "stroke-linecap": "round",
             "stroke-linejoin": "round",
@@ -1034,10 +1034,10 @@
       /* Green Start Crosshair */
       const sx = rToX(startR);
       const sy = zToY(startZ);
-      const startColor = startOut ? "#e5534b" : "#49b36c";
+      const startColor = startOut ? "var(--bad)" : "var(--ok)";
       startGroup.setAttribute("transform", "translate(" + sx.toFixed(1) + "," + sy.toFixed(1) + ")");
       startCross.ring.setAttribute("stroke", startColor);
-      startCross.ring.setAttribute("fill", startOut ? "rgba(229, 83, 75, 0.16)" : "rgba(73, 179, 108, 0.16)");
+      startCross.ring.setAttribute("fill", startOut ? "color-mix(in srgb, var(--bad) 16%, transparent)" : "color-mix(in srgb, var(--ok) 16%, transparent)");
       startCross.ch.setAttribute("stroke", startColor);
       startCross.cv.setAttribute("stroke", startColor);
       startCross.lbl.textContent = tr("起点") + " (" + Math.round(startR) + ", " + Math.round(startZ) + ") mm";
@@ -1045,10 +1045,10 @@
       /* Cyan Target Crosshair */
       const tx = rToX(targetR);
       const ty = zToY(targetZ);
-      const targetColor = targetOut ? "#e5534b" : "#45c4d6";
+      const targetColor = targetOut ? "var(--bad)" : "var(--dia-cyan)";
       targetGroup.setAttribute("transform", "translate(" + tx.toFixed(1) + "," + ty.toFixed(1) + ")");
       targetCross.ring.setAttribute("stroke", targetColor);
-      targetCross.ring.setAttribute("fill", targetOut ? "rgba(229, 83, 75, 0.16)" : "rgba(69, 196, 214, 0.14)");
+      targetCross.ring.setAttribute("fill", targetOut ? "color-mix(in srgb, var(--bad) 16%, transparent)" : "color-mix(in srgb, var(--dia-cyan) 14%, transparent)");
       targetCross.ch.setAttribute("stroke", targetColor);
       targetCross.cv.setAttribute("stroke", targetColor);
       targetCross.lbl.textContent = tr("目标") + " (" + Math.round(targetR) + ", " + Math.round(targetZ) + ") mm";

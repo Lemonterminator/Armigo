@@ -1,0 +1,37 @@
+/* Simulation and teacher page only. Loaded after detail.css and diagram.css. */
+
+/* A table inside a deep dive already sits on a card. */
+.learn-mid .dt-scroll { padding: 0; border-radius: 0; background: none; }
+
+/* A lone video in a deep dive stays within one screen. */
+.mid-body > .dt-media:has(video) { justify-self: center; width: 100%; max-width: calc(76vh * 1.27); }
+
+/* The two top views are 512x416: show them whole, with one height per row. */
+.dt-four > :nth-child(n + 3) video { aspect-ratio: 512 / 416; }
+@media (min-width: 961px) {
+  .dt-four:has(video) { grid-template-columns: 640fr 640fr 591fr 591fr; }
+}
+
+/* Teacher flow chart: site surfaces; tone colours stay as categories, yellow marks the current box. */
+.detail-page .learn-mid .dg-root {
+  --dg-bg: var(--s1);
+  --dg-toolbar-bg: var(--s1);
+  --dg-node: var(--s2);
+  --dg-node-hover: var(--s3);
+  --dg-inspector-bg: var(--s1);
+  --dg-line: var(--line);
+  --dg-line-strong: var(--line-strong);
+  --dg-ink: var(--ink);
+  --dg-sub: var(--grey);
+  --dg-faint: var(--faint);
+  --dg-chip-bg: var(--s3);
+  --dg-glow: color-mix(in srgb, var(--arm) 55%, transparent);
+  border: 0;
+  border-radius: var(--r-m);
+}
+.learn-mid .dg-hint-dot { background: var(--arm); box-shadow: none; }
+.learn-mid .dg-open-link { border-color: transparent; background: var(--s3); color: var(--ink); }
+.learn-mid .dg-open-link:hover { border-color: var(--key); }
+.learn-mid .dg-open-link:focus-visible { outline-color: var(--key); }
+.learn-mid .dg-svg .dg-node:is(.is-active, :focus-visible) .dg-node-rect { stroke: var(--key); stroke-width: 2.6; }
+.learn-mid :is(.dg-toolbar, .dg-inspector) { border: 0; }

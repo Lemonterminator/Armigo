@@ -1292,7 +1292,11 @@ window.ARMIGO_EN = {
   "很弱的先验正则项（相当于每偏 10° 加 1 像素代价），防止某个关节全程没怎么动时优化发散。": "Weak prior (1 px per 10° of offset) that keeps the fit stable when a joint barely moves.",
   "2×2 的 DICT_4X4_50 ArUco 标定卡，亚像素提取角点后用 SOLVEPNP_IPPE 求每帧位姿。": "2×2 DICT_4X4_50 ArUco card; subpixel corners feed SOLVEPNP_IPPE for each pose.",
   "两两配对用 Park–Martin 求闭式初值，再用 Levenberg–Marquardt 迭代 5 步，重投影误差收敛到 1.16 像素。": "Pairwise Park–Martin gives the closed-form seed, followed by 5 Levenberg–Marquardt steps to 1.16 px RMS reprojection error.",
-  "同时估计 3 个中间关节（肩俯仰、肘屈伸、腕俯仰）的零偏；底座偏航（shoulder_pan）的零偏与相机绕竖轴旋转完全耦合，腕部自转（wrist_roll）的零偏会被手握偏置 Y 吸收，因此这两个关节必须排除。": "Zero offsets are jointly fit for 3 intermediate joints (shoulder_lift, elbow_flex, wrist_flex); shoulder_pan is excluded (its offset is indistinguishable from turning the camera about the vertical axis) and wrist_roll is excluded (absorbed by grip offset Y)."
+  "同时估计 3 个中间关节（肩俯仰、肘屈伸、腕俯仰）的零偏；底座偏航（shoulder_pan）的零偏与相机绕竖轴旋转完全耦合，腕部自转（wrist_roll）的零偏会被手握偏置 Y 吸收，因此这两个关节必须排除。": "Zero offsets are jointly fit for 3 intermediate joints (shoulder_lift, elbow_flex, wrist_flex); shoulder_pan is excluded (its offset is indistinguishable from turning the camera about the vertical axis) and wrist_roll is excluded (absorbed by grip offset Y).",
+  "全部主题": "All topics",
+  "上一个和下一个主题": "Previous and next topic",
+  "上一个：": "Previous:",
+  "下一个：": "Next:"
 };
 
 /* Media with Chinese baked in that have an _en twin. */
