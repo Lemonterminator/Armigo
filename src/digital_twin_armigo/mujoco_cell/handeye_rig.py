@@ -155,13 +155,10 @@ def _code_and_models() -> str:
 	"""Hash of ``core``, ``mujoco_cell`` and the model files, with the versions of the libraries that use them."""
 	import cv2
 
-	from ..runtime.snapshot import hash_tree
-	from .render_cache import model_sha256
+	from .render_cache import code_sha256, model_sha256
 
-	package = Path(__file__).resolve().parents[1]
-	code = hash_tree(package, ["core/*.py", "mujoco_cell/*.py"])
 	models = f"{model_sha256(robot_workdir())} {model_sha256(SIM_ASSETS_DIR)}"
-	return f"{code} {models} mujoco {mujoco.__version__} cv2 {cv2.__version__}"
+	return f"{code_sha256()} {models} mujoco {mujoco.__version__} cv2 {cv2.__version__}"
 
 
 _GL: list = []
@@ -192,7 +189,6 @@ def calibrate_layout(layout: Layout, seed: int, cfg: CalibrationCfg) -> tuple[np
 	earlier session's result is reused (the session is deterministic: same inputs, same images, same answer)."""
 	import json
 	import os
-	from pathlib import Path
 
 	root = os.environ.get(CACHE_ENV)
 	if not root:

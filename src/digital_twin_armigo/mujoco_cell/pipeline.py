@@ -353,7 +353,7 @@ def render_views(
 	Writes the ``offline_pipeline`` format (``index.json`` + one ``.npz`` per rendered episode), which
 	``python -m digital_twin_armigo.vla.lerobot_export --video --robot-type SO101_Follower`` turns into a dataset shaped like sort-depth-v2.
 	Each finished episode also gets a ``.json`` sidecar with the fingerprint of its request (stride, seed, view, source
-	files, camera, robot model, object meshes, render format) and the size and SHA-256 of its NPZ. Rerunning into the same ``out``
+	files, camera, code, robot model, object meshes, render format) and the size and SHA-256 of its NPZ. Rerunning into the same ``out``
 	reuses an episode only when both still match, so an interrupted run resumes and a changed request renders again.
 	Files from an earlier, larger run stay in ``out`` but are not listed in ``index.json``, which is written last.
 	An episode holds about 2 GB of frames in memory while it renders: keep ``workers`` times 2 GB below the RAM.
@@ -368,6 +368,7 @@ def render_views(
 	nominal = CameraPose(**json.loads(camera_file.read_text())["camera"])
 	out.mkdir(parents=True, exist_ok=True)
 	model_shas = {
+		"code_sha256": render_cache.code_sha256(),
 		"robot_model_sha256": render_cache.model_sha256(menagerie),
 		"object_meshes_sha256": render_cache.model_sha256(SIM_ASSETS_DIR),
 	}
