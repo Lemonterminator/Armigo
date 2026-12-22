@@ -1,5 +1,5 @@
 // Homepage behaviour: the 3D run on both back ends, its bar and arrow, the full-page step, the camera clip, old links.
-// Usage: node scripts/site/check_home.mjs     (from the repository root, after npm ci in scripts/site)
+// Usage: node scripts/site/check_home.mjs [part of a name]     (from the repository root, after npm ci in scripts/site)
 import assert from "node:assert/strict";
 import { launch, serve } from "./browser.mjs";
 
@@ -106,6 +106,28 @@ async function step(viewport) {
   assert.ok(await tab.evaluate(() => innerHeight + scrollY >= document.documentElement.scrollHeight - 2), "the footer can be reached");
 }
 
+async function swipe(viewport) {
+  const tab = await open("", { ...viewport, hasTouch: true, isMobile: true });
+  await ready(tab);
+  await tab.bringToFront();
+  const cdp = await tab.createCDPSession(), h = viewport.height, x = viewport.width / 2;
+  const drag = async (y, dy, steps) => {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let i = 1; i <= steps; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y + (dy * i) / steps }] });
+      await wait(12);
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await wait(2200);
+  };
+  for (const [dy, steps] of [[-240, 8], [-120, 10], [-60, 4]]) {
+    await drag(300, dy, steps);
+    assert.deepEqual(await at(tab), [h, h], `a swipe of ${dy} px turns the whole page`);
+    await drag(100, 240, 8);
+    assert.deepEqual(await at(tab), [0, h], "and back");
+  }
+}
+
 async function clip() {
   const tab = await open("#intro");
   await tab.waitForSelector(".views:not([hidden])");
@@ -158,8 +180,14 @@ async function links() {
 }
 
 const parts = { webgpu: () => scene("", "WebGPU"), webgl: () => scene("?webgl", "WebGL2"), film, arrow, step: () => step(WIDE), "step 1208x647": () => step({ width: 1208, height: 647 }), clip, calm, links };
-const results = await Promise.allSettled(Object.values(parts).map((run) => run()));
-results.forEach((r, i) => { if (r.status === "rejected") console.log(`${Object.keys(parts)[i]}: ${r.reason.message.split("\n").slice(0, 8).join(" ")}`); });
+// Touch only reaches the tab in front, so these run one by one after the rest.
+const touch = { "swipe 390x780": () => swipe({ width: 390, height: 780 }), "swipe 412x915": () => swipe({ width: 412, height: 915 }) };
+const only = process.argv[2] || "";
+const pick = (set) => Object.entries(set).filter(([name]) => name.includes(only));
+const names = [...pick(parts), ...pick(touch)].map(([name]) => name);
+const results = await Promise.allSettled(pick(parts).map(([, run]) => run()));
+for (const [, run] of pick(touch)) results.push(...await Promise.allSettled([run()]));
+results.forEach((r, i) => { if (r.status === "rejected") console.log(`${names[i]}: ${r.reason.message.split("\n").slice(0, 8).join(" ")}`); });
 const bad = results.filter((r) => r.status === "rejected").length;
 console.log(bad ? `${bad} of ${results.length} parts failed` : "ok: homepage");
 await browser.close();

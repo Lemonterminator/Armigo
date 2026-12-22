@@ -1,5 +1,7 @@
 # 展示站改版 Implementation Plan
 
+> **Status 2026-12-23:** all nine tasks are done on branch `showcase-redesign`; not pushed or merged. The homepage differs from Task 3 here: the first screen is a full-page 3D opening and the second screen has no 3D. The spec describes the final design.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 换掉展示站 7 个页面的骨架和视觉，加入新的首屏视频和可拖动的 3D 场景，正文内容一项不丢。

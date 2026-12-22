@@ -1,6 +1,8 @@
 /* Homepage only. Shared parts are in site.css. */
 /* First screen: the 3D run fills the window. It looks the same in both themes, like a film. */
-html { scroll-snap-type: y mandatory; }
+/* No scroll padding here: the snap would stop short and leave a strip of the first screen. */
+html { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
+main [id]:not(#intro) { scroll-margin-top: 12px; }
 .cover, .pages { scroll-snap-align: start; scroll-snap-stop: always; }
 .cover { --glass: #ffffff24; --edge: clamp(20px, 3.2vw, 48px); --foot: calc(100lvh - 100dvh); position: relative; height: 100vh; height: 100lvh; overflow: hidden; background: #4b4c50; color: #fff; }
 .cover-view { position: absolute; inset: 0; translate: 0 calc(var(--p, 0) * 32%); }

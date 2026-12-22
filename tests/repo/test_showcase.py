@@ -128,3 +128,15 @@ def test_every_chinese_string_has_english(name, pages):
 	# prefs.js maps a string of only full-width punctuation by itself.
 	rest = {s for s in page.chinese if s not in known and CJK.search(re.sub(r"[、，。：；！？（）]", "", s))}
 	assert rest - {"中文"} == set()
+
+
+def test_styles_and_scripts_carry_one_version_everywhere():
+	"""A page that names an older version would show returning visitors the old file from their cache."""
+	seen: dict[str, dict[str, list[str]]] = {}
+	for page in [*ROOT.glob("*.html"), *(ROOT / "diagrams").glob("*.html")]:
+		text = page.read_text(encoding="utf-8")
+		for name, version in re.findall(
+			r'(?:href|src)="(?:\.\./)?(showcase/[\w./-]+\.(?:css|js))(?:\?v=(\w+))?"', text
+		):
+			seen.setdefault(name, {}).setdefault(version, []).append(page.name)
+	assert not {n: v for n, v in seen.items() if len(v) > 1 or "" in v}
