@@ -6,13 +6,23 @@
   <meta name="color-scheme" content="dark">
   <title data-zh="推理优化 · ARMIGO">Inference · ARMIGO</title>
   <meta name="description" content="How SmolVLA’s inference delay went from 195 ms to 19.8 ms: find where the time goes, then record the graph, change the transport and merge small computations. What did not work is here too." data-zh="SmolVLA 的推理延迟怎么从 195 ms 降到 19.8 ms：先找到时间花在哪里，再录图、改传输、合并计算。哪些方法没用，也写在这里。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ARMIGO">
+  <meta property="og:title" content="Inference · ARMIGO">
+  <meta property="og:description" content="How SmolVLA’s inference delay went from 195 ms to 19.8 ms: find where the time goes, then record the graph, change the transport and merge small computations. What did not work is here too.">
+  <meta property="og:url" content="https://lemonterminator.github.io/Armigo/inference.html">
+  <meta property="og:image" content="https://lemonterminator.github.io/Armigo/showcase/media/link-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A simulated SO-101 robot arm inspecting and sorting a brick">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="showcase/style.css?v=r30">
   <link rel="stylesheet" href="showcase/home.css?v=r39">
   <link rel="stylesheet" href="showcase/home-light.css?v=r5">
   <link rel="stylesheet" href="showcase/learn.css?v=r8">
   <link rel="stylesheet" href="showcase/detail.css?v=r7">
   <link rel="stylesheet" href="showcase/bar.css?v=2">
-  <script src="showcase/en-inference.js?v=tr1"></script>
+  <script src="showcase/en-inference.js?v=oss1"></script>
   <script src="showcase/prefs.js?v=r6"></script>
   <script src="showcase/bar.js?v=1" defer></script>
   <script src="showcase/detail.js?v=r5" defer></script>
@@ -92,7 +102,7 @@
 <div class="dt-split is-even"><div><h3>14 ms 花在哪里</h3><div class="dt-bars" role="img" aria-label="原来的传输开销：图片转文字 4.7 毫秒，打包 JSON 3.5，拆 JSON 1.9，文字转回图片 3.3，网络 1.6"><div><span>图片转成文字</span><i style="--w:100%"></i><b>4.7 ms</b></div><div><span>打包 JSON</span><i style="--w:74.5%"></i><b>3.5 ms</b></div><div><span>拆开 JSON</span><i style="--w:40.4%"></i><b>1.9 ms</b></div><div><span>文字转回图片</span><i style="--w:70.2%"></i><b>3.3 ms</b></div><div><span>网络传送</span><i style="--w:34%"></i><b>1.6 ms</b></div><div class=is-ours><span>现在，全部加起来</span><i style="--w:38.3%"></i><b>1.8 ms</b></div></div><p class="dt-note">用一个什么都不算的空模型测得：原来约 15 ms，现在 1.8 ms。接上真模型是 14 ms 和 1.7 ms。三张图共 2.2 MB。</p></div><div><h3>为什么不压缩图片</h3><table class="dt-table"><thead><tr><th>做法</th><th>没选的原因</th></tr></thead><tbody><tr><td>JPEG 或视频编码</td><td>会改动像素，动作就不再完全相同</td></tr><tr><td>PNG</td><td>压缩和解压比直接传还慢</td></tr><tr><td>共享内存</td><td>最多再省 1 ms，代码却复杂很多</td></tr></tbody></table><p class="dt-note">330 次对照请求，两种传法的结果逐位相同。</p></div></div></div></section>
 <section id="inf-fusion" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>把零碎的小计算合并成大块</h2><p>录图之后，显卡本身成了瓶颈。一次要整理动作 10 步，每步约 267 个小计算。合并它们，模型时间从 34 ms 降到 17 ms。</p></div>
 <ol class="dt-steps"><li><strong>自动合并</strong><p>用 torch.compile 找出可以连着做的小计算。总次数从 15,685 降到 4,566，模型时间降到 19.7 ms。</p></li><li><strong>重复的只算一次</strong><p>10 步里，画面信息没有变，相关的计算却做了 10 遍。提到循环外面，每次推理少 792 个小计算。</p></li><li><strong>几个窄矩阵拼成一个宽的</strong><p>又少派 320 次活。三步加起来，单独测模型是 16.8 ms；接上传输一起测，总共 19.8 ms。</p></li></ol>
-<div class="dt-split is-even"><div><h3>另一条路：自己写计算核</h3><p class="dt-p">用 Triton 手写 5 个计算核。每层网络原来约 17 个小计算，现在只要 5 个。每步从 2.67 ms 降到 0.58 ms，不用 46 秒的编译，启动只要 1 秒，模型时间 19.4 ms。</p><p class="dt-p">它和自动合并速度接近，两条路选一条就行。</p></div><div><table class="dt-table"><thead><tr><th>400 个布局的成功数</th><th>SmolVLA</th><th>加 DSRL</th></tr></thead><tbody><tr><td>优化前</td><td>331</td><td>371</td></tr><tr><td>自动合并，加两项手工合并</td><td>327</td><td><b>373</b></td></tr><tr><td>手写计算核</td><td>328</td><td><b>372</b></td></tr></tbody></table><p class="dt-note">实际使用的是加 DSRL 的版本，所以只拿它做验收。单用 SmolVLA 时，手写计算核低 1–3 个百分点，和两次重复测试之间的波动差不多。</p></div></div>
+<div class="dt-split is-even"><div><h3>另一条路：自己写计算核</h3><p class="dt-p">用 Triton 手写 5 个计算核。每层网络原来约 17 个小计算，现在只要 5 个。每步从 2.67 ms 降到 0.58 ms，不用 46 秒的编译，启动只要 1 秒，模型时间 19.4 ms。</p><p class="dt-p">它和自动合并速度接近，两条路选一条就行。</p></div><div><table class="dt-table"><thead><tr><th>400 个布局的成功数</th><th>SmolVLA</th><th>加 DSRL</th></tr></thead><tbody><tr><td>优化前</td><td>331</td><td>371</td></tr><tr><td>自动合并，加两项手工合并</td><td>327</td><td><b>373</b></td></tr><tr><td>手写计算核</td><td>328</td><td><b>372</b></td></tr></tbody></table><p class="dt-note">实际使用的是加 DSRL 的版本，所以只拿它做验收。单用 SmolVLA 时，手写计算核低 1–3 个百分点，和两次重复测试之间的波动差不多。这些成功数在开发布局上测得，由一次算 8 份的批量服务完成；19.8 ms 是一次算 1 份的延迟，这个配置没有单独跑过闭环。</p></div></div>
 <details class="learn-mid"><summary><span class="mid-badge">深度探究</span><span class="mid-title">手写的 5 个计算核</span></summary><div class="mid-body"><div class="dt-scroll"><table class="dt-table"><thead><tr><th>计算核</th><th>做什么</th><th>用时</th></tr></thead><tbody><tr><td>1</td><td>归一化，算出 Q、K、V，加上位置信息</td><td>117 µs</td></tr><tr><td>2</td><td>注意力</td><td>135 µs</td></tr><tr><td>3</td><td>输出投影</td><td>62 µs</td></tr><tr><td>4</td><td>归一化，加前馈网络的前半</td><td>157 µs</td></tr><tr><td>5</td><td>前馈网络的后半</td><td>89 µs</td></tr></tbody></table></div><p class="mid-p">五个核合起来每步 560 µs。只受显存带宽限制的话，下限约 110 µs，所以还有空间。</p></div></details></div></section>
 <section id="inf-quant" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>把模型变小：量化不划算，少走几步可以</h2><p>常见的压缩方法，在这里不一定有用。瓶颈是许多很小的计算，而量化擅长的是大计算。</p></div>
 <div id="inf-distill-eval"><div class="dt-split is-even"><div><h3>量化：小计算反而变慢</h3><table class="dt-table"><thead><tr><th>8 位浮点（FP8）</th><th>每次推理的变化</th></tr></thead><tbody><tr><td>看图的部分</td><td>快 1.5 ms</td></tr><tr><td>读指令的部分</td><td>慢 0.5 ms</td></tr><tr><td>生成动作的部分</td><td>慢 7.5 ms</td></tr></tbody></table><p class="dt-note">4 位更不行：用在读指令的部分，动作平均偏 15–19 毫弧度，是正常舍入误差的十倍。</p></div><div><h3>少走几步：要重新教</h3><table class="dt-table"><thead><tr><th>10 步改成 5 步</th><th>成功率变化</th></tr></thead><tbody><tr><td>直接砍掉一半</td><td>低 5.0 个百分点</td></tr><tr><td>重新训练后</td><td>低 0.33 个百分点，<b>通过</b></td></tr></tbody></table><p class="dt-note">重新训练时，让 5 步的结果对齐原来的 10 步。在 1,200 次测试里成功 1,117 次，原来是 1,121 次。必须和 DSRL 一起用，单用会低 2.5–4.0 个百分点。</p></div></div></div>

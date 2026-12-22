@@ -6,16 +6,26 @@
   <meta name="color-scheme" content="dark">
   <title data-zh="ARMIGO · 工程总览">ARMIGO · Engineering Overview</title>
   <meta name="description" content="Follow six engineering questions from a scripted teacher to real-time inference in Armigo’s sorting cell." data-zh="从脚本教师到实时推理，沿着六个问题了解 Armigo 如何观察、决策和分拣。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ARMIGO">
+  <meta property="og:title" content="ARMIGO · Engineering Overview">
+  <meta property="og:description" content="Follow six engineering questions from a scripted teacher to real-time inference in Armigo’s sorting cell.">
+  <meta property="og:url" content="https://lemonterminator.github.io/Armigo/overview.html">
+  <meta property="og:image" content="https://lemonterminator.github.io/Armigo/showcase/media/link-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A simulated SO-101 robot arm inspecting and sorting a brick">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="showcase/style.css?v=r30">
   <link rel="stylesheet" href="showcase/home.css?v=r39">
   <link rel="stylesheet" href="showcase/home-light.css?v=r5">
-  <link rel="stylesheet" href="showcase/story.css?v=esc2">
+  <link rel="stylesheet" href="showcase/story.css?v=oss1">
   <link rel="stylesheet" href="showcase/home-timeline.css?v=r4">
   <link rel="stylesheet" href="showcase/overview.css?v=esc4">
   <link rel="stylesheet" href="showcase/bar.css?v=2">
   <script src="showcase/home-timeline.js?v=r4" defer></script>
   <script src="showcase/overview.js?v=4" defer></script>
-  <script src="showcase/en-overview.js?v=tr16"></script>
+  <script src="showcase/en-overview.js?v=oss1"></script>
   <script src="showcase/prefs.js?v=r6"></script>
   <script src="showcase/bar.js?v=1" defer></script>
   <script src="showcase/home.js?v=story2" defer></script>
@@ -675,13 +685,13 @@
           <article class="tl-card" id="tl-06-0" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-18</span><span class="mono">06</span><span>感知 agent</span></p><h3 class="tl-card-title">相机截图工具</h3><p class="tl-card-body">Agent 不再读仿真位姿，改成调用相机截图工具，从标定过的顶视相机定位积木。工作流开始前默认先标定。</p><p class="source-line">来源：<span class="mono">commit 3c40040</span></p></article>
           <article class="tl-card" id="tl-06-1" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-24</span><span class="mono">06</span><span>感知 agent</span></p><h3 class="tl-card-title">失败分诊闭环</h3><p class="tl-card-body">自动分诊规则 R1–R8、失败台账和三道闸门：失败库要修好、回归集不能退、新种子要提升。</p><p class="source-line">来源：<span class="mono">commit 16b32b5</span></p></article>
           <article class="tl-card" id="tl-06-2" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-25</span><span class="mono">06</span><span>感知 agent</span></p><h3 class="tl-card-title">投票定位 + 腕部环视</h3><p class="tl-card-body">形状规则和 Qwen 视觉模型各投一票选积木，有分歧就用腕部相机确认，再绕一圈精定位：俯视 xy 误差中位数 15 mm → 0.7 mm，抓取 27 → 50 / 60。</p><p class="source-line">来源：<span class="mono">commit 864211b</span></p></article>
-          <article class="tl-card" id="tl-06-3" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-26</span><span class="mono">06</span><span>感知 agent</span></p><h3 class="tl-card-title">Harness 第 1 轮</h3><p class="tl-card-body">归因到碗定位失败，重写分割阈值与边缘拟合：新种子整局成功率 75.7% → 96.5%，回归 0 / 140。</p><p class="source-line">来源：<span class="mono">reports/round-01-bowl-20261126-1a1ca84</span></p></article>
-          <article class="tl-card" id="tl-06-4" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-27</span><span class="mono">06</span><span>感知 agent</span></p><h3 class="tl-card-title">第 2–3 轮 · 97.9%</h3><p class="tl-card-body">第 2 轮处理机械臂遮挡（94.1% → 97.7%），第 3 轮让校准环被拒也触发重标定（97.4% → 97.9%）。三轮都没有训练任何权重。</p><p class="source-line">来源：<span class="mono">round-02b-grasp-20261127-8902081 · round-03-drift-20261127-5f36960</span></p></article>
+          <article class="tl-card" id="tl-06-3" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-26</span><span class="mono">06</span><span>感知 agent</span></p><h3 class="tl-card-title">Harness 第 1 轮</h3><p class="tl-card-body">归因到碗定位失败，重写分割阈值与边缘拟合：新种子整局成功率 75.7% → 96.5%，回归 0 / 140。</p><p class="source-line">来源：<span class="mono">commit 348f65a</span></p></article>
+          <article class="tl-card" id="tl-06-4" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-27</span><span class="mono">06</span><span>感知 agent</span></p><h3 class="tl-card-title">第 2–3 轮 · 97.9%</h3><p class="tl-card-body">第 2 轮处理机械臂遮挡（94.1% → 97.7%），第 3 轮让校准环被拒也触发重标定（97.4% → 97.9%）。三轮都没有训练任何权重。</p><p class="source-line">来源：<span class="mono">commit de54de0 · 8f660f6</span></p></article>
           <article class="tl-card" id="tl-07-0" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-21</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">ACT 学生起步</h3><p class="tl-card-body">准备把抓取工具换成 ACT：看腕部画面和关节状态，直接输出一段连续关节动作。</p><p class="source-line">来源：<span class="mono">commit 6f95d1b</span></p></article>
           <article class="tl-card" id="tl-07-1" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-23</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">目标碗探针 0 / 237</h3><p class="tl-card-body">把目标碗对调，ACT 一次也没有跟着改（0 / 237）：它学会了动作，没学会听指令。放置因此交给能读指令的 VLA。</p><p class="source-line">来源：<span class="mono">commit 2558679</span></p></article>
           <article class="tl-card" id="tl-07-2" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-25</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">反向规划示范</h3><p class="tl-card-body">从抓取终点反向规划、正向录制，得到起点更分散的抓取示范。</p><p class="source-line">来源：<span class="mono">commit 0559635</span></p></article>
           <article class="tl-card" id="tl-07-3" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-28</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">BC 162 → GRPO 192</h3><p class="tl-card-body">200 个种子：行为克隆 162，DAgger 161（没有提升），调学习率后的起点 183，再用 GRPO 在 MuJoCo 闭环里微调到 192。400 个种子上：GRPO 微调后的 ACT 383，教师 395。</p><p class="source-line">来源：<span class="mono">results/act_grasp_g0_per_seed_2026-11-28</span></p></article>
-          <article class="tl-card" id="tl-07-4" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-30</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">封存评测 391–396</h3><p class="tl-card-body">预注册的 Isaac 封存测试：ACT 首抓加脚本重试，400 局成功 391–396 局。</p><p class="source-line">来源：<span class="mono">commit 5f060c6</span></p></article>
+          <article class="tl-card" id="tl-07-4" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-30</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">封存评测 391–396</h3><p class="tl-card-body">MuJoCo 和 Isaac 共九组封存测试，每组 400 局：ACT 首抓加脚本重试，成功 391–396 局。其中 Isaac 六组是 391–392 局。</p><p class="source-line">来源：<span class="mono">commit 5f060c6</span></p></article>
           <article class="tl-card" id="tl-07-5" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-01</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">PPO / GRPO 再训无增益</h3><p class="tl-card-body">只在失败布局上做 PPO，并用 GRPO 对照：两组都和 r1 持平，策略输出只移动约 0.3°。</p><p class="source-line">来源：<span class="mono">commit 4d3acf7</span></p></article>
           <article class="tl-card" id="tl-08-0" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-24</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">双指令配对数据</h3><p class="tl-card-body">同一布局录两条相反指令（绿盘 / 粉盘）的示范，加入多碗配色和指令改写。</p><p class="source-line">来源：<span class="mono">commit 2e8b2c7</span></p></article>
           <article class="tl-card" id="tl-08-1" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-05</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">P1 ≈ 82%</h3><p class="tl-card-body">冻结的 P1 在 400 个预留布局、3 组噪声上，双指令成功率平均 82.2%；脚本教师 399 / 400。</p><p class="source-line">来源：<span class="mono">commit ebf19e1</span></p></article>
@@ -711,9 +721,12 @@
             <summary>想先自己跑一遍？</summary>
             <p>需要 <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a> 和 Python 3.12。在仓库根目录依次运行：</p>
             <ol>
+              <li><span>下载代码</span><code>git clone https://github.com/Lemonterminator/Armigo.git &amp;&amp; cd Armigo</code></li>
               <li><span>安装依赖</span><code>uv sync --extra mujoco --extra agent --extra twin --extra catalog</code></li>
               <li><span>在 MuJoCo 里跑 3 局</span><code>uv run --no-sync armigo-sim simulate --camera config/sim/top_camera_joint.json --prior config/sim/prior_grasp.json --out results/my_sim --episodes 3 --seed 0</code></li>
-              <li><span>打开本地实验台账，地址是 127.0.0.1:8765</span><code>uv run --no-sync armigo-data serve --port 8765</code></li>
+              <li><span>渲染这 3 局的画面</span><code>uv run --no-sync armigo-sim render --camera config/sim/top_camera_joint.json --sim results/my_sim --out results/my_render --views 1 --stride 5</code></li>
+              <li><span>放进本地实验台账</span><code>uv run --no-sync armigo-data import results/my_render/index.json</code></li>
+              <li><span>打开台账，地址是 127.0.0.1:8765</span><code>uv run --no-sync armigo-data serve --port 8765</code></li>
             </ol>
             <p>Isaac 的脚本在 <a href="https://github.com/Lemonterminator/Armigo/tree/main/scripts/isaac" target="_blank" rel="noopener">scripts/isaac</a>，另外需要 NVIDIA 显卡和 Isaac Lab。三维模型在 <a href="https://github.com/Lemonterminator/Armigo/tree/main/assets" target="_blank" rel="noopener">assets</a>。</p>
           </details>

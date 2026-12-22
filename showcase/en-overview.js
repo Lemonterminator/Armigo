@@ -1,5 +1,9 @@
 // Chinese text keys are normalized by prefs.js.
 window.ARMIGO_EN = {
+  "下载代码": "Get the code",
+  "渲染这 3 局的画面": "Render those 3 episodes",
+  "放进本地实验台账": "Add them to the local experiment ledger",
+  "打开台账，地址是 127.0.0.1:8765": "Open the ledger at 127.0.0.1:8765",
   "遮挡 · 14.7 mm": "Blocked · 14.7 mm",
   "补拍 · 1.9 mm": "Retake · 1.9 mm",
   "第 1 周": "WEEK 1",
@@ -120,7 +124,7 @@ window.ARMIGO_EN = {
   "BC 162 → GRPO 192": "BC 162 → GRPO 192",
   "200 个种子：行为克隆 162，DAgger 161（没有提升），调学习率后的起点 183，再用 GRPO 在 MuJoCo 闭环里微调到 192。400 个种子上：GRPO 微调后的 ACT 383，教师 395。": "On 200 seeds: behaviour cloning 162, DAgger 161 (no gain), 183 after learning-rate tuning, then 192 with GRPO in the MuJoCo loop. On 400 seeds: ACT after GRPO 383, teacher 395.",
   "封存评测 391–396": "Sealed eval 391–396",
-  "预注册的 Isaac 封存测试：ACT 首抓加脚本重试，400 局成功 391–396 局。": "Pre-registered sealed Isaac test: ACT first grasp plus scripted retry succeeds in 391–396 of 400.",
+  "MuJoCo 和 Isaac 共九组封存测试，每组 400 局：ACT 首抓加脚本重试，成功 391–396 局。其中 Isaac 六组是 391–392 局。": "Nine sealed tests in MuJoCo and Isaac, 400 episodes each: an ACT first grasp plus scripted retry succeeds in 391–396. The six Isaac tests give 391–392.",
   "PPO / GRPO 再训无增益": "More RL: no gain",
   "只在失败布局上做 PPO，并用 GRPO 对照：两组都和 r1 持平，策略输出只移动约 0.3°。": "PPO on failure layouts only, with a GRPO control: both tie r1, and the policy output moves about 0.3°.",
   "放置换成 SmolVLA": "Placement tool → SmolVLA",

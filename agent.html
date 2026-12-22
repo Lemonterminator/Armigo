@@ -6,6 +6,16 @@
   <meta name="color-scheme" content="dark">
   <title data-zh="感知与智能体 · ARMIGO">Perception and agent · ARMIGO</title>
   <meta name="description" content="How the cameras are calibrated, how all six faces get seen, what the detector and Qwen each do, and how three rounds of tool fixes took whole-run success from 75.7% to 97.9%." data-zh="相机怎么标定，六个面怎么看全，检测器和 Qwen 各管什么，以及三轮工具迭代怎么把整局成功率从 75.7% 提到 97.9%。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ARMIGO">
+  <meta property="og:title" content="Perception and agent · ARMIGO">
+  <meta property="og:description" content="How the cameras are calibrated, how all six faces get seen, what the detector and Qwen each do, and how three rounds of tool fixes took whole-run success from 75.7% to 97.9%.">
+  <meta property="og:url" content="https://lemonterminator.github.io/Armigo/agent.html">
+  <meta property="og:image" content="https://lemonterminator.github.io/Armigo/showcase/media/link-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A simulated SO-101 robot arm inspecting and sorting a brick">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="showcase/style.css?v=r30">
   <link rel="stylesheet" href="showcase/home.css?v=r39">
   <link rel="stylesheet" href="showcase/home-light.css?v=r5">
@@ -13,7 +23,7 @@
   <link rel="stylesheet" href="showcase/detail.css?v=r8">
   <link rel="stylesheet" href="showcase/bar.css?v=2">
   <link rel="stylesheet" href="showcase/diagram.css?v=5">
-  <script src="showcase/en-agent.js?v=tr5"></script>
+  <script src="showcase/en-agent.js?v=oss1"></script>
   <script src="showcase/prefs.js?v=r6"></script>
   <script src="showcase/bar.js?v=1" defer></script>
   <script src="showcase/inventory-data.js?v=r23" defer></script>
@@ -98,7 +108,7 @@
         <p class="dt-sub">相机找到积木和碗，检测器给每一面打分，智能体决定下一步看哪里。每次失败都能追到具体一步，所以可以一类一类地修。</p>
         <dl class="dt-nums">
           <div><dt>整局分拣成功率</dt><dd>75.7% → 97.9%</dd><p>三轮迭代，每轮换一批新布局，测试条件不完全相同</p></div>
-          <div><dt>可见黑叉的召回率</dt><dd>90.4%</dd><p>正常画面误报 2.0%</p></div>
+          <div><dt>可见黑叉的召回率</dt><dd>90.4%</dd><p>384 px 离线版本，正常画面误报 2.0%；分拣闭环用 256 px 版本，召回 88.4%</p></div>
           <div><dt>Qwen 单次决策</dt><dd>0.94 s</dd><p>本地运行，单路中位数，22 次决策</p></div>
         </dl>
       </div>
@@ -226,11 +236,11 @@
         </div>
 
         <div class="dt-compare">
-          <h3>绕着看，比悬停着看清楚一倍多</h3>
+          <h3>绕着看，比悬停着看得更清楚</h3>
           <table class="dt-table">
             <thead><tr><th>同一组 16 局</th><th>悬停扫描</th><th>环绕扫描</th></tr></thead>
             <tbody>
-              <tr><td>正常积木最不清楚的侧面，中位像素数</td><td>897</td><td><b>2,114</b></td></tr>
+              <tr><td>每局最不清楚的侧面，中位像素数</td><td>828</td><td><b>1,046</b></td></tr>
               <tr><td>中途退回重来的次数</td><td>2</td><td><b>0</b></td></tr>
               <tr><td>总仿真帧数</td><td>26,375</td><td><b>20,864</b></td></tr>
               <tr><td>分拣正确</td><td>14 / 16</td><td>14 / 16</td></tr>
@@ -555,7 +565,7 @@
               <thead><tr><th>Qwen3.8-27B，单张 RTX 5090</th><th>改之前</th><th>改之后</th></tr></thead>
               <tbody>
                 <tr><td>同一个决策的输入长度</td><td>1,643 词元</td><td><b>198 词元</b></td></tr>
-                <tr><td>单路决策延迟，中位数</td><td>约 2.7 s</td><td><b>0.94 s</b></td></tr>
+                <tr><td>单路决策延迟，中位数</td><td>未单独记录</td><td><b>0.94 s</b></td></tr>
                 <tr><td>4 路并发吞吐</td><td>0.38 次/秒</td><td><b>1.16 次/秒</b></td></tr>
                 <tr><td>回答合法、被采纳</td><td>19 / 19</td><td>22 / 22</td></tr>
               </tbody>
@@ -623,7 +633,7 @@
           <div class="dt-round-text">
             <p class="dt-round-k">第 1 轮 · 找不到碗</p>
             <h3>白碗在画面里没有那么白</h3>
-            <p>140 局失败里有 120 局是没找到碗。检测器要求亮度超过 200 才算白色，可渲染出来的白碗大多只有 160 到 245。阈值放到 140，并按碗沿的高度取边，这类失败归零。</p>
+            <p>140 局失败里有 120 局是没找到碗。检测器要求亮度超过 200 才算白色，可渲染出来的白碗大多只有 160 到 245。阈值放到 140，并按碗沿的高度取边，这类失败归零。每局都会告诉系统两只碗的颜色，碗的位置由画面估计。</p>
             <dl>
               <div><dt>新布局成功率</dt><dd>75.7% → 96.5%</dd></div>
               <div><dt>失败局数，共 576 局</dt><dd>140 → 20</dd></div>
@@ -692,7 +702,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="mid-p">通过标准：失败库修好 70% 以上；回归集上，新坏掉的局数减去新修好的局数不超过 1；新布局提升的区间下限不低于 −2 个百分点。标准都在开跑前写定。</p>
+            <p class="mid-p">通过标准：失败库修好 70% 以上；回归集上，新坏掉的局数减去新修好的局数不超过 1；新布局提升的区间下限不低于 −2 个百分点。标准由作者在开跑前写定；公开的提交历史证明不了时间。</p>
             <p class="mid-p">第 3 轮之后还剩 4 局失败，原因相同：一个面都还没看，智能体就提前停了。</p>
           </div>
         </details>
@@ -708,7 +718,7 @@
       <div class="wrap">
         <details class="dt-src">
           <summary>数据出处</summary>
-          <p>标定：<span class="mono">showcase/media/stage2_handeye_calib.json</span>、<span class="mono">results/handeye-sim</span>。环绕扫描：<span class="mono">results/orbit-scan</span>。检测：<span class="mono">results/anomaly/sup-res/report-r384.json</span>、<span class="mono">results/anomaly/sup-v7bot</span>。决策：<span class="mono">results/agent-bench/summary</span>。三轮迭代：<span class="mono">round-01-bowl-20261126-1a1ca84</span>、<span class="mono">round-02b-grasp-20261127-8902081</span>、<span class="mono">round-03-drift-20261127-5f36960</span>。</p>
+          <p>标定：<span class="mono">showcase/media/stage2_handeye_calib.json</span>、<span class="mono">results/handeye-sim</span>。环绕扫描：<span class="mono">results/orbit-scan</span>。检测：<span class="mono">results/anomaly/sup-res/report-r384.json</span>、<span class="mono">results/anomaly/sup-v7bot</span>。决策：<span class="mono">results/agent-bench/summary</span>。三轮迭代：<a class="mono" href="https://github.com/Lemonterminator/Armigo/commit/348f65a">348f65a</a>、<a class="mono" href="https://github.com/Lemonterminator/Armigo/commit/de54de0">de54de0</a>、<a class="mono" href="https://github.com/Lemonterminator/Armigo/commit/8f660f6">8f660f6</a>。种子和重跑方法见 <a class="mono" href="https://github.com/Lemonterminator/Armigo/blob/main/docs/REPRODUCE.md">docs/REPRODUCE.md</a>。260 个布局的标定误差和 182 局复跑来自没有公开的逐局记录。</p>
         </details>
         <nav class="dt-pager" aria-label="上一页和下一页">
           <a href="sim.html"><span>上一页</span><strong>仿真与教师</strong></a>

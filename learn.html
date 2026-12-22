@@ -6,10 +6,20 @@
   <meta name="color-scheme" content="dark">
   <title data-zh="技术入门 · ARMIGO Digital Twin">Learn the tech · ARMIGO Digital Twin</title>
   <meta name="description" content="Common techniques in simulation, inverse kinematics, defect detection, camera calibration, agents, robot policy training and fast inference, explained through one brick-sorting project." data-zh="用一个机械臂分拣项目，讲清楚仿真、逆运动学、缺陷检测、相机标定、智能体、机器人策略训练和推理加速里的常见技术。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ARMIGO">
+  <meta property="og:title" content="Learn the tech · ARMIGO Digital Twin">
+  <meta property="og:description" content="Common techniques in simulation, inverse kinematics, defect detection, camera calibration, agents, robot policy training and fast inference, explained through one brick-sorting project.">
+  <meta property="og:url" content="https://lemonterminator.github.io/Armigo/learn.html">
+  <meta property="og:image" content="https://lemonterminator.github.io/Armigo/showcase/media/link-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A simulated SO-101 robot arm inspecting and sorting a brick">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="showcase/style.css?v=r30">
   <link rel="stylesheet" href="showcase/learn.css?v=r12">
   <link rel="stylesheet" href="showcase/bar.css?v=2">
-  <script src="showcase/en-learn.js?v=tr5"></script>
+  <script src="showcase/en-learn.js?v=oss1"></script>
   <script src="showcase/prefs.js?v=r6"></script>
   <script src="showcase/bar.js?v=1" defer></script>
   <script src="showcase/learn.js?v=r8" defer></script>
@@ -400,7 +410,7 @@
               </section>
               <section class="mid-ours">
                 <h4>在 ARMIGO 里的具体设置</h4>
-                <ul><li>Isaac 跑在单独的进程里，通过本机连接接收关节目标，返回画面和关节读数。控制器一行不用改。</li><li>物理步长和 MuJoCo 一样：每帧 8 × 1/240 秒。</li><li>两个引擎用同一批种子、同一套评分，差别只来自引擎本身。</li></ul>
+                <ul><li>Isaac 跑在单独的进程里，通过本机连接接收关节目标，返回画面和关节读数。控制器一行不用改。</li><li>物理步长和 MuJoCo 一样：每帧 8 × 1/240 秒。</li><li>两个引擎用同一批种子、同一套评分。差别主要来自引擎和渲染，另有少量评分用的受力是近似值。</li></ul>
               </section>
             </div>
           </details>

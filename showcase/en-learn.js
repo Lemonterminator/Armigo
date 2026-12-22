@@ -151,7 +151,7 @@ window.ARMIGO_EN = {
   "几个常见名词": "Terms you will meet",
   "Isaac 跑在单独的进程里，通过本机连接接收关节目标，返回画面和关节读数。控制器一行不用改。": "Isaac runs in its own process. It receives joint targets over a local connection and returns images and joint readings. The controller code does not change.",
   "物理步长和 MuJoCo 一样：每帧 8 × 1/240 秒。": "The physics step matches MuJoCo: 8 × 1/240 s per frame.",
-  "两个引擎用同一批种子、同一套评分，差别只来自引擎本身。": "Both engines use the same seeds and scoring, so any difference comes from the engine itself.",
+  "两个引擎用同一批种子、同一套评分。差别主要来自引擎和渲染，另有少量评分用的受力是近似值。": "Both engines use the same seeds and scoring. Differences come mainly from the engine and the renderer; a few of the forces used in scoring are approximations.",
   "软件分层，以及和 MuJoCo 差在哪里": "The software layers, and how it differs from MuJoCo",
   "机器人要练习，先得有个摔不坏、能重来的地方。": "A robot needs somewhere to practise that cannot break and can always be reset.",
   "正着算很容易：关节角定了，夹爪位置就定了。反过来难，可能有好几组解，也可能根本够不着。": "The forward direction is easy: joint angles fix the gripper position. Backwards is harder. There may be several answers, or none if the point is out of reach.",

@@ -130,7 +130,7 @@ window.ARMIGO_EN = {
   "优化前": "Before",
   "自动合并，加两项手工合并": "Automatic merging plus two manual ones",
   "手写计算核": "Hand-written kernels",
-  "实际使用的是加 DSRL 的版本，所以只拿它做验收。单用 SmolVLA 时，手写计算核低 1–3 个百分点，和两次重复测试之间的波动差不多。": "The version we ship includes DSRL, so acceptance is judged on that version only. Without DSRL, the hand-written kernels score 1–3 percentage points lower, about as much as two repeat runs differ.",
+  "实际使用的是加 DSRL 的版本，所以只拿它做验收。单用 SmolVLA 时，手写计算核低 1–3 个百分点，和两次重复测试之间的波动差不多。这些成功数在开发布局上测得，由一次算 8 份的批量服务完成；19.8 ms 是一次算 1 份的延迟，这个配置没有单独跑过闭环。": "The version we ship includes DSRL, so acceptance is judged on that version only. Without DSRL, the hand-written kernels score 1–3 percentage points lower, about as much as two repeat runs differ. These counts come from development layouts, served in batches of 8. The 19.8 ms is for one request at a time; that setup has not had its own closed-loop test.",
   "手写的 5 个计算核": "The 5 hand-written kernels",
   "计算核": "Kernel",
   "做什么": "What it does",

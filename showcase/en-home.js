@@ -1,5 +1,6 @@
 // Chinese text keys are normalized by prefs.js.
 window.ARMIGO_EN = {
+  "页面上的成绩都来自仿真，完整分拣还没有在真机上验证。": "All results on this site come from simulation. The full sorting task has not been tested on a real robot yet.",
   "仿真与教师": "Simulation & teacher",
   "双引擎、接触和脚本教师": "Two engines, contact and the scripted teacher",
   "感知与智能体": "Perception & agent",

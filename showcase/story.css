@@ -294,3 +294,5 @@
   .camera-row .mono { display: none; }
   .camera-row { justify-content: space-evenly; }
 }
+
+.opening-note { margin-top: 1rem; font-size: .875rem; opacity: .75; }

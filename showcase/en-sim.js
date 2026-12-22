@@ -73,7 +73,7 @@ window.ARMIGO_EN = {
   "同一台机器逐位相同": "Bit-identical per machine",
   "只比较结果": "Results only",
   "轨迹接近，结论也可能不同": "The paths agree, the verdict may not",
-  "同一段指令在两边播放，夹爪最后停的位置只差 3.20 mm。可 MuJoCo 判了失败，因为积木在碗里还在慢慢转；Isaac 判了成功。": "We played the same command in both. The gripper ends only 3.20 mm apart. MuJoCo still scored a failure because the brick was slowly turning in the bowl; Isaac scored a success.",
+  "同一段指令在两边播放，积木最后停的位置只差 3.20 mm。可 MuJoCo 判了失败，因为积木在碗里还在慢慢转；Isaac 判了成功。": "We played the same command in both. The brick ends only 3.20 mm apart. MuJoCo still scored a failure because the brick was slowly turning in the bowl; Isaac scored a success.",
   "所以我们分开报告两个引擎的成绩，不合并成一个数字。": "So we report the two engines separately and never merge them into one number.",
   "Isaac 里的一整局，和它录下的四路画面": "One full episode in Isaac and the four camera streams it recorded",
   "这一局只靠摩擦力夹住积木，没有把积木粘在夹爪上。两根手指的夹力约 47 N，一共 595 帧。": "Only friction holds the brick here; it is not glued to the gripper. The fingers press with about 47 N. The episode has 595 frames.",
