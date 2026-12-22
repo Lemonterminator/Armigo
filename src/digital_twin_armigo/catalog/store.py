@@ -53,32 +53,94 @@ def now() -> str:
 	return datetime.now(UTC).isoformat()
 
 
-def observations_problem(path: Path, row: dict, check_hash: bool = True) -> str | None:
-	"""Why the observations file of an index row cannot be trusted, or ``None`` when it can.
+def _reason(exc: Exception) -> str:
+	"""Exception text for a report: short, and ASCII because damaged bytes can end up in it."""
+	return f"{type(exc).__name__}: {exc}".encode("ascii", "backslashreplace").decode()[:300]
 
-	A row written by ``armigo-sim render`` records ``npz_size`` and ``npz_sha256``: the file must match both. An older
-	row has none, so only two things are known: the file exists and opens as an NPZ archive listing at least one array.
-	That catches a missing or cut-off file but not a changed one. ``check_hash=False`` skips the hash, for callers that
-	compare the file with an artifact they hashed already.
+
+def _unreadable_member(path: Path) -> str | None:
+	"""Read every member of an NPZ archive to its end, one at a time, and say what is wrong with it.
+
+	The archive is opened with ``np.load``, as every reader of these files does: ``zipfile`` alone also accepts files that
+	numpy refuses. ``np.load`` only reads the list of members, so each one is read here. The checksum of a member is
+	compared at its end, so reading the array alone is not enough when bytes follow it. Pickled objects are refused.
 	"""
-	if not path.is_file():
-		return f"{path.name} is missing"
-	if check_hash and isinstance(row.get("npz_sha256"), str):
-		if path.stat().st_size != row.get("npz_size") or sha256_file(path) != row["npz_sha256"]:
-			return f"{path.name} does not match the size and SHA-256 recorded in the index"
-	if path.suffix == ".npz":
-		import zipfile
-		import zlib
+	import numpy as np
 
-		import numpy as np
-
-		try:
-			with np.load(path, allow_pickle=False) as archive:
-				if not archive.files:
-					return f"{path.name} holds no arrays"
-		except (OSError, ValueError, EOFError, zipfile.BadZipFile, zlib.error) as exc:
-			return f"{path.name} is unreadable ({type(exc).__name__}: {exc})"
+	name = None
+	try:
+		with np.load(path, allow_pickle=False) as archive:
+			if not isinstance(archive, np.lib.npyio.NpzFile):
+				return f"{path.name} is unreadable (a single array, not an NPZ archive)"
+			members = archive.zip.infolist()
+			if not any(m.filename.endswith(".npy") for m in members):
+				return f"{path.name} holds no arrays"
+			for member in members:
+				name = member.filename.removesuffix(".npy")
+				with archive.zip.open(member) as data:
+					if member.filename.endswith(".npy"):
+						np.lib.format.read_array(data, allow_pickle=False)
+					while data.read(1 << 20):
+						pass
+	except Exception as exc:  # noqa: BLE001 -- damaged bytes can raise almost anything in zipfile, zlib and numpy.
+		if name is None and isinstance(exc, ValueError):
+			# numpy takes such a file for a pickle, and its text advises to load it unsafely.
+			return f"{path.name} is unreadable (numpy does not recognise it as an NPZ archive)"
+		where = f" in array {name!a:.80}" if name else ""
+		return f"{path.name} is unreadable{where} ({_reason(exc)})"
 	return None
+
+
+def declares_hash(row: dict) -> bool:
+	"""Whether an index row is in the format with size and hash. A null or half record still counts, and never matches."""
+	return "npz_size" in row or "npz_sha256" in row
+
+
+def inspect_observations(path: Path, row: dict) -> tuple[str | None, str | None, int]:
+	"""``(problem, sha256, size)`` of the observations file of an index row; ``problem`` is ``None`` for a sound file.
+
+	Every array is read. A row written by ``armigo-sim render`` also records ``npz_size`` and ``npz_sha256``, and the file
+	must match both. An older row has neither, so a readable file with other content cannot be told from the original
+	by the index alone.
+	"""
+	digest, size = None, 0
+	try:
+		if not path.is_file():
+			return f"{path.name} is missing", None, 0
+		digest, size = sha256_file(path), path.stat().st_size
+	except OSError as exc:
+		return f"{path.name} is unreadable ({_reason(exc)})", None, 0
+	if declares_hash(row) and (size, digest) != (row.get("npz_size"), row.get("npz_sha256")):
+		return f"{path.name} does not match the size and SHA-256 recorded in the index", digest, size
+	return _unreadable_member(path), digest, size
+
+
+def _masks_task_result(result: dict | None, name: str) -> bool:
+	"""Whether this is a file problem that an older version stored over the verdict of ``stage2_metrics.json``.
+
+	Only for rows no newer version has imported yet. The texts are those of the older version, word for word.
+	"""
+	reason = str((result or {}).get("verdict_reason", ""))
+	return verdict_of(result or {}) == "UNKNOWN" and (
+		reason
+		in (
+			f"{name} is missing",
+			f"{name} holds no arrays",
+			f"{name} does not match the size and SHA-256 recorded in the index",
+		)
+		or reason.startswith(f"{name} is unreadable (")
+	)
+
+
+def _same_apart_from_verdict(a: dict, b: dict) -> bool:
+	return len({dumps({k: v for k, v in d.items() if k not in ("verdict", "verdict_reason")}) for d in (a, b)}) == 1
+
+
+def verdict_of(row: dict) -> str:
+	verdict = row.get("verdict") or (
+		"SUCCESS" if row.get("success") is True else "FAILURE" if row.get("success") is False else "UNKNOWN"
+	)
+	return verdict if verdict in ("SUCCESS", "FAILURE", "UNKNOWN", "INFEASIBLE") else "UNKNOWN"
 
 
 class Catalog:
@@ -194,18 +256,17 @@ class Catalog:
 		if not p.is_file():
 			return
 		digest = sha256_file(p)
-		reference = p.relative_to(self.root).as_posix()
-		ident = sha256_json([reference, digest, role])
 		with self.connect() as db:
-			old = db.execute(
-				"SELECT id FROM artifacts WHERE path=? AND sha256=? AND role=?", (reference, digest, role)
-			).fetchone()
-			if old:
-				ident = old[0]
-			db.execute(
-				"INSERT OR IGNORE INTO artifacts VALUES(?,?,?,?,?)", (ident, reference, digest, p.stat().st_size, role)
-			)
-			db.execute("INSERT OR IGNORE INTO episode_artifacts VALUES(?,?)", (episode, ident))
+			self._link_artifact(db, episode, p, digest, p.stat().st_size, role)
+
+	def _link_artifact(self, db, episode: str, p: Path, digest: str, size: int, role: str) -> None:
+		reference = p.relative_to(self.root).as_posix()
+		old = db.execute(
+			"SELECT id FROM artifacts WHERE path=? AND sha256=? AND role=?", (reference, digest, role)
+		).fetchone()
+		ident = old[0] if old else sha256_json([reference, digest, role])
+		db.execute("INSERT OR IGNORE INTO artifacts VALUES(?,?,?,?,?)", (ident, reference, digest, size, role))
+		db.execute("INSERT OR IGNORE INTO episode_artifacts VALUES(?,?)", (episode, ident))
 
 	def add_episode(
 		self,
@@ -221,11 +282,6 @@ class Catalog:
 		source_id = self.source(path)
 		ident = sha256_json([source_id, locator])
 		checks = evaluate_quality(row.get("health") or {}, row.get("info") or {})
-		verdict = row.get("verdict") or (
-			"SUCCESS" if row.get("success") is True else "FAILURE" if row.get("success") is False else "UNKNOWN"
-		)
-		if verdict not in ("SUCCESS", "FAILURE", "UNKNOWN", "INFEASIBLE"):
-			verdict = "UNKNOWN"
 		with self.connect() as db:
 			db.execute(
 				"INSERT OR IGNORE INTO episodes VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -235,7 +291,7 @@ class Catalog:
 					locator,
 					alias,
 					engine,
-					verdict,
+					verdict_of(row),
 					row.get("condition"),
 					quality_status(checks),
 					layout_group(scene or {}),
@@ -249,6 +305,14 @@ class Catalog:
 		return ident
 
 	def import_path(self, path: str | Path) -> dict:
+		"""Import a file or every known file below a folder.
+
+		A render index with damaged or missing observations is imported in part: its sound rows as usual, each bad row as
+		UNKNOWN. ``ok`` is then false and ``errors`` holds one entry per bad row (``episode``, ``index``, ``file``,
+		``path``, ``error``, ``detail``). Import the same path again after a repair to refresh the rows. ``warnings``
+		appears only for catalogs of an older version: when an unconfirmed hash was replaced (``reference_replaced``), or
+		while the task result it stored UNKNOWN over cannot be read again (``task_result_unknown``).
+		"""
 		p = self.project_path(path)
 		if p.is_dir():
 			files = []
@@ -269,16 +333,30 @@ class Catalog:
 					or item.name in ("stage2_metrics.json", "index.json")
 				):
 					files.append(item)
-			ids = []
-			for f in files:
-				ids.extend(self.import_file(f))
-			return {"files": len(files), "episodes": len(set(ids)), "ids": list(dict.fromkeys(ids))}
-		if not p.is_file():
+		elif p.is_file():
+			files = [p]
+		else:
 			raise FileNotFoundError(p)
-		ids = self.import_file(p)
-		return {"files": 1, "episodes": len(ids), "ids": ids}
+		ids, notes = [], []
+		for f in files:
+			ids.extend(self.import_file(f, notes))
+		# One file can be reached twice (a replay report imports its source), so keep one entry per episode and kind.
+		notes = list({(n["episode"], n["error"]): n for n in notes}.values())
+		errors = [n for n in notes if n["error"] == "observations_unusable"]
+		warnings = [n for n in notes if n["error"] != "observations_unusable"]
+		return {
+			"files": len(files),
+			"episodes": len(set(ids)),
+			"ids": list(dict.fromkeys(ids)),
+			"ok": not errors,
+			"error_count": len(errors),
+			"errors": errors,
+			**({"warnings": warnings} if warnings else {}),
+		}
 
-	def import_file(self, p: Path) -> list[str]:
+	def import_file(self, p: Path, notes: list[dict] | None = None) -> list[str]:
+		"""Import one file and return its episode ids; problems with observation files are appended to ``notes``."""
+		notes = [] if notes is None else notes
 		d = json.loads(p.read_text(encoding="utf-8"))
 		if not isinstance(d, dict):
 			return []
@@ -365,7 +443,7 @@ class Catalog:
 		elif "recorded_episode" in d:
 			# Attach old videos to matching source records, not to a fabricated new experiment.
 			origin = self.project_path(d["source"])
-			candidates = self.import_file(origin) if origin.is_file() else []
+			candidates = self.import_file(origin, notes) if origin.is_file() else []
 			for e in candidates:
 				detail = self.episode(e)
 				if detail["alias"] == d["id"] and dumps(
@@ -401,28 +479,132 @@ class Catalog:
 					else "unknown"
 				)
 				metrics = p.parent.parent / "stage2_metrics.json"
-				result = json.loads(metrics.read_text()) if metrics.is_file() else row
-				# The index may declare an episode whose observations are gone or damaged: that is no SUCCESS, and a
-				# damaged file is not registered, so its hash never becomes the reference.
-				problem = observations_problem(p.parent / row["file"], row)
-				if problem:
-					result = {**result, "verdict": "UNKNOWN", "verdict_reason": problem}
-				e = self.add_episode(
-					p,
-					f"/episodes/{i}",
-					row["file"],
-					engine,
-					result,
-					{**prov, "recording_index": d, "original_metrics": result if metrics.is_file() else None},
-				)
-				if problem is None:
-					self.add_artifact(e, p.parent / row["file"], "observations")
-				ids.append(e)
+				original = json.loads(metrics.read_text()) if metrics.is_file() else None
+				ids.append(self._import_index_row(p, i, row, engine, original, {**prov, "recording_index": d}, notes))
 		elif p.name == "stage2_metrics.json":
 			ids = [self.add_episode(p, "/", str(p.parent.relative_to(self.root)), "isaac", d, prov)]
 			for f in p.parent.glob("*.mp4"):
 				self.add_artifact(ids[0], f, "video")
 		return ids
+
+	def _observations_state(self, index: Path, row: dict) -> tuple[Path, str | None, str | None, int]:
+		"""``(path, problem, sha256, size)`` of the file an index row names, as it is on disk now."""
+		path = index.parent / row["file"]
+		try:
+			path = self.project_path(path)
+		except ValueError as exc:
+			return path, f"{path.name} is not used: {_reason(exc)}", None, 0
+		return path, *inspect_observations(path, row)
+
+	def _import_index_row(
+		self, index: Path, i: int, row: dict, engine: str, metrics: dict | None, provenance: dict, notes: list[dict]
+	) -> str:
+		"""Import one row of a render index, or bring the stored row in line with the file as it is now.
+
+		The verdict of the task and the state of the file are separate facts. ``original_metrics`` and
+		``recording_index`` keep the first, ``observations`` in the provenance keeps the second, and the verdict shown is
+		the task's own only while the file is sound.
+		"""
+		path, problem, digest, size = self._observations_state(index, row)
+		ident = self.add_episode(
+			index,
+			f"/episodes/{i}",
+			row["file"],
+			engine,
+			self._effective(row if metrics is None else metrics, problem),
+			{**provenance, "original_metrics": metrics},
+		)
+		warning = None
+		with self.connect() as db:
+			db.execute("BEGIN IMMEDIATE")
+			stored = db.execute("SELECT verdict,raw,provenance FROM episodes WHERE id=?", (ident,)).fetchone()
+			old = json.loads(stored["provenance"])
+			# The task result is fixed by the first import. Older versions stored a file problem over it: until the metrics
+			# of that run are there again, the row says so and nothing of the stored record is dropped.
+			kept = old.get("original_metrics")
+			waiting = old.pop("task_result_unknown", False) or (
+				"observations" not in old and _masks_task_result(kept, Path(row["file"]).name)
+			)
+			if waiting and metrics is not None and _same_apart_from_verdict(metrics, kept):
+				kept, waiting = metrics, False
+			linked = {
+				(r["path"], r["sha256"])
+				for r in db.execute(
+					"SELECT a.path,a.sha256 FROM artifacts a JOIN episode_artifacts ea ON a.id=ea.artifact_id "
+					"WHERE ea.episode_id=? AND a.role='observations'",
+					(ident,),
+				)
+			}
+			state = old.get("observations") or {}
+			reference = state.get("reference_sha256")  # of a file whose arrays were all read
+			unconfirmed = (set(state.get("unconfirmed_sha256", ())) | {sha for _, sha in linked}) - {reference}
+			damaged = set(state.get("damaged_sha256", ()))
+			if problem is None and reference and digest != reference:
+				problem = (
+					f"{path.name} is readable but differs from the file imported first, and the index records no hash"
+				)
+			elif problem is None:
+				if not reference and unconfirmed and digest not in unconfirmed:
+					warning = (
+						f"{path.name} replaces a file that an older version of the catalog recorded without reading it; "
+						"the index records no hash, so check that this is the original file"
+					)
+				reference = digest
+			elif digest in unconfirmed:
+				damaged.add(digest)
+			unconfirmed -= damaged | {reference}
+			usable = problem is None
+			unknown = (
+				"the task result is unknown: an older version of the catalog stored a file problem over it, and "
+				"stage2_metrics.json is missing or belongs to another run; restore it and import the index again"
+				if waiting
+				else None
+			)
+			raw = self._effective(row if kept is None else kept, problem or unknown)
+			new = {
+				**old,
+				**({"task_result_unknown": True} if waiting else {}),
+				"original_metrics": kept,
+				"observations": {
+					"usable": usable,
+					"reference_sha256": reference,
+					"unconfirmed_sha256": sorted(unconfirmed),
+					"damaged_sha256": sorted(damaged),
+				},
+			}
+			values = (verdict_of(raw), dumps(raw), dumps(new))
+			if values != tuple(stored):
+				db.execute("UPDATE episodes SET verdict=?,raw=?,provenance=? WHERE id=?", (*values, ident))
+			# Compare the place as well: a folder link can lead elsewhere while the index and its ids stay the same.
+			if linked != ({(path.relative_to(self.root).as_posix(), digest)} if usable else set()):
+				db.execute(
+					"DELETE FROM episode_artifacts WHERE episode_id=? AND artifact_id IN "
+					"(SELECT id FROM artifacts WHERE role='observations')",
+					(ident,),
+				)
+				if usable:
+					self._link_artifact(db, ident, path, digest, size, "observations")
+		for error, detail in (
+			("observations_unusable", problem),
+			("reference_replaced", warning),
+			("task_result_unknown", unknown),
+		):
+			if detail:
+				notes.append(
+					{
+						"episode": ident,
+						"index": index.relative_to(self.root).as_posix(),
+						"file": row["file"],
+						"path": str(path),
+						"error": error,
+						"detail": detail,
+					}
+				)
+		return ident
+
+	@staticmethod
+	def _effective(result: dict, problem: str | None) -> dict:
+		return {**result, "verdict": "UNKNOWN", "verdict_reason": problem} if problem else result
 
 	def list(self, search="", verdict="", engine="", quality="", limit=50, offset=0) -> dict:
 		clauses = []
@@ -629,7 +811,12 @@ class Catalog:
 					continue
 				seen.add(a["id"])
 				p = self.project_path(a["path"])
-				if not p.is_file() or p.stat().st_size != a["size"] or sha256_file(p) != a["sha256"]:
+				try:
+					intact = p.is_file() and p.stat().st_size == a["size"] and sha256_file(p) == a["sha256"]
+				except OSError as exc:
+					errors.append({"artifact": a["id"], "path": str(p), "error": "unreadable", "detail": _reason(exc)})
+					continue
+				if not intact:
 					errors.append({"artifact": a["id"], "path": str(p), "error": "missing_or_changed"})
 			errors.extend(self.index_declaration_errors(ident))
 		return {"ok": not errors, "checked": len(seen), "errors": errors}
@@ -637,8 +824,8 @@ class Catalog:
 	def index_declaration_errors(self, ident: str) -> list[dict]:
 		"""Errors for an episode imported from a render ``index.json`` whose declared observations file is not sound.
 
-		The catalog holds an observations artifact only for a file that was intact at import, so a missing artifact
-		means the file was missing or damaged then. The artifact hash is also compared with the index's own record.
+		The file is read again on every call, and nothing is written. The catalog links an observations artifact only
+		while the file was sound at the last import, so a missing link means it was missing or damaged then.
 		"""
 		e = self.episode(ident)
 		located = re.fullmatch(r"/episodes/(\d+)", e["locator"])
@@ -646,41 +833,22 @@ class Catalog:
 		if not located or not isinstance(rows, list) or int(located[1]) >= len(rows):
 			return []
 		row = rows[int(located[1])]
+		path, problem, _, _ = self._observations_state(self.project_path(e["source_path"]), row)
+		error = {"episode": ident, "path": str(path)}
 		observed = [a for a in e["artifacts"] if a["role"] == "observations"]
 		if not observed:
-			path = self.project_path(e["source_path"]).parent / row["file"]
+			detail = problem or "the file was not usable at the last import; import the index again"
+			return [{**error, "error": "observations_not_recorded", "detail": detail}]
+		if problem:
 			return [
-				{
-					"episode": ident,
-					"path": str(path),
-					"error": "observations_not_recorded",
-					"detail": observations_problem(path, row) or "the file was not usable when the index was imported",
-				}
+				{**error, "artifact": a["id"], "error": "observations_unusable", "detail": problem} for a in observed
 			]
-		errors = []
-		for a in observed:
-			if isinstance(row.get("npz_sha256"), str) and a["sha256"] != row["npz_sha256"]:
-				errors.append(
-					{
-						"episode": ident,
-						"artifact": a["id"],
-						"path": a["path"],
-						"error": "observations_differ_from_index",
-					}
-				)
-			elif (problem := observations_problem(Path(a["path"]), row, check_hash=False)) and Path(
-				a["path"]
-			).is_file():
-				errors.append(
-					{
-						"episode": ident,
-						"artifact": a["id"],
-						"path": a["path"],
-						"error": "observations_unreadable",
-						"detail": problem,
-					}
-				)
-		return errors
+		detail = "the index now leads to another file than the one recorded; import the index again"
+		return [
+			{**error, "artifact": a["id"], "error": "observations_moved", "detail": detail}
+			for a in observed
+			if Path(a["path"]) != path
+		]
 
 	def backup(self, out: Path) -> dict:
 		out = self.project_path(out)

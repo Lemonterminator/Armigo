@@ -277,3 +277,26 @@ def test_unreadable_source_json_names_the_file(rig):
 	(rig.sim / "sim_0000.json").write_text('{"name": "sim_0', encoding="utf-8")
 	with pytest.raises(ValueError, match=r"sim_0000\.json"):
 		rig.render()
+
+
+def test_changed_code_renders_again(rig, monkeypatch):
+	rig.render()
+	monkeypatch.setattr(pipeline.render_cache, "code_sha256", lambda: "another version")
+	rig.render()
+	assert FakeCell.built == 2
+	rig.render()
+	assert FakeCell.built == 2
+
+
+def test_code_hash_covers_the_modules_that_make_the_pixels(tmp_path):
+	for name in ("core/a.py", "mujoco_cell/b.py", "vla/c.py"):
+		(tmp_path / name).parent.mkdir(exist_ok=True)
+		(tmp_path / name).write_text("x = 1\n", encoding="utf-8")
+	before = pipeline.render_cache.hash_code(tmp_path)
+	(tmp_path / "vla/c.py").write_text("x = 2\n", encoding="utf-8")
+	assert pipeline.render_cache.hash_code(tmp_path) == before
+	for name in ("core/a.py", "mujoco_cell/b.py"):
+		(tmp_path / name).write_text("x = 2\n", encoding="utf-8")
+		after = pipeline.render_cache.hash_code(tmp_path)
+		assert after != before
+		before = after

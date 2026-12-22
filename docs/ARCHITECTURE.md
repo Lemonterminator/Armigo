@@ -18,8 +18,7 @@ rewrite imports; package internals and the `agent`/`vla` coupling stay as they a
 | `assets/` | MJCF models, meshes, textures | yes |
 | `results/` | compact experiment records: summaries, reports, and the exact run scripts of that experiment | partly (see `.gitignore`) |
 | `docs/` | this file, experiment write-ups (`docs/vla/`), architecture diagrams | yes |
-| `graphify-out/` | knowledge graph of the repo (`graph.json`, `graph.html`, `GRAPH_REPORT.md`) | the three outputs only |
-| `data/`, `mlflow/`, `models/` | local datasets, catalog, MLflow store and downloaded weights | no |
+| `data/`, `mlflow/`, `models/`, `graphify-out/` | local datasets, catalog, MLflow store, downloaded weights and a locally built knowledge graph | no |
 
 `archive/` is removed. Its last contents (`stage3_pose_graph`) stay reachable in git history before this restructure.
 
@@ -80,7 +79,17 @@ There are no compatibility shims: the old import paths stop working. Every refer
 Rules 1–3 and 5–7 are tests in `tests/repo/test_repo_invariants.py`. Rule 4 already exists there, minus its `archive`
 clause, which goes away with the folder.
 
-The existing package-level coupling between `agent` and `vla` (each imports the other) is known and out of scope.
+### Known import cycles between packages
+
+No modules import each other in a circle when they load. Between packages there are cycles:
+
+- **At load time:** `agent`, `vla` and `governance`. `agent` imports `vla` (`twin_record.py`), `vla` imports `agent` and
+  `governance` (`dagger.py`), and `governance` imports `vla` (`gold.py`).
+- **Counting imports inside functions as well:** `experiments`, `inventory`, `viewer`, `catalog` and `isaac_bridge` join
+  the same cycle.
+
+These packages can therefore not be split into separate distributions as they are. The restructure left this alone; do
+not add new imports between them where a function argument or a move to `core` would do.
 
 ## Tests (`tests/`)
 
@@ -152,5 +161,4 @@ Each step lands as its own commit (core → inspection → vla → tests → scr
 4. `git grep` finds no remaining old dotted paths (`digital_twin_armigo.camera`, `.inspection_scorer`, ...) and no
    old root script paths.
 
-Finally graphify is rebuilt and its three outputs are committed. The rebuilt `GRAPH_REPORT.md` must show the
-14 modules under `core/`, `inspection/` and `vla/`, and no new import cycles.
+The knowledge graph (`graphify-out/`) is built locally when needed and is not committed.

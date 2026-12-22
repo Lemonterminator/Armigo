@@ -162,3 +162,22 @@ def test_a_clean_sort_into_the_wrong_bowl_is_a_label_error(tmp_path):
 	ev = ae.extract(write_episode(tmp_path, track, ph, label="defective"))
 	assert ev["physical_outcome"] == "pink_bowl" and ev["physical_success"] is False and ev["drops"] == []
 	assert ae.draft(ev)["root_cause"] == "false_positive_visible"
+
+
+class _RunsOnLoad:
+	def __init__(self, marker):
+		self.marker = marker
+
+	def __reduce__(self):
+		return Path.touch, (self.marker,)
+
+
+def test_extract_refuses_pickled_actions(tmp_path):
+	ep = write_episode(tmp_path / "ep", [at(BRICK, REST_Z)] * 3, ["settle"] * 3)
+	marker = tmp_path / "executed"
+	phase = np.empty(3, dtype=object)
+	phase[:] = _RunsOnLoad(marker)
+	np.savez(ep / "branch-0" / "actions.npz", phase=phase, gripper_cmd=np.full(3, 0.5))
+	with pytest.raises(ValueError, match="allow_pickle"):
+		ae.extract(ep)
+	assert not marker.exists()

@@ -11,11 +11,12 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
-# Bump when the renderer, the scene generator or the stored arrays change in a way the request does not show.
+# Bump to discard older results although neither the request, the code (``code_sha256``) nor the models changed.
 RENDER_FORMAT = 1
 
 
@@ -35,6 +36,19 @@ def model_sha256(directory: Path) -> str:
 	"""Hash of the robot model folder (paths and bytes). Files starting with ``_`` are generated per run and skipped."""
 	files = sorted(p for p in directory.rglob("*") if p.is_file() and not p.name.startswith("_"))
 	return sha256_json([[p.relative_to(directory).as_posix(), sha256_file(p)] for p in files])
+
+
+def hash_code(package: Path) -> str:
+	"""Hash of the modules that build, render and store an episode: ``core`` and ``mujoco_cell`` below ``package``."""
+	from ..runtime.snapshot import hash_tree
+
+	return hash_tree(package, ["core/*.py", "mujoco_cell/*.py"])
+
+
+@lru_cache(maxsize=1)
+def code_sha256() -> str:
+	"""``hash_code`` of the running library, read once per process."""
+	return hash_code(Path(__file__).resolve().parents[1])
 
 
 def read_json(path: Path, what: str) -> dict:

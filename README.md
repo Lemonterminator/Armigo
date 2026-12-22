@@ -43,6 +43,8 @@ uv run --no-sync armigo-data import results/my_render/index.json
 uv run --no-sync armigo-data serve --port 8765
 ```
 
+If an episode file is missing or damaged, the import keeps the others, stores that episode as `UNKNOWN`, lists it under `errors` and exits with code 1. Restore the file and run the same import again; `armigo-data verify --ids <id>` checks single episodes.
+
 ## Run the inspection agent
 
 The agent decides where to look, asks the detector whether it sees a cross, and picks the bowl. The detector runs in its own Python environment, because it needs PyTorch.
