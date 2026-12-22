@@ -5,7 +5,7 @@ the denominator. S2: S1 plus a relaxed hold criterion for trials that end withou
 the brick is held in the gripper at the end (truth: lifted >= 20 mm above its rest height, within 15 mm of the TCP
 height, tilt < 30 deg). handoff-v1 needs >= 48 mm carry height; some held bricks end lower.
 
-	python scripts/vla/final_sensitivity.py F:/scratch/speedacc/final results/act_grasp_speedacc_2026-11-29/final
+	python scripts/vla/final_sensitivity.py <scratch>/speedacc/final results/act_grasp_speedacc_2026-11-29/final
 """
 
 from __future__ import annotations

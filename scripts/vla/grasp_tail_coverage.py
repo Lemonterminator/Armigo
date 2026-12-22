@@ -8,7 +8,7 @@ and replay the switch detector of ``agent/grasp_tail.py`` over the segment's obs
 Checks of the rebuilt plan: its roll against the segment's recorded ``roll_deg`` (all episodes), and, for runs
 recorded with ``--grasp-tail-mode``, its target against the logged snapshot (``grasp_tail.json``).
 
-    python scripts/vla/grasp_tail_coverage.py --run E:/scratch/s11v2-fit30k-eval --out <dir>
+    python scripts/vla/grasp_tail_coverage.py --run <scratch>/s11v2-fit30k-eval --out <dir>
 """
 
 from __future__ import annotations

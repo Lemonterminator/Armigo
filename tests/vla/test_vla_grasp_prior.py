@@ -1,6 +1,6 @@
 """Grasp-prior token for the grasp-only ACT (docs/vla/ACT_GRASP_PLAN_FINAL_2026-11-27.md §4.2).
 
-Model tests need torch + lerobot: ``E:\\il\\lerobot-cuda\\Scripts\\python.exe -m pytest tests/vla/test_vla_grasp_prior.py``.
+Model tests need torch + lerobot: ``<lerobot python> -m pytest tests/vla/test_vla_grasp_prior.py``.
 """
 
 from __future__ import annotations
@@ -71,7 +71,7 @@ def test_xyz_stats_floors_the_constant_height():
 
 
 _HAS_TORCH = importlib.util.find_spec("torch") is not None and importlib.util.find_spec("lerobot") is not None
-needs_torch = pytest.mark.skipif(not _HAS_TORCH, reason="needs torch and lerobot (run under E:/il/lerobot-cuda)")
+needs_torch = pytest.mark.skipif(not _HAS_TORCH, reason="needs torch and lerobot (run under <lerobot python>)")
 
 
 def _shapes():

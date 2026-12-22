@@ -9,9 +9,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-PY=E:/digital_twin_armigo/.venv/Scripts/python
+PY=${PY:-python}
 export PYTHONPATH=src
-ROOT=E:/Armigo_data_v3/loop/cv-motion
+ROOT=${ARMIGO_RUNS_V3:-data/runs/v3}/loop/cv-motion
 PLAN=scripts/experiments/cv_motion_plan.py
 PLAN_ONLY=${PLAN_ONLY:-0}
 

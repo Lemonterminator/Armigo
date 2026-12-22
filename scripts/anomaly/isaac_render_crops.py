@@ -1,6 +1,6 @@
 """Re-render the crops of a ``render_dataset.py --dump-poses`` dataset with Isaac Sim RTX path tracing.
 
-Run with the Isaac Python (``E:\\il\\v\\Scripts\\python.exe``). For every crop of the MuJoCo dataset the recorded world
+Run with the Isaac Python (``<isaac python>``). For every crop of the MuJoCo dataset the recorded world
 poses of the rendered geoms and of the camera are replayed in a USD stage (flat-coloured geometry, no physics), a full
 640x480 frame is path traced, and the SAME square crop (bbox, pad, clamp, size) is cut out, so crop ``png/NAME.png`` of
 the output is the Isaac twin of crop ``png/NAME.png`` of the input: same layout, pose, camera, label, metadata.

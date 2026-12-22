@@ -5,8 +5,8 @@ the comparison is about the grasp only). ``--ckpt`` adds the student arm through
 LeRobot CUDA environment); without it only the scripted arm runs (CPU). Writes ``<out>/<arm>/results.jsonl`` and
 ``<out>/summary.json``.
 
-	PYTHONPATH=src python scripts/vla/eval_act_grasp.py --seed0 3001201 --n 60 --out C:/scratch/reverse-act/eval \
-		[--ckpt C:/scratch/reverse-act/train-01/best]
+	PYTHONPATH=src python scripts/vla/eval_act_grasp.py --seed0 3001201 --n 60 --out <scratch>/reverse-act/eval \
+		[--ckpt <scratch>/reverse-act/train-01/best]
 """
 
 from __future__ import annotations

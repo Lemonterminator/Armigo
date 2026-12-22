@@ -2,9 +2,9 @@
 
 Usage:
 	python scripts/experiments/round_metrics.py \\
-		--round-dir E:/Armigo_data_v3/loop/round-00 \\
+		--round-dir <runs_v3>/loop/round-00 \\
 		--bench config/agent_bench/diagnosis_bench/v1.json \\
-		--scores E:/Armigo_data_v3/reports/p2-dev-r2/scores.jsonl
+		--scores <runs_v3>/reports/p2-dev-r2/scores.jsonl
 """
 
 from __future__ import annotations

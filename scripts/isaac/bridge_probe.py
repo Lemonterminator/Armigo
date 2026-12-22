@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from digital_twin_armigo.agent.twin_mujoco import INITIAL_Q, sample_case
 from digital_twin_armigo.core.constants import SO101_MJCF_DIR
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.isaac_bridge import BridgeError, IsaacBridge, scene_payload
 from digital_twin_armigo.mujoco_cell._mj import mujoco
 from digital_twin_armigo.mujoco_cell.cell import Cell
@@ -499,7 +500,7 @@ def main() -> int:
 	ap = argparse.ArgumentParser()
 	ap.add_argument("--out", type=Path, default=ROOT / "results" / "isaac-bridge" / "probe-600008")
 	ap.add_argument("--cases", default="[[600008, false, 5], [600008, true, 1]]")
-	ap.add_argument("--python", default=r"E:\il\v\Scripts\python.exe")
+	ap.add_argument("--python", default=str(local_path("isaac_python")))
 	a = ap.parse_args()
 	a.out.mkdir(parents=True, exist_ok=True)
 	sampler = VramSampler()

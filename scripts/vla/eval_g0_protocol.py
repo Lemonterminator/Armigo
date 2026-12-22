@@ -15,8 +15,8 @@ the reference unless ``--reference`` names another. Outputs in ``--out``:
 Seed sets (vla/eval_seeds.py): ``g0`` 5100001-5100200 and ``det200`` 7100001-7100200 are development sets (both were
 used to pick checkpoints); ``final`` 8100001-8100400 is the final test and needs ``--confirm-final``.
 
-	PYTHONPATH=src python scripts/vla/eval_g0_protocol.py --seeds g0 --out F:/scratch/g0p/g0 \\
-		scripted B=C:/scratch/reverse-act/ablate/clean-lr1e-4/best r1=F:/scratch/grpo/r1/iter-0060
+	PYTHONPATH=src python scripts/vla/eval_g0_protocol.py --seeds g0 --out <scratch>/g0p/g0 \\
+		scripted B=<scratch>/reverse-act/ablate/clean-lr1e-4/best r1=<scratch>/grpo/r1/iter-0060
 
 ``--analyze-only DIR [DIR ...]`` skips the runs and builds the tables from existing eval_act_grasp output dirs (arm
 directories under each DIR; one DIR per seed set may be given, they are concatenated by seed).

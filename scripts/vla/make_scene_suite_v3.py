@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.agent import perception as pc
 from digital_twin_armigo.agent.twin_mujoco import INITIAL_Q, load_suite, sample_case
 from digital_twin_armigo.core.constants import BOWL_R, BRICK_COLOURS, DUPLO_2X4, SO101_MJCF_DIR, TOP_FULL
@@ -79,7 +80,7 @@ V3_SPLIT_SEED_RANGES: dict[str, tuple[int, int]] = {
 }
 TOKEN_LIMIT = 40
 SMOLVLM_MODEL_ID = "HuggingFaceTB/SmolVLM2-500M-Video-Instruct"
-LEROBOT_CUDA_PYTHON = Path("E:/il/lerobot-cuda/Scripts/python.exe")
+LEROBOT_CUDA_PYTHON = local_path("lerobot_python")
 
 PERCEPTION_THRESHOLDS: dict[str, float | int] = {
 	"bowl_median_mm_max": 10.0,

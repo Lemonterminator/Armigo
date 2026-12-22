@@ -6,8 +6,8 @@ radius of its centre, below the rim, away from the brick), plus table pixels as 
 pools them per palette colour and writes the bands (``agent/perception.py`` format) with their hit rates on the
 colour's own pixels, the other colours' pixels and the table.
 
-	PYTHONPATH=src python scripts/isaac/calibrate_bowl_bands.py collect --out F:/scratch/isaac-bands --seed0 4300001 --n 60
-	PYTHONPATH=src python scripts/isaac/calibrate_bowl_bands.py derive --out F:/scratch/isaac-bands
+	PYTHONPATH=src python scripts/isaac/calibrate_bowl_bands.py collect --out <scratch>/isaac-bands --seed0 4300001 --n 60
+	PYTHONPATH=src python scripts/isaac/calibrate_bowl_bands.py derive --out <scratch>/isaac-bands
 """
 
 from __future__ import annotations

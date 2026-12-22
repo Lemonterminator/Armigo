@@ -27,9 +27,6 @@ def _find_repo() -> Path:
 	for parent in here.parents:
 		if (parent / "src" / "digital_twin_armigo").is_dir():
 			return parent
-	fallback = Path("E:/digital_twin_armigo-v3")
-	if (fallback / "src" / "digital_twin_armigo").is_dir():
-		return fallback
 	return here.parents[2]
 
 
@@ -37,6 +34,7 @@ REPO = _find_repo()
 if str(REPO / "src") not in sys.path:
 	sys.path.insert(0, str(REPO / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.experiments import runner
 from digital_twin_armigo.experiments.contract import (
 	CAMERA_CONDITIONS,
@@ -51,7 +49,7 @@ from digital_twin_armigo.experiments.contract import (
 from digital_twin_armigo.experiments.report import scan_batch
 from digital_twin_armigo.experiments.stats import METRICS, paired_comparison
 
-DEFAULT_ROOT = Path("E:/Armigo_data_v3")
+DEFAULT_ROOT = local_path("runs_v3")
 DEFAULT_CRITERIA = {
 	"bank_min_fix_rate": 0.70,
 	"regression_max_net_regression": 1,

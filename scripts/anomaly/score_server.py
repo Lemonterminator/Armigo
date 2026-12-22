@@ -2,7 +2,7 @@
 
 Usage::
 
-    E:/venvs/armigo-anomaly/Scripts/python scripts/anomaly/score_server.py \
+    <detector python> scripts/anomaly/score_server.py \
         --model top=models/patchcore_top --model wrist_cam=models/patchcore_wrist_cam [--cpu]
 
 Loads one exported model per camera (``best.pt`` + ``best.json`` written by ``train_eval.py``), and/or the supervised

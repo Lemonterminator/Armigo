@@ -61,6 +61,7 @@ for _p in (ROOT / "src", ROOT / "scripts" / "vla"):
 	if str(_p) not in sys.path:
 		sys.path.insert(0, str(_p))
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.vla import grpo
 from digital_twin_armigo.vla.eval_seeds import DET_EVAL_RANGE, FINAL_TEST_RANGE, reserved_range
 from digital_twin_armigo.vla.eval_seeds import G0_SEEDS as EVAL_SEEDS
@@ -68,8 +69,8 @@ from digital_twin_armigo.vla.eval_seeds import G0_SEEDS as EVAL_SEEDS
 # EVAL_SEEDS (G0, 5100001-5100200), DET_EVAL_RANGE (7100001-7200000) and FINAL_TEST_RANGE (8100001-8200000) are
 # reserved in vla/eval_seeds.py: SeedSource never draws them.
 MAX_SIM_WORKERS = 16  # NVIDIA GL context limit for MuJoCo renderers, machine-wide
-DEFAULT_CKPT = Path("C:/scratch/reverse-act/ablate/clean-lr1e-4/best")
-SCRATCH = Path("F:/scratch/grpo")
+DEFAULT_CKPT = local_path("scratch", "reverse-act/ablate/clean-lr1e-4/best")
+SCRATCH = local_path("scratch", "grpo")
 ROLLOUT_MODE = "sync"  # the only supported client mode (see the module docstring)
 
 
@@ -618,7 +619,7 @@ def run_det_eval(
 def build_parser() -> argparse.ArgumentParser:
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 	ap.add_argument("--ckpt", type=Path, default=DEFAULT_CKPT, help="starting checkpoint = KL reference")
-	ap.add_argument("--run-name", required=True, help="output dir F:/scratch/grpo/<run-name>; MLflow run grpo-<name>")
+	ap.add_argument("--run-name", required=True, help="output dir <scratch>/grpo/<run-name>; MLflow run grpo-<name>")
 	ap.add_argument("--out", type=Path, default=None, help=f"default {SCRATCH}/<run-name>")
 	ap.add_argument("--iterations", type=int, default=50)
 	ap.add_argument(

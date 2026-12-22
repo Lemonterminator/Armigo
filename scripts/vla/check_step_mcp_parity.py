@@ -6,9 +6,9 @@ seeds (G0 flags). Per seed: the grasp-segment start frame, the arm pose and gras
 grasp / lift segment lengths, the first executed actions, the outcome (held / brick height). A mismatch is reported at
 the first differing frame.
 
-	PYTHONPATH=src python scripts/vla/check_step_mcp_parity.py --ckpt F:/scratch/grpo/r1/iter-0060 \\
-		--eval-dir F:/scratch/speedacc/m0_repro12/act-r1-iter-0060-vote-alarm-r50-fp32 --seeds 5100001,5100003 \\
-		--out F:/scratch/speedacc/m0_mcp_parity
+	PYTHONPATH=src python scripts/vla/check_step_mcp_parity.py --ckpt <scratch>/grpo/r1/iter-0060 \\
+		--eval-dir <scratch>/speedacc/m0_repro12/act-r1-iter-0060-vote-alarm-r50-fp32 --seeds 5100001,5100003 \\
+		--out <scratch>/speedacc/m0_mcp_parity
 """
 
 from __future__ import annotations

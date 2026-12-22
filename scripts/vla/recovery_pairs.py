@@ -19,8 +19,8 @@ A first-attempt failure without an error code (the controller believes it holds)
 failure of every arm. Outcome per arm: the retry's stable hand-off (agent/handoff.py, truth verified), its error,
 frames from the failure to the hand-off (recovery time), policy faults.
 
-	PYTHONPATH=src ARMIGO_CALIB_CACHE=F:/scratch/calib_cache python scripts/vla/recovery_pairs.py \\
-		--seed0 9730001 --n 400 --out F:/scratch/speedacc/recovery --ckpt F:/scratch/grpo/r1/iter-0060
+	PYTHONPATH=src ARMIGO_CALIB_CACHE=<scratch>/calib_cache python scripts/vla/recovery_pairs.py \\
+		--seed0 9730001 --n 400 --out <scratch>/speedacc/recovery --ckpt <scratch>/grpo/r1/iter-0060
 """
 
 from __future__ import annotations
@@ -37,6 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 for p in (ROOT / "src", ROOT / "scripts" / "vla"):
 	if str(p) not in sys.path:
 		sys.path.insert(0, str(p))
+from digital_twin_armigo.core.local_paths import local_path
 
 
 def _arms(cond: str, check: bool) -> list[tuple[str, str]]:
@@ -225,7 +226,7 @@ def main(argv: list[str] | None = None) -> int:
 	ap.add_argument("--n", type=int, default=400)
 	ap.add_argument("--seeds", default=None, help="comma-separated explicit seeds (overrides --seed0/--n)")
 	ap.add_argument("--conditions", default="static,bias,shift")
-	ap.add_argument("--ckpt", type=Path, default=Path("F:/scratch/grpo/r1/iter-0060"))
+	ap.add_argument("--ckpt", type=Path, default=local_path("scratch", "grpo/r1/iter-0060"))
 	ap.add_argument("--open-scale", type=float, default=0.80)
 	ap.add_argument("--check", action="store_true", help="repeat the scripted retry (snapshot determinism check)")
 	ap.add_argument("--workers", type=int, default=14)

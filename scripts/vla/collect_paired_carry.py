@@ -31,8 +31,10 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path
+
 DEFAULT_DETECTOR = ROOT / "results/agent-bench/sup-v7bot-local.json"
-LEROBOT_PYTHON = Path("E:/il/lerobot-cuda/Scripts/python.exe")
+LEROBOT_PYTHON = local_path("lerobot_python")
 REPO_ID = "local/armigo-six-face"
 
 _SCORER = None

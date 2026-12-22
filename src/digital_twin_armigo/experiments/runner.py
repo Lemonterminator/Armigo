@@ -32,6 +32,7 @@ from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
+from ..core.local_paths import local_path
 from ..core.paths import checkout_root, project_root, require_checkout
 from .contract import (
 	CAMERA_CONDITIONS,
@@ -49,7 +50,7 @@ from .contract import (
 )
 
 REPO = project_root()
-DEFAULT_ROOT = Path("D:/Armigo_data_v2")
+DEFAULT_ROOT = local_path("runs")
 SUITES = REPO / "config/agent_bench/v2"
 POLICIES = SUITES / "policies.json"  # files and hashes of the learned policies (--placer, --grasp)
 CAMERA_MODE = {"fixed": "fixed", "recal": "jitter_extrinsic", "drift": "drift"}
@@ -146,14 +147,28 @@ def group_name(
 
 
 def _policy_spec(name: str) -> dict:
-	"""The files of a learned policy, checked against the hashes in ``POLICIES``."""
+	"""The files of a learned policy, checked against the hashes in ``POLICIES``.
+
+	An entry is one path or several (the download folder of README.md, then the training folder); the first that exists
+	counts. ``{models}`` and ``{scratch}`` stand for those :func:`local_path` locations. A file published in two
+	versions lists both hashes. Returns one path and one hash per file.
+	"""
 	spec = json.loads(POLICIES.read_text(encoding="utf-8"))[name]
+	out: dict[str, str] = {}
 	for key in [k for k in spec if not k.endswith("_sha256")]:
-		path = Path(spec[key])
-		path = path / "model.safetensors" if path.is_dir() else path
-		if not path.is_file() or _sha256(path) != spec[f"{key}_sha256"]:
-			raise SystemExit(f"{name}: {key} is missing or does not match {POLICIES.name}: {path}")
-	return spec
+		wanted, known = spec[key], spec[f"{key}_sha256"]
+		paths = [
+			Path(p.replace("{models}", str(local_path("models"))).replace("{scratch}", str(local_path("scratch"))))
+			for p in ([wanted] if isinstance(wanted, str) else wanted)
+		]
+		path = next((p for p in paths if p.exists()), paths[0])
+		file = path / "model.safetensors" if path.is_dir() else path
+		digest = _sha256(file) if file.is_file() else None
+		if digest is None or digest not in ([known] if isinstance(known, str) else known):
+			looked = ", ".join(str(p) for p in paths)
+			raise SystemExit(f"{name}: {key} is missing or does not match {POLICIES.name}: {looked}")
+		out[key], out[f"{key}_sha256"] = str(path), digest
+	return out
 
 
 def _policy_names(a) -> tuple[str, str]:

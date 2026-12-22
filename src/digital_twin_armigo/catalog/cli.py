@@ -10,6 +10,12 @@ from pathlib import Path
 from ..core.paths import project_root
 from .store import Catalog, dumps
 
+IMPORT_NOTE = (
+	"the catalog reads rendered episodes (the index.json of `armigo-sim render`) and agent runs, "
+	"not the output of `armigo-sim simulate`"
+)
+BUSY_NOTE = "another export is running; this job stays queued until `armigo-data serve` runs it"
+
 
 def main(argv=None):
 	p = argparse.ArgumentParser(description="Local experiment catalog; nothing exports automatically.")
@@ -64,6 +70,8 @@ def main(argv=None):
 		c = Catalog(a.root, a.home)
 		if a.command == "import":
 			result = c.import_path(a.path)
+			if not result["episodes"]:
+				print(f"nothing to import in {a.path}: {IMPORT_NOTE}", file=sys.stderr)
 		elif a.command == "list":
 			result = c.list(a.search, a.verdict, a.engine, a.quality, a.limit, a.offset)
 		elif a.command == "show":
@@ -92,6 +100,7 @@ def main(argv=None):
 			uvicorn.run(create_app(c), host="127.0.0.1", port=a.port)
 			return 0
 		else:
+			from ..core.filelock import LockBusy
 			from .jobs import Jobs
 
 			jobs = Jobs(c)
@@ -109,9 +118,16 @@ def main(argv=None):
 					"cli-or-agent",
 				)
 				if not a.enqueue:
-					result = jobs.execute(result["id"])
+					try:
+						result = jobs.execute(result["id"])
+					except LockBusy:
+						result = {**jobs.get(result["id"]), "note": BUSY_NOTE}
+						print(dumps(result))
+						return 3
 		print(dumps(result))
 		return 1 if result.get("state") == "FAILED" or result.get("ok") is False else 0
+	except ModuleNotFoundError:
+		raise  # the armigo-data command names the extra to install
 	except Exception as exc:  # noqa: BLE001 -- CLI boundary emits a structured failure.
 		print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
 		return 1

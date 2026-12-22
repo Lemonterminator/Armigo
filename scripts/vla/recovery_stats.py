@@ -1,6 +1,6 @@
 """Statistics of the recovery pairing (scripts/vla/recovery_pairs.py; PREREG in results/.../recovery/PREREG.md).
 
-python scripts/vla/recovery_stats.py F:/scratch/speedacc/recovery results/act_grasp_speedacc_2026-11-29/recovery
+python scripts/vla/recovery_stats.py <scratch>/speedacc/recovery results/act_grasp_speedacc_2026-11-29/recovery
 """
 
 from __future__ import annotations

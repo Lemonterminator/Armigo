@@ -11,8 +11,8 @@ is at most 80 mm).
 ``--ask`` sends each image to the OpenAI-compatible VLM (default: the local vLLM Qwen server, one image per request)
 and asks for the number; ``--votes`` asks again with a reworded prompt to measure self-consistency.
 
-	PYTHONPATH=src python scripts/vla/brick_candidates_vlm.py --out C:/scratch/reverse-act/candidates --dump
-	PYTHONPATH=src python scripts/vla/brick_candidates_vlm.py --out C:/scratch/reverse-act/candidates --ask
+	PYTHONPATH=src python scripts/vla/brick_candidates_vlm.py --out <scratch>/reverse-act/candidates --dump
+	PYTHONPATH=src python scripts/vla/brick_candidates_vlm.py --out <scratch>/reverse-act/candidates --ask
 """
 
 from __future__ import annotations

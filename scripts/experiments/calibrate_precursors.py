@@ -1,7 +1,7 @@
 """Calibrate precursor thresholds on a dev batch (never on sealed or held-out data).
 
     PYTHONPATH=src python scripts/experiments/calibrate_precursors.py \
-        --scores D:/Armigo_data_v2/reports/p2-dev-r2/scores.jsonl --out config/experiments/precursor_thresholds.json
+        --scores <runs>/reports/p2-dev-r2/scores.jsonl --out config/experiments/precursor_thresholds.json
 """
 
 from __future__ import annotations

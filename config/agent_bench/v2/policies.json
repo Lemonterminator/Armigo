@@ -1,14 +1,14 @@
 {
   "smolvla": {
-    "checkpoint": "F:/armigo/scratch/smolvla-sort-2026-12-02/bc_v3/bc_base_train512_10k/last",
+    "checkpoint": ["{models}/smolvla", "{scratch}/smolvla-sort-2026-12-02/bc_v3/bc_base_train512_10k/last"],
     "checkpoint_sha256": "5c6b22659e17a8de59099671a6dd756618e22068cd9fbf0fcfc5da94ef0d68a0",
-    "protocol": "F:/armigo/scratch/smolvla-sort-2026-12-02/protocol_v3.json",
-    "protocol_sha256": "fcfe46b44dbbc6aa5ebe5f5ce4da46d261dadafbf44da5ba422a656c4f97625d",
-    "actor": "F:/armigo/scratch/smolvla-sort-2026-12-02/dsrl/eval_dev400c/actor_run2_final.npz",
+    "protocol": ["{models}/smolvla/protocol_v3.json", "{scratch}/smolvla-sort-2026-12-02/protocol_v3.json"],
+    "protocol_sha256": ["309da3565b031c508664a5b6d3055378476cc00e13eca84e4f64c0f03853bd73", "fcfe46b44dbbc6aa5ebe5f5ce4da46d261dadafbf44da5ba422a656c4f97625d"],
+    "actor": ["{models}/smolvla/dsrl/actor_run2_final.npz", "{scratch}/smolvla-sort-2026-12-02/dsrl/eval_dev400c/actor_run2_final.npz"],
     "actor_sha256": "bc0570540e4edc766d2c973229fafb9a113c861446e3f8eb9216dc93bf8e7b4c"
   },
   "act-r1": {
-    "checkpoint": "F:/scratch/grpo/r1/iter-0060",
+    "checkpoint": ["{models}/act", "{scratch}/grpo/r1/iter-0060"],
     "checkpoint_sha256": "fc09cb5916f7c2755d3338bbe9288d94be84079164d9d6275cf581217df76c6f"
   }
 }

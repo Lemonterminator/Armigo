@@ -1,6 +1,6 @@
 """Offline plate cross-section extraction, Hertel-Mehlhorn 2D convex decomposition, and CoACD 3D decomposition.
 
-Run in the isolated Python 3.12 environment (``C:\\tmp\\bowl_decomp_env\\Scripts\\python.exe``).
+Run in the isolated Python 3.12 environment.
 The pure-numpy 2D Hertel-Mehlhorn helpers can also be imported in ``.venv`` for unit tests.
 """
 

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -32,6 +33,7 @@ if str(ROOT / "scripts/vla") not in sys.path:
 
 from sort_calib_handoff import collect_stratified_starts
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.inspection.scorer import default_sup_scorer
 from digital_twin_armigo.vla.client_policy import extract_student_images
 from digital_twin_armigo.vla.contract import STUDENT_CAMERA_NAMES
@@ -62,12 +64,13 @@ from digital_twin_armigo.vla.sort_carry import (
 	write_sort_episode,
 )
 
-LEROBOT_CUDA_PYTHON = Path("E:/il/lerobot-cuda/Scripts/python.exe")
-BASE_SAFETENSORS = Path(
-	r"C:\Users\Jiang\.cache\huggingface\hub\models--lerobot--smolvla_base\snapshots\5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6\model.safetensors"
+LEROBOT_CUDA_PYTHON = local_path("lerobot_python")
+_HF_HUB = Path(os.environ.get("HF_HOME") or Path.home() / ".cache/huggingface") / "hub"
+BASE_SAFETENSORS = (
+	_HF_HUB / "models--lerobot--smolvla_base/snapshots/5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6/model.safetensors"
 )
-JUNCTION_DIR = Path("F:/scratch/smolvla-probe/init-hackjunction-sortdepth-best")
-ARMIGO20K_DIR = Path("F:/scratch/smolvla-probe/train-20k-warm/last")
+JUNCTION_DIR = local_path("scratch", "smolvla-probe/init-hackjunction-sortdepth-best")
+ARMIGO20K_DIR = local_path("scratch", "smolvla-probe/train-20k-warm/last")
 
 
 def _git_info() -> dict[str, Any]:

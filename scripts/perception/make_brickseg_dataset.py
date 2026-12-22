@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.agent.twin_mujoco import INITIAL_Q, sample_case
 from digital_twin_armigo.core.constants import SO101_MJCF_DIR
 from digital_twin_armigo.mujoco_cell._mj import mujoco
@@ -41,7 +42,7 @@ from digital_twin_armigo.mujoco_cell.ik import ik_reach
 from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams
 from digital_twin_armigo.perception_nn.labels import brick_corners_world, corner_labels
 
-DEFAULT_OUT = Path("E:/Armigo_data_v3/perception/brickseg-v1")
+DEFAULT_OUT = local_path("runs_v3", "perception/brickseg-v1")
 OUT_HW = (240, 320)
 MIN_BRICK_PX = 150
 SPLIT_RANGES: dict[str, tuple[int, int]] = {

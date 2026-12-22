@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 from repo_paths import REPO_ROOT
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.experiments.ledger import (
 	build_ledger,
 	extract_episode_factors,
@@ -303,12 +304,12 @@ def test_failure_ledger_cli_synthetic_batch(tmp_path):
 	assert f"http://127.0.0.1:8767/#{batch}/mujoco/{group}/L2-D0" in md
 
 
-P2_DEV_R2_ROOT = Path("D:/Armigo_data_v2")
+P2_DEV_R2_ROOT = local_path("runs")
 
 
 @pytest.mark.skipif(
 	not (P2_DEV_R2_ROOT / "runs" / "p2-dev-r2").is_dir(),
-	reason="D:/Armigo_data_v2/runs/p2-dev-r2 dataset not available",
+	reason="<runs>/runs/p2-dev-r2 dataset not available",
 )
 def test_failure_ledger_smoke_p2_dev_r2(tmp_path):
 	cli_main = _load_cli()

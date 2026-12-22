@@ -43,6 +43,7 @@ from make_brickseg_dataset import (
 	table_saturation_from_rgb,
 )
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.agent.twin_mujoco import (
 	INITIAL_Q,
 	_wide_top_pose,
@@ -59,7 +60,7 @@ from digital_twin_armigo.mujoco_cell.ik import ik_reach
 from digital_twin_armigo.mujoco_cell.layout import sample_layout
 from digital_twin_armigo.mujoco_cell.physics_expert import ExpertParams
 
-DEFAULT_DATA = Path("E:/Armigo_data_v3/perception/brickseg-v1")
+DEFAULT_DATA = local_path("runs_v3", "perception/brickseg-v1")
 _SCENE_V3_REL = "src/digital_twin_armigo/mujoco_cell/scene_v3.py"
 _VISIBILITY_REL = "src/digital_twin_armigo/mujoco_cell/visibility.py"
 _GIT_LOADER_CACHE: dict[str, tuple[types.ModuleType, types.ModuleType]] = {}

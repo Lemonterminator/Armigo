@@ -1,11 +1,11 @@
 # Anomaly-detection environment (separate from the repo's main venv; Python 3.12), used by
 # scripts/anomaly/train_eval.py and scripts/anomaly/score.py. Created with:
-#   C:\Users\Jiang\.local\bin\uv.exe venv --python 3.12 E:\venvs\armigo-anomaly
-#   uv pip install --python E:\venvs\armigo-anomaly\Scripts\python.exe -r scripts/anomaly/requirements.txt
+#   uv venv --python 3.12 .venv-detector
+#   uv pip install --python <detector python> -r scripts/anomaly/requirements.txt
 # torch / torchvision are the CUDA 12.8 builds (RTX 5090, sm_120):
 --extra-index-url https://download.pytorch.org/whl/cu128
 # (pass --index-strategy unsafe-best-match to uv so the +cu128 torch wheels win over PyPI)
-# Experiment tracking (scripts/anomaly/log_mlflow.py) was added afterwards: uv pip install --python E:\venvs\armigo-anomaly\Scripts\python.exe mlflow==3.18.0
+# Experiment tracking (scripts/anomaly/log_mlflow.py) was added afterwards: uv pip install --python <detector python> mlflow==3.18.0
 # Full pin of what was installed (uv pip freeze, 2026-11-17):
 aiohappyeyeballs==2.7.1
 aiohttp==3.14.5

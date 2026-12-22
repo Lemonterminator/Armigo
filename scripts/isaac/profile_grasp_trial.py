@@ -4,7 +4,7 @@ Wraps the bridge client's calls (``reset`` / ``step`` / ``render`` per camera an
 ``grasp_trial`` on one case through the Isaac mirror, and writes ``profile.json``: per-call count, total and mean ms,
 the share of wall time, frames, and a cProfile of the client process (top functions by cumulative time).
 
-	PYTHONPATH=src python scripts/isaac/profile_grasp_trial.py --seed 5100001 --out F:/scratch/isaac-robust/profile
+	PYTHONPATH=src python scripts/isaac/profile_grasp_trial.py --seed 5100001 --out <scratch>/isaac-robust/profile
 """
 
 from __future__ import annotations

@@ -6,8 +6,8 @@ before its jaws start to close (the brick is still where the layout put it). ``r
 student --start-file`` then records an expert grasp from each of them: the expert's labels on the states the student
 actually visits, which the reverse demos (ready / near-hover starts) do not cover.
 
-	python scripts/vla/dagger_grasp_starts.py --rollouts C:/scratch/reverse-act/dagger-r1/rollouts/act-... \
-		--out C:/scratch/reverse-act/dagger-r1/starts.json
+	python scripts/vla/dagger_grasp_starts.py --rollouts <scratch>/reverse-act/dagger-r1/rollouts/act-... \
+		--out <scratch>/reverse-act/dagger-r1/starts.json
 """
 
 from __future__ import annotations

@@ -25,7 +25,7 @@ Output (never the official data roots): ``<out>/episodes/ep_<seed>/branch-0/acti
 state, action, gripper_cmd, phase, segment, state_f64, action_f64), ``wrist.mkv`` / ``top_rgb.mkv`` (ffv1, one
 frame per row), ``meta.json``; ``<out>/results.jsonl`` one line per case. ``--no-video`` skips rendering.
 
-	CUDA_VISIBLE_DEVICES= PYTHONPATH=src python scripts/vla/reverse_grasp_demos.py --n 200 --out C:/scratch/reverse-act
+	CUDA_VISIBLE_DEVICES= PYTHONPATH=src python scripts/vla/reverse_grasp_demos.py --n 200 --out <scratch>/reverse-act
 """
 
 from __future__ import annotations
@@ -46,6 +46,7 @@ if str(ROOT / "src") not in sys.path:
 
 import numpy as np
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.agent.act_grasp import canonical_pick
 
 TRAIN_SEED0 = 3_000_001
@@ -569,7 +570,7 @@ def label_spread(seed: int, n: int = 8, xy_mm: float = 2.0, yaw_deg: float = 2.0
 
 def main(argv: list[str] | None = None) -> int:
 	ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-	ap.add_argument("--out", type=Path, default=Path("C:/scratch/reverse-act"))
+	ap.add_argument("--out", type=Path, default=local_path("scratch", "reverse-act"))
 	ap.add_argument("--n", type=int, default=200)
 	ap.add_argument("--seed0", type=int, default=TRAIN_SEED0)
 	ap.add_argument("--workers", type=int, default=8)

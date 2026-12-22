@@ -1,4 +1,4 @@
-"""Verify the E:\\il\\lerobot-cuda environment on RTX 5090 (Blackwell, sm_120).
+"""Verify the <lerobot python> environment on RTX 5090 (Blackwell, sm_120).
 
 Checks:
 1. PyTorch CUDA availability, device info, and fp32 / bf16 matmul on GPU.
@@ -7,8 +7,8 @@ Checks:
 4. SmolVLAPolicy HuggingFace availability/cache status + bf16 forward + backward pass on CUDA.
 
 Usage:
-    E:\\il\\lerobot-cuda\\Scripts\\python.exe scripts/vla/check_cuda_env.py
-    E:\\il\\lerobot-cuda\\Scripts\\python.exe scripts/vla/check_cuda_env.py --quick
+    <lerobot python> scripts/vla/check_cuda_env.py
+    <lerobot python> scripts/vla/check_cuda_env.py --quick
 """
 
 from __future__ import annotations

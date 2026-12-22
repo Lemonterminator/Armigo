@@ -2,17 +2,19 @@
 
 from __future__ import annotations
 
-import contextlib
 import json
 import os
 import shutil
 import subprocess
+import sys
 import threading
 import time
 import uuid
 import zipfile
 from pathlib import Path
 
+from digital_twin_armigo.core.filelock import process_lock
+from digital_twin_armigo.core.local_paths import local_python
 from digital_twin_armigo.runtime.canonical import sha256_file
 from digital_twin_armigo.runtime.errors import LedgerError
 from digital_twin_armigo.runtime.ledger import JobState, OperationLedger, job_resource
@@ -24,26 +26,9 @@ EXPORTER_CODE_PATTERNS = ["catalog/*.py", "vla/lerobot_export.py", "runtime/cano
 FORMATS = {"archive", "existing-video", "mujoco-video", "isaac-rtx", "lerobot", "rerun"}
 
 
-@contextlib.contextmanager
 def worker_lock(home: Path):
-	"""An OS-released process lock, including Windows; serializes GPU work across CLI/UI."""
-	f = (home / "worker.lock").open("a+b")
-	f.seek(0)
-	f.write(b"0")
-	f.flush()
-	f.seek(0)
-	try:
-		if os.name == "nt":
-			import msvcrt
-
-			msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
-		else:
-			import fcntl
-
-			fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-		yield
-	finally:
-		f.close()
+	"""An OS-released process lock; serializes GPU work across CLI/UI."""
+	return process_lock(home / "worker.lock")
 
 
 class Jobs:
@@ -168,10 +153,20 @@ class Jobs:
 					proc.kill()
 					proc.wait()
 
+	def _fail_abandoned(self, ident):
+		"""End a job whose worker died. Call with the worker lock held: nobody can be running it then."""
+		self.ledger.append_event(ident, JobState.NEEDS_RECOVERY, payload={"reason": "worker exited before publication"})
+		self.ledger.append_event(
+			ident, JobState.FAILED, payload={"error": "interrupted export; retry creates a separate attempt"}
+		)
+
 	def execute(self, ident):
+		"""Run a queued job. Raises :class:`~..core.filelock.LockBusy` while another export holds the worker."""
 		with worker_lock(self.catalog.home):
 			job = self.ledger.job(ident)
 			state = self.ledger.state(ident)
+			if state in (JobState.RUNNING, JobState.CANCEL_REQUESTED):
+				self._fail_abandoned(ident)
 			if state not in (JobState.QUEUED, JobState.NEEDS_RECOVERY):
 				return self.get(ident)
 			lease = self.ledger.acquire_lease(job_resource(ident), f"export-{os.getpid()}")
@@ -240,7 +235,7 @@ class Jobs:
 						)
 						if fmt == "rerun":
 							args = [
-								self.catalog.root / ".venv/Scripts/python.exe",
+								sys.executable,
 								self.catalog.root / "scripts/media/catalog_record_mujoco.py",
 								"--request",
 								requestfile,
@@ -249,7 +244,7 @@ class Jobs:
 							]
 						elif fmt == "isaac-rtx":
 							args = [
-								os.environ.get("ARMIGO_ISAAC_PYTHON", r"E:\il\v\Scripts\python.exe"),
+								local_python("isaac_python"),
 								self.catalog.root / "scripts/isaac/catalog_render.py",
 								"--request",
 								requestfile,
@@ -258,7 +253,7 @@ class Jobs:
 							]
 						elif fmt == "mujoco-video":
 							args = [
-								self.catalog.root / ".venv/Scripts/python.exe",
+								sys.executable,
 								"-m",
 								"digital_twin_armigo.catalog.playback",
 								"--request",
@@ -268,7 +263,7 @@ class Jobs:
 							]
 						else:
 							args = [
-								os.environ.get("ARMIGO_LEROBOT_PYTHON", r"E:\il\lerobot\Scripts\python.exe"),
+								local_python("lerobot_export_python"),
 								self.catalog.root / "src/digital_twin_armigo/catalog/lerobot.py",
 								"--request",
 								requestfile,
@@ -351,19 +346,10 @@ class Jobs:
 							with worker_lock(self.catalog.home):
 								if self.ledger.state(job.job_id) not in (JobState.RUNNING, JobState.CANCEL_REQUESTED):
 									continue
-								self.ledger.append_event(
-									job.job_id,
-									JobState.NEEDS_RECOVERY,
-									payload={"reason": "worker exited before publication"},
-								)
-								self.ledger.append_event(
-									job.job_id,
-									JobState.FAILED,
-									payload={"error": "interrupted export; retry creates a separate attempt"},
-								)
+								self._fail_abandoned(job.job_id)
 							continue
 						self.execute(job.job_id)
-					except OSError:
+					except OSError:  # LockBusy included
 						pass  # another process owns the single worker
 					except LedgerError:
 						# Reconcile a superseded lease on the next pass after releasing the OS lock.

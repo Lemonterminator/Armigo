@@ -14,7 +14,7 @@ ends a ``scan_view`` / ``present_bottom`` segment; ``segment.chunk_valid_len`` r
 so no chunk crosses it; ``task`` equals the segment instruction of the events; ``segment.done`` marks the first
 observation of the segment after one that ended with segment_done; frame counts match ``actions.npz``.
 
-	PYTHONPATH=src .venv/Scripts/python scripts/vla/collect_smoke.py --out E:/scratch/collect-smoke
+	PYTHONPATH=src .venv/Scripts/python scripts/vla/collect_smoke.py --out <scratch>/collect-smoke
 """
 
 from __future__ import annotations
@@ -29,7 +29,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-LEROBOT_PYTHON = Path("E:/il/lerobot/Scripts/python.exe")
+from digital_twin_armigo.core.local_paths import local_path
+LEROBOT_PYTHON = local_path("lerobot_export_python")
 REPO_ID = "local/armigo-collect-smoke"
 SEGMENT_EVENTS = ("segment", "segment_end")
 CAPTURE_SEGMENTS = ("scan_view", "present_bottom")

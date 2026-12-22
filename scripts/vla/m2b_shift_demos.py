@@ -19,8 +19,8 @@ comparison (same seeds, same states up to the trigger, same amount of data).
 Kept only when the brick is clamped and lifted. ``<out>/results.jsonl`` holds every attempt with its reason
 (denominator), the shift record and the correction's start / length / joint jump.
 
-	PYTHONPATH=src python scripts/vla/m2b_shift_demos.py --n 200 --out F:/scratch/speedacc/m2b/demos-shift
-	PYTHONPATH=src python scripts/vla/m2b_shift_demos.py --n 200 --out F:/scratch/speedacc/m2b/demos-static --no-shift
+	PYTHONPATH=src python scripts/vla/m2b_shift_demos.py --n 200 --out <scratch>/speedacc/m2b/demos-shift
+	PYTHONPATH=src python scripts/vla/m2b_shift_demos.py --n 200 --out <scratch>/speedacc/m2b/demos-static --no-shift
 """
 
 from __future__ import annotations

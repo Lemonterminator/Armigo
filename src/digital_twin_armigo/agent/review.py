@@ -152,12 +152,13 @@ def llm_choice(llm, images: list[dict], candidates: list[dict], context: dict) -
 		info["cached_tokens"] += int(getattr(response, "cached_tokens", 0) or 0)
 		return response.content or ""
 
+	encoded = [_png_b64(item["image"]) for item in images[:MAX_LLM_IMAGES]]  # a fault here is ours, not the model's
 	try:
-		for item in images[:MAX_LLM_IMAGES]:
+		for item, png in zip(images, encoded, strict=False):
 			text = ask(
 				[
 					{"type": "text", "text": f"Image: {item['name']}"},
-					{"type": "image_url", "image_url": {"url": "data:image/png;base64," + _png_b64(item["image"])}},
+					{"type": "image_url", "image_url": {"url": "data:image/png;base64," + png}},
 				],
 				note_schema,
 			)

@@ -8,7 +8,7 @@ face centre. Each wrist image is localised with ``localize_from_wrist`` (camera 
 mount, as the agent sees it). The fused estimate (mean / median of the fixes) is scored against simulator truth next
 to the top-view error. Writes ``<out>/results.jsonl`` and ``<out>/summary.json``.
 
-	PYTHONPATH=src python scripts/vla/wrist_orbit_localise.py --out C:/scratch/reverse-act/orbit-loc --n 60
+	PYTHONPATH=src python scripts/vla/wrist_orbit_localise.py --out <scratch>/reverse-act/orbit-loc --n 60
 """
 
 from __future__ import annotations

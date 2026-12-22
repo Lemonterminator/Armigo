@@ -8,7 +8,7 @@ as "time spent under this call", not as a partition.
 
 As a script it aggregates ``episodes.jsonl`` / ``hw.jsonl`` of a driver run into the numbers of the profiling report:
 
-	python scripts/vla/grpo_profile.py F:/scratch/grpo/<run>   # prints JSON
+	python scripts/vla/grpo_profile.py <scratch>/grpo/<run>   # prints JSON
 """
 
 from __future__ import annotations

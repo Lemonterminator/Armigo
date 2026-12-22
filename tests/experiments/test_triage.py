@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.experiments.contract import ROOT_CAUSES
 from digital_twin_armigo.experiments.triage import RULES, TriageRow, triage_episode
 
@@ -529,13 +530,13 @@ def test_unclassified_fallback(tmp_path):
 	assert row.rule == "unclassified"
 
 
-P2_DEV_R2 = Path("D:/Armigo_data_v2/runs/p2-dev-r2")
-P2_DEV_R2_SCORES = Path("D:/Armigo_data_v2/reports/p2-dev-r2/scores.jsonl")
+P2_DEV_R2 = local_path("runs", "runs/p2-dev-r2")
+P2_DEV_R2_SCORES = local_path("runs", "reports/p2-dev-r2/scores.jsonl")
 
 
 @pytest.mark.skipif(
 	not (P2_DEV_R2.is_dir() and P2_DEV_R2_SCORES.is_file()),
-	reason="D:/Armigo_data_v2/runs/p2-dev-r2 dataset not available",
+	reason="<runs>/runs/p2-dev-r2 dataset not available",
 )
 def test_triage_on_p2_dev_r2_matches_recorded_physical_success():
 	scores = [json.loads(line) for line in P2_DEV_R2_SCORES.read_text(encoding="utf-8").splitlines() if line.strip()]

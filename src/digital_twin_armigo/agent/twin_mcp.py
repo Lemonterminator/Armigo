@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import itertools
 import json
 import logging
@@ -22,6 +23,7 @@ import numpy as np
 from langgraph.checkpoint.memory import InMemorySaver
 from mcp.server.fastmcp import Context, FastMCP, Image
 
+from ..core.filelock import LockBusy, process_lock
 from ..inspection.scorer import default_sup_scorer
 from .llm import DEFAULT_MODEL, OpenAICompatLLM
 from .student_rollout import ExpertTracer
@@ -817,8 +819,14 @@ def main():
 		main_step(a, cases)
 		return
 	service = _service(a)
+	lock = contextlib.ExitStack()
 	try:
 		if a.command == "serve":
+			a.out.mkdir(parents=True, exist_ok=True)
+			try:
+				lock.enter_context(process_lock(a.out / "server.lock"))
+			except LockBusy:
+				raise SystemExit(f"another agent server is using {a.out}; stop it or pass another --out") from None
 			service.recover()  # jobs a previous server left running become interrupted before any request
 			create_mcp(service, cases, a.host, a.port).run(transport=a.transport)
 		else:

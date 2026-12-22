@@ -1,9 +1,9 @@
 """Tests for vla/smolvla_fused_expert.py (Triton layer-fused flow expert).
 
-Needs CUDA, torch, lerobot and Triton (skipped otherwise; Triton lives in the overlay env E:/il/lerobot-cuda-triton).
+Needs CUDA, torch, lerobot and Triton (skipped otherwise; Triton lives in the overlay env <lerobot-triton python>).
 The tiny test model's expert (head_dim 16, fp32 weights) is outside what the kernels support, so the numeric check runs
 on the P0 checkpoint and needs ARMIGO_GPU_TESTS=1.
-Run:  PYTHONPATH=src;tests;tests/vla E:/il/lerobot-cuda-triton/Scripts/python.exe -m pytest tests/vla/test_smolvla_fused_expert.py
+Run:  PYTHONPATH=src;tests;tests/vla <lerobot-triton python> -m pytest tests/vla/test_smolvla_fused_expert.py
 """
 
 from __future__ import annotations

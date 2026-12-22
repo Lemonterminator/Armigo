@@ -2,7 +2,7 @@
 
 CPU test uses the tiny SmolVLA (no weights). The P0 GPU comparison runs only with ARMIGO_GPU_TESTS=1 and the P0
 checkpoint present (it reports the bf16 / fp32 max abs differences used in the HW profile report).
-Run with the lerobot env:  PYTHONPATH=src;tests E:/il/lerobot-cuda/Scripts/python.exe -m pytest tests/vla/test_vla_sort_batched_server.py
+Run with the lerobot env:  PYTHONPATH=src;tests <lerobot python> -m pytest tests/vla/test_vla_sort_batched_server.py
 """
 
 from __future__ import annotations
@@ -11,7 +11,6 @@ import importlib.util
 import os
 import sys
 import threading
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -19,10 +18,12 @@ from repo_paths import REPO_ROOT
 
 ROOT = REPO_ROOT
 sys.path.insert(0, str(ROOT / "src"))
+from digital_twin_armigo.core.local_paths import local_path
+
 torch = pytest.importorskip("torch")
 pytest.importorskip("lerobot")
 
-P0 = Path("F:/scratch/smolvla-sort-2026-12-02/bc_v3/bc_base_train512_10k/last")
+P0 = local_path("scratch", "smolvla-sort-2026-12-02/bc_v3/bc_base_train512_10k/last")
 CAM_SHAPES_HWC = {"top_rgb_v2": (416, 512, 3), "top_depth_v2": (416, 512, 3), "wrist": (480, 640, 3)}
 
 

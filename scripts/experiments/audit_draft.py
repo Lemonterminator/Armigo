@@ -2,10 +2,10 @@
 
 Usage:
 	python scripts/experiments/audit_draft.py \\
-		--scores D:/Armigo_data_v2/reports/<batch>/scores.jsonl \\
-		--runs-root D:/Armigo_data_v2/runs \\
-		--out D:/Armigo_data_v2/reports/<batch>/audit-draft \\
-		[--audit D:/Armigo_data_v2/reports/<batch>/audit/reviews.sqlite] [--llm http://127.0.0.1:8038/v1] [--all]
+		--scores <runs>/reports/<batch>/scores.jsonl \\
+		--runs-root <runs>/runs \\
+		--out <runs>/reports/<batch>/audit-draft \\
+		[--audit <runs>/reports/<batch>/audit/reviews.sqlite] [--llm http://127.0.0.1:8038/v1] [--all]
 
 By default only episodes the agent called failed or that failed physically are drafted (``--all`` drafts every one).
 Writes ``drafts.jsonl`` (events + rule draft + optional LLM draft) and ``drafts.md`` (one row per episode with the
@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.experiments import audit_events
 from digital_twin_armigo.experiments.contract import ROOT_CAUSES
 
@@ -88,7 +89,7 @@ def human_verdicts(audit_path: Path | None) -> dict[str, dict]:
 def main(argv: list[str] | None = None) -> int:
 	ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 	ap.add_argument("--scores", type=Path, required=True)
-	ap.add_argument("--runs-root", type=Path, default=Path("D:/Armigo_data_v2/runs"))
+	ap.add_argument("--runs-root", type=Path, default=local_path("runs", "runs"))
 	ap.add_argument("--out", type=Path, required=True)
 	ap.add_argument("--audit", type=Path)
 	ap.add_argument("--llm", help="OpenAI-compatible base URL (e.g. the local Qwen vLLM); omitted = rule draft only")

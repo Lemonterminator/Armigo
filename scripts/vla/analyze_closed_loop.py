@@ -15,7 +15,7 @@ Outcome classes (mutually exclusive, in this order):
   mechanical             a recorded skill failure (no clamp, brick lost, fault, frame budget, ...) or other non-success
   abstain_unknown        label unknown with no recorded failure (controller abstained)
 
-	.venv/Scripts/python scripts/vla/analyze_closed_loop.py --runs E:/scratch/s10-act-01/student --out E:/scratch/s10-act-01
+	.venv/Scripts/python scripts/vla/analyze_closed_loop.py --runs <scratch>/s10-act-01/student --out <scratch>/s10-act-01
 """
 
 from __future__ import annotations

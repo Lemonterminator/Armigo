@@ -6,7 +6,7 @@ A caption per frame names the skill, the last scored view and, at the end, the l
 the catalog's scene/motion format, together with a ``request.json`` for ``scripts/isaac/catalog_render.py``:
 
 	.venv/Scripts/python scripts/media/render_agent_demo.py --out results/demos/realistic 11 1 0
-	E:/il/v/Scripts/python.exe scripts/isaac/catalog_render.py --request results/demos/realistic/case-0011/request.json \\
+	<isaac python> scripts/isaac/catalog_render.py --request results/demos/realistic/case-0011/request.json \\
 	  --out results/demos/realistic/case-0011/render
 
 Recording only reads the simulation; the episode is the same as in ``armigo-mcp run``.

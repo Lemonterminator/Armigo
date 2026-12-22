@@ -1,9 +1,9 @@
 """Train SmolVLA or ACT student policies with masked chunk losses and H+2 End-Step Head (plan S9).
 
-Usage (from repo root in E:\\il\\lerobot-cuda):
-	E:\\il\\lerobot-cuda\\Scripts\\python.exe scripts/vla/train.py \\
-		--family smolvla --dataset E:/scratch/pilot/lerobot --val-dataset E:/scratch/val/lerobot \\
-		--out E:/scratch/runs/smolvla-pilot --init-from lerobot/smolvla_base --steps 20000
+Usage (from repo root in <lerobot python>):
+	<lerobot python> scripts/vla/train.py \\
+		--family smolvla --dataset <scratch>/pilot/lerobot --val-dataset <scratch>/val/lerobot \\
+		--out <scratch>/runs/smolvla-pilot --init-from lerobot/smolvla_base --steps 20000
 """
 
 from __future__ import annotations

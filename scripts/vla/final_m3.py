@@ -12,8 +12,8 @@ let go, rest pose, re-localise, open 0.80x grasp; the bias is not re-applied: ``
 ``bias`` / ``shift`` (agent/grasp_perturb.py). Engines: ``mujoco``; ``isaac`` with ``--contact soft``
 (ARMIGO_ISAAC_ALIGN contact 3e4 / 300) or ``rigid`` (default PhysX contact; a stress test), CPU PhysX.
 
-	PYTHONPATH=src ARMIGO_CALIB_CACHE=F:/scratch/calib_cache python scripts/vla/final_m3.py --seeds final \\
-		--confirm-final --engine mujoco --out F:/scratch/speedacc/final/mujoco
+	PYTHONPATH=src ARMIGO_CALIB_CACHE=<scratch>/calib_cache python scripts/vla/final_m3.py --seeds final \\
+		--confirm-final --engine mujoco --out <scratch>/speedacc/final/mujoco
 """
 
 from __future__ import annotations
@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 for p in (ROOT / "src", ROOT / "scripts" / "vla"):
 	if str(p) not in sys.path:
 		sys.path.insert(0, str(p))
+from digital_twin_armigo.core.local_paths import local_path
 
 ARMS = ("script", "candidate")
 SOFT_CONTACT = '{"contact":{"stiffness":30000,"damping":300}}'
@@ -247,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
 	ap.add_argument("--contact", choices=("soft", "rigid"), default="soft", help="Isaac contact model")
 	ap.add_argument("--arms", default=",".join(ARMS))
 	ap.add_argument("--conditions", default="static,bias,shift")
-	ap.add_argument("--ckpt", type=Path, default=Path("F:/scratch/grpo/r1/iter-0060"))
+	ap.add_argument("--ckpt", type=Path, default=local_path("scratch", "grpo/r1/iter-0060"))
 	ap.add_argument("--workers", type=int, default=None)
 	a = ap.parse_args(argv)
 	if a.seeds == "final":

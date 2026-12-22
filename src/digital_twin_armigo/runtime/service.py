@@ -217,14 +217,13 @@ class ExecutionService:
 			"scene_sha256": manifest.scene_sha256,
 			"contract_sha256": manifest.contract_sha256,
 		}
-		if self.ledger.job_by_key(idempotency_key) is None:
-			self._check_budget(manifest.run_id, requested / float(fps))
 		record, _ = self.ledger.register(
 			idempotency_key=idempotency_key,
 			op_type=OP_ROLLOUT,
 			params=params,
 			run_id=manifest.run_id,
 			branch_id=manifest.branch_id,
+			admit=lambda: self._check_budget(manifest.run_id, requested / float(fps)),
 		)
 		return record.job_id
 
@@ -361,9 +360,8 @@ class RolloutWorker:
 		if state in (JobState.RUNNING, JobState.CANCEL_REQUESTED):
 			raise LedgerError(f"job {job_id} is already running; call recover() if its worker died")
 		record = svc.ledger.job(job_id)
-		lease = svc.ledger.acquire_lease(job_resource(job_id), self.worker_id)
 		output_id = uuid.uuid4().hex
-		svc.ledger.append_event(job_id, JobState.RUNNING, lease=lease, payload={"output_snapshot_id": output_id})
+		lease = svc.ledger.start_job(job_id, self.worker_id, payload={"output_snapshot_id": output_id})
 		started = time.perf_counter()
 		progress = {"frames_executed": 0, "fps": 1}
 		try:

@@ -5,7 +5,7 @@ Implements the 5-step S11 DAgger loop for up to ``--iters`` iterations:
      enforced strictly before every iteration).
   2. Realistic-only takeover gates hand off to the realistic expert in place without rewinding physics; keep episodes
      with ``verdict == "SUCCESS"`` and ``student_eligible == True``.
-  3. Grade with ``vla_grader`` and export passing takeover trajectories ``D_takeover`` in ``E:\\il\\lerobot-cuda``.
+  3. Grade with ``vla_grader`` and export passing takeover trajectories ``D_takeover`` in the LeRobot environment.
   4. Aggregate ``D_union = D_base ∪ D_takeover`` via ``rollout_and_export.merge_shards_cmd`` and fine-tune from
      ``--init-from <prev_ckpt>`` with ``--takeover-weight 2.0`` (``scripts/vla/train.py``).
   5. Evaluate on ``config/vla/val.json`` (``scripts/vla/eval_closed_loop.py``), record validation sort rate history,
@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.agent.vla_grader import grade, load_reference
 from digital_twin_armigo.vla.dagger import (
 	TakeoverConfig,
@@ -45,8 +46,8 @@ from digital_twin_armigo.vla.dagger import (
 	should_stop_dagger,
 )
 
-LEROBOT_CUDA_PYTHON = Path("E:/il/lerobot-cuda/Scripts/python.exe")
-LEROBOT_CPU_PYTHON = Path("E:/il/lerobot/Scripts/python.exe")
+LEROBOT_CUDA_PYTHON = local_path("lerobot_python")
+LEROBOT_CPU_PYTHON = local_path("lerobot_export_python")
 DEFAULT_TRAIN_SUITE = ROOT / "config/vla/train.json"
 DEFAULT_VAL_SUITE = ROOT / "config/vla/val.json"
 DEFAULT_DETECTOR = ROOT / "results/agent-bench/sup-v7bot-local.json"

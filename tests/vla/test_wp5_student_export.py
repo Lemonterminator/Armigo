@@ -22,7 +22,9 @@ REPO = REPO_ROOT
 if str(REPO / "src") not in sys.path:
 	sys.path.insert(0, str(REPO / "src"))
 
-LEROBOT_PYTHON = Path("E:/il/lerobot-cuda/Scripts/python.exe")
+from digital_twin_armigo.core.local_paths import local_path
+
+LEROBOT_PYTHON = local_path("lerobot_python")
 
 
 def _load_script(rel: str, name: str):
@@ -334,7 +336,7 @@ def test_bowl_swap_report_k_bowls_and_legacy_2bowl():
 	bsr = _load_script("scripts/vla/bowl_swap_report.py", "bowl_swap_report_wp5")
 
 	# Exact 3-bowl counterexample from independent review
-	review_file = Path("C:/scratch/v3-dev/independent-review/sol/probe-report-input.json")
+	review_file = local_path("scratch", "v3-dev/independent-review/sol/probe-report-input.json")
 	if review_file.is_file():
 		k3_row = json.loads(review_file.read_text(encoding="utf-8"))
 	else:

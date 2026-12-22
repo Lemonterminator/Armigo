@@ -1,7 +1,7 @@
 """Closed-loop VLA student evaluation in MuJoCo (plan S10).
 
 Connects ``StudentTwin`` (via ``ChunkClientPolicy``) to either a running policy server
-(``--server-url``) or an auto-spawned ``vla/server.py`` subprocess in ``E:\\il\\lerobot-cuda``
+(``--server-url``) or an auto-spawned ``vla/server.py`` subprocess in the LeRobot environment
 (``--ckpt``). Evaluates episodes sequentially using ``evaluate`` + S6 collision/crop rules
 over ALL attempts (including ``UNKNOWN`` / ``FAILED``), computes missed defects, paired
 teacher-student difference with 95% bootstrap CI across layouts, and checks the S10 pilot
@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.agent.grasp_tail import GRASP_TAIL_MODES
 from digital_twin_armigo.agent.student_rollout import run_episode
 from digital_twin_armigo.agent.twin_mujoco import load_suite
@@ -43,7 +44,7 @@ from digital_twin_armigo.vla import rgb_pin, run_manifest
 from digital_twin_armigo.vla.client_policy import ChunkClientPolicy, RemoteChunkPredictor
 from digital_twin_armigo.vla.server import ChunkPredictor
 
-LEROBOT_CUDA_PYTHON = Path("E:/il/lerobot-cuda/Scripts/python.exe")
+LEROBOT_CUDA_PYTHON = local_path("lerobot_python")
 DEFAULT_SUITE = ROOT / "config/vla/val.json"
 # Experiment protocols a run manifest can bind (--protocol); a pinned arm must share its source's protocol.
 PROTOCOLS = {

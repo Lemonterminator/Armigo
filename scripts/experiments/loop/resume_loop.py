@@ -15,7 +15,7 @@ from digital_twin_armigo.experiments.counterfactual import VARIANTS, verdict
 from digital_twin_armigo.experiments.stats import paired_comparison
 from make_suites import register_suite
 
-ROOT = Path("D:/Armigo_data_v2")
+ROOT = Path(os.environ.get("ARMIGO_RUNS", "data/runs/v2"))
 ORIG = ROOT / "reports/drift-dev-20261126-7be6abd"
 TAG = "loop-readiness-20261126-43c9039"
 OUT = ROOT / "reports" / TAG
@@ -26,8 +26,8 @@ NEW = f"{TAG}-on"
 GROUP_OFF = "realistic-drift-B-v7bot-loc-vote"
 GROUP_ON = GROUP_OFF + "-alarm"
 SUITES = OUT / "suite-source"
-DETECTOR = "E:/digital_twin_armigo/results/anomaly/models-sup/sup-v7bot.json"
-REPO = Path("E:/scratch/armigo-loop-readiness-worker")
+DETECTOR = str(Path(__file__).resolve().parents[3] / "results/anomaly/models-sup/sup-v7bot.json")
+REPO = Path(os.environ.get("ARMIGO_LOOP_REPO", Path(__file__).resolve().parents[3]))
 SEED = 0
 STATE_NAME = "state.json"
 WORKERS = int(os.environ.get("ARMIGO_LOOP_WORKERS", "8"))

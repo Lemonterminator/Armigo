@@ -10,10 +10,12 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
-from ..core.constants import HANDOFF_Q, TOP_FULL
+from ..core.constants import HANDOFF_Q, SIM_ASSETS_DIR, TOP_FULL
 from ..core.paths import robot_workdir
 from . import handeye as he
 from ._mj import mujoco
@@ -135,21 +137,31 @@ CACHE_ENV = "ARMIGO_CALIB_CACHE"  # directory; set it to reuse results of identi
 
 
 def _cache_key(layout: Layout, seed: int, cfg: CalibrationCfg) -> str:
-	"""Everything the session depends on: the layout (pickled), seed, config, this module's source and the GL
-	renderer (calibration reads rendered images; renderers differ at edge pixels)."""
+	"""Everything the session depends on: the layout (pickled), seed, config, the code and models that build and render
+	the cell, the MuJoCo and OpenCV versions, and the GL renderer (renderers differ at edge pixels)."""
 	import hashlib
-	import inspect
 	import pickle
-	import sys
-	from pathlib import Path
 
 	h = hashlib.sha256()
 	h.update(pickle.dumps(layout, protocol=4))
 	h.update(repr((int(seed), cfg)).encode())
-	h.update(inspect.getsource(sys.modules[__name__]).encode())
-	h.update(Path(he.__file__).read_bytes())
+	h.update(_code_and_models().encode())
 	h.update(str(_gl_renderer()).encode())
 	return h.hexdigest()[:32]
+
+
+@lru_cache(maxsize=1)
+def _code_and_models() -> str:
+	"""Hash of ``core``, ``mujoco_cell`` and the model files, with the versions of the libraries that use them."""
+	import cv2
+
+	from ..runtime.snapshot import hash_tree
+	from .render_cache import model_sha256
+
+	package = Path(__file__).resolve().parents[1]
+	code = hash_tree(package, ["core/*.py", "mujoco_cell/*.py"])
+	models = f"{model_sha256(robot_workdir())} {model_sha256(SIM_ASSETS_DIR)}"
+	return f"{code} {models} mujoco {mujoco.__version__} cv2 {cv2.__version__}"
 
 
 _GL: list = []

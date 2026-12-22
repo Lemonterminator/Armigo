@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.experiments.stats import bootstrap_ratio
 
 GATE_PP = -2.0
@@ -202,7 +203,7 @@ def markdown(s: dict) -> str:
 
 def main() -> int:
 	p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-	p.add_argument("--root", default="E:/Armigo_data_v2_e2e")
+	p.add_argument("--root", default=str(local_path("runs_e2e")))
 	p.add_argument("--batch", required=True)
 	p.add_argument("--workers", type=int, default=12)
 	a = p.parse_args()

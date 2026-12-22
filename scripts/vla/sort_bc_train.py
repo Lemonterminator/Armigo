@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Step 6.2: Small-budget BC training (2,000 steps) for SmolVLA 3-start screening.
 
-Runs in ``E:\\il\\lerobot-cuda``. Trains action expert + state_proj + end_head with frozen VLM,
+Runs in the LeRobot environment. Trains action expert + state_proj + end_head with frozen VLM,
 identical frozen normalizer, identical deterministic batch schedule, identical GPU augmentation seed,
 and 2x action-loss weighting on the first 2 chunks (segment_frame < 20).
 """

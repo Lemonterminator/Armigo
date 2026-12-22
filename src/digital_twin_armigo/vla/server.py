@@ -1,6 +1,6 @@
 """Closed-loop VLA chunk prediction server and local predictor adapter (plan S10).
 
-Runs inside ``E:\\il\\lerobot-cuda`` to serve trained ``SmolVLAWithEndHead`` / ``ACTWithEndHead``
+Runs inside the LeRobot environment to serve trained ``SmolVLAWithEndHead`` / ``ACTWithEndHead``
 checkpoints over HTTP (``/health`` and ``/predict``) using only stdlib ``http.server`` + JSON
 with base64 ``.npy`` / PNG images. ``/predict`` also takes the opt-in binary transport of ``vla/wire.py``
 (``Content-Type: application/x-armigo-arrays``: raw frames, no base64/JSON) and answers it in kind; the

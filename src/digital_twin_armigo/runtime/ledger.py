@@ -6,7 +6,7 @@ import json
 import sqlite3
 import threading
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -169,6 +169,13 @@ def _event(row: sqlite3.Row | tuple) -> JobEvent:
 	return JobEvent(row[0], row[1], JobState(row[2]), row[3], row[4], json.loads(row[5]), row[6])
 
 
+def _payload_json(payload: dict | None) -> str:
+	try:
+		return canonical_json({} if payload is None else payload).decode("utf-8")
+	except (TypeError, ValueError) as exc:
+		raise LedgerError(f"payload is not canonical-JSON serialisable: {exc}") from exc
+
+
 _OP_COLS = "job_id, idempotency_key, op_type, params_json, params_sha256, run_id, branch_id, created_at_utc"
 _EV_COLS = "seq, job_id, state, worker_id, fencing_token, payload_json, created_at_utc"
 
@@ -252,9 +259,20 @@ class OperationLedger:
 	# -- registration and lookup
 
 	def register(
-		self, *, idempotency_key: str, op_type: str, params: dict, run_id: str, branch_id: str
+		self,
+		*,
+		idempotency_key: str,
+		op_type: str,
+		params: dict,
+		run_id: str,
+		branch_id: str,
+		admit: Callable[[], None] | None = None,
 	) -> tuple[JobRecord, bool]:
-		"""Register a job idempotently; returns (record, created)."""
+		"""Register a job idempotently; returns (record, created).
+
+		``admit`` runs inside the same write transaction, only for a new job; it refuses the job by raising. What it
+		reads from this ledger cannot change before the job is recorded, in this process or another.
+		"""
 		if not idempotency_key:
 			raise LedgerError("idempotency_key must be non-empty")
 		try:
@@ -281,6 +299,8 @@ class OperationLedger:
 				return existing, False
 			if self._latched(conn, run_id):
 				raise StopLatchedError(f"run {run_id!r} is stop-latched; new operations are refused")
+			if admit is not None:
+				admit()
 			job_id = uuid.uuid4().hex
 			now = _now()
 			conn.execute(
@@ -378,12 +398,31 @@ class OperationLedger:
 		if not resource or not worker_id:
 			raise LedgerError("resource and worker_id must be non-empty")
 		with self._tx() as conn:
-			token = conn.execute("SELECT COALESCE(MAX(fencing_token), 0) + 1 FROM lease_events").fetchone()[0]
-			conn.execute(
-				"INSERT INTO lease_events (resource, worker_id, fencing_token, created_at_utc) VALUES (?,?,?,?)",
-				(resource, worker_id, token, _now()),
-			)
+			return self._grant_lease(conn, resource, worker_id)
+
+	@staticmethod
+	def _grant_lease(conn: sqlite3.Connection, resource: str, worker_id: str) -> Lease:
+		token = conn.execute("SELECT COALESCE(MAX(fencing_token), 0) + 1 FROM lease_events").fetchone()[0]
+		conn.execute(
+			"INSERT INTO lease_events (resource, worker_id, fencing_token, created_at_utc) VALUES (?,?,?,?)",
+			(resource, worker_id, token, _now()),
+		)
 		return Lease(resource, worker_id, token)
+
+	def start_job(self, job_id: str, worker_id: str, *, payload: dict | None = None) -> Lease:
+		"""Lease a waiting job and move it to RUNNING in one transaction, so only one of several workers gets it.
+
+		The others get ``LedgerError`` and leave the winner's lease alone.
+		"""
+		if not worker_id:
+			raise LedgerError("worker_id must be non-empty")
+		with self._tx() as conn:
+			state = self._latest(conn, job_id).state
+			if (state, JobState.RUNNING) not in _WORKER_TRANSITIONS:
+				raise LedgerError(f"job {job_id} is {state} and cannot be started")
+			lease = self._grant_lease(conn, job_resource(job_id), worker_id)
+			self._append(conn, job_id, JobState.RUNNING, lease, _payload_json(payload))
+		return lease
 
 	def current_lease(self, resource: str) -> Lease | None:
 		with self._read() as conn:
@@ -418,36 +457,36 @@ class OperationLedger:
 		payload: dict | None = None,
 	) -> JobEvent:
 		"""Append a state transition, enforcing the state machine, fencing, and the stop latch atomically."""
-		state = JobState(state)
-		try:
-			payload_json = canonical_json({} if payload is None else payload).decode("utf-8")
-		except (TypeError, ValueError) as exc:
-			raise LedgerError(f"payload is not canonical-JSON serialisable: {exc}") from exc
+		payload_json = _payload_json(payload)
 		with self._tx() as conn:
-			record = self._job(conn, job_id)
-			current = self._latest(conn, job_id).state
-			pair = (current, state)
-			if pair in _WORKER_TRANSITIONS:
-				if lease is None or lease.resource != job_resource(job_id):
-					raise StaleWorkerError(f"transition {current}->{state} requires the current lease of job {job_id}")
-				self._check_lease(conn, lease)
-				if state in _START_STATES and self._latched(conn, record.run_id):
-					raise StopLatchedError(f"run {record.run_id!r} is stop-latched; job cannot start")
-			elif pair in _COORDINATOR_TRANSITIONS:
-				if lease is not None:
-					raise LedgerError(f"transition {current}->{state} is coordinator-only; do not pass a lease")
-			else:
-				raise InvalidTransitionError(f"transition {current}->{state} is not allowed for job {job_id}")
-			now = _now()
-			worker_id = lease.worker_id if lease else None
-			token = lease.fencing_token if lease else None
-			cur = conn.execute(
-				"INSERT INTO job_events (job_id, state, worker_id, fencing_token, payload_json, created_at_utc) "
-				"VALUES (?,?,?,?,?,?)",
-				(job_id, state.value, worker_id, token, payload_json, now),
-			)
-			seq = cur.lastrowid
-		return JobEvent(seq, job_id, state, worker_id, token, json.loads(payload_json), now)
+			return self._append(conn, job_id, JobState(state), lease, payload_json)
+
+	def _append(
+		self, conn: sqlite3.Connection, job_id: str, state: JobState, lease: Lease | None, payload_json: str
+	) -> JobEvent:
+		record = self._job(conn, job_id)
+		current = self._latest(conn, job_id).state
+		pair = (current, state)
+		if pair in _WORKER_TRANSITIONS:
+			if lease is None or lease.resource != job_resource(job_id):
+				raise StaleWorkerError(f"transition {current}->{state} requires the current lease of job {job_id}")
+			self._check_lease(conn, lease)
+			if state in _START_STATES and self._latched(conn, record.run_id):
+				raise StopLatchedError(f"run {record.run_id!r} is stop-latched; job cannot start")
+		elif pair in _COORDINATOR_TRANSITIONS:
+			if lease is not None:
+				raise LedgerError(f"transition {current}->{state} is coordinator-only; do not pass a lease")
+		else:
+			raise InvalidTransitionError(f"transition {current}->{state} is not allowed for job {job_id}")
+		now = _now()
+		worker_id = lease.worker_id if lease else None
+		token = lease.fencing_token if lease else None
+		cur = conn.execute(
+			"INSERT INTO job_events (job_id, state, worker_id, fencing_token, payload_json, created_at_utc) "
+			"VALUES (?,?,?,?,?,?)",
+			(job_id, state.value, worker_id, token, payload_json, now),
+		)
+		return JobEvent(cur.lastrowid, job_id, state, worker_id, token, json.loads(payload_json), now)
 
 	def request_cancel(self, job_id: str, *, reason: str = "") -> JobState:
 		"""Idempotently request cancellation; returns the resulting current state."""

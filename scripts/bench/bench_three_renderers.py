@@ -9,13 +9,13 @@ neural models covering perception, reactive manipulation and instruction-conditi
 
 Four stages across three Python environments:
 
-	.venv/Scripts/python.exe scripts/bench/bench_three_renderers.py record --run E:/scratch/three-renderer-eval-2026-12-18
-	E:/il/v/Scripts/python.exe scripts/bench/bench_three_renderers.py render --run E:/scratch/three-renderer-eval-2026-12-18 --mode isaac_rt
-	E:/il/v/Scripts/python.exe scripts/bench/bench_three_renderers.py render --run E:/scratch/three-renderer-eval-2026-12-18 --mode isaac_rtx --spp 64
-	.venv/Scripts/python.exe scripts/bench/bench_three_renderers.py predict --run E:/scratch/three-renderer-eval-2026-12-18 --model crossnet
-	E:/il/lerobot-cuda/Scripts/python.exe scripts/bench/bench_three_renderers.py predict --run E:/scratch/three-renderer-eval-2026-12-18 --model act
-	E:/il/lerobot-cuda/Scripts/python.exe scripts/bench/bench_three_renderers.py predict --run E:/scratch/three-renderer-eval-2026-12-18 --model smolvla
-	.venv/Scripts/python.exe scripts/bench/bench_three_renderers.py report --run E:/scratch/three-renderer-eval-2026-12-18 --out results/three-renderer-eval-2026-12-18 --figure showcase/media/three_renderer_compare.png
+	.venv/Scripts/python.exe scripts/bench/bench_three_renderers.py record --run <scratch>/three-renderer-eval-2026-12-18
+	<isaac python> scripts/bench/bench_three_renderers.py render --run <scratch>/three-renderer-eval-2026-12-18 --mode isaac_rt
+	<isaac python> scripts/bench/bench_three_renderers.py render --run <scratch>/three-renderer-eval-2026-12-18 --mode isaac_rtx --spp 64
+	.venv/Scripts/python.exe scripts/bench/bench_three_renderers.py predict --run <scratch>/three-renderer-eval-2026-12-18 --model crossnet
+	<lerobot python> scripts/bench/bench_three_renderers.py predict --run <scratch>/three-renderer-eval-2026-12-18 --model act
+	<lerobot python> scripts/bench/bench_three_renderers.py predict --run <scratch>/three-renderer-eval-2026-12-18 --model smolvla
+	.venv/Scripts/python.exe scripts/bench/bench_three_renderers.py report --run <scratch>/three-renderer-eval-2026-12-18 --out results/three-renderer-eval-2026-12-18 --figure showcase/media/three_renderer_compare.png
 """
 
 from __future__ import annotations
@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.core.crop import square_crop
 
 WIDTH, HEIGHT = 640, 480
@@ -43,12 +44,12 @@ TOP_CROP = (96, 0, 512, 416)
 CROP_PAD = 0.25
 CROP_SIZE = 256
 
-DEFAULT_ACT_RUN = Path("E:/scratch/act-rtx-zeroshot/run-01")
-DEFAULT_ACT_CKPT = Path("E:/scratch/s11v2-fit30k/best")
+DEFAULT_ACT_RUN = local_path("scratch", "act-rtx-zeroshot/run-01")
+DEFAULT_ACT_CKPT = local_path("scratch", "s11v2-fit30k/best")
 DEFAULT_CROSSNET_SPEC = ROOT / "results/agent-bench/sup-v7bot-local.json"
-DEFAULT_SMOLVLA_CKPT = Path("F:/scratch/smolvla-sort-2026-12-02/bc_v3/bc_base_train512_10k/last")
-DEFAULT_DSRL_ACTOR = Path("F:/scratch/smolvla-sort-2026-12-02/dsrl/eval_dev400c/actor_run2_final.npz")
-DEFAULT_CONFIRM_STARTS = Path("F:/scratch/smolvla-sort-2026-12-02/starts/confirm400")
+DEFAULT_SMOLVLA_CKPT = local_path("scratch", "smolvla-sort-2026-12-02/bc_v3/bc_base_train512_10k/last")
+DEFAULT_DSRL_ACTOR = local_path("scratch", "smolvla-sort-2026-12-02/dsrl/eval_dev400c/actor_run2_final.npz")
+DEFAULT_CONFIRM_STARTS = local_path("scratch", "smolvla-sort-2026-12-02/starts/confirm400")
 DEFAULT_TOP_CAM = ROOT / "config/sim/top_camera_joint.json"
 
 

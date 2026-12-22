@@ -6,7 +6,7 @@ belong to). Writes ``<out>/blobs.jsonl`` (all blobs per case), ``<out>/causes.js
 ``<out>/fig/`` for the bad cases. The candidate rules (``--rules``) re-run ``locate_brick`` itself on a depth image
 with every point outside the chosen blob masked out, so the size, yaw and occlusion stages stay the production code.
 
-	PYTHONPATH=src python scripts/vla/topview_misloc_analyse.py --out C:/scratch/reverse-act/topview-misloc
+	PYTHONPATH=src python scripts/vla/topview_misloc_analyse.py --out <scratch>/reverse-act/topview-misloc
 """
 
 from __future__ import annotations

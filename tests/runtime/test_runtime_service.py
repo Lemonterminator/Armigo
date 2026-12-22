@@ -439,6 +439,73 @@ def test_engine_failure_is_recorded_as_failed_with_evidence_and_no_snapshot(rig)
 # -- budgets and the stop latch ----------------------------------------------------------------
 
 
+def test_two_workers_on_one_job_leave_the_winner_running(rig):
+	"""The loser is refused before it can supersede the winner's lease, so the job finishes."""
+	first, second = rig.service(), rig.service()
+	root = new_root(first)
+	job = first.submit_rollout(idempotency_key="k", snapshot_id=root.snapshot_id, program=make_program(20))
+	refused = []
+
+	def other_worker(*_):
+		if not refused:
+			try:
+				RolloutWorker(second, "w2").run(job)
+			except LedgerError as exc:
+				refused.append(exc)
+
+	status = RolloutWorker(first, "w1").run(job, hooks=FaultHooks(before_commit=other_worker))
+	assert refused and not isinstance(refused[0], StaleWorkerError)
+	assert status.state is JobState.SUCCEEDED
+
+
+def test_start_job_is_exclusive_across_threads(rig):
+	import threading
+
+	svc = rig.service()
+	root = new_root(svc)
+	job = svc.submit_rollout(idempotency_key="k", snapshot_id=root.snapshot_id, program=make_program(20))
+	ledgers = [rig.service().ledger for _ in range(6)]
+	barrier, won, lost = threading.Barrier(6), [], []
+
+	def start(i):
+		barrier.wait()
+		try:
+			won.append(ledgers[i].start_job(job, f"w{i}"))
+		except LedgerError as exc:
+			lost.append(exc)
+
+	threads = [threading.Thread(target=start, args=(i,)) for i in range(6)]
+	[t.start() for t in threads]
+	[t.join() for t in threads]
+	assert len(won) == 1 and len(lost) == 5
+	svc.ledger.assert_current(won[0])
+
+
+def test_parallel_submissions_cannot_exceed_the_budget(rig):
+	import threading
+
+	svc = rig.service(budget=RunBudget(max_rollouts=1))
+	root = new_root(svc)
+	services = [rig.service(budget=RunBudget(max_rollouts=1)) for _ in range(4)]
+	barrier, jobs, refused = threading.Barrier(4), [], []
+
+	def submit(i):
+		barrier.wait()
+		try:
+			jobs.append(
+				services[i].submit_rollout(
+					idempotency_key=f"k{i}", snapshot_id=root.snapshot_id, program=make_program(20)
+				)
+			)
+		except BudgetExceededError as exc:
+			refused.append(exc)
+
+	threads = [threading.Thread(target=submit, args=(i,)) for i in range(4)]
+	[t.start() for t in threads]
+	[t.join() for t in threads]
+	assert len(jobs) == 1 and len(refused) == 3
+
+
 def test_forking_a_new_branch_does_not_reset_the_run_budget(rig):
 	svc = rig.service(budget=RunBudget(max_rollouts=2))
 	root = new_root(svc)

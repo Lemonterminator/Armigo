@@ -7,7 +7,7 @@ predicted chunk are compared. Small simulator nondeterminism is known (shadow re
 match rate and the largest action difference.
 
 	PYTHONPATH=src OMP_NUM_THREADS=1 /e/digital_twin_armigo/.venv/Scripts/python.exe scripts/vla/grpo_prefix_check.py \
-		--n 16 --workers 8 --out F:/scratch/grpo/prefix-check
+		--n 16 --workers 8 --out <scratch>/grpo/prefix-check
 """
 
 from __future__ import annotations
@@ -28,8 +28,9 @@ ROOT = Path(__file__).resolve().parents[2]
 for _p in (ROOT / "src", ROOT / "scripts" / "vla"):
 	if str(_p) not in sys.path:
 		sys.path.insert(0, str(_p))
+from digital_twin_armigo.core.local_paths import local_path
 
-DEFAULT_CKPT = Path("C:/scratch/reverse-act/ablate/clean-lr1e-4/best")
+DEFAULT_CKPT = local_path("scratch", "reverse-act/ablate/clean-lr1e-4/best")
 
 
 class _Recording:

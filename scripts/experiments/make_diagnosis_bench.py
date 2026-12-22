@@ -2,8 +2,8 @@
 
 Usage:
 	python scripts/experiments/make_diagnosis_bench.py \\
-		--audit D:/Armigo_data_v2/audit/reviews.sqlite \\
-		--inventory D:/Armigo_data_v2/inventory \\
+		--audit <runs>/audit/reviews.sqlite \\
+		--inventory <runs>/inventory \\
 		--out config/agent_bench/diagnosis_bench/v1.json
 """
 

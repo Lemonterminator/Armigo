@@ -2,7 +2,7 @@
 
 Needs CUDA, torch and lerobot (skipped otherwise). The tiny model has one self-attention and one cross-attention
 expert layer, so both code paths run. The P0 test also needs ARMIGO_GPU_TESTS=1 and the P0 checkpoint.
-Run with the lerobot env:  PYTHONPATH=src;tests E:/il/lerobot-cuda/Scripts/python.exe -m pytest tests/vla/test_smolvla_fast_expert.py
+Run with the lerobot env:  PYTHONPATH=src;tests <lerobot python> -m pytest tests/vla/test_smolvla_fast_expert.py
 """
 
 from __future__ import annotations
@@ -10,12 +10,13 @@ from __future__ import annotations
 import importlib.util
 import os
 import sys
-from pathlib import Path
 
 import pytest
 from repo_paths import REPO_ROOT
 
 sys.path.insert(0, str(REPO_ROOT / "src"))
+from digital_twin_armigo.core.local_paths import local_path
+
 torch = pytest.importorskip("torch")
 pytest.importorskip("lerobot")
 pytestmark = pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")
@@ -25,7 +26,7 @@ TINY_SHAPES = {
 	"observation.images.top_depth_v2": (3, 52, 64),
 	"observation.images.wrist": (3, 48, 64),
 }
-P0 = Path("F:/scratch/smolvla-sort-2026-12-02/bc_v3/bc_base_train512_10k/last")
+P0 = local_path("scratch", "smolvla-sort-2026-12-02/bc_v3/bc_base_train512_10k/last")
 TASKS = [
 	"Move the held brick above the green plate and hold it there.",
 	"Move the held brick above the pink plate and hold it there.",

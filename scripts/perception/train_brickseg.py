@@ -16,10 +16,11 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.perception_nn.model import BrickSegUNet, export_onnx
 
 REPO = Path(__file__).resolve().parents[2]
-DEFAULT_DATA = Path("E:/Armigo_data_v3/perception/brickseg-v1")
+DEFAULT_DATA = local_path("runs_v3", "perception/brickseg-v1")
 INPUT_HW = (240, 320)
 MEAN = (0.485, 0.456, 0.406)
 STD = (0.229, 0.224, 0.225)

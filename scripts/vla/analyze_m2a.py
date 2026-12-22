@@ -6,7 +6,7 @@ condition: per trial the shift frame, the first observation that could see the m
 based on it, the first jaw-brick contact, whether that action came before contact, the TCP motion along the shift
 direction between the shift and the close command, and how far the brick was pushed before the close).
 
-	python scripts/vla/analyze_m2a.py F:/scratch/speedacc/m2a60 --out results/act_grasp_speedacc_2026-11-29/m2a
+	python scripts/vla/analyze_m2a.py <scratch>/speedacc/m2a60 --out results/act_grasp_speedacc_2026-11-29/m2a
 """
 
 from __future__ import annotations

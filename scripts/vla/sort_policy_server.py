@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Dedicated HTTP chunk prediction server for Round-1 SmolVLA sorting experiments.
 
-Runs inside ``E:\\il\\lerobot-cuda``. Supports:
+Runs inside the LeRobot environment. Supports:
   - ``--ckpt <dir>`` (loads a trained ``SmolVLAWithEndHead`` checkpoint)
   - ``--init-from <hf_id_or_dir> --normalizer <normalizer.json>`` (zero-update base / junction / armigo20k)
 

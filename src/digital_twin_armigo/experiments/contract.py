@@ -1,4 +1,4 @@
-"""Shared contract of the v2 experiment data (``D:/Armigo_data_v2``).
+"""Shared contract of the v2 experiment data (``<runs>``).
 
 Layout on disk::
 

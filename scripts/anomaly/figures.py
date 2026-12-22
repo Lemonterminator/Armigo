@@ -1,6 +1,6 @@
 """Illustrative figures for the anomaly v1 dataset: example crops with PatchCore scores, and score distributions.
 
-Run with the anomaly env:  E:/venvs/armigo-anomaly/Scripts/python.exe scripts/anomaly/figures.py
+Run with the anomaly env:  <detector python> scripts/anomaly/figures.py
 """
 
 from __future__ import annotations

@@ -16,10 +16,10 @@ against the teacher, the change against the MuJoCo prediction, gripper and end-s
 
 Four stages, three Pythons:
 
-	.venv/Scripts/python scripts/vla/act_rtx_zeroshot.py record --run E:/scratch/act-rtx-zeroshot/run-01 --n 16
-	E:/il/v/Scripts/python.exe scripts/vla/act_rtx_zeroshot.py render --run E:/scratch/act-rtx-zeroshot/run-01
-	E:/il/lerobot-cuda/Scripts/python.exe scripts/vla/act_rtx_zeroshot.py predict --run ... --ckpt E:/scratch/s11v2-fit30k/best
-	.venv/Scripts/python scripts/vla/act_rtx_zeroshot.py report --run E:/scratch/act-rtx-zeroshot/run-01
+	.venv/Scripts/python scripts/vla/act_rtx_zeroshot.py record --run <scratch>/act-rtx-zeroshot/run-01 --n 16
+	<isaac python> scripts/vla/act_rtx_zeroshot.py render --run <scratch>/act-rtx-zeroshot/run-01
+	<lerobot python> scripts/vla/act_rtx_zeroshot.py predict --run ... --ckpt <scratch>/s11v2-fit30k/best
+	.venv/Scripts/python scripts/vla/act_rtx_zeroshot.py report --run <scratch>/act-rtx-zeroshot/run-01
 """
 
 from __future__ import annotations
@@ -39,8 +39,9 @@ ROOT = Path(__file__).resolve().parents[2]
 for p in (ROOT / "src", ROOT / "scripts", ROOT / "scripts" / "anomaly"):
 	if str(p) not in sys.path:
 		sys.path.insert(0, str(p))
+from digital_twin_armigo.core.local_paths import local_path
 
-DEFAULT_TEACHER = Path("E:/scratch/vla-pilot-val/batches")
+DEFAULT_TEACHER = local_path("scratch", "vla-pilot-val/batches")
 WIDTH, HEIGHT = 640, 480
 TOP_CROP = (96, 0, 512, 416)  # constants.TOP_CROP (kept literal: the Isaac Python imports numpy only)
 MJ_VARIANTS = ("mj", "mj2", "mjflat")

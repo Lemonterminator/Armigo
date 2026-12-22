@@ -1,6 +1,6 @@
 """Isaac bridge server: Isaac Lab / PhysX behind a localhost ``multiprocessing.connection`` socket.
 
-Run it with the Isaac Python (``E:\\il\\v\\Scripts\\python.exe``); ``digital_twin_armigo.isaac_bridge.IsaacBridge`` spawns
+Run it with the Isaac Python (``<isaac python>``); ``digital_twin_armigo.isaac_bridge.IsaacBridge`` spawns
 it. One request at a time. See ``docs/ISAAC_BRIDGE.md`` for the protocol and the conventions.
 
 The scene is the stage 2 cell of ``stage2_expert.py`` (same robot USD, drives, contact sensors, joint-order helpers) built

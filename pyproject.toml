@@ -7,11 +7,18 @@ name = "digital-twin-armigo"
 version = "0.1.0"
 description = "SO-101 sorting cell digital twin assets and Isaac Lab / MuJoCo / Blender pipelines."
 requires-python = ">=3.12"
+readme = "README.md"
+keywords = ["robotics", "digital twin", "simulation", "mujoco", "so-101", "vision-language-action"]
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "assets/licenses/*"]
 dependencies = [
 	"numpy>=1.26",
 ]
+
+[project.urls]
+Homepage = "https://lemonterminator.github.io/Armigo/"
+Repository = "https://github.com/Lemonterminator/Armigo"
+Issues = "https://github.com/Lemonterminator/Armigo/issues"
 
 [project.optional-dependencies]
 catalog = ["fastapi>=0.115", "uvicorn>=0.30"]
@@ -36,15 +43,16 @@ agent = [
 	"httpx>=0.28",
 	"langgraph>=0.6",
 	"langgraph-checkpoint-sqlite>=2.0",
+	"pillow>=10",  # images sent to the language model
 ]
 
 [project.scripts]
-armigo-data = "digital_twin_armigo.catalog.cli:main"
-armigo-view = "digital_twin_armigo.viewer.cli:main"
-armigo-track = "digital_twin_armigo.tracking.cli:main"
-armigo-inventory = "digital_twin_armigo.inventory.cli:main"
-armigo-mcp = "digital_twin_armigo.agent.twin_mcp:main"
-armigo-sim = "digital_twin_armigo.mujoco_cell.cli:main"
+armigo-data = "digital_twin_armigo.cli:data"
+armigo-view = "digital_twin_armigo.cli:view"
+armigo-track = "digital_twin_armigo.cli:track"
+armigo-inventory = "digital_twin_armigo.cli:inventory"
+armigo-mcp = "digital_twin_armigo.cli:mcp"
+armigo-sim = "digital_twin_armigo.cli:sim"
 
 [dependency-groups]
 dev = [

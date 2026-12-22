@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.vla.sort_carry import (
 	DEFAULT_DETECTOR,
 	DEFAULT_SCRATCH_ROOT,
@@ -38,7 +39,7 @@ from digital_twin_armigo.vla.sort_carry import (
 	write_sort_episode,
 )
 
-LEROBOT_CUDA_PYTHON = Path("E:/il/lerobot-cuda/Scripts/python.exe")
+LEROBOT_CUDA_PYTHON = local_path("lerobot_python")
 _SCORER = None
 
 

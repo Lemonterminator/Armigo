@@ -19,6 +19,7 @@ from typing import Any
 import numpy as np
 
 from ..core.constants import BOWL_H, BOWL_R, FPS
+from ..core.local_paths import local_path
 from ..core.paths import project_root, require_checkout
 from .contract import (
 	POLICY_FIELDS,
@@ -67,7 +68,7 @@ SPLIT_SEED_STARTS: dict[str, int] = {
 
 REPO_ROOT = project_root()
 DEFAULT_DETECTOR = REPO_ROOT / "results/agent-bench/sup-v7bot-local.json"
-DEFAULT_SCRATCH_ROOT = Path("F:/scratch/smolvla-sort-2026-12-02")
+DEFAULT_SCRATCH_ROOT = local_path("scratch", "smolvla-sort-2026-12-02")
 
 
 def make_sort_task(plate: str, *, ood: bool = False) -> dict[str, Any]:
@@ -1651,7 +1652,9 @@ def run_policy_carry_and_hold(
 					latent_trace["step"].append(int(step_idx))
 			res = predictor.predict(payload)
 			if latent_actor is not None:
-				prev_pooled = np.asarray(res["pooled_prefix"], dtype=np.float32)
+				prev_pooled = np.asarray(res.get("pooled_prefix", ()), dtype=np.float32)
+				if prev_pooled.size == 0 or not np.isfinite(prev_pooled).all():
+					raise ValueError("policy reply lacks finite pooled_prefix features")
 			replan_idx += 1
 			inference_calls += 1
 			if "latency_ms" in res:
@@ -1987,7 +1990,7 @@ def managed_sort_policy_server(
 	init_from: str | None = None,
 	normalizer: Path | None = None,
 	init_seed: int = 20261202,
-	lerobot_python: Path = Path("E:/il/lerobot-cuda/Scripts/python.exe"),
+	lerobot_python: Path = local_path("lerobot_python"),
 	device: str = "cuda",
 	precision: str = "bf16",
 	log_dir: Path | None = None,

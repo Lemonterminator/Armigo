@@ -12,8 +12,8 @@ Only ``meta/segments.json`` changes (a ``.pre-roll.json`` copy is kept); ``Segme
 from there. ``--check DIR`` instead compares the rule against the ``roll_deg`` a current recorder wrote into a raw
 trace's segment events (run it on a fresh expert episode to confirm the backfill matches the live params).
 
-	.venv/Scripts/python scripts/vla/backfill_segment_roll.py E:/scratch/vla-pilot-train/lerobot
-	.venv/Scripts/python scripts/vla/backfill_segment_roll.py --check E:/scratch/parity-roll/expert
+	.venv/Scripts/python scripts/vla/backfill_segment_roll.py <scratch>/vla-pilot-train/lerobot
+	.venv/Scripts/python scripts/vla/backfill_segment_roll.py --check <scratch>/parity-roll/expert
 """
 
 from __future__ import annotations

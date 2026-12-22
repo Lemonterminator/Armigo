@@ -7,8 +7,8 @@ brick once per brick size in a physics cell.
 
 Needs MuJoCo (main repo venv)::
 
-	E:/digital_twin_armigo/.venv/Scripts/python.exe scripts/vla/build_grasp_prior_sidecar.py \
-		--dataset C:/scratch/reverse-act/export/train --episodes-dir C:/scratch/reverse-act/gen-train/episodes
+	.venv/Scripts/python scripts/vla/build_grasp_prior_sidecar.py \
+		--dataset <scratch>/reverse-act/export/train --episodes-dir <scratch>/reverse-act/gen-train/episodes
 """
 
 from __future__ import annotations

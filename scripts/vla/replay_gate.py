@@ -12,8 +12,8 @@ are compared exactly whenever its detector crop is bitwise equal, even if its fu
 crop reports the score delta instead (the decision is always exact);
 ``smoothness.clipped_frames`` is left out of the result (see ``compare_runs``).
 
-	PYTHONPATH=src .venv/Scripts/python scripts/vla/replay_gate.py --out E:/s0-scratch/gate
-	PYTHONPATH=src .venv/Scripts/python scripts/vla/replay_gate.py --out E:/s0-scratch/gate --cases 0 3 5
+	PYTHONPATH=src .venv/Scripts/python scripts/vla/replay_gate.py --out <scratch>/s0/gate
+	PYTHONPATH=src .venv/Scripts/python scripts/vla/replay_gate.py --out <scratch>/s0/gate --cases 0 3 5
 """
 
 from __future__ import annotations

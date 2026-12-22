@@ -385,6 +385,35 @@ def test_k_hat_stop_at_base_frame_plus_k_without_extra_call_and_threshold():
 	pol2.close()
 
 
+def test_one_failed_prefetch_neither_repeats_nor_ends_the_segment():
+	model = _DummyChunkModel(horizon=8, family="smolvla")
+	local = LocalChunkPredictor(model)
+
+	class Flaky:
+		calls = 0
+
+		def predict(self, payload):
+			self.calls += 1
+			if self.calls == 2:
+				raise RuntimeError("server restarting")
+			return local.predict(payload)
+
+	flaky = Flaky()
+	policy = ChunkClientPolicy(flaky, mode="async", replan_interval=4)
+	model.next_k_hat = 9
+	seg = policy_inputs(Segment("lift"))
+	policy.start(seg, 0)
+	try:
+		for f in range(12):
+			assert not policy.act(_make_obs(seg, segment_id=0, segment_frame=f)).done
+			while policy._pending_future is not None and not policy._pending_future.done():
+				threading.Event().wait(0.005)
+		assert policy.stats.failed_prefetches == 1
+		assert flaky.calls >= 3  # asked again and carried on
+	finally:
+		policy.close()
+
+
 def test_async_prefetch_and_stale_future_discard_on_segment_switch():
 	model = _DummyChunkModel(horizon=8, family="smolvla")
 	local = LocalChunkPredictor(model)

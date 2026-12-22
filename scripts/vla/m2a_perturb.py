@@ -12,8 +12,8 @@ Every trial uses the G0 contract (drift cameras, vote + drift alarm, perceived p
 query (episode frame, segment frame), the wrist checks of the scripted arms, the brick's projection in the wrist
 camera at each query (visibility), and the TCP / brick tracks of the grasp (``track``: frame, tcp xyz, brick xyz).
 
-	PYTHONPATH=src python scripts/vla/m2a_perturb.py --seed0 9700001 --n 60 --out F:/scratch/speedacc/m2a \\
-		--ckpt F:/scratch/grpo/r1/iter-0060 [--near-replan 10]
+	PYTHONPATH=src python scripts/vla/m2a_perturb.py --seed0 9700001 --n 60 --out <scratch>/speedacc/m2a \\
+		--ckpt <scratch>/grpo/r1/iter-0060 [--near-replan 10]
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 for p in (ROOT / "src", ROOT / "scripts" / "vla"):
 	if str(p) not in sys.path:
 		sys.path.insert(0, str(p))
+from digital_twin_armigo.core.local_paths import local_path
 
 ARMS = ("open", "w2s", "w2a", "live", "frozen", "frozen_approach")
 ACT_ARMS = ("live", "frozen", "frozen_approach")  # frozen_approach: blind approach only (see HybridTwin.freeze_wrist)
@@ -190,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
 	ap.add_argument("--seeds", default=None, help="comma-separated explicit seeds (overrides --seed0/--n)")
 	ap.add_argument("--arms", default=",".join(ARMS))
 	ap.add_argument("--conditions", default=",".join(CONDITIONS))
-	ap.add_argument("--ckpt", type=Path, default=Path("F:/scratch/grpo/r1/iter-0060"))
+	ap.add_argument("--ckpt", type=Path, default=local_path("scratch", "grpo/r1/iter-0060"))
 	ap.add_argument("--executor", choices=("legacy", "public"), default="public")
 	ap.add_argument("--open-scale", type=float, default=1.0, help="open arm: free-space approach scale (from M0)")
 	ap.add_argument("--near-replan", type=int, default=None, help="ACT arms: replan interval near the table")

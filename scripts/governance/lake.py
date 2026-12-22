@@ -12,9 +12,10 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.governance import bronze, gold, lake, silver
 
-DEFAULT_DB = Path("E:/Armigo_data_v3/governance/lake.sqlite")
+DEFAULT_DB = local_path("runs_v3", "governance/lake.sqlite")
 
 
 def _load_freeze(path: Path | None) -> dict | None:

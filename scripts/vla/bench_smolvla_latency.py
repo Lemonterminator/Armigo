@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""SmolVLA sort policy latency + numeric-parity bench (run in ``E:\\il\\lerobot-cuda``).
+"""SmolVLA sort policy latency + numeric-parity bench (run in the LeRobot environment).
 
 Two subcommands:
 
@@ -34,8 +34,9 @@ if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 if str(ROOT / "scripts" / "vla") not in sys.path:
 	sys.path.insert(0, str(ROOT / "scripts" / "vla"))
+from digital_twin_armigo.core.local_paths import local_path
 
-DEFAULT_CKPT = Path("F:/scratch/smolvla-sort-2026-12-02/bc_v3/bc_base_train512_10k/last")
+DEFAULT_CKPT = local_path("scratch", "smolvla-sort-2026-12-02/bc_v3/bc_base_train512_10k/last")
 
 
 def _sync() -> None:
@@ -244,7 +245,7 @@ def main() -> None:
 	ap = argparse.ArgumentParser(description=__doc__)
 	sub = ap.add_subparsers(dest="cmd", required=True)
 	m = sub.add_parser("make-inputs")
-	m.add_argument("--dataset", default="F:/scratch/smolvla-sort-2026-12-02/datasets/train512")
+	m.add_argument("--dataset", default=str(local_path("scratch", "smolvla-sort-2026-12-02/datasets/train512")))
 	m.add_argument("--n", type=int, default=200)
 	m.add_argument("--episodes", type=int, default=100)
 	m.add_argument("--seed", type=int, default=20261209)

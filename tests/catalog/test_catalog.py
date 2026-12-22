@@ -358,3 +358,30 @@ def test_exporter_code_patterns_resolve_to_files():
 	root = Path(jobs.__file__).resolve().parents[1]
 	dead = [p for p in jobs.EXPORTER_CODE_PATTERNS if not any(f.is_file() for f in root.glob(p))]
 	assert not dead, f"exporter hash patterns match no file: {dead}"
+
+
+def test_cli_reports_a_busy_worker_and_ends_an_abandoned_job(catalog, capsys):
+	from digital_twin_armigo.catalog import cli
+	from digital_twin_armigo.catalog.jobs import worker_lock
+
+	ident = report(catalog)
+	base = ["--root", str(catalog.root), "--home", str(catalog.home)]
+	export = [*base, "export", "--ids", ident, "--request-id", "r1"]
+	with worker_lock(catalog.home):
+		assert cli.main(export) == 3
+	shown = json.loads(capsys.readouterr().out)
+	assert shown["state"] == "QUEUED" and "queued" in shown["note"]
+
+	ledger = Jobs(catalog).ledger
+	ledger.start_job(shown["id"], "worker-that-died")
+	assert cli.main(export) == 1
+	assert "interrupted export" in json.loads(capsys.readouterr().out)["error"]
+
+
+def test_importing_a_folder_without_episodes_says_so(catalog, capsys):
+	from digital_twin_armigo.catalog import cli
+
+	(catalog.root / "my_sim").mkdir()
+	(catalog.root / "my_sim/sim_0000.json").write_text('{"success": true}', encoding="utf-8")
+	cli.main(["--root", str(catalog.root), "--home", str(catalog.home), "import", "my_sim"])
+	assert "nothing to import" in capsys.readouterr().err

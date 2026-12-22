@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Distil the SmolVLA sort policy's 10-step flow ODE into a 1-2 step student (pointwise trajectory distillation).
 
-Runs in ``E:\\il\\lerobot-cuda``. The student starts from the teacher checkpoint (P1); only the action expert trains
+Runs in the LeRobot environment. The student starts from the teacher checkpoint (P1); only the action expert trains
 (VLM, vision, state_proj and End-Step Head frozen, so the prefix and the DSRL actor's features are unchanged). Each
 step: one frozen prefix pass per observation, ``--noise-per-obs`` flow noises per observation, the teacher's 10-step
 Euler states on the student grid (online, no grad, sharing the prefix KV cache), then the student loss

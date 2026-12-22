@@ -2,7 +2,7 @@
 
 Run with the anomaly venv's python::
 
-    E:/venvs/armigo-anomaly/Scripts/python scripts/anomaly/infer_sup.py \
+    <detector python> scripts/anomaly/infer_sup.py \
         --ckpt results/anomaly/sup-lora/head-lora.pt --data results/anomaly/dataset-v4-isaac \
         --split-from results/anomaly/dataset-v4 --out results/anomaly/sup-lora/scores-isaac.npz
 

@@ -27,10 +27,11 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.agent.vla_grader import grade, load_reference, summarize
 
-LEROBOT_CUDA_PYTHON = Path("E:/il/lerobot-cuda/Scripts/python.exe")
-LEROBOT_CPU_PYTHON = Path("E:/il/lerobot/Scripts/python.exe")
+LEROBOT_CUDA_PYTHON = local_path("lerobot_python")
+LEROBOT_CPU_PYTHON = local_path("lerobot_export_python")
 DEFAULT_DETECTOR = ROOT / "results/agent-bench/sup-v7bot-local.json"
 DEFAULT_REPO_ID = "local/armigo-six-face"
 S4_SUCCESS_GATE = 0.95
@@ -38,7 +39,7 @@ S6_CLASS_RATIO_GATE = 0.80
 
 
 def default_lerobot_python() -> Path:
-	"""Return ``E:\\il\\lerobot-cuda\\Scripts\\python.exe`` if present, else ``E:\\il\\lerobot\\Scripts\\python.exe``."""
+	"""The CUDA LeRobot environment if present, else the one that only exports."""
 	return LEROBOT_CUDA_PYTHON if LEROBOT_CUDA_PYTHON.exists() else LEROBOT_CPU_PYTHON
 
 

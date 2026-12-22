@@ -19,17 +19,17 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.agent.brick_pose_nn import BrickSegNet, peaks
 from digital_twin_armigo.core.constants import SO101_MJCF_DIR, TOP_CROP
 from digital_twin_armigo.core.joints import normalized_to_rad, rad_to_normalized
 from digital_twin_armigo.mujoco_cell.cell import Cell
 from digital_twin_armigo.mujoco_cell.layout import sample_layout
 
-DEFAULT_REAL_REF = Path("C:/Users/Jiang/.gemini/antigravity/scratch/hackjunction/artifacts/isaac_test/real_ref")
-DEFAULT_STUDIO = Path(
-	"C:/Users/Jiang/.gemini/antigravity/scratch/hackjunction/data/studio/af9b173a-ee59-4e24-97c8-be71dba701ce"
-)
-DEFAULT_OUT = Path("C:/scratch/brickseg-real/compare")
+# Real camera frames and a real recording of the arm; both are private and not part of this repository.
+DEFAULT_REAL_REF = local_path("scratch", "real/real_ref")
+DEFAULT_STUDIO = local_path("scratch", "real/studio")
+DEFAULT_OUT = local_path("scratch", "brickseg-real/compare")
 CLASS_COLOURS_RGB = {
 	1: (0, 255, 0),
 	2: (0, 0, 255),

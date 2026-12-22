@@ -256,8 +256,11 @@ def test_held_resume_from_disk_parks_on_the_belief_identically(tmp_path):
 def test_real_detector_resume_from_disk_exactly(tmp_path):
 	if not DETECTOR.is_file():
 		pytest.skip("detector spec not present")
-	from digital_twin_armigo.inspection.scorer import default_sup_scorer
+	from digital_twin_armigo.inspection.scorer import DEFAULT_ANOMALY_PYTHON, default_sup_scorer
 
+	checkpoint = DETECTOR.parent / json.loads(DETECTOR.read_text(encoding="utf-8"))["checkpoint"]
+	if not (checkpoint.is_file() and DEFAULT_ANOMALY_PYTHON.is_file()):
+		pytest.skip("detector weights or the detector's Python environment not present")
 	scorer = default_sup_scorer(DETECTOR)
 	try:
 		full = run_full(HeldExpert, tmp_path / "full", scorer)

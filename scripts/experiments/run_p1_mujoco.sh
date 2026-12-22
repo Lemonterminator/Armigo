@@ -12,5 +12,5 @@ for det in v7bot v6; do
 		--suite dev_suite_700001 --detector $det --workers "$W"
 done
 for b in p1-bench16 p1-dev; do
-	$PY -m digital_twin_armigo.experiments.report --root D:/Armigo_data_v2 --batch $b --compare truth-v6 truth-v7bot
+	$PY -m digital_twin_armigo.experiments.report --root ${ARMIGO_RUNS:-data/runs/v2} --batch $b --compare truth-v6 truth-v7bot
 done

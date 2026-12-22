@@ -6,7 +6,7 @@ legacy lifted, first stable hand-off, median / P95 hand-off of successes, within
 paired wins / losses vs the reference) and ``gate0.json``.
 
 	python scripts/vla/analyze_speedacc_m0.py --out results/act_grasp_speedacc_2026-11-29/m0 \\
-		script=F:/scratch/speedacc/m0_g0_200/scripted/scripted-vote-alarm r1_legacy=... [--history ARM=DIR ...]
+		script=<scratch>/speedacc/m0_g0_200/scripted/scripted-vote-alarm r1_legacy=... [--history ARM=DIR ...]
 """
 
 from __future__ import annotations

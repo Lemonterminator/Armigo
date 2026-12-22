@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import http.client
 import json
+import logging
 import threading
 from collections.abc import Mapping
 from concurrent.futures import CancelledError, Future, ThreadPoolExecutor
@@ -30,6 +31,7 @@ from .server import (
 	encode_image,
 )
 
+LOG = logging.getLogger(__name__)
 DEFAULT_ASYNC_REPLAN_INTERVAL = 25
 TRANSPORTS: tuple[str, ...] = ("json", "binary")
 
@@ -86,6 +88,35 @@ def extract_student_images(raw_images: Mapping[str, Any]) -> dict[str, np.ndarra
 		"top_depth_v2": top_depth_v2,
 		"wrist": wrist,
 	}
+
+
+def check_chunk_reply(reply: Any) -> dict[str, Any]:
+	"""``reply`` of a ``/predict`` call if it is complete and finite, otherwise ``ValueError``.
+
+	The robot side treats ``ValueError`` as a policy fault and lets the script take over; a NaN joint target or a
+	missing field must never get past this point.
+	"""
+	if not isinstance(reply, Mapping):
+		raise ValueError(f"policy reply must be an object, got {type(reply).__name__}")
+	missing = [k for k in ("actions", "end_step_probs", "predicted_end_step") if k not in reply]
+	if missing:
+		raise ValueError(f"policy reply lacks {missing}")
+	try:
+		actions = np.asarray(reply["actions"], dtype=np.float64)
+		probs = np.asarray(reply["end_step_probs"], dtype=np.float64)
+		end = int(reply["predicted_end_step"])
+	except (TypeError, ValueError, OverflowError) as exc:
+		raise ValueError(f"policy reply is not numeric: {exc}") from exc
+	if actions.ndim != 2 or actions.shape[0] < 1 or actions.shape[1] != ACTION_DIM:
+		raise ValueError(f"invalid predicted actions shape {actions.shape}")
+	horizon = actions.shape[0]
+	if probs.shape != (horizon + 2,):
+		raise ValueError(f"end_step_probs shape {probs.shape} != expected ({horizon + 2},)")
+	if not (np.isfinite(actions).all() and np.isfinite(probs).all()):
+		raise ValueError("policy reply holds non-finite numbers")
+	if not 0 <= end <= horizon + 1:
+		raise ValueError(f"predicted_end_step {end} outside 0..{horizon + 1}")
+	return reply
 
 
 class RemoteChunkPredictor:
@@ -222,12 +253,12 @@ class RemoteChunkPredictor:
 		if self.transport == "binary":
 			for cam_name in STUDENT_CAMERA_NAMES:
 				wire_payload[cam_name] = np.asarray(payload[cam_name], dtype=np.uint8)
-			return self._request_binary("/predict", wire_payload)
+			return check_chunk_reply(self._request_binary("/predict", wire_payload))
 		for cam_name in STUDENT_CAMERA_NAMES:
 			wire_payload[cam_name] = encode_image(
 				np.asarray(payload[cam_name], dtype=np.uint8), encoding=self._image_encoding
 			)
-		return self._request_json("POST", "/predict", wire_payload)
+		return check_chunk_reply(self._request_json("POST", "/predict", wire_payload))
 
 	def close(self) -> None:
 		with self._conns_lock:
@@ -257,6 +288,7 @@ class ClientPolicyStats:
 	cancelled_prefetches: int = 0
 	stale_discarded: int = 0
 	stop_events: int = 0
+	failed_prefetches: int = 0
 	total_latency_ms: float = 0.0
 
 	@property
@@ -486,6 +518,15 @@ class ChunkClientPolicy:
 				if self._pending_future is fut:
 					self._pending_future = None
 					self._pending_tag = None
+			return
+		except Exception as exc:  # noqa: BLE001 - one failed prefetch must not repeat on every later frame
+			# The running chunk stays; once it runs out, act() asks again synchronously and reports a lasting fault.
+			with self._lock:
+				self.stats.failed_prefetches += 1
+				if self._pending_future is fut:
+					self._pending_future = None
+					self._pending_tag = None
+			LOG.warning("policy prefetch failed: %s: %s", type(exc).__name__, exc)
 			return
 
 		with self._lock:

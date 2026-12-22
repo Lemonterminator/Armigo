@@ -1,10 +1,10 @@
 """RL round 2026-11-30 dev comparison: each RL checkpoint vs r1 (and vs the script) on the same layouts.
 
-Reads F:/scratch/rl/dev/<arm>/<condition>/candidate/results.jsonl (scripts/vla/final_m3.py, run_dev_eval.sh) and the
+Reads <scratch>/rl/dev/<arm>/<condition>/candidate/results.jsonl (scripts/vla/final_m3.py, run_dev_eval.sh) and the
 script rows; paired first stable hand-off (Newcombe, 95 %), overall with one scripted retry, median hand-off frames and
 the paired time ratio vs r1, failure types (tipped = tilt > 10 deg).
 
-	python scripts/vla/rl_dev_compare.py F:/scratch/rl/dev results/act_grasp_rl_ppo_2026-11-30/dev/compare.json
+	python scripts/vla/rl_dev_compare.py <scratch>/rl/dev results/act_grasp_rl_ppo_2026-11-30/dev/compare.json
 """
 
 from __future__ import annotations

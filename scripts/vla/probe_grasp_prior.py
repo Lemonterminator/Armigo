@@ -12,8 +12,8 @@ shift size and segment phase:
 
 Probe ② (prior fixed, brick moved in the images) needs re-rendering and lands with the G0 perturbation tooling.
 
-	E:/il/lerobot-cuda/Scripts/python.exe scripts/vla/probe_grasp_prior.py \
-		--checkpoint C:/scratch/reverse-act/train-02-prior-5k/best --dataset C:/scratch/reverse-act/export/val
+	<lerobot python> scripts/vla/probe_grasp_prior.py \
+		--checkpoint <scratch>/reverse-act/train-02-prior-5k/best --dataset <scratch>/reverse-act/export/val
 """
 
 from __future__ import annotations

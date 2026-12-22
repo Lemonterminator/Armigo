@@ -5,9 +5,9 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 export PYTHONPATH=src
-PY=E:/digital_twin_armigo/.venv/Scripts/python
-ROOT=E:/Armigo_data_v3/governance/capacity_runs
-OUT_MD=E:/Armigo_data_v3/governance/capacity.md
+PY=${PY:-python}
+ROOT=${ARMIGO_RUNS_V3:-data/runs/v3}/governance/capacity_runs
+OUT_MD=${ARMIGO_RUNS_V3:-data/runs/v3}/governance/capacity.md
 BENCH_SUITE=$(mktemp -t p2_dev8_XXXXXX.json)
 trap 'rm -f "$BENCH_SUITE"' EXIT
 

@@ -1,4 +1,4 @@
-"""Batch report: ``python -m digital_twin_armigo.experiments.report --root D:/Armigo_data_v2 --batch p1-bench16``.
+"""Batch report: ``python -m digital_twin_armigo.experiments.report --root <runs> --batch p1-bench16``.
 
 Scans ``<root>/runs/<batch>/<engine>/<group>/<episode>/`` (``episode.json`` or only ``run_status.json``), scores every
 episode and writes ``<root>/reports/<batch>/{scores.jsonl,summary.json,SUMMARY.md}``. ``plan.json`` beside a group
@@ -234,7 +234,7 @@ def write_report(root: Path, batch: str, compare: tuple[str, str] | None = None,
 
 def main(argv=None) -> int:
 	parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-	parser.add_argument("--root", required=True, help="data root, e.g. D:/Armigo_data_v2")
+	parser.add_argument("--root", required=True, help="data root, e.g. <runs>")
 	parser.add_argument("--batch", required=True)
 	parser.add_argument("--compare", nargs=2, metavar=("GROUP_A", "GROUP_B"), help="paired difference B - A")
 	parser.add_argument("--bootstrap", type=int, default=BOOTSTRAP_B)

@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.inspection.scorer import default_sup_scorer
 from digital_twin_armigo.vla.sort_carry import (
 	DEFAULT_DETECTOR,
@@ -47,7 +48,7 @@ from digital_twin_armigo.vla.sort_carry import (
 )
 
 _SCORER = None
-DEFAULT_CALIB_CACHE = "F:/scratch/calib_cache"
+DEFAULT_CALIB_CACHE = str(local_path("scratch", "calib_cache"))
 DEFAULT_REQUIRE_RENDERER = "NVIDIA GeForce RTX 5090"
 GPU_BUSY_MEM_MIB = 4000
 GPU_BUSY_UTIL_PCT = 30
@@ -887,7 +888,7 @@ def main(argv: list[str] | None = None) -> int:
 	p.add_argument("--noise-seed-salt", type=int, default=0, help="repeat k: independent flow noise (seeds +k*1000); 0 = original")
 	p.add_argument("--record-episodes", type=Path, default=None, help="self-imitation: render every frame and write kept branches (success, release in target) as sort episodes here; not an eval run")
 	p.add_argument("--pad-to-max", action=argparse.BooleanOptionalAction, default=True, help="batched mode: fixed batch shape for run-to-run reproducibility (default on; a fixed shape is bitwise, other shapes change numerics)")
-	p.add_argument("--server-python", type=Path, default=None, help="python of the policy-server env (default E:/il/lerobot-cuda)")
+	p.add_argument("--server-python", type=Path, default=None, help="python of the policy-server env (default <lerobot python>)")
 	p.add_argument("--server-startup-timeout", type=float, default=120.0)
 	p.add_argument("--cuda-graph", action=argparse.BooleanOptionalAction, default=True, help="serve with --cuda-graph (bitwise equal to eager, ~30%% less wall)")
 	p.add_argument("--calib-cache", default=DEFAULT_CALIB_CACHE, help="ARMIGO_CALIB_CACHE dir when the env var is unset (reuses identical hand-eye calibrations; bitwise). Empty string: off")

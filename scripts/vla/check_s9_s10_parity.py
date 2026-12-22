@@ -13,8 +13,8 @@ clears its action queue at every segment switch.
 
 Two stages, because MuJoCo lives in the repo ``.venv`` and LeRobot in the CUDA env:
 
-	.venv/Scripts/python scripts/vla/check_s9_s10_parity.py record --out E:/scratch/parity-a2
-	E:/il/lerobot-cuda/Scripts/python.exe scripts/vla/check_s9_s10_parity.py compare --out E:/scratch/parity-a2
+	.venv/Scripts/python scripts/vla/check_s9_s10_parity.py record --out <scratch>/parity-a2
+	<lerobot python> scripts/vla/check_s9_s10_parity.py compare --out <scratch>/parity-a2
 """
 
 from __future__ import annotations

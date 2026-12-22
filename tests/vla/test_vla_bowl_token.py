@@ -1,6 +1,6 @@
 """ACT bowl token (docs/vla/BOWL_CHANNEL_PAIRED_PLAN_2026-11-23.md Task 1).
 
-Needs torch + lerobot: ``$env:PYTHONPATH="src;tests"; E:\\il\\lerobot-cuda\\Scripts\\python.exe tests/vla/test_vla_bowl_token.py``. Under the repo
+Needs torch + lerobot: ``$env:PYTHONPATH="src;tests"; <lerobot python> tests/vla/test_vla_bowl_token.py``. Under the repo
 ``.venv`` (no torch) the module is skipped by pytest.
 """
 
@@ -21,7 +21,7 @@ if str(ROOT / "src") not in sys.path:
 if importlib.util.find_spec("torch") is None or importlib.util.find_spec("lerobot") is None:
 	import pytest
 
-	pytest.skip("needs torch and lerobot (run under E:/il/lerobot-cuda)", allow_module_level=True)
+	pytest.skip("needs torch and lerobot (run under <lerobot python>)", allow_module_level=True)
 
 import torch
 

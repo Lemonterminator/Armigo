@@ -6,7 +6,7 @@ the empty-bowl baseline depth, the top RGB, a MuJoCo segmentation render of the 
 the estimated and true camera poses, the bowl positions the agent used, the true brick pose and size, the perceived
 estimate, and the body names. Nothing in the agent changes.
 
-	PYTHONPATH=src CUDA_VISIBLE_DEVICES= python scripts/vla/topview_misloc_dump.py --out C:/scratch/reverse-act/topview-misloc
+	PYTHONPATH=src CUDA_VISIBLE_DEVICES= python scripts/vla/topview_misloc_dump.py --out <scratch>/reverse-act/topview-misloc
 """
 
 from __future__ import annotations

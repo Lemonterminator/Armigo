@@ -23,11 +23,12 @@ from typing import Protocol, Self
 
 import numpy as np
 
+from ..core.local_paths import local_path
 from ..core.paths import project_root, require_checkout
 
 REPO_ROOT = project_root()
-# Python with PyTorch that runs the score server; the default is the environment of the development machine.
-DEFAULT_ANOMALY_PYTHON = Path(os.environ.get("ARMIGO_ANOMALY_PYTHON") or "E:/venvs/armigo-anomaly/Scripts/python.exe")
+# Python with PyTorch that runs the score server.
+DEFAULT_ANOMALY_PYTHON = local_path("anomaly_python")
 DEFAULT_SERVER_SCRIPT = REPO_ROOT / "scripts" / "anomaly" / "score_server.py"
 _SERVER_NEEDS = "the anomaly score server (scripts/anomaly/score_server.py)"
 

@@ -2,7 +2,7 @@
 
 Usage::
 
-    E:/venvs/armigo-anomaly/Scripts/python scripts/anomaly/score.py crop1.png crop2.png some_dir/ [--model-dir DIR]
+    <detector python> scripts/anomaly/score.py crop1.png crop2.png some_dir/ [--model-dir DIR]
 
 Inputs are square RGB crops around the brick as ``render_dataset.py`` writes them (any size; resized to the model's
 input). Prints one JSON object: per image its anomaly ``score``, the ``threshold`` chosen on validation normals and

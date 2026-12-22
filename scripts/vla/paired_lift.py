@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
+from digital_twin_armigo.core.local_paths import local_path
 
 from eval_closed_loop import managed_policy_server
 from paired_lift_phases import (
@@ -31,8 +32,8 @@ from paired_lift_phases import (
 )
 from paired_lift_trial import run_trial
 
-R1 = Path("F:/scratch/grpo/r1/iter-0060")
-HISTORY = Path("F:/scratch/rl/dev/r1")
+R1 = local_path("scratch", "grpo/r1/iter-0060")
+HISTORY = local_path("scratch", "rl/dev/r1")
 SCHEMA = "paired-lift-v1"
 SMOKE_KEYS = tuple((cond, seed) for cond in CONDITIONS for seed in (9740001, 9740023, 9740037, 9740067))
 

@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.agent.brick_pose_nn import (
 	BrickSegNet,
 	NetOut,
@@ -39,7 +40,7 @@ from digital_twin_armigo.agent.wrist_localize import (
 	localize_from_wrist,
 )
 
-DEFAULT_DATA = Path("E:/Armigo_data_v3/perception/brickseg-v1")
+DEFAULT_DATA = local_path("runs_v3", "perception/brickseg-v1")
 METHODS = ("lab", "unet-rect", "unet-pnp")
 
 PREREG_THRESHOLDS = {

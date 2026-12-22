@@ -178,6 +178,24 @@ def test_policies_enter_the_group_name_and_identity_but_not_the_url(policy_files
 	}
 
 
+def test_a_policy_file_may_have_a_download_folder_and_a_second_published_version(policy_files, monkeypatch):
+	root, spec = policy_files
+	monkeypatch.setenv("ARMIGO_MODELS", str(root / "models"))
+	first = spec["smolvla"]["protocol"]
+	sha = spec["smolvla"]["protocol_sha256"]
+	spec["smolvla"].update(
+		protocol=["{models}/protocol_v3.json", first],
+		protocol_sha256=["0" * 64, runner._sha256(root / "actor.npz"), sha],
+	)
+	runner.POLICIES.write_text(json.dumps(spec), encoding="utf-8")
+	assert runner._policy_spec("smolvla")["protocol"] == first
+	(root / "models").mkdir()
+	(root / "models/protocol_v3.json").write_bytes((root / "actor.npz").read_bytes())
+	found = runner._policy_spec("smolvla")
+	assert found["protocol"] == str(root / "models" / "protocol_v3.json")
+	assert found["protocol_sha256"] == runner._sha256(root / "actor.npz")
+
+
 def test_a_changed_policy_file_or_a_missing_url_is_refused(policy_files):
 	root, _ = policy_files
 	with pytest.raises(SystemExit, match="--sort-url"):

@@ -9,13 +9,13 @@ target has dropped half-way from its value at segment start to its minimum withi
 ``closed`` (repo .venv or any numpy python): student eval episode vs the paired teacher episode on the same layout,
 comparing measured joint state at each side's own close frame.
 
-	python scripts/vla/diag_grasp_precision.py closed --eval E:/scratch/s11-long-03-eval
+	python scripts/vla/diag_grasp_precision.py closed --eval <scratch>/s11-long-03-eval
 
 ``open`` (LeRobot CUDA env): the model predicts from teacher frames of the dataset; compares the predicted joint target
 at the close frame with the teacher's target, from anchors at segment start and at segment start + 50 (replan 50).
 
-	E:/il/lerobot-cuda/Scripts/python.exe scripts/vla/diag_grasp_precision.py open \\
-		--ckpt E:/scratch/s11-long-03/best --dataset E:/scratch/vla-pilot-val/lerobot --out E:/scratch/diag-val.json
+	<lerobot python> scripts/vla/diag_grasp_precision.py open \\
+		--ckpt <scratch>/s11-long-03/best --dataset <scratch>/vla-pilot-val/lerobot --out <scratch>/diag-val.json
 """
 
 from __future__ import annotations

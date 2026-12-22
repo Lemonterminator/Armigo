@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""DSRL (noise-space SAC) for the frozen SmolVLA sort policy P1. Runs in ``E:\\il\\lerobot-cuda``.
+"""DSRL (noise-space SAC) for the frozen SmolVLA sort policy P1. Runs in the LeRobot environment.
 
 Each round: sample training layouts, run ``sort_eval.py`` (MuJoCo ``.venv``) with the current numpy actor in sample
 mode (the eval writes one npz of latent decisions per branch), add them to the replay buffer, run SAC updates on the
@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(ROOT / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.vla.dsrl import (  # noqa: E402
 	LATENT_BOUND,
 	LATENT_DIMS,
@@ -36,7 +37,7 @@ from digital_twin_armigo.vla.dsrl import (  # noqa: E402
 	write_init_actor,
 )
 
-SCRATCH = Path("F:/scratch/smolvla-sort-2026-12-02")
+SCRATCH = local_path("scratch", "smolvla-sort-2026-12-02")
 P1_CKPT = SCRATCH / "bc_v3/bc_base_train512_10k/last"
 VENV_PY = ROOT / ".venv/Scripts/python.exe"
 DEFAULT_POOLS = ("train512", "train_narrow", "train_selfimit_narrow", "train_dagger_r1_narrow", "train_dagger_r1_wide")

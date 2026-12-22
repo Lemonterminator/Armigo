@@ -2,11 +2,11 @@
 
 Python environments:
   - Repo ``.venv`` (numpy, pytest, mujoco, no torch/lerobot):
-      ``E:\\digital_twin_armigo\\.venv\\Scripts\\python.exe -m pytest tests/vla/test_vla_s9_losses.py -v``
+      ``.venv/Scripts/python -m pytest tests/vla/test_vla_s9_losses.py -v``
       Executes all pure-numpy Data Contract v1, 38-dim state encoding, dataset masking / ``let_go`` synthesis /
       takeover cutoff / normalizer, and End-Step F1 metrics tests (torch/lerobot tests skip cleanly).
-  - CUDA training env ``E:\\il\\lerobot-cuda`` (torch 2.11+cu130, lerobot 0.6.0, transformers, RTX 5090):
-      ``$env:PYTHONPATH="src;tests"; E:\\il\\lerobot-cuda\\Scripts\\python.exe tests/vla/test_vla_s9_losses.py``
+  - CUDA training env the LeRobot environment (torch 2.11+cu130, lerobot 0.6.0, transformers, RTX 5090):
+      ``$env:PYTHONPATH="src;tests"; <lerobot python> tests/vla/test_vla_s9_losses.py``
       Executes EVERY test including real LeRobot v3 video dataset loading, ACTWithEndHead & SmolVLAWithEndHead
       forward+backward gradient checks, CUDA bf16 AMP, checkpoint round-trip, and ``scripts/vla/train.py`` CLI smoke runs.
 """
@@ -26,7 +26,7 @@ from repo_paths import REPO_ROOT
 
 try:
 	import pytest
-except ImportError:  # pragma: no cover - E:\il\lerobot-cuda runs directly without pytest installed
+except ImportError:  # pragma: no cover - <lerobot python> runs directly without pytest installed
 
 	class _PytestFallback:
 		@staticmethod

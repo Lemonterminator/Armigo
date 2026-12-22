@@ -1,7 +1,7 @@
 """Data Contract v1 constants, 38-dim state encoding, and normalizer (pure numpy/optional torch/safetensors).
 
 Must remain free of ``mujoco`` and planner diagnostic dependencies so both the repo ``.venv`` and the CUDA
-training environment (``E:\\il\\lerobot-cuda``) can import and execute it identically.
+LeRobot training environment can import and execute it identically.
 """
 
 from __future__ import annotations

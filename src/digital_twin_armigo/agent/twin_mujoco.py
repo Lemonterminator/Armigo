@@ -23,6 +23,7 @@ from ..core.benchmarks import SENSITIVITY_MATRIX
 from ..core.camera import CameraPose, look_from
 from ..core.constants import BOWL_R, FPS, PHASES, REST_U
 from ..core.joints import normalized_to_rad
+from ..core.local_paths import local_path
 from ..core.metrics import evaluate_episode_health, motion_smoothness
 from ..core.paths import config_dir, project_root, robot_workdir
 from ..core.physics import NonIdealityCfg, load_physics_spec
@@ -985,7 +986,7 @@ class TwinMujoco:
 		if self._brick_net is None:
 			from .brick_pose_nn import BrickSegNet
 
-			onnx_p = self.segmenter_onnx or Path("E:/Armigo_data_v3/perception/brickseg-v1/model/brickseg.onnx")
+			onnx_p = self.segmenter_onnx or local_path("runs_v3", "perception/brickseg-v1/model/brickseg.onnx")
 			self._brick_net = BrickSegNet(onnx_p)
 		return self._brick_net
 

@@ -1,6 +1,6 @@
 """Client of the Isaac bridge server (``scripts/isaac/bridge_server.py``): Isaac PhysX as a second physics engine.
 
-The server runs in the Isaac Lab environment (``E:\\il\\v``); this client runs in the main environment and talks to it
+The server runs in the Isaac Lab environment (the Isaac Lab environment); this client runs in the main environment and talks to it
 over :mod:`multiprocessing.connection` on localhost (see :mod:`.codec` for the wire format). Conventions:
 
 - joints are in :data:`digital_twin_armigo.core.constants.JOINTS` order (gripper last), radians, world = robot base frame
@@ -27,12 +27,13 @@ from pathlib import Path
 
 import numpy as np
 
+from ..core.local_paths import local_path
 from ..core.paths import project_root, require_checkout
 from . import codec
 
 ROOT = project_root()
 SERVER_SCRIPT = ROOT / "scripts" / "isaac" / "bridge_server.py"
-ISAAC_PYTHON = r"E:\il\v\Scripts\python.exe"
+ISAAC_PYTHON = str(local_path("isaac_python"))
 SCENE_VERSION = 1
 CAMERAS = ("top", "front", "wrist_cam")
 

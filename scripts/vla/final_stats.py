@@ -9,7 +9,7 @@ Per engine x condition, candidate vs script on the same layouts:
 - also: hand-off within 5 s (150 frames) of the grasp start /400, P95 of the common successes, exit reasons, false
   holds, policy-fault fallbacks, crashes (infrastructure, reported).
 
-	python scripts/vla/final_stats.py F:/scratch/speedacc/final/mujoco results/act_grasp_speedacc_2026-11-29/final/mujoco
+	python scripts/vla/final_stats.py <scratch>/speedacc/final/mujoco results/act_grasp_speedacc_2026-11-29/final/mujoco
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 """CLI: scan a batch, run automatic triage (R1-R8), join audit verdicts, and write the failure ledger.
 
 Usage:
-	python scripts/experiments/failure_ledger.py --root E:/Armigo_data_v3 --batch p2-dev-r2 --round 01
+	python scripts/experiments/failure_ledger.py --root <runs_v3> --batch p2-dev-r2 --round 01
 """
 
 from __future__ import annotations
@@ -12,10 +12,11 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.experiments.ledger import build_ledger, render_ledger_md, triage_batch
 from digital_twin_armigo.inventory import audit
 
-DEFAULT_ROOT = Path("E:/Armigo_data_v3")
+DEFAULT_ROOT = local_path("runs_v3")
 
 
 def _format_round(value: str) -> str:

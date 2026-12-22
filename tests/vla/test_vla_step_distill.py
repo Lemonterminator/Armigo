@@ -1,6 +1,6 @@
 """SmolVLA flow step distillation (vla/step_distill.py + scripts/vla/sort_step_distill.py) on a tiny model (CPU).
 
-Run with the lerobot env:  PYTHONPATH=src;tests E:/il/lerobot-cuda/Scripts/python.exe -m pytest tests/vla/test_vla_step_distill.py
+Run with the lerobot env:  PYTHONPATH=src;tests <lerobot python> -m pytest tests/vla/test_vla_step_distill.py
 """
 
 from __future__ import annotations

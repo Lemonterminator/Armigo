@@ -8,7 +8,6 @@ import os
 import struct
 import sys
 from collections.abc import Mapping
-from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -19,6 +18,7 @@ from repo_paths import REPO_ROOT
 if str(REPO_ROOT / "src") not in sys.path:
 	sys.path.insert(0, str(REPO_ROOT / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path
 from digital_twin_armigo.vla import wire
 from digital_twin_armigo.vla.client_policy import RemoteChunkPredictor
 from digital_twin_armigo.vla.contract import ACTION_DIM, STUDENT_CAMERAS
@@ -330,8 +330,8 @@ def test_binary_validation_errors_reach_the_client_as_json():
 
 # --- real SmolVLA sort server (opt-in: ARMIGO_GPU_TESTS=1, P0 checkpoint, lerobot-cuda env) ------------------------
 
-_P0 = Path("F:/scratch/smolvla-sort-2026-12-02/bc_v3/bc_base_train512_10k/last")
-_LEROBOT_PY = Path("E:/il/lerobot-cuda/Scripts/python.exe")
+_P0 = local_path("scratch", "smolvla-sort-2026-12-02/bc_v3/bc_base_train512_10k/last")
+_LEROBOT_PY = local_path("lerobot_python")
 
 
 @pytest.mark.skipif(

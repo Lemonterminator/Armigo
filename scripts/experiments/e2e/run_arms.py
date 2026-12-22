@@ -13,7 +13,6 @@ import os
 
 for _k in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
 	os.environ.setdefault(_k, "1")
-os.environ.setdefault("ARMIGO_CALIB_CACHE", "F:/armigo/scratch/calib_cache")
 
 import argparse
 import contextlib
@@ -24,6 +23,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "scripts" / "vla"))
+
+from digital_twin_armigo.core.local_paths import local_path
+
+os.environ.setdefault("ARMIGO_CALIB_CACHE", str(local_path("scratch", "calib_cache")))
 
 ARMS = {
 	"A": ["--camera", "drift"],
@@ -49,10 +52,10 @@ def main() -> int:
 	p.add_argument("--suite", required=True)
 	p.add_argument("--batch", required=True)
 	p.add_argument("--arms", default="A,B,C,B0")
-	p.add_argument("--root", default="E:/Armigo_data_v2_e2e")
+	p.add_argument("--root", default=str(local_path("runs_e2e")))
 	p.add_argument("--workers", type=int, default=12)
 	p.add_argument("--case-limit", type=int)
-	p.add_argument("--detector-spec", default="E:/digital_twin_armigo/results/anomaly/models-sup/sup-v7bot.json")
+	p.add_argument("--detector-spec", default=str(REPO / "results/anomaly/models-sup/sup-v7bot.json"))
 	a = p.parse_args()
 	arms = a.arms.split(",")
 	if bad := [x for x in arms if x not in ARMS]:
