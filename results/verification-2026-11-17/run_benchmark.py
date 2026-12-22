@@ -1,7 +1,7 @@
 import hashlib, json, os, subprocess, sys, time
 from pathlib import Path
 root=Path(r'E:\digital_twin_armigo')
-sp=Path(r'C:\Users\Jiang\AppData\Local\Temp\claude\cfc6378ac91412cf\94b28ae0-0a02-42e3-9bb5-e60d7ce00e76\scratchpad')
+sp=Path(r'<home>\AppData\Local\Temp\claude\cfc6378ac91412cf\94b28ae0-0a02-42e3-9bb5-e60d7ce00e76\scratchpad')
 out=root/'results/verification-2026-11-17'
 data=out/'data'
 data.mkdir(exist_ok=True)

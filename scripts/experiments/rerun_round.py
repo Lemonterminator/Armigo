@@ -22,6 +22,7 @@ REPO = Path(__file__).resolve().parents[2]
 if str(REPO / "src") not in sys.path:
 	sys.path.insert(0, str(REPO / "src"))
 
+from digital_twin_armigo.core.local_paths import local_path  # noqa: E402
 from digital_twin_armigo.experiments.report import scan_batch  # noqa: E402
 from digital_twin_armigo.experiments.stats import paired_comparison  # noqa: E402
 
@@ -112,14 +113,14 @@ def main(argv: list[str] | None = None) -> int:
 	p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 	p.add_argument("--round", required=True, choices=sorted(ROUNDS))
 	p.add_argument("--detector", type=Path, required=True, help="sup-v7bot.json of the published detector")
-	p.add_argument("--detector-python", default=os.environ.get("ARMIGO_ANOMALY_PYTHON"), help="Python with PyTorch")
+	p.add_argument("--detector-python", default=local_path("anomaly_python"), help="Python with PyTorch")
 	p.add_argument("--out", type=Path, required=True)
 	p.add_argument("--workers", type=int, default=4, help="parallel episodes; each worker loads the detector")
 	p.add_argument("--case-limit", type=int, help="only the first N cases per camera condition, for a quick check")
 	p.add_argument("--suite", help="another suite of config/agent_bench/v2 instead of the round's new layouts")
 	a = p.parse_args(argv)
-	if not a.detector_python or not Path(a.detector_python).is_file():
-		p.error("set ARMIGO_ANOMALY_PYTHON or --detector-python to the detector's Python (README, inspection agent)")
+	if not Path(a.detector_python).is_file():
+		p.error(f"no detector environment at {a.detector_python} (README, inspection agent; or pass --detector-python)")
 	if not a.detector.is_file():
 		p.error(f"no detector spec at {a.detector}")
 	# Not resolve(): on Linux a virtual environment's python is a link that must be called by its own path.

@@ -53,17 +53,7 @@ uv venv --python 3.12 .venv-detector
 uv pip install --python .venv-detector torch timm opencv-python-headless scikit-learn --torch-backend auto
 ```
 
-Tell Armigo where that Python is:
-
-```powershell
-$env:ARMIGO_ANOMALY_PYTHON = ".venv-detector/Scripts/python.exe"   # Windows PowerShell
-```
-
-```bash
-export ARMIGO_ANOMALY_PYTHON=.venv-detector/bin/python              # Linux
-```
-
-Then run four test episodes:
+Armigo finds `.venv-detector` by itself. Run four test episodes:
 
 ```bash
 uv run --no-sync armigo-mcp run --headless --detector models/detector/sup-v7bot.json --suite config/agent_bench/dev4.json --out results/my_agent
@@ -73,13 +63,43 @@ This took about 45 seconds on an RTX 5090. The summary at the end should show `"
 
 The run uses fixed decision rules. With `--use-llm --llm-url <url> --model <name>` a language model behind an OpenAI-compatible server makes the open decisions instead; `scripts/agent/serve_armigo_qwen.sh` shows the vLLM setup used here.
 
+## Run the learned policies
+
+Here the ACT policy grasps the brick and SmolVLA carries it to the bowl; scripted moves do the rest and take over when a policy fails. You need the detector and its environment from the section above, an NVIDIA GPU, and a third environment with [LeRobot](https://github.com/huggingface/lerobot):
+
+```bash
+uvx --from huggingface_hub hf download LemonTerminator/armigo-act-grasp --local-dir models/act
+uvx --from huggingface_hub hf download LemonTerminator/armigo-smolvla-sort --local-dir models/smolvla
+uvx --from huggingface_hub hf download HuggingFaceTB/SmolVLM2-500M-Video-Instruct --include "*.json" --include "*.txt" --include "*.jinja"
+uv venv --python 3.12 .venv-lerobot
+uv pip install --python .venv-lerobot "lerobot[smolvla]==0.6.0" "torch==2.11.0" "transformers==5.5.4" --torch-backend auto
+```
+
+The third download is the tokenizer and the model settings SmolVLA is built from. Then run four full episodes:
+
+```bash
+uv run --no-sync python scripts/experiments/e2e/run_arms.py --suite e2e_smoke_16 --batch try --arms C --case-limit 4 --workers 4 --detector-spec models/detector/sup-v7bot.json --root results/my_policies
+```
+
+This took under 3 minutes on an RTX 5090, and all four episodes ended with `SUCCESS`. `--arms B` uses the scripted grasp and only SmolVLA; this is the arm behind the published 784 of 800. The policies are trained on a green and a pink bowl; SmolVLA does not follow the names of other colours.
+
+## Where Armigo looks for files
+
+Weights, the other Python environments and run folders have default places inside the repository, as used above. To keep them elsewhere, set an environment variable (`ARMIGO_ANOMALY_PYTHON`, `ARMIGO_LEROBOT_PYTHON`, `ARMIGO_ISAAC_PYTHON`, `ARMIGO_MODELS`, `ARMIGO_SCRATCH`, `ARMIGO_RUNS`) or write the paths into `~/.armigo/local.json`:
+
+```json
+{"lerobot_python": "D:/envs/lerobot/Scripts/python.exe", "scratch": "D:/armigo-scratch"}
+```
+
+The full list is in `src/digital_twin_armigo/core/local_paths.py`.
+
 ## Rerun the experiments
 
 [docs/REPRODUCE.md](docs/REPRODUCE.md) has the commands that rerun the three rounds of the improvement loop, before and after each fix. The seeds of the main published experiments are in `config/seeds/`.
 
 ## What is not covered yet
 
-- **ACT and SmolVLA** need a separate LeRobot environment, and several of their scripts still hold paths of the author's machine.
+- **Training ACT and SmolVLA** again: the scripts are in `scripts/vla`, but their demonstrations are not published and have to be generated first.
 - **Isaac Lab** scripts are in `scripts/isaac` and need an NVIDIA GPU and an Isaac Lab installation.
 - **Raw per-episode data** of the published experiments is not included.
 
@@ -95,6 +115,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full map and layering r
 - `docs/`: write-ups and diagrams
 
 ## Development
+
+Bug reports and pull requests are welcome; [CONTRIBUTING.md](CONTRIBUTING.md) explains how.
 
 `uv sync` also installs the test tools. Code uses tab indentation and a line length of 120.
 

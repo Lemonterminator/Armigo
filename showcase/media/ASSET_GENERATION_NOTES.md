@@ -12,7 +12,7 @@
 | Video encoding | `ffmpeg` (on PATH) | `libx264`, `-pix_fmt yuv420p`, `-crf 20`, `-movflags +faststart` |
 
 Generator scripts are preserved in the conversation scratch directory:
-`C:\Users\Jiang\.gemini\antigravity\brain\1eff5167-600b-4881-aa68-dcc8906d8458\scratch\`
+`<home>\.gemini\antigravity\brain\1eff5167-600b-4881-aa68-dcc8906d8458\scratch\`
 
 ---
 

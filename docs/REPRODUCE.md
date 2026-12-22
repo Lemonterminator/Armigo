@@ -5,9 +5,9 @@ This page lists the seeds behind the published numbers and the commands that rer
 | Result | Seeds | Rerun with public files |
 |---|---|---|
 | Three rounds of the improvement loop | public | yes, see below |
-| ACT grasp, 383/400 and 386/400 | public, with a per-layout table in `results/act_grasp_*` | needs a LeRobot environment; some scripts hold local paths |
-| SmolVLA sort, 92.75 % | public, `config/seeds/smolvla_sort.json` | needs a LeRobot environment; some scripts hold local paths |
-| Full system, 784/800 (stricter criterion, see below) | public, suite `e2e_sort_800` | the scripted version needs only the detector; the SmolVLA version also needs the policy above |
+| ACT grasp, 383/400 and 386/400 | public, with a per-layout table in `results/act_grasp_*` | yes, see "The ACT grasp" |
+| SmolVLA sort, 92.75 % | public, `config/seeds/smolvla_sort.json` | the policy runs (README, "Run the learned policies"), but this test starts from saved states with the brick held, and those are not published |
+| Full system, 784/800 (stricter criterion, see below) | public, suite `e2e_sort_800` | yes: `run_arms.py` with `--suite e2e_sort_800` and `--arms A` (script) or `--arms B` (SmolVLA), see README |
 | Brick detector | public generator arguments | data can be rendered again; training was not repeated from this page |
 
 ## Seeds
@@ -31,7 +31,7 @@ Each round compares the code before a fix (control) with the code after it (cand
 
 ### Setup
 
-Follow "Install" and "Run the inspection agent" in the [README](../README.md): install the project, download the detector to `models/detector`, create the detector's Python environment and set `ARMIGO_ANOMALY_PYTHON`. The script needs the full Git history, so do not use a shallow clone.
+Follow "Install" and "Run the inspection agent" in the [README](../README.md): install the project, download the detector to `models/detector` and create the detector's Python environment. The script needs the full Git history, so do not use a shallow clone.
 
 ### Commands
 
@@ -78,6 +78,16 @@ On 2026-12-22 the commands were run from a fresh clone of the public repository.
 | 3 | 192 of 192 | 187 → 188 | 187 → 188 | 0 of 384 |
 
 All five differences are under `drift`. The three of round 1 come from the brick meshes: with the original meshes, all 40 drift cases of that arm gave the original result again. The cause of the two in round 2b was not checked. The full rounds 1 and 2b were not repeated, so their totals can differ from the published ones by more than these few episodes.
+
+## The ACT grasp
+
+Set up the policies as in the [README](../README.md). This command repeats the static part of the sealed test, 400 layouts with the script and with ACT (published: 394 and 386 first grasps):
+
+```bash
+uv run --no-sync python scripts/vla/final_m3.py --seeds final --confirm-final --conditions static --engine mujoco --ckpt models/act --workers 8 --out results/my_act_final
+```
+
+The published result per layout is in `results/act_grasp_speedacc_2026-11-29/final/mujoco/per_layout.csv`. On 2026-12-22 the command was tried from a fresh clone on 8 development layouts (`--seeds rl-dev:8` instead of `--seeds final --confirm-final`), where both grasped all 8; the full test was not repeated.
 
 ## Detector data
 

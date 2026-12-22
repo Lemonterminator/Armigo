@@ -46,6 +46,10 @@ results/isaac-bridge/**/replay/
 # Raw agent/session transcripts hold private prompts and paths: never commit them.
 agent_logs/
 
-# README examples: downloaded weights and local example runs.
+# Local settings of coding assistants.
+/.claude/
+
+# README examples: downloaded weights, extra environments and local example runs.
+/.venv-*/
 /models/
 /results/my_*/

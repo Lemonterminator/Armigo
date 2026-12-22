@@ -1,0 +1,7 @@
+name: Idea or question
+description: Suggest a change or ask something
+body:
+  - type: textarea
+    id: text
+    attributes: {label: Your idea or question}
+    validations: {required: true}

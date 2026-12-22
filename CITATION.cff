@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Armigo: a digital twin of an SO-101 sorting cell"
+type: software
+authors:
+  - alias: Lemonterminator
+repository-code: "https://github.com/Lemonterminator/Armigo"
+url: "https://lemonterminator.github.io/Armigo/"
+license: Apache-2.0
+keywords: [robotics, digital twin, simulation, MuJoCo, Isaac Lab, SO-101, vision-language-action]

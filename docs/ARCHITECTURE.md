@@ -19,7 +19,7 @@ rewrite imports; package internals and the `agent`/`vla` coupling stay as they a
 | `results/` | compact experiment records: summaries, reports, and the exact run scripts of that experiment | partly (see `.gitignore`) |
 | `docs/` | this file, experiment write-ups (`docs/vla/`), architecture diagrams | yes |
 | `graphify-out/` | knowledge graph of the repo (`graph.json`, `graph.html`, `GRAPH_REPORT.md`) | the three outputs only |
-| `data/`, `mlflow/` | local datasets, catalog and MLflow store (junctions to `F:/armigo`) | no |
+| `data/`, `mlflow/`, `models/` | local datasets, catalog, MLflow store and downloaded weights | no |
 
 `archive/` is removed. Its last contents (`stage3_pose_graph`) stay reachable in git history before this restructure.
 
@@ -30,6 +30,9 @@ digital_twin_armigo/
   __init__.py      only file allowed at the package root
   core/            pure-NumPy foundations shared by both engines
                    constants camera crop depth joints physics sensor_noise presentation metrics benchmarks
+                   brick_mesh (generated bricks) paths (packaged files) local_paths (weights, environments and
+                   data folders of this machine) filelock
+  cli/             the console commands: checks the optional packages, then calls the package's own cli
   inspection/      oracle.py (visibility-constrained defect oracle, planner anti-leakage boundary)
                    scorer.py (numpy-only anomaly scorers)
   mujoco_cell/     MuJoCo sorting cell: scene, cameras, experts, inspection views
@@ -66,12 +69,15 @@ There are no compatibility shims: the old import paths stop working. Every refer
 1. `core` imports no other `digital_twin_armigo` subpackage.
 2. `inspection` imports only `core`.
 3. The package root holds only `__init__.py`.
-4. Library code never imports `scripts` (existing rule); scripts never import other scripts (existing rule).
+4. Library code never imports `scripts`. Scripts share code through `src/`; a few scripts in `scripts/vla` still import
+   a sibling from the same folder.
 5. Every `digital_twin_armigo` import in `src/`, `scripts/` and `tests/` resolves to a module
    (`test_package_imports_resolve`).
 6. No files at the `scripts/` root (`test_scripts_root_holds_no_files`).
+7. No absolute paths of one machine in `src/` and `scripts/`: use `core/local_paths.py`
+   (`test_no_machine_paths`).
 
-Rules 1–3, 5 and 6 are new tests in `tests/repo/test_repo_invariants.py`. Rule 4 already exists there, minus its `archive`
+Rules 1–3 and 5–7 are tests in `tests/repo/test_repo_invariants.py`. Rule 4 already exists there, minus its `archive`
 clause, which goes away with the folder.
 
 The existing package-level coupling between `agent` and `vla` (each imports the other) is known and out of scope.

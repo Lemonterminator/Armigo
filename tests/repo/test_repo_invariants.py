@@ -338,6 +338,20 @@ def test_inspection_imports_only_core():
 	_assert_imports_only("inspection", {"core"})
 
 
+def test_no_machine_paths():
+	"""Locations of one computer belong in ``core/local_paths.py``. Windows' own font folder is the only exception."""
+	drive = re.compile(r"(?<![A-Za-z])[A-Z]:[/\\]+(?!Windows/Fonts)[A-Za-z_]")
+	home = re.compile(r"[/\\](?:Users|home)[/\\]+\w+[/\\]")
+	found = []
+	for path in sorted([*(REPO_ROOT / "src").rglob("*"), *(REPO_ROOT / "scripts").rglob("*")]):
+		if path.suffix not in {".py", ".sh", ".ps1", ".txt"} or path.name == "local_paths.py":
+			continue
+		for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+			if drive.search(line) or home.search(line):
+				found.append(f"{path.relative_to(REPO_ROOT).as_posix()}:{n}: {line.strip()[:100]}")
+	assert not found, found
+
+
 def test_package_root_holds_only_init():
 	extra = sorted(p.name for p in _LIB.glob("*.py") if p.name != "__init__.py")
 	assert not extra, f"Only __init__.py may sit at the digital_twin_armigo root: {extra}"
