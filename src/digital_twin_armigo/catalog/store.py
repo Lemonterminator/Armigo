@@ -61,27 +61,31 @@ def _reason(exc: Exception) -> str:
 def _unreadable_member(path: Path) -> str | None:
 	"""Read every member of an NPZ archive to its end, one at a time, and say what is wrong with it.
 
-	``np.load`` only reads the list of members. The checksum of a member is compared at its end, so reading the array
-	alone is not enough when bytes follow it. Pickled objects are refused.
+	The archive is opened with ``np.load``, as every reader of these files does: ``zipfile`` alone also accepts files that
+	numpy refuses. ``np.load`` only reads the list of members, so each one is read here. The checksum of a member is
+	compared at its end, so reading the array alone is not enough when bytes follow it. Pickled objects are refused.
 	"""
-	import zipfile
-
 	import numpy as np
 
 	name = None
 	try:
-		with zipfile.ZipFile(path) as archive:
-			members = archive.infolist()
+		with np.load(path, allow_pickle=False) as archive:
+			if not isinstance(archive, np.lib.npyio.NpzFile):
+				return f"{path.name} is unreadable (a single array, not an NPZ archive)"
+			members = archive.zip.infolist()
 			if not any(m.filename.endswith(".npy") for m in members):
 				return f"{path.name} holds no arrays"
 			for member in members:
 				name = member.filename.removesuffix(".npy")
-				with archive.open(member) as data:
+				with archive.zip.open(member) as data:
 					if member.filename.endswith(".npy"):
 						np.lib.format.read_array(data, allow_pickle=False)
 					while data.read(1 << 20):
 						pass
 	except Exception as exc:  # noqa: BLE001 -- damaged bytes can raise almost anything in zipfile, zlib and numpy.
+		if name is None and isinstance(exc, ValueError):
+			# numpy takes such a file for a pickle, and its text advises to load it unsafely.
+			return f"{path.name} is unreadable (numpy does not recognise it as an NPZ archive)"
 		where = f" in array {name!a:.80}" if name else ""
 		return f"{path.name} is unreadable{where} ({_reason(exc)})"
 	return None
@@ -108,9 +112,28 @@ def inspect_observations(path: Path, row: dict) -> tuple[str | None, str | None,
 		return f"{path.name} is unreadable ({_reason(exc)})", None, 0
 	if declares_hash(row) and (size, digest) != (row.get("npz_size"), row.get("npz_sha256")):
 		return f"{path.name} does not match the size and SHA-256 recorded in the index", digest, size
-	if path.suffix.lower() == ".npz":
-		return _unreadable_member(path), digest, size
-	return None, digest, size
+	return _unreadable_member(path), digest, size
+
+
+def _masks_task_result(result: dict | None, name: str) -> bool:
+	"""Whether this is a file problem that an older version stored over the verdict of ``stage2_metrics.json``.
+
+	Only for rows no newer version has imported yet. The texts are those of the older version, word for word.
+	"""
+	reason = str((result or {}).get("verdict_reason", ""))
+	return verdict_of(result or {}) == "UNKNOWN" and (
+		reason
+		in (
+			f"{name} is missing",
+			f"{name} holds no arrays",
+			f"{name} does not match the size and SHA-256 recorded in the index",
+		)
+		or reason.startswith(f"{name} is unreadable (")
+	)
+
+
+def _same_apart_from_verdict(a: dict, b: dict) -> bool:
+	return len({dumps({k: v for k, v in d.items() if k not in ("verdict", "verdict_reason")}) for d in (a, b)}) == 1
 
 
 def verdict_of(row: dict) -> str:
@@ -287,7 +310,8 @@ class Catalog:
 		A render index with damaged or missing observations is imported in part: its sound rows as usual, each bad row as
 		UNKNOWN. ``ok`` is then false and ``errors`` holds one entry per bad row (``episode``, ``index``, ``file``,
 		``path``, ``error``, ``detail``). Import the same path again after a repair to refresh the rows. ``warnings``
-		appears only when an unconfirmed hash of an older catalog was replaced.
+		appears only for catalogs of an older version: when an unconfirmed hash was replaced (``reference_replaced``), or
+		while the task result it stored UNKNOWN over cannot be read again (``task_result_unknown``).
 		"""
 		p = self.project_path(path)
 		if p.is_dir():
@@ -495,25 +519,25 @@ class Catalog:
 			db.execute("BEGIN IMMEDIATE")
 			stored = db.execute("SELECT verdict,raw,provenance FROM episodes WHERE id=?", (ident,)).fetchone()
 			old = json.loads(stored["provenance"])
-			# The task result is fixed by the first import. Older versions stored a file problem over it.
+			# The task result is fixed by the first import. Older versions stored a file problem over it: until the metrics
+			# of that run are there again, the row says so and nothing of the stored record is dropped.
 			kept = old.get("original_metrics")
-			if kept is not None and str(kept.get("verdict_reason", "")).startswith(f"{Path(row['file']).name} "):
-				kept = (
-					metrics
-					if metrics is not None
-					else {k: v for k, v in kept.items() if k not in ("verdict", "verdict_reason")}
-				)
+			waiting = old.pop("task_result_unknown", False) or (
+				"observations" not in old and _masks_task_result(kept, Path(row["file"]).name)
+			)
+			if waiting and metrics is not None and _same_apart_from_verdict(metrics, kept):
+				kept, waiting = metrics, False
 			linked = {
-				r["sha256"]
+				(r["path"], r["sha256"])
 				for r in db.execute(
-					"SELECT a.sha256 FROM artifacts a JOIN episode_artifacts ea ON a.id=ea.artifact_id "
+					"SELECT a.path,a.sha256 FROM artifacts a JOIN episode_artifacts ea ON a.id=ea.artifact_id "
 					"WHERE ea.episode_id=? AND a.role='observations'",
 					(ident,),
 				)
 			}
 			state = old.get("observations") or {}
 			reference = state.get("reference_sha256")  # of a file whose arrays were all read
-			unconfirmed = (set(state.get("unconfirmed_sha256", ())) | linked) - {reference}
+			unconfirmed = (set(state.get("unconfirmed_sha256", ())) | {sha for _, sha in linked}) - {reference}
 			damaged = set(state.get("damaged_sha256", ()))
 			if problem is None and reference and digest != reference:
 				problem = (
@@ -530,9 +554,16 @@ class Catalog:
 				damaged.add(digest)
 			unconfirmed -= damaged | {reference}
 			usable = problem is None
-			raw = self._effective(row if kept is None else kept, problem)
+			unknown = (
+				"the task result is unknown: an older version of the catalog stored a file problem over it, and "
+				"stage2_metrics.json is missing or belongs to another run; restore it and import the index again"
+				if waiting
+				else None
+			)
+			raw = self._effective(row if kept is None else kept, problem or unknown)
 			new = {
 				**old,
+				**({"task_result_unknown": True} if waiting else {}),
 				"original_metrics": kept,
 				"observations": {
 					"usable": usable,
@@ -544,7 +575,8 @@ class Catalog:
 			values = (verdict_of(raw), dumps(raw), dumps(new))
 			if values != tuple(stored):
 				db.execute("UPDATE episodes SET verdict=?,raw=?,provenance=? WHERE id=?", (*values, ident))
-			if linked != ({digest} if usable else set()):
+			# Compare the place as well: a folder link can lead elsewhere while the index and its ids stay the same.
+			if linked != ({(path.relative_to(self.root).as_posix(), digest)} if usable else set()):
 				db.execute(
 					"DELETE FROM episode_artifacts WHERE episode_id=? AND artifact_id IN "
 					"(SELECT id FROM artifacts WHERE role='observations')",
@@ -552,7 +584,11 @@ class Catalog:
 				)
 				if usable:
 					self._link_artifact(db, ident, path, digest, size, "observations")
-		for error, detail in (("observations_unusable", problem), ("reference_replaced", warning)):
+		for error, detail in (
+			("observations_unusable", problem),
+			("reference_replaced", warning),
+			("task_result_unknown", unknown),
+		):
 			if detail:
 				notes.append(
 					{
@@ -797,7 +833,7 @@ class Catalog:
 		if not located or not isinstance(rows, list) or int(located[1]) >= len(rows):
 			return []
 		row = rows[int(located[1])]
-		path, problem, digest, _ = self._observations_state(self.project_path(e["source_path"]), row)
+		path, problem, _, _ = self._observations_state(self.project_path(e["source_path"]), row)
 		error = {"episode": ident, "path": str(path)}
 		observed = [a for a in e["artifacts"] if a["role"] == "observations"]
 		if not observed:
@@ -807,7 +843,12 @@ class Catalog:
 			return [
 				{**error, "artifact": a["id"], "error": "observations_unusable", "detail": problem} for a in observed
 			]
-		return []
+		detail = "the index now leads to another file than the one recorded; import the index again"
+		return [
+			{**error, "artifact": a["id"], "error": "observations_moved", "detail": detail}
+			for a in observed
+			if Path(a["path"]) != path
+		]
 
 	def backup(self, out: Path) -> dict:
 		out = self.project_path(out)

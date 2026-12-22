@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 import zipfile
 from pathlib import Path
 
@@ -14,7 +15,7 @@ from digital_twin_armigo.catalog import store
 from digital_twin_armigo.catalog.cli import main
 from digital_twin_armigo.catalog.store import Catalog
 
-KINDS = ("last_member", "missing", "empty", "truncated", "not_an_archive", "directory", "pickled")
+KINDS = ("last_member", "missing", "empty", "truncated", "not_an_archive", "directory", "pickled", "prefixed")
 HASHED_KINDS = ("same_size", "other_readable")
 
 
@@ -77,6 +78,12 @@ def damage(path, kind):
 		path.mkdir()
 	elif kind == "pickled":
 		np.savez(path, state=np.zeros(3), action=np.array([{"a": 1}], dtype=object))
+	elif kind == "prefixed":
+		path.write_bytes(b"\0" + data)
+		with zipfile.ZipFile(path) as archive:
+			assert archive.testzip() is None, "every member is intact, only numpy refuses the file"
+		with pytest.raises(ValueError):
+			np.load(path, allow_pickle=False)
 	elif kind == "same_size":
 		path.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
 	elif kind == "other_readable":
@@ -124,6 +131,18 @@ def test_damage_behind_the_first_array_is_found_without_a_hash(catalog, save):
 	assert error["episode"] == by_alias(catalog, result)["bad.npz"]["id"]
 	assert error["index"] == "rec/index.json" and error["file"] == "bad.npz"
 	assert "action" in error["detail"]
+
+
+def test_the_file_name_does_not_decide_whether_it_is_read(catalog):
+	folder = make_folder(catalog.root, files=("bad.npz", "good.npz"))
+	(folder / "bad.npz").rename(folder / "bad.dat")
+	index = (folder / "index.json").read_text("utf-8").replace("bad.npz", "bad.dat")
+	(folder / "index.json").write_text(index, "utf-8")
+	ids = catalog.import_path(folder)["ids"]
+	assert catalog.verify(ids)["ok"]
+	damage(folder / "bad.dat", "not_an_archive")
+	result = catalog.import_path(folder)
+	assert [e["file"] for e in result["errors"]] == ["bad.dat"] and "unreadable" in result["errors"][0]["detail"]
 
 
 def test_checksum_is_checked_when_the_array_does_not_fill_its_member(catalog):
@@ -258,6 +277,23 @@ def test_errors_of_several_folders_are_counted_per_row(catalog):
 	assert catalog.summary()["verdicts"] == {"SUCCESS": 1, "UNKNOWN": 2}
 
 
+def test_a_file_only_numpy_refuses_is_counted_and_never_becomes_the_reference(catalog):
+	folder = make_folder(catalog.root, files=("bad.npz", "good.npz", "gone.npz"))
+	data = {name: (folder / name).read_bytes() for name in ("bad.npz", "gone.npz")}
+	damage(folder / "bad.npz", "prefixed")
+	damage(folder / "gone.npz", "missing")
+	result = catalog.import_path(folder)
+	assert {e["file"] for e in result["errors"]} == set(data) and result["error_count"] == 2
+	detail = next(e["detail"] for e in result["errors"] if e["file"] == "bad.npz")
+	assert "NPZ archive" in detail and "pickle" not in detail, "numpy's own text advises to load the file unsafely"
+	assert by_alias(catalog, result)["bad.npz"]["provenance"]["observations"]["reference_sha256"] is None
+	for name, content in data.items():
+		restore(folder / name, content)
+	again = catalog.import_path(folder)
+	assert again["ok"] and again["ids"] == result["ids"] and catalog.verify(again["ids"])["ok"]
+	assert catalog.summary()["verdicts"] == {"SUCCESS": 3}
+
+
 def test_a_changed_file_does_not_replace_the_checked_reference(catalog):
 	"""Without a hash in the index the catalog's own record of the first sound file is the reference."""
 	folder = make_folder(catalog.root)
@@ -373,6 +409,110 @@ def test_old_unknown_row_returns_to_its_task_result(catalog):
 		metrics={"verdict": "UNKNOWN", "verdict_reason": reason},
 	)
 	assert_state(catalog, catalog.import_path(folder), bad=False, verdict="INFEASIBLE")
+
+
+OLD_REASONS = (
+	"bad.npz is missing",
+	"bad.npz holds no arrays",
+	"bad.npz is unreadable (EOFError: No data left in file)",
+	"bad.npz does not match the size and SHA-256 recorded in the index",
+)
+
+
+@pytest.mark.parametrize("reason", OLD_REASONS)
+@pytest.mark.parametrize("linked", [True, False])
+def test_old_task_result_is_found_again_when_the_metrics_were_away(catalog, reason, linked):
+	"""An older version stored UNKNOWN over the verdict in stage2_metrics.json, and the first new import lacks that file."""
+	metrics = catalog.root / "stage2_metrics.json"
+	metrics.write_text(json.dumps({"verdict": "FAILURE", "info": {"step": 3}}), "utf-8")
+	content = metrics.read_bytes()
+	folder = make_folder(catalog.root)
+	path = folder / "bad.npz"
+	data = path.read_bytes()
+	ids = catalog.import_path(folder)["ids"]
+	stored = {"verdict": "UNKNOWN", "verdict_reason": reason, "info": {"step": 3}}
+	make_old(catalog, ids[0], [path] if linked else [], verdict="UNKNOWN", reason=reason, metrics=stored)
+	metrics.unlink()
+	damage(path, "empty")
+	assert catalog.import_path(folder)["error_count"] == 1
+	restore(path, data)
+	for _ in range(2):
+		waiting = catalog.import_path(folder)
+		episode = catalog.episode(ids[0])
+		assert waiting["ok"] and episode["verdict"] == "UNKNOWN" and observations(episode)
+		assert "stage2_metrics.json" in episode["raw"]["verdict_reason"]
+		assert [(w["episode"], w["error"]) for w in waiting["warnings"]] == [(ids[0], "task_result_unknown")]
+	metrics.write_text(json.dumps({"verdict": "SUCCESS", "info": {"step": 4}}), "utf-8")
+	catalog.import_path(folder)
+	assert catalog.episode(ids[0])["verdict"] == "UNKNOWN", "the result of another run is not taken over"
+	metrics.write_bytes(content)
+	for _ in range(2):
+		result = catalog.import_path(folder)
+		assert "warnings" not in result
+		assert_state(catalog, result, bad=False, verdict="FAILURE")
+		assert catalog.episode(ids[0])["provenance"]["original_metrics"] == json.loads(content)
+	metrics.unlink()
+	assert_state(catalog, catalog.import_path(folder), bad=False, verdict="FAILURE")
+
+
+@pytest.mark.parametrize("old", [True, False])
+@pytest.mark.parametrize("reason", ["bad.npz task unsuccessful", "bad.npz is missing the target", "task unsuccessful"])
+def test_a_task_reason_that_looks_like_a_file_problem_is_kept(catalog, reason, old):
+	metrics = {"verdict": "FAILURE", "verdict_reason": reason, "info": {}}
+	(catalog.root / "stage2_metrics.json").write_text(json.dumps(metrics), "utf-8")
+	folder = make_folder(catalog.root)
+	path = folder / "bad.npz"
+	data = path.read_bytes()
+	ids = catalog.import_path(folder)["ids"]
+	if old:
+		make_old(catalog, ids[0], [path], verdict="FAILURE", metrics=metrics)
+	(catalog.root / "stage2_metrics.json").unlink()
+	damage(path, "empty")
+	assert not catalog.import_path(folder)["ok"]
+	assert catalog.episode(ids[0])["raw"]["verdict_reason"].startswith("bad.npz is unreadable")
+	restore(path, data)
+	assert catalog.import_path(folder)["ok"]
+	episode = catalog.episode(ids[0])
+	assert (episode["verdict"], episode["raw"]["verdict_reason"]) == ("FAILURE", reason)
+	assert episode["provenance"]["original_metrics"] == metrics
+
+
+def link_folder(link, target):
+	"""A folder link that needs no administrator rights: a junction on Windows, a symbolic link elsewhere."""
+	if sys.platform == "win32":
+		import _winapi
+
+		_winapi.CreateJunction(str(target), str(link))
+	else:
+		link.symlink_to(target, target_is_directory=True)
+
+
+def test_a_folder_link_that_now_leads_elsewhere(catalog):
+	"""The index and the ids stay the same, but its row names another file on disk."""
+	target = catalog.root / "original"
+	target.mkdir()
+	write_npz(target / "e.npz")
+	data = (target / "e.npz").read_bytes()
+	folder = catalog.root / "rec"
+	folder.mkdir()
+	link_folder(folder / "obs", target)
+	row = {"file": "obs/e.npz", "length": 2, "success": True}
+	(folder / "index.json").write_text(json.dumps({"source": "mujoco-sim", "episodes": [row]}), "utf-8")
+	ids = catalog.import_path(folder)["ids"]
+	assert catalog.verify(ids)["ok"]
+	(folder / "obs").rename(folder / "old_link")
+	(folder / "obs").mkdir()
+	(folder / "obs/e.npz").write_bytes(data)
+	assert not catalog.verify(ids)["ok"], "the stored link still names the file in the old folder"
+	result = catalog.import_path(folder)
+	assert result["ok"] and result["ids"] == ids and catalog.verify(ids)["ok"]
+	assert [a["path_ref"] for a in observations(catalog.episode(ids[0]))] == ["rec/obs/e.npz"]
+	(target / "e.npz").unlink()
+	assert catalog.import_path(folder)["ok"] and catalog.verify(ids)["ok"]
+	(target / "e.npz").write_bytes(data)
+	write_npz(folder / "obs/e.npz", seed=2)
+	assert not catalog.verify(ids)["ok"]
+	assert not catalog.import_path(folder)["ok"]
 
 
 def test_import_file_still_returns_the_ids(catalog):
