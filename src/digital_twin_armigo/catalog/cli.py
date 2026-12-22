@@ -17,12 +17,28 @@ IMPORT_NOTE = (
 BUSY_NOTE = "another export is running; this job stays queued until `armigo-data serve` runs it"
 
 
+def emit(result) -> None:
+	"""Print the result as JSON; a console that cannot show a file name gets it as an ASCII escape."""
+	try:
+		print(dumps(result))
+	except UnicodeEncodeError:
+		print(json.dumps(json.loads(dumps(result)), sort_keys=True))
+
+
 def main(argv=None):
 	p = argparse.ArgumentParser(description="Local experiment catalog; nothing exports automatically.")
 	p.add_argument("--root", type=Path, default=project_root())
 	p.add_argument("--home", type=Path)
 	s = p.add_subparsers(dest="command", required=True)
-	i = s.add_parser("import")
+	i = s.add_parser(
+		"import",
+		help="index a file or folder; exits 1 when observation files are damaged",
+		description=(
+			"Index a file or every known file below a folder. Rows of a render index whose observations file is missing or "
+			"damaged are stored as UNKNOWN and listed under `errors`; the other rows are imported as usual and the exit "
+			"code is 1. Repair the files and import the same path again to refresh the rows."
+		),
+	)
 	i.add_argument("path")
 	i = s.add_parser("list")
 	for flag in ("search", "verdict", "engine", "quality"):
@@ -72,6 +88,12 @@ def main(argv=None):
 			result = c.import_path(a.path)
 			if not result["episodes"]:
 				print(f"nothing to import in {a.path}: {IMPORT_NOTE}", file=sys.stderr)
+			if not result["ok"]:
+				print(
+					f"partial import: the observations of {result['error_count']} of {result['episodes']} episodes are missing "
+					"or damaged, so these are stored as UNKNOWN; repair the files and import again",
+					file=sys.stderr,
+				)
 		elif a.command == "list":
 			result = c.list(a.search, a.verdict, a.engine, a.quality, a.limit, a.offset)
 		elif a.command == "show":
@@ -122,9 +144,9 @@ def main(argv=None):
 						result = jobs.execute(result["id"])
 					except LockBusy:
 						result = {**jobs.get(result["id"]), "note": BUSY_NOTE}
-						print(dumps(result))
+						emit(result)
 						return 3
-		print(dumps(result))
+		emit(result)
 		return 1 if result.get("state") == "FAILED" or result.get("ok") is False else 0
 	except ModuleNotFoundError:
 		raise  # the armigo-data command names the extra to install

@@ -23,4 +23,5 @@ There is no tagged release yet. `main` is the version to use.
 - Two workers can no longer run the same job, and parallel submissions cannot pass the run budget.
 - A second agent server on the same `--out` folder is refused.
 - Incomplete or non-finite replies of a policy server count as a policy fault, so the scripted moves take over.
+- `armigo-data import` and `verify` read every array of an observations file, also in recordings without hashes. An import with missing or damaged files keeps the sound rows, lists the bad ones and exits with 1; importing again after a repair refreshes the rows.
 - `armigo-data export` reports a busy worker and ends jobs whose worker died.
