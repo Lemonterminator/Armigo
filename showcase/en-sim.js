@@ -29,6 +29,8 @@ window.ARMIGO_EN = {
   "数据出处": "Data sources",
   "、": ",",
   "。": ".",
+  "机械臂的网格模型，夹爪停在积木上方": "The arm drawn as its mesh, with the gripper above the brick",
+  "关键数字": "Key numbers",
   "上一页和下一页": "Previous and next page",
   "上一页": "Previous",
   "下一页": "Next",

@@ -28,6 +28,8 @@ window.ARMIGO_EN = {
   "和": "and",
   "的讲解。": ".",
   "数据出处": "Data sources",
+  "机械臂转向粉碗，身后留下前几步动作的残影": "The arm swings to the pink bowl, with its earlier poses fading behind it",
+  "关键数字": "Key numbers",
   "上一页和下一页": "Previous and next page",
   "上一页": "Previous",
   "下一页": "Next",

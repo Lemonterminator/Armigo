@@ -17,13 +17,15 @@
   <meta property="og:image:alt" content="A simulated SO-101 robot arm inspecting and sorting a brick">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="showcase/site.css?v=2">
-  <link rel="stylesheet" href="showcase/front.css?v=3">
-  <script src="showcase/en-home.js?v=oss2"></script>
+  <link rel="stylesheet" href="showcase/opening.css?v=5">
+  <link rel="stylesheet" href="showcase/front.css?v=6">
+  <script src="showcase/en-home.js?v=oss6"></script>
   <script src="showcase/en-shell.js?v=2"></script>
   <script src="showcase/prefs.js?v=r6"></script>
-  <script src="showcase/shell.js?v=2" defer></script>
+  <script src="showcase/shell.js?v=3" defer></script>
   <script src="showcase/front.js?v=2" defer></script>
-  <script src="showcase/cover.js?v=2" defer></script>
+  <script src="showcase/opening.js?v=1" defer></script>
+  <script src="showcase/cover.js?v=5" defer></script>
   <script src="showcase/hero.js?v=2" defer></script>
 </head>
 <body class="at-cover">
@@ -60,16 +62,25 @@
   <header class="cover" id="top">
     <div class="cover-view">
       <picture>
-        <source srcset="showcase/media/cover_tall.jpg" media="(max-aspect-ratio: 4/5)">
-        <img class="cover-still" src="showcase/media/cover.jpg" width="1920" height="1080" alt="SO-101 机械臂、绿色和粉色的碗，以及一块带黑叉的积木" fetchpriority="high">
+        <source srcset="showcase/media/cover_tall.jpg?v=2" media="(max-aspect-ratio: 4/5)">
+        <img class="cover-still" src="showcase/media/cover.jpg?v=2" width="1920" height="1080" alt="SO-101 机械臂、绿色和粉色的碗，以及一块蓝色积木" fetchpriority="high">
       </picture>
       <div class="cover-scene"></div>
     </div>
     <h1 class="cover-title"><span class="cover-brand">ARMIGO</span> <span class="cover-line">SO-101 数字孪生中的智能体机器人</span></h1>
+    <div class="cover-think" hidden>
+      <div class="cover-run"><ol class="cover-nodes" aria-hidden="true"></ol><span class="cover-source"></span></div>
+      <p class="cover-now"></p>
+      <p class="cover-node mono" lang="en"></p>
+    </div>
     <div class="cover-foot" hidden>
       <button type="button" class="cover-play" aria-label="播放"></button>
-      <p class="cover-now"></p>
-      <p class="cover-note"><span class="cover-hint">拖动画面，换个角度看</span> <span>脚本演示，3 倍速</span></p>
+      <p class="cover-note"><span class="cover-hint">拖动画面，换个角度看</span></p>
+      <div class="cover-speed" role="group" aria-label="播放速度">
+        <button type="button" data-speed="1" aria-pressed="false">1×</button>
+        <button type="button" data-speed="2" aria-pressed="true">2×</button>
+        <button type="button" data-speed="3" aria-pressed="false">3×</button>
+      </div>
       <input class="cover-bar" type="range" min="0" max="1" step="0.001" value="0" aria-label="演示进度">
     </div>
     <a class="cover-next" href="#main-content" aria-label="下一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v14M5.5 12.5l6.5 6.5 6.5-6.5"/></svg></a>
@@ -186,7 +197,7 @@
         <a class="tile" href="agent.html"><img src="showcase/media/motion_bottom_check.png" alt="" loading="lazy"><h3>感知与智能体</h3><p>标定、检测、决策和三轮迭代</p></a>
         <a class="tile" href="policy.html"><img src="showcase/media/policy_smolvla_sort.png" alt="" loading="lazy"><h3>策略学习</h3><p>只看像素的 ACT 和 SmolVLA</p></a>
         <a class="tile" href="inference.html"><img src="showcase/media/sim_mujoco_visual.png" alt="" loading="lazy"><h3>推理优化</h3><p>从 195 ms 到 19.8 ms</p></a>
-        <a class="tile" href="learn.html"><img src="showcase/media/langgraph-loop.webp" alt="" loading="lazy"><h3>技术入门</h3><p>从零了解这个项目用到的 24 项技术</p></a>
+        <a class="tile" href="learn.html"><img src="showcase/media/langgraph-loop.webp" alt="" loading="lazy"><h3>技术入门</h3><p>从零了解这个项目用到的 25 项技术</p></a>
       </div>
     </section>
 
@@ -215,7 +226,7 @@
       <a href="policy.html">策略学习</a>
       <a href="inference.html">推理优化</a>
       <a href="learn.html">技术入门</a>
-      <a href="#main-content">返回顶部 ↑</a>
+      <a href="#top">返回顶部 ↑</a>
     </nav>
   </footer>
   </div>

@@ -8,6 +8,7 @@
   --tl-l3: #49b36c;
   --tl-l4: #f472b6;
   --tl-l5: #a78bfa;
+  --tl-l6: #ffdc1d;
   --tl-label-w: 248px;
   --tl-row-min: 64px;
 }
@@ -18,6 +19,7 @@
   --tl-l3: #26874a;
   --tl-l4: #db2777;
   --tl-l5: #7c3aed;
+  --tl-l6: #8a6d00;
 }
 
 .tl-section [data-layer="1"] { --tl-c: var(--tl-l1); }
@@ -25,6 +27,9 @@
 .tl-section [data-layer="3"] { --tl-c: var(--tl-l3); }
 .tl-section [data-layer="4"] { --tl-c: var(--tl-l4); }
 .tl-section [data-layer="5"] { --tl-c: var(--tl-l5); }
+.tl-section [data-layer="6"] { --tl-c: var(--tl-l6); }
+.tl-card-body + .tl-card-body { margin-top: 8px; }
+.tl-row + .tl-detail { position: sticky; z-index: 1; } /* above the lines of the grid */
 
 /* Legend */
 .tl-legend {

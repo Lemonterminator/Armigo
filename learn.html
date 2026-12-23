@@ -17,17 +17,19 @@
   <meta property="og:image:alt" content="A simulated SO-101 robot arm inspecting and sorting a brick">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="showcase/site.css?v=2">
-  <link rel="stylesheet" href="showcase/learn.css?v=r14">
+  <link rel="stylesheet" href="showcase/learn.css?v=r18">
   <link rel="stylesheet" href="showcase/ik-lab.css?v=3">
-  <script src="showcase/en-learn.js?v=oss2"></script>
+  <link rel="stylesheet" href="showcase/opening.css?v=5">
+  <script src="showcase/en-learn.js?v=oss8"></script>
   <script src="showcase/en-shell.js?v=2"></script>
   <script src="showcase/prefs.js?v=r6"></script>
-  <script src="showcase/shell.js?v=2" defer></script>
-  <script src="showcase/learn.js?v=r10" defer></script>
+  <script src="showcase/shell.js?v=3" defer></script>
+  <script src="showcase/opening.js?v=1" defer></script>
+  <script src="showcase/learn.js?v=r12" defer></script>
   <script src="showcase/learn-demos.js?v=r7" defer></script>
   <script src="showcase/ik-lab.js?v=r24" defer></script>
 </head>
-<body class="learn-page" id="top">
+<body class="learn-page">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
   <svg class="learn-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><marker id="ar" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.8 L9 5 L0 9.2 Z" class="ar"/></marker><marker id="ar-hot" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.8 L9 5 L0 9.2 Z" class="ar-hot"/></marker><marker id="ar-acc" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.8 L9 5 L0 9.2 Z" class="ar-acc"/></marker><marker id="ar-bad" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.8 L9 5 L0 9.2 Z" class="ar-bad"/></marker></defs></svg>
 
@@ -60,12 +62,24 @@
   </nav>
   <!-- /shell -->
 
+  <header class="cover opening is-long" id="top">
+    <div class="cover-view">
+      <picture>
+        <source srcset="showcase/media/opening_learn_tall.jpg" media="(max-aspect-ratio: 1/1)">
+        <img class="cover-still" src="showcase/media/opening_learn.jpg" width="1920" height="1080" alt="静止的机械臂，面前是一块积木和两个碗" fetchpriority="high">
+      </picture>
+    </div>
+    <div class="opening-copy">
+      <h1>一台会分拣积木的机械臂，用到了哪些技术？</h1>
+      <p>26 个词条，每个先用一句话讲清楚，再说它在这个项目里做了什么、有没有用。不需要机器人基础。想再深一层，展开词条后面的“深度探究”：结构图、公式和技术定义。</p>
+    </div>
+    <a class="cover-next is-on" href="#main-content" aria-label="下一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v14M5.5 12.5l6.5 6.5 6.5-6.5"/></svg></a>
+  </header>
+
+  <div class="pages">
   <main id="main-content">
     <section class="learn-hero">
       <div class="wrap">
-        <h1 class="learn-title">一台会分拣积木的机械臂，用到了哪些技术？</h1>
-        <p class="learn-sub">24 个词条，每个先用一句话讲清楚，再说它在这个项目里做了什么、有没有用。不需要机器人基础。想再深一层，展开词条后面的“深度探究”：结构图、公式和技术定义。</p>
-        <button type="button" class="mid-toggle" data-mid-toggle aria-pressed="false"><span class="mid-badge">深度探究</span><span data-when-closed>全部展开</span><span data-when-open hidden>全部收起</span></button>
         <ol class="learn-map" aria-label="学习地图">
           <li class="learn-step">
             <a class="learn-step-head" href="#platform">
@@ -121,6 +135,7 @@
             <a href="#mcp">MCP</a>
             <a href="#langgraph">LangGraph</a>
             <a href="#orchestration">编排</a>
+            <a href="#harness">Harness 学习</a>
             </div>
           </li>
           <li class="learn-step">
@@ -137,6 +152,7 @@
             <a href="#ppo">PPO</a>
             <a href="#grpo">GRPO</a>
             <a href="#dsrl">DSRL</a>
+            <a href="#train-speed">训练提速</a>
             </div>
           </li>
           <li class="learn-step">
@@ -1516,6 +1532,113 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
             </div>
           </details>
         </article>
+        <article class="learn-topic" id="harness">
+          <div class="learn-text">
+            <p class="learn-tag">方法</p>
+            <h3 class="learn-name">Harness 学习</h3>
+            <p class="learn-one">模型不动，从失败里学着改它外面的代码。</p>
+            <div class="learn-how">
+              <h4>怎么工作</h4>
+              <p>Harness 是包在模型外面的一切：提示词、工具、记忆、检查和重试。做法是一个循环：跑一批任务，把失败归类，改 Harness，再验证。变好才留下，变差就退回。学到的东西写在代码里，不在权重里。</p>
+              <p>2026 年，编程智能体的研究开始让 AI 自己跑这个循环。名字还没有统一，论文里更常叫 harness engineering、optimization 或 evolution。</p>
+            </div>
+            <div class="learn-us">
+              <h4>在 ARMIGO 里</h4>
+              <p>三轮迭代就是这个循环。每轮只修最多的一类失败：找不到碗、积木被机械臂挡住、相机被碰歪。整局成功率从 75.7% 到 97.9%，模型权重没有变。</p>
+              <p>我们没有让系统自己改自己：运行时 Harness 是固定的，改动要不要合并由人决定。</p>
+              <a class="learn-go" href="agent.html#rounds"><span>看三轮怎么修</span> →</a>
+            </div>
+            <div class="learn-more">
+              <h4>继续学</h4>
+              <a href="https://arxiv.org/abs/2610.14224" target="_blank" rel="noopener"><span>Google：Harness² (2026)</span> ↗</a>
+              <a href="https://arxiv.org/abs/2603.03329" target="_blank" rel="noopener"><span>Google DeepMind：AutoHarness (2026)</span> ↗</a>
+            </div>
+          </div>
+          <figure class="learn-fig">
+            <svg class="learn-svg fig-sm" viewBox="0 0 480 300" role="img" aria-label="跑任务、归类失败、改 Harness、换新任务验证，循环往复，中间的模型不变">
+<rect x="20" y="26" width="160" height="50" rx="9" class="n "/>
+<text x="100" y="56" class="t b" text-anchor="middle" style="font-size:14px">跑一批任务</text>
+<path d="M182 51 L296 51" class="e " marker-end="url(#ar)"/>
+<rect x="300" y="26" width="160" height="50" rx="9" class="n "/>
+<text x="380" y="56" class="t b" text-anchor="middle" style="font-size:14px">把失败归类</text>
+<path d="M380 78 L380 216" class="e " marker-end="url(#ar)"/>
+<rect x="300" y="220" width="160" height="50" rx="9" class="n acc"/>
+<text x="380" y="250" class="t b" text-anchor="middle" style="font-size:14px">改 Harness</text>
+<path d="M298 245 L184 245" class="e " marker-end="url(#ar)"/>
+<rect x="20" y="220" width="160" height="50" rx="9" class="n "/>
+<text x="100" y="250" class="t b" text-anchor="middle" style="font-size:14px">换新任务验证</text>
+<path d="M100 218 L100 80" class="e " marker-end="url(#ar)"/>
+<rect x="170" y="121" width="140" height="54" rx="9" class="n frozen"/>
+<text x="240" y="145" class="t b" text-anchor="middle" style="font-size:14px">模型</text>
+<text x="240" y="163" class="t g" text-anchor="middle" style="font-size:12.5px">权重不变</text>
+</svg>
+            <figcaption>循环只改外面的代码，中间的模型不动</figcaption>
+          </figure>
+          <details class="learn-mid" id="harness-mid">
+            <summary><span class="mid-badge">深度探究</span><span class="mid-title">定义、2026 年的研究和常见陷阱</span></summary>
+            <div class="mid-body">
+              <p class="mid-p">训练把模型权重当成要优化的东西。这里反过来：模型是固定的零件，要优化的是它周围的代码。</p>
+              <div class="mid-fig" tabindex="0" role="group" aria-label="结构图，可左右滑动"><svg class="learn-svg fig-wide" viewBox="0 0 1040 290" role="img" aria-label="Harness 包着模型：提示词和记忆、工具、检查、重试规则。失败记录用来修改 Harness">
+<rect x="10" y="96" width="150" height="60" rx="9" class="n "/>
+<text x="85" y="123" class="t b" text-anchor="middle" style="font-size:15px">任务</text>
+<text x="85" y="141" class="t g" text-anchor="middle" style="font-size:12.5px">没见过的布局</text>
+<path d="M162 126 L204 126" class="e " marker-end="url(#ar)"/>
+<rect x="208" y="14" width="600" height="190" rx="14" class="n acc"/>
+<text x="508" y="40" class="t b" text-anchor="middle" style="font-size:15px">Harness</text>
+<rect x="226" y="58" width="176" height="54" rx="9" class="n "/>
+<text x="314" y="82" class="t b" text-anchor="middle" style="font-size:14px">提示词和记忆</text>
+<text x="314" y="100" class="t g" text-anchor="middle" style="font-size:12.5px">给模型看什么</text>
+<rect x="226" y="132" width="176" height="54" rx="9" class="n "/>
+<text x="314" y="156" class="t b" text-anchor="middle" style="font-size:14px">工具</text>
+<text x="314" y="174" class="t g" text-anchor="middle" style="font-size:12.5px">模型能做什么</text>
+<rect x="424" y="92" width="168" height="60" rx="9" class="n frozen"/>
+<text x="508" y="119" class="t b" text-anchor="middle" style="font-size:15px">模型</text>
+<text x="508" y="137" class="t g" text-anchor="middle" style="font-size:12.5px">权重不变</text>
+<rect x="614" y="58" width="176" height="54" rx="9" class="n "/>
+<text x="702" y="82" class="t b" text-anchor="middle" style="font-size:14px">检查</text>
+<text x="702" y="100" class="t g" text-anchor="middle" style="font-size:12.5px">结果对不对</text>
+<rect x="614" y="132" width="176" height="54" rx="9" class="n "/>
+<text x="702" y="156" class="t b" text-anchor="middle" style="font-size:14px">重试规则</text>
+<text x="702" y="174" class="t g" text-anchor="middle" style="font-size:12.5px">失败了怎么办</text>
+<path d="M812 126 L856 126" class="e " marker-end="url(#ar)"/>
+<rect x="860" y="96" width="170" height="60" rx="9" class="n "/>
+<text x="945" y="123" class="t b" text-anchor="middle" style="font-size:15px">结果和记录</text>
+<text x="945" y="141" class="t g" text-anchor="middle" style="font-size:12.5px">成功或失败</text>
+<path d="M945 158 L945 252 L620 252" class="e acc" marker-end="url(#ar-acc)"/>
+<rect x="396" y="226" width="222" height="52" rx="9" class="n acc"/>
+<text x="507" y="249" class="t b" text-anchor="middle" style="font-size:13.5px">找出最多的一类失败</text>
+<text x="507" y="267" class="t g" text-anchor="middle" style="font-size:12.5px">改代码，验证后才留下</text>
+<path d="M508 224 L508 208" class="e acc" marker-end="url(#ar-acc)"/>
+</svg></div>
+              <section class="mid-math">
+                <h4>在优化什么</h4>
+                <div class="mid-eq"><math display="block" class="tml-display" style="display:block math;"><mrow><msup><mi>h</mi><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">∗</mo></msup><mo>=</mo><mi>arg</mi><mo>⁡</mo><mspace width="0.1667em"></mspace><munder><mi>max</mi><mi>h</mi></munder><mspace width="0.1667em"></mspace><msub><mi>𝔼</mi><mrow><mi>x</mi><mo>∼</mo><mi class="mathcal">𝒟</mi></mrow></msub><mrow><mo fence="true" stretchy="false">[</mo><mi>r</mi><mo fence="true" stretchy="false">(</mo><msub><mi>M</mi><mi>θ</mi></msub><mo separator="true">,</mo><mi>h</mi><mo separator="true">,</mo><mi>x</mi><mo fence="true" stretchy="false">)</mo><mo fence="true" stretchy="false">]</mo></mrow></mrow></math></div>
+                <dl class="mid-terms"><div><dt><math><mi>h</mi></math></dt><dd>Harness，也就是一份可以修改的代码。它没有梯度，只能改一版、跑一遍、比一比。</dd></div>
+<div><dt><math><msub><mi>M</mi><mi>θ</mi></msub></math></dt><dd>模型。权重 θ 全程不变。</dd></div>
+<div><dt><math><mrow><mi>x</mi><mo>∼</mo><mi class="mathcal">𝒟</mi></mrow></math></dt><dd>任务。用来改的和用来验收的必须分开，否则只是背下了旧题。</dd></div>
+<div><dt><math><mi>r</mi></math></dt><dd>得分，比如这一局有没有放对碗。</dd></div></dl>
+              </section>
+              <section class="mid-defs">
+                <h4>2026 年的六项研究</h4>
+                <dl><div><dt>AutoHarness<br><small>2 月 · Google DeepMind</small></dt><dd>Gemini-2.5-Flash 根据游戏的反馈，改几轮就写出一段检查代码，在 145 个文字游戏里挡住了所有违规走法，成绩因此超过更大的 Gemini-2.5-Pro。</dd></div>
+<div><dt>Meta-Harness<br><small>3 月</small></dt><dd>负责修改的智能体能翻看以前每一版的代码、分数和运行记录。在编程测试 TerminalBench-2 上，找到的 Harness 超过了最好的人工设计。</dd></div>
+<div><dt>Agentic Harness Engineering<br><small>4 月</small></dt><dd>每次修改都先写下预测，下一轮再对照结果。十轮之后，Terminal-Bench 2 的一次通过率从 69.7% 升到 77.0%。</dd></div>
+<div><dt>Self-Harness<br><small>6 月</small></dt><dd>智能体从运行记录里找自己的弱点，提出小改动，通过回归测试才留下。</dd></div>
+<div><dt>Harness-R1<br><small>8 月</small></dt><dd>用强化学习训练一个专门改 Harness 的模型，干活的模型不变。三项测试的平均成功率从 44.3% 升到 53.6%。</dd></div>
+<div><dt>Harness²<br><small>10 月 · Google Cloud AI Research</small></dt><dd>真实任务往往没有标准答案。它就试几种改法，比较实际运行的差别，再合成一版。经验存进库里，留给以后的任务。</dd></div></dl>
+              </section>
+              <section class="mid-ours">
+                <h4>看这些结果要小心</h4>
+                <ul><li>7 月的一篇对照研究发现：给同样多的预算，在 Terminal-Bench 2.1 上自动改 Harness，并不比让模型多试几次更好，换到新任务上效果也有限。在长时间的游戏里，它才明显有用。</li><li>负责修改的 AI 可能“修”一个从没发生过的失败。所以每次改动都要对得上真实的失败记录。</li><li>模型越强，需要的 Harness 可能越少。12 月的 Freehand 把大部分决定交给模型：配顶尖模型时，11 项对比都超过官方的 Harness；配较弱的模型时，还是官方的更好。</li></ul>
+              </section>
+              <section class="mid-ours">
+                <h4>在 ARMIGO 里的具体设置</h4>
+                <ul><li>合并前要过三道关：失败库修好七成以上；原来成功的，净变差不超过 1 局；在新布局上，提升区间的下限不低于 −2 个百分点。</li><li>第 2 轮的第一版让 723 局里的 4 局变差，被退回。第二版一局都没变差，才合并。</li><li>每轮都换没用过的布局，所以量到的不是“背答案”。</li><li>第 3 轮只提升了 0.5 个百分点，区间是 0 到 1.6，不算显著。大部分提升来自前两轮。</li></ul>
+              </section>
+              <p class="mid-links"><a href="https://arxiv.org/abs/2603.28052" target="_blank" rel="noopener"><span>Meta-Harness</span> ↗</a><a href="https://arxiv.org/abs/2604.25850" target="_blank" rel="noopener"><span>Agentic Harness Engineering</span> ↗</a><a href="https://arxiv.org/abs/2606.09498" target="_blank" rel="noopener"><span>Self-Harness</span> ↗</a><a href="https://arxiv.org/abs/2608.02276" target="_blank" rel="noopener"><span>Harness-R1</span> ↗</a><a href="https://arxiv.org/abs/2607.12227" target="_blank" rel="noopener"><span>7 月的对照研究</span> ↗</a><a href="https://arxiv.org/abs/2607.13083" target="_blank" rel="noopener"><span>没发生过的失败</span> ↗</a><a href="https://arxiv.org/abs/2612.02442" target="_blank" rel="noopener"><span>Freehand</span> ↗</a></p>
+            </div>
+          </details>
+        </article>
       </div>
     </section>
     <section class="learn-group section" id="learning">
@@ -1523,7 +1646,7 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
         <div class="sec-head">
           <p class="eyebrow"><span>06</span> · <span>最后会学</span></p>
           <h2 class="sec-title">策略与训练</h2>
-          <p class="sec-lead">前两个是“学生”，后五个是“教法”。</p>
+          <p class="sec-lead">前两个是“学生”，中间五个是“教法”，最后一个讲怎么训得更快。</p>
         </div>
         <article class="learn-topic" id="act">
           <div class="learn-text">
@@ -2367,6 +2490,117 @@ app = graph.compile(checkpointer=checkpointer)</code></pre>
             <div aria-live="polite"><dl class="rl-info" data-rl-info="ppo"><div><dt>训练的部分</dt><dd>ACT 的权重，外加一个估分员</dd></div><div><dt>反馈从哪来</dt><dd>这一局的得分，和估分员的预测比</dd></div><div><dt>要留意</dt><dd>估分员自己也要学，学不准就帮倒忙</dd></div></dl><dl class="rl-info" data-rl-info="grpo" hidden><div><dt>训练的部分</dt><dd>ACT 的权重，没有估分员</dd></div><div><dt>反馈从哪来</dt><dd>这一局的得分，和同组平均比</dd></div><div><dt>要留意</dt><dd>必须能反复回到同一个场景，仿真里才方便</dd></div></dl><dl class="rl-info" data-rl-info="dsrl" hidden><div><dt>训练的部分</dt><dd>只有选噪声的小网络和估分员，SmolVLA 冻结</dd></div><div><dt>反馈从哪来</dt><dd>这一局的得分，和估分员的预测比</dd></div><div><dt>要留意</dt><dd>大模型能做到的上限不变，只是更会发挥</dd></div></dl></div>
           </div>
         </div>
+        <article class="learn-topic" id="train-speed">
+          <div class="learn-text">
+            <p class="learn-tag">方法</p>
+            <h3 class="learn-name">训练提速</h3>
+            <p class="learn-one">先让显卡别等，再加显卡。</p>
+            <div class="learn-how">
+              <h4>怎么工作</h4>
+              <p>训练的每一步分两段：CPU 先把录像解码成画面，备好一批数据；显卡再用这批数据更新模型。</p>
+              <p>数据备得慢，显卡就只能干等。这时多开几个进程一起备数据，比换显卡管用。等显卡一直有活干了，再考虑加卡。</p>
+            </div>
+            <div class="learn-us">
+              <h4>在 ARMIGO 里</h4>
+              <p>在一张 RTX 5090 上训练 SmolVLA，备数据的进程从 2 个加到 12 个，每步从 1.56 秒降到 0.38 秒。显卡没换，只是不用再等了。</p>
+              <p>训得快不等于学得好。黑客松时我们租过 8 张 H100，13 分钟就训完一个仿真模型。可是拿它接着学真机数据，误差比不用它还大。</p>
+              <a class="learn-go" href="policy.html#smolvla"><span>看 SmolVLA 怎么训练</span> →</a>
+            </div>
+            <div class="learn-more">
+              <h4>继续学</h4>
+              <a href="https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html" target="_blank" rel="noopener"><span>PyTorch 性能调优指南</span> ↗</a>
+              <a href="https://docs.pytorch.org/tutorials/intermediate/ddp_tutorial.html" target="_blank" rel="noopener"><span>PyTorch 多卡训练教程</span> ↗</a>
+            </div>
+          </div>
+          <figure class="learn-fig">
+            <svg class="learn-svg fig-sm" viewBox="0 0 480 300" role="img" aria-label="备数据的进程从 2 个加到 12 个，每步从 1.56 秒降到 0.38 秒，显卡计算的时间基本不变，等待的时间降到零">
+<text x="24" y="38" class="t b" text-anchor="start" style="font-size:15px">每训练一步用多久</text>
+<text x="24" y="60" class="t g" text-anchor="start" style="font-size:13px">左边：备数据的进程数</text>
+<text x="44" y="95" class="t b" text-anchor="end" style="font-size:14px">2</text>
+<rect x="58" y="78" width="67.2" height="24" rx="3" class="blk-a"/>
+<rect x="127.2" y="78" width="222.8" height="24" rx="3" class="gap"/>
+<text x="359.0" y="95" class="t b" text-anchor="start" style="font-size:13.5px">1.56 秒</text>
+<text x="44" y="129" class="t b" text-anchor="end" style="font-size:14px">4</text>
+<rect x="58" y="112" width="64.1" height="24" rx="3" class="blk-a"/>
+<rect x="124.1" y="112" width="86.5" height="24" rx="3" class="gap"/>
+<text x="219.7" y="129" class="t g" text-anchor="start" style="font-size:13.5px">0.81 秒</text>
+<text x="44" y="163" class="t b" text-anchor="end" style="font-size:14px">6</text>
+<rect x="58" y="146" width="69.4" height="24" rx="3" class="blk-a"/>
+<rect x="129.4" y="146" width="33.8" height="24" rx="3" class="gap"/>
+<text x="172.2" y="163" class="t g" text-anchor="start" style="font-size:13.5px">0.56 秒</text>
+<text x="44" y="197" class="t b" text-anchor="end" style="font-size:14px">8</text>
+<rect x="58" y="180" width="68.8" height="24" rx="3" class="blk-a"/>
+<rect x="128.8" y="180" width="11.1" height="24" rx="3" class="gap"/>
+<text x="149.0" y="197" class="t g" text-anchor="start" style="font-size:13.5px">0.44 秒</text>
+<text x="44" y="231" class="t b" text-anchor="end" style="font-size:14px">12</text>
+<rect x="58" y="214" width="71.3" height="24" rx="3" class="blk-a"/>
+<text x="138.3" y="231" class="t b" text-anchor="start" style="font-size:13.5px">0.38 秒</text>
+<rect x="58" y="262" width="10" height="16" rx="2" class="blk-a"/>
+<text x="76" y="275" class="t g" text-anchor="start" style="font-size:13.5px">在计算</text>
+<rect x="180" y="262" width="26" height="16" rx="3" class="gap"/>
+<text x="214" y="275" class="t g" text-anchor="start" style="font-size:13.5px">在等数据</text>
+</svg>
+            <figcaption>计算的时间基本没变，少掉的都是等待</figcaption>
+          </figure>
+          <details class="learn-mid" id="train-speed-mid">
+            <summary><span class="mid-badge">深度探究</span><span class="mid-title">多卡训练、学习率和评测并发</span></summary>
+            <div class="mid-body">
+              <p class="mid-p">最常用的多卡做法叫数据并行（DDP）：每张卡放一份完整的模型，把一批数据分开算，再把结果合起来。</p>
+              <div class="mid-fig" tabindex="0" role="group" aria-label="结构图，可左右滑动"><svg class="learn-svg fig-wide" viewBox="0 0 980 330" role="img" aria-label="一批 64 个样本分给 8 张显卡，每张卡各算各的梯度，求平均后用同一份结果更新">
+<rect x="10" y="102" width="150" height="70" rx="9" class="n "/>
+<text x="85.0" y="132.0" class="t b" text-anchor="middle" style="font-size:15px">一步要用的数据</text>
+<text x="85.0" y="152.0" class="t g" text-anchor="middle" style="font-size:12.5px">64 个样本</text>
+<rect x="230" y="14" width="300" height="60" rx="9" class="n "/>
+<text x="380.0" y="39.0" class="t b" text-anchor="middle" style="font-size:15px">显卡 1 · 一份完整的模型</text>
+<text x="380.0" y="59.0" class="t g" text-anchor="middle" style="font-size:12.5px">8 个样本，各算各的梯度</text>
+<path d="M162 137 L226 44" class="e " marker-end="url(#ar)"/>
+<path d="M532 44 L606 137" class="e " marker-end="url(#ar)"/>
+<rect x="230" y="88" width="300" height="60" rx="9" class="n "/>
+<text x="380.0" y="113.0" class="t b" text-anchor="middle" style="font-size:15px">显卡 2 · 一份完整的模型</text>
+<text x="380.0" y="133.0" class="t g" text-anchor="middle" style="font-size:12.5px">8 个样本，各算各的梯度</text>
+<path d="M162 137 L226 118" class="e " marker-end="url(#ar)"/>
+<path d="M532 118 L606 137" class="e " marker-end="url(#ar)"/>
+<rect x="230" y="196" width="300" height="60" rx="9" class="n "/>
+<text x="380.0" y="221.0" class="t b" text-anchor="middle" style="font-size:15px">显卡 8 · 一份完整的模型</text>
+<text x="380.0" y="241.0" class="t g" text-anchor="middle" style="font-size:12.5px">8 个样本，各算各的梯度</text>
+<path d="M162 137 L226 226" class="e " marker-end="url(#ar)"/>
+<path d="M532 226 L606 137" class="e " marker-end="url(#ar)"/>
+<circle cx="380" cy="162" r="2.6" class="d"/>
+<circle cx="380" cy="172" r="2.6" class="d"/>
+<circle cx="380" cy="182" r="2.6" class="d"/>
+<rect x="610" y="102" width="220" height="70" rx="9" class="n acc"/>
+<text x="720.0" y="132.0" class="t b" text-anchor="middle" style="font-size:15px">梯度求平均</text>
+<text x="720.0" y="152.0" class="t g" text-anchor="middle" style="font-size:12.5px">显卡之间互相通信</text>
+<path d="M720 174 L720 292 L380 292 L380 260" class="e acc" marker-end="url(#ar-acc)"/>
+<text x="550" y="314" class="t acc" text-anchor="middle" style="font-size:13.5px">每张卡都用同一份平均梯度更新，8 份模型始终一样</text>
+</svg></div>
+              <section class="mid-math">
+                <h4>batch 变大，学习率也要跟着变</h4>
+                <div class="mid-eq"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>B</mi><mo>=</mo><mi>N</mi><mo>×</mo><mi>b</mi><mo separator="true">,</mo><mspace width="2em"></mspace><msup><mi>η</mi><mo>′</mo></msup><mo>=</mo><mi>η</mi><mspace width="0.1667em"></mspace><msqrt><mfrac><msup><mi>B</mi><mo>′</mo></msup><mi>B</mi></mfrac></msqrt></mrow></math></div>
+                <dl class="mid-terms"><div><dt><math><mi>B</mi></math></dt><dd>一步总共用到的样本数，叫有效 batch。N 张卡，每张 b 个：8 × 8 = 64。</dd></div>
+<div><dt><math><mi>η</mi></math></dt><dd>学习率，也就是每一步改多少。</dd></div>
+<div><dt><math><msup><mi>η</mi><mo>′</mo></msup></math></dt><dd>batch 从 B 变大到 B′ 以后的新学习率。样本多了，梯度更稳，步子就可以大一点。我们的 batch 从 16 变成 64，学习率从 1e-4 变成 2e-4。</dd></div>
+<div><dt><math><msqrt><mrow><msup><mi>B</mi><mo>′</mo></msup><mo>/</mo><mi>B</mi></mrow></msqrt></math></dt><dd>Adam 一类的优化器常按平方根放大；SGD 常按倍数放大。这只是起点，还要看训练曲线。</dd></div></dl>
+              </section>
+              <section class="mid-defs">
+                <h4>加显卡之前，先想好三件事</h4>
+                <dl><div><dt>CPU 也要跟着加</dt><dd>每张卡都要有自己的备数据进程。我们每张卡配 4 个，8 张卡一共要了 40 个 CPU 核，不然只是让更多的显卡一起等。</dd></div>
+<div><dt>多存几次权重</dt><dd>单卡那次要训完一整遍数据才存一次。中途停下来，之前的训练全白费。后来改成每 500 步存一次。</dd></div>
+<div><dt>分数据，还是分模型</dt><dd>SmolVLA 只有约 4.5 亿参数，一张卡就放得下，所以分的是数据。模型大到一张卡放不下时，才需要把模型拆开。</dd></div></dl>
+              </section>
+              <section class="mid-defs">
+                <h4>评测也一样：不是同时跑得越多越快</h4>
+                <dl><div><dt>同时跑几路</dt><dd>在同一张显卡上，跑 1 路每小时测 156 个布局，6 路 484 个，8 路反而降到 465 个。各路抢着用显卡，每一路都变慢了。</dd></div>
+<div><dt>合起来一次算</dt><dd>把各路的请求凑成一批，显卡一次算完。再加上其他调整，同一套 128 个布局的评测从 24.3 分钟降到 9.1 分钟。</dd></div></dl>
+              </section>
+              <section class="mid-ours">
+                <h4>在 ARMIGO 里的具体设置</h4>
+                <ul><li>本地：RTX 5090，batch 32。进程从 2 个加到 12 个，等数据的时间占比从 77% 降到 0。训练时不能同时跑仿真，否则又会抢 CPU。</li><li>ACT 卡在另一处：随机改变画面的步骤原来在 CPU 上做，占了备数据时间的九成左右。挪到显卡上以后，每秒从 2.0 步提到 7.5 步。</li><li>云上：8 张 H100，batch 64，每秒 5.7 步，3,750 步用了约 13 分钟。之前单张 L40S，batch 16，每秒约 1.6 步。显卡型号、数量和进程数都变了，所以这不是“8 张卡快了多少倍”。</li><li>在真机数据的验证集上，先学仿真再微调，误差是 0.334；没有先学仿真的模型是 0.292。</li></ul>
+              </section>
+              <p class="mid-links"><a href="https://github.com/Lemonterminator/Armigo/blob/ebf19e1/docs/vla/SMOLVLA_SORT_HW_PROFILE_2026-12-03.md" target="_blank" rel="noopener"><span>5090 上的完整测量记录</span> ↗</a><a href="https://arxiv.org/abs/1706.02677" target="_blank" rel="noopener"><span>大 batch 训练：按倍数放大 (2017)</span> ↗</a><a href="https://arxiv.org/abs/2205.10287" target="_blank" rel="noopener"><span>Adam 的平方根规则 (2022)</span> ↗</a></p>
+            </div>
+          </details>
+        </article>
       </div>
     </section>
     <section class="learn-group section" id="inference">
@@ -3284,8 +3518,9 @@ action = static_out.clone()</code></pre>
       <a href="policy.html">策略学习</a>
       <a href="inference.html">推理优化</a>
       <a href="learn.html">技术入门</a>
-      <a href="#main-content">返回顶部 ↑</a>
+      <a href="#top">返回顶部 ↑</a>
     </nav>
   </footer>
+  </div>
 </body>
 </html>

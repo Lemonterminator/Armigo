@@ -60,7 +60,21 @@
     update();
   }
 
+  /* Until a clip has its first data the browser keeps the full-screen button off. Load that when the clip comes near. */
+  function videos() {
+    if (!("IntersectionObserver" in window)) return;
+    const near = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        near.unobserve(e.target);
+        if (e.target.preload === "none") e.target.preload = "metadata";
+      });
+    }, { rootMargin: "50% 0px" });
+    document.querySelectorAll('video[controls][preload="none"]').forEach(function (v) { near.observe(v); });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    videos();
     placeMenus();
     theme();
     tabs();

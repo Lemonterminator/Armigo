@@ -27,6 +27,8 @@ window.ARMIGO_EN = {
   "的讲解。": ".",
   "数据出处": "Data sources",
   "。": ".",
+  "夹爪把积木送到粉碗上方": "The gripper carries the brick over the pink bowl",
+  "关键数字": "Key numbers",
   "上一页和下一页": "Previous and next page",
   "上一页": "Previous",
   "下一页": "Next",
