@@ -85,6 +85,9 @@ await Promise.all(pages.map(async (page) => {
   }
   await context.close();
 }));
+// The topic count is written by hand on two pages: it must match the topics on the Learn page.
+const topics = fs.readFileSync("learn.html", "utf8").match(/class="learn-topic" id=/g).length;
+for (const f of ["index.html", "learn.html", "showcase/en-home.js", "showcase/en-learn.js"]) for (const m of fs.readFileSync(f, "utf8").matchAll(/(\d+) (?:个词条|topics\b)/g)) if (+m[1] !== topics) note(f, `says "${m[0]}", the Learn page has ${topics}`, "text");
 await browser.close();
 close();
 for (const [k, w] of problems) console.log(`${k}   [${w.length > 4 ? w.slice(0, 3).join(", ") + `, +${w.length - 3}` : w.join(", ")}]`);

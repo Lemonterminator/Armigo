@@ -86,14 +86,34 @@ body:has(.learn-group) {
 .ik-lab-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
-  gap: 18px;
+  grid-template-rows: auto 1fr;
+  gap: 12px;
   align-items: start;
+  scroll-margin: 12px 0;
 }
 
-@container (max-width: 700px) {
-  .ik-lab-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+@media (max-width: 599.98px) {
+  .ik-lab-grid { scroll-margin-bottom: 96px; } /* clear of the bottom bar */
+}
+
+/* Play sits on the picture, so it is there whenever the arm is. */
+.ik-canvas-col {
+  position: relative;
+  container-type: inline-size;
+}
+
+.ik-notes {
+  display: grid;
+  gap: 8px;
+}
+
+#ik-play-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-height: 36px;
+  padding: 6px 16px;
+  font-size: 14px;
 }
 
 .ik-canvas-col,
@@ -112,6 +132,20 @@ body:has(.learn-group) {
   touch-action: none;
   cursor: crosshair;
   user-select: none;
+}
+
+.ik-canvas text {
+  font-size: 12.5px;
+}
+
+/* The drawing shrinks with the column, so its text grows to stay readable. */
+@container (max-width: 600px) {
+  .ik-canvas text { font-size: 16px; }
+}
+
+@container (max-width: 400px) {
+  .ik-canvas text { font-size: 20px; }
+  .ik-canvas .ik-base { font-size: 16px; }
 }
 
 .ik-canvas-legend {
@@ -141,64 +175,107 @@ body:has(.learn-group) {
   background: var(--dia-rose);
 }
 
-.ik-diag-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+/* The live numbers: small enough to stay on screen with the arm. */
+.ik-readout-col {
+  grid-column: -2;
+  grid-row: 1 / span 2;
   gap: 8px;
+  container-type: inline-size;
+}
+
+.ik-diag-strip {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 4px 20px;
+  padding: 10px 14px;
+  background: var(--s1);
+  border-radius: var(--r-m);
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 .ik-diag-pill {
-  background: var(--s1);
-  border-radius: var(--radius-pill);
-  padding: 5px 11px;
-  font-size: 13.5px;
   color: var(--grey);
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .ik-diag-pill strong {
+  display: inline-block;
+  min-width: 4.4em;
+  margin-left: 2px;
   color: var(--ink);
-  font-family: var(--font-mono);
+}
+
+.ik-diag-pill.is-count strong {
+  min-width: 1.2em;
+}
+
+.ik-point .legend-dot {
+  margin-right: 6px;
+}
+
+.ik-point.is-out strong {
+  color: var(--bad);
+}
+
+.ik-diag-strip .status-badge {
+  grid-column: 1 / -1;
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+@container (min-width: 460px) {
+  .ik-diag-strip { grid-template-columns: repeat(4, max-content); }
 }
 
 .ik-subpanel {
   background: var(--s1);
   border-radius: var(--r-m);
-  padding: 14px;
+  padding: 10px 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 
-.ik-subpanel-title {
+.ik-subpanel .ik-subpanel-title {
   margin: 0;
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.4;
 }
 
 .ik-gauges-list {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.ik-gauge-row {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 4px;
 }
 
-.ik-gauge-head {
-  display: flex;
-  justify-content: space-between;
+.ik-gauge-row {
+  display: grid;
+  grid-template-columns: 7.2em 3em minmax(0, 1fr) 3.2em 4.2em;
+  align-items: center;
+  gap: 0 6px;
   font-size: 14px;
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
 
-.ik-gauge-row.is-warn .ik-gauge-head span:last-child {
+.ik-gauge-row .is-value {
+  text-align: right;
+}
+
+.ik-gauge-row.is-warn .is-value {
   color: var(--warn);
   font-weight: 600;
+}
+
+.ik-gauge-row .is-limit {
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.ik-gauge-row .is-low {
+  text-align: right;
 }
 
 .ik-gauge-track {
@@ -233,23 +310,17 @@ body:has(.learn-group) {
   background: var(--warn);
 }
 
-.ik-gauge-limits {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  color: var(--faint);
-}
-
 .ik-curve-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px 8px;
 }
 
 .ik-curve-tabs .tab-pill {
-  padding: 5px 10px;
+  min-height: 30px;
+  padding: 3px 10px;
   font-size: 13px;
 }
 
@@ -262,6 +333,35 @@ body:has(.learn-group) {
 
 .ik-bench-foot {
   margin: 0;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
+}
+
+@container (max-width: 380px) {
+  .ik-diag-strip { column-gap: 10px; }
+  .ik-gauge-row { grid-template-columns: 6.6em minmax(0, 1fr) 4em; }
+  .ik-gauge-row .is-limit { display: none; }
+  .ik-curve-tabs { gap: 4px; }
+  .ik-curve-tabs .tab-pill { padding: 3px 8px; }
+}
+
+@container (max-width: 560px) {
+  .ik-lab-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .ik-lab-grid .ik-readout-col { grid-row: auto; }
+}
+
+@container (max-width: 300px) {
+  .ik-diag-strip { font-size: 13px; }
+  .ik-curve-tabs .tab-pill { padding: 3px 6px; }
+}
+
+@container (max-width: 250px) {
+  .ik-diag-strip { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* A phone on its side: the chart's own key already names the two curves. */
+@media (max-height: 499.98px) {
+  .ik-curve-head .ik-subpanel-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }

@@ -200,7 +200,6 @@ window.ARMIGO_EN = {
   "全部是仿真结果。真机上只录过数据、跑通过抓取，完整分拣还没有上真机。": "Everything here is simulation. On the real robot we recorded data and ran grasping; the full sorting loop has not run there yet.",
   "训练和主要测试都在 MuJoCo 里，Isaac 只用来复查 ACT。": "Training and the main tests use MuJoCo. Isaac is only a second check for ACT.",
   "92.75% 测的是“搬运加放置”这一段，98.0% 测的是完整的一局，不能互相比较。": "92.75% covers carrying and placing only. 98.0% covers the whole episode. Do not compare them.",
-  "想先弄懂这些方法？技术入门里有": "New to these methods? The Learn page explains",
   "ACT：": "ACT:",
   "。SmolVLA：": ". SmolVLA:",
   "。整套系统：分支": ". Whole system: branch",
@@ -270,4 +269,12 @@ Object.assign(window.ARMIGO_EN, {
   "系统架构、开发历程与复现实验": "Architecture, timeline and reproducibility",
   "三渲染器逐项数据与实验边界": "Per-model renderer results and scope",
   "抽样偏差与渲染器漂移": "Sampling bias and renderer drift"
+});
+
+/* Links to the Learn topics. */
+Object.assign(window.ARMIGO_EN, {
+  "先看原理": "The basics",
+  "行为克隆": "Behaviour cloning",
+  "编排": "Orchestration",
+  "训练提速": "Faster training"
 });

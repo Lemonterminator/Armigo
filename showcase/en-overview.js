@@ -98,7 +98,7 @@ window.ARMIGO_EN = {
   "决策上下文压缩": "Compact decision context",
   "决策上下文压成结构化输入，带输出 schema、回退原因、自动修复和 token 预算，适合本地小模型。": "The decision context is compacted into structured input with an output schema, fallback reasons, repair and a token budget that suit a small local model.",
   "规则 14/16 · Qwen 14/16": "Rules 14/16 · Qwen 14/16",
-  "16 局基准上规则和 Qwen 都做对 14 局，持平，每个分叉都能追溯到具体一步。LLM 的用处是证据不够时决定下一步看哪里。": "On the 16-episode benchmark rules and Qwen each get 14 right, a tie, and every branch traces to a specific step. The LLM earns its place by choosing where to look next when evidence is short.",
+  "16 局基准上规则和 Qwen 都做对 14 局，持平，每个分叉都能追溯到具体一步。错的两局都是检测器误报。改成环绕扫描、补训底面后，规则 16/16。LLM 的用处是证据不够时决定下一步看哪里。": "On the 16-episode benchmark rules and Qwen each get 14 right, a tie, and every branch traces to a specific step. Both misses were detector false alarms. With the circling scan and a detector retrained on undersides, rules get 16/16. The LLM earns its place by choosing where to look next when evidence is short.",
   "顶视相机外参标定": "Top-camera extrinsics",
   "机械臂持标定卡摆姿态，还原 3D 坐标": "the arm holds a card in several poses to recover 3D coordinates",
   "像素 → 3D 坐标": "pixels → 3D coordinates",
@@ -194,11 +194,11 @@ window.ARMIGO_EN = {
   "脚本动作": "Scripted moves",
   "数字孪生 · 脚本教师": "Digital twin · Scripted teacher",
   "让 AI 编写运动脚本": "Start with a script",
-  "知道积木和碗的位置，大模型能写出一套分拣动作吗？": "If the positions are known, can a language model script the motions for a complete sort?",
-  "我们让前沿大模型参与编写和调试脚本。运行时，脚本从仿真里读坐标，指挥夹爪靠近、抓起、检查、放下。成功的录像和关节轨迹留作教学示范。": "A frontier language model helped write and debug the script. During a run, the script reads positions from the simulator and directs the arm to approach, grasp, inspect and place. Successful runs become training demonstrations.",
+  "知道积木和碗的位置，大模型能写出一套分拣动作吗？": "If the positions are known, can an LLM script the motions for a complete sort?",
+  "我们让前沿大模型参与编写和调试脚本。运行时，脚本从仿真里读坐标，指挥夹爪靠近、抓起、检查、放下。成功的录像和关节轨迹留作教学示范。": "A frontier LLM helped write and debug the script. During a run, the script reads positions from the simulator and directs the arm to approach, grasp, inspect and place. Successful runs become training demonstrations.",
   "仿真回放 · 脚本完成一次抓取和放置": "Simulation replay · A scripted pick and place",
   "本阶段系统架构": "System architecture for this stage",
-  "大模型写脚本，运行时由脚本控制机械臂。": "The model writes the script. The script runs the arm.",
+  "大模型写脚本，运行时由脚本控制机械臂。": "The LLM writes the script. The script runs the arm.",
   "这局演示用了 30 秒，夹紧积木只占 1.2 秒。光是举起检查，就花了 8.6 秒。": "Closing the gripper took just 1.2 seconds in a 30-second run. Lifting and inspecting the brick took 8.6 seconds.",
   "查看脚本的七个步骤": "See all seven steps",
   "数字孪生原理": "Digital twins",
@@ -222,7 +222,6 @@ window.ARMIGO_EN = {
   "夹爪挡住了蓝色积木": "The gripper obscures the blue brick",
   "退开后完整露出蓝色积木": "The entire blue brick is visible after retraction",
   "查看三轮修复记录": "Review all three fixes",
-  "工具和重试规则": "Tools and retries",
   "手写规则能修好这次抓空。能否让机械臂直接从第一阶段的示范里学动作？": "Can the arm learn motions directly from the demonstrations we saved in stage one?",
   "画面与关节": "Views + joints",
   "分拣指令": "Bowl command",
@@ -307,7 +306,7 @@ window.ARMIGO_EN = {
   "看仿真回放 · ACT 抓取": "Replay · ACT grasp",
   "看仿真回放 · 同一布局，指令换碗": "Replay · Same layout, opposing commands",
   "补示范后成功率反降": "More demos hurt performance",
-  "让教师纠正模型走偏的动作（DAgger），第二轮成功率下降 13.3 个百分点。只学自己的成功回合，两次实验分别下降 16.75 和 24 个百分点。这两类示范的动作都偏慢。": "Having the teacher correct drift (DAgger) cut success by 13.3 percentage points in round two. Learning from successful runs alone cost 16.75 and 24 percentage points in two tests. Both kinds of demonstrations were slow.",
+  "让教师纠正模型走偏的动作（DAgger），第二轮成功率下降 13.3 个百分点，因为纠正片段里标着“做完了”的样本太多。只学自己的成功回合，两次实验分别下降 16.75 和 24 个百分点，因为留下的动作偏慢。": "Having the teacher correct drift (DAgger) cut success by 13.3 percentage points in round two, because too many samples in the corrections were marked “finished”. Learning from its own successful runs alone cost 16.75 and 24 percentage points in two tests, because those motions were slow.",
   "保持 SmolVLA 权重不变，训练小网络根据场景选择生成动作的初始噪声。1,200 次配对测试中，成功率从 82.2% 升到 92.75%，提升约 10.6 个百分点（95% 置信区间为 8.25 到 13.1 个百分点）。": "With SmolVLA frozen, we trained a small network to choose the starting noise for each scene. In 1,200 paired tests, success rose from 82.2% to 92.75%, a gain of about 10.6 percentage points (95% confidence interval 8.25 to 13.1).",
   "只看第一次松手，182 次“失败”里有 108 次其实重抓后放对了。": "Scoring only the first release mislabeled 108 of 182 “failures” that succeeded after a second grasp.",
   "看了五个面都没发现黑叉，能放进绿碗了吗？": "Five faces look clear. Can the brick go in the green bowl?",
@@ -326,16 +325,16 @@ window.ARMIGO_EN = {
   "底面得分 +0.86，大于 0。黑叉出现了，决策节点结束观察。": "The base scores +0.86, above zero. The cross is visible, so the decision node ends inspection.",
   "缺陷件去粉碗。脚本接到分类结果，执行搬运和松爪。": "Defective bricks go in the pink bowl. The script carries and releases the brick.",
   "评测通过。画面由记录的动作重新渲染，关键节点放慢或停帧。": "Passed. MuJoCo replays recorded actions with pauses at key decisions.",
-  "我们希望用上预训练大模型对新场景的判断力，但首个词元也要等待（TTFT）。本地 22 次完整决策的中位耗时是 940 毫秒，实时力矩控制留给底层。": "We chose a pretrained model for unfamiliar scenes, but even its first token takes time (TTFT). A full decision took 940 ms (median of 22), so real-time torque control stays with the low-level controller.",
+  "我们希望用上预训练大模型对新场景的判断力，但首个词元也要等待（TTFT）。本地 22 次完整决策的中位耗时是 940 毫秒，实时力矩控制留给底层。": "We chose a pretrained LLM for unfamiliar scenes, but even its first token takes time (TTFT). A full decision took 940 ms (median of 22), so real-time torque control stays with the low-level controller.",
   "另两局开发测试 · 放置时报告卡住": "Two development runs flagged a stall during placement",
   "存档 0 · 环视前": "Checkpoint 0 · before scan",
   "存档 1 · 环视后": "Checkpoint 1 · after scan",
   "退到存档 1 会沿用上次环视后的姿态和照片，重试仍卡住。Qwen 退到存档 0，从头环视，两局都成功了。": "Checkpoint 1 reuses the pose and views after the scan. Both retries stalled again. Qwen chose checkpoint 0, repeated the scan and recovered both runs.",
-  "独立测试中，规则和 Qwen 各分对 14 局。另两局开发测试里，Qwen 选了更早的重试点。我们把这个办法写进了规则。": "Rules and Qwen each sorted 14 of 16 benchmark runs. In two separate development runs Qwen chose an earlier retry point. We added that tactic to the rules.",
+  "最初错的两局，都是检测器误报：把正常积木当成有黑叉，一局错在侧面，一局错在底面。改成环绕扫描、给检测器补训底面后，同一组 16 局全部分对。改之前规则和 Qwen 都是 14 局，改之后的 16 局由规则选动作。": "The two early misses were detector false alarms: it saw a cross on a normal brick, once on a side and once on the underside. With a circling scan and a detector retrained on undersides, all 16 of the same runs were sorted correctly. Before these changes, rules and Qwen each got 14. In the 16 after them, rules chose the actions.",
   "下载同步回放": "Download replay",
   "夹爪没夹住，先改抓取动作，还是先查相机？": "The jaws missed. Should we change the grasp or check the camera first?",
   "用种子 4100266 还原积木和碗的位置。把智能体的决策与机械臂轨迹按帧对齐，发现夹爪还没合拢，两次定位就已经偏了约 14 毫米。": "Seed 4100266 restores the brick and bowl layout. Lining up decisions with arm motion reveals two position errors of about 14 mm before the jaws even closed.",
-  "我们先让前沿大模型离线读传感器序列，疑点再由人看 3D 回放。这一局，顶视图里夹爪正好盖住积木一端。于是给定位工具加了一条规则，发现遮挡就退开重拍。": "A frontier model reviews sensor traces offline. A human checks ambiguous cases in 3D. Here the gripper hid one end of the brick in the overhead view, so we added a rule to pull back and retake blocked shots.",
+  "我们先让前沿大模型离线读传感器序列，疑点再由人看 3D 回放。这一局，顶视图里夹爪正好盖住积木一端。于是给定位工具加了一条规则，发现遮挡就退开重拍。": "A frontier LLM reviews sensor traces offline. A human checks ambiguous cases in 3D. Here the gripper hid one end of the brick in the overhead view, so we added a rule to pull back and retake blocked shots.",
   "失败记录 · L4100266-D5": "Failure trace · L4100266-D5",
   "查日志": "Event log",
   "第 191 帧": "Frame 191",
@@ -379,3 +378,12 @@ window.ARMIGO_EN = {
   "SmolVLA 从一组随机数逐步生成动作。强化学习（DSRL）让小网络根据场景挑选这组起始噪声，机械臂的起始姿态不动。这里测了 1,200 对指令，同一布局换两条相反指令，两次都放对才算成功。": "SmolVLA turns noise into a motion sequence. Reinforcement learning (DSRL) trains a small network to choose the starting noise for the scene. The arm starts in the same pose. Each of the 1,200 paired tests runs the same layout twice with swapped targets (green vs. pink bowl); a pair passes only if the brick lands in the right bowl both times."
 };
 window.ARMIGO_EN_MEDIA = ["wrist_orbit_side_defect", "policy_smolvla_sort", "policy_act_grasp", "step3_top_depth_localise", "step3_wrist_ring_localise", "step3_wrist_ring_solo"];
+
+/* Links to the Learn topics. */
+Object.assign(window.ARMIGO_EN, {
+  "自动化实验": "Experiment automation",
+  "相机外参": "Camera extrinsics",
+  "Harness 学习": "Harness learning",
+  "逆运动学": "IK",
+  "算子融合": "Operator fusion"
+});
