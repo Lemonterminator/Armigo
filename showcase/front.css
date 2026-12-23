@@ -1,14 +1,7 @@
-/* Homepage only. Shared parts are in site.css. */
+/* Homepage only. Shared parts are in site.css, the full-screen step in opening.css. */
 /* First screen: the 3D run fills the window. It looks the same in both themes, like a film. */
-/* No scroll padding here: the snap would stop short and leave a strip of the first screen. */
-html { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
 main [id]:not(#intro) { scroll-margin-top: 12px; }
-.cover, .pages { scroll-snap-align: start; scroll-snap-stop: always; }
-.cover { --glass: #ffffff24; --edge: clamp(20px, 3.2vw, 48px); --foot: calc(100lvh - 100dvh); position: relative; height: 100vh; height: 100lvh; overflow: hidden; background: #4b4c50; color: #fff; }
-.cover-view { position: absolute; inset: 0; translate: 0 calc(var(--p, 0) * 32%); }
-.cover-view::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0c0d0fb3, #0c0d0f00 34%, #0c0d0f00 66%, #0c0d0fb3), rgb(12 13 15 / calc(var(--p, 0) * .7)); pointer-events: none; }
-.cover-still, .cover-scene, .cover-film { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cover-still { object-fit: cover; }
+.cover-scene, .cover-film { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cover-scene { opacity: 0; transition: opacity .6s; }
 .cover-scene.is-ready { opacity: 1; }
 .cover-scene canvas { display: block; width: 100% !important; height: 100% !important; cursor: grab; }
@@ -20,19 +13,40 @@ main [id]:not(#intro) { scroll-margin-top: 12px; }
 .cover-title { position: absolute; left: var(--edge); top: calc(var(--edge) * .8); display: grid; gap: 6px; font: inherit; letter-spacing: 0; pointer-events: none; animation: cover-in .9s .1s both cubic-bezier(.2, .7, .2, 1); }
 .cover-brand { font-size: clamp(44px, 6.6vw, 104px); font-weight: 750; line-height: 1; letter-spacing: -.045em; }
 .cover-line { max-width: 24em; font-size: clamp(18px, 1.8vw, 26px); font-weight: 600; line-height: 1.4; text-wrap: balance; }
-@keyframes cover-in { from { opacity: 0; translate: 0 16px; } }
 
-.cover-foot { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 14px; padding: 0 var(--edge) var(--foot); font-size: var(--label); font-weight: 600; pointer-events: none; }
-.cover-foot > :is(button, input) { pointer-events: auto; }
+.cover-foot { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 20px; padding: 0 var(--edge) var(--foot); font-size: var(--label); font-weight: 600; pointer-events: none; }
+.cover-foot > :is(button, input, .cover-speed) { pointer-events: auto; }
 .cover-play { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--glass); backdrop-filter: blur(10px); }
 .cover-play:hover { background: #ffffff3d; }
 .cover-play::before { content: ""; width: 13px; height: 15px; background: currentColor; }
 .cover-play[data-state="playing"]::before { clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
 .cover-play[data-state="paused"]::before { margin-left: 3px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .cover-play[data-state="ended"]::before { width: 16px; height: 16px; border: 2.4px solid currentColor; border-right-color: transparent; border-radius: 50%; background: none; rotate: -20deg; }
-.cover-note { display: flex; gap: 20px; font-weight: 500; color: #ffffffd9; }
+.cover-note { display: flex; justify-content: flex-end; gap: 20px; font-weight: 500; color: #ffffffd9; }
 .cover-hint { transition: opacity .4s; }
 .cover.is-turned .cover-hint { opacity: 0; }
+.cover-speed { display: flex; border-radius: 22px; background: var(--glass); backdrop-filter: blur(10px); }
+.cover-speed button { min-width: 44px; height: 44px; padding: 0 10px; border-radius: 22px; font-size: var(--label); font-weight: 600; font-variant-numeric: tabular-nums; color: #ffffffd9; }
+.cover-speed button:hover { background: #ffffff24; }
+.cover-speed button[aria-pressed="true"] { background: #fff; color: #17181b; }
+.cover-speed button:focus-visible { outline-color: #fff; }
+
+/* The current step, as a small state machine: one node per part of the run. */
+.cover-think { position: absolute; left: var(--edge); top: 42%; display: grid; gap: 12px; width: clamp(284px, 27vw, 400px); padding: 20px 22px; border-radius: 20px; background: #14151873; backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px #ffffff29; pointer-events: none; }
+.cover-run { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cover-source { font-size: var(--small); font-weight: 600; white-space: nowrap; color: #ffffffd9; }
+.cover-node { font-size: var(--small); color: #ffffffd9; }
+.cover-node:empty { display: none; }
+.cover-nodes { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+.cover-nodes li { position: relative; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #ffffff52; }
+.cover-nodes li + li { margin-left: 16px; }
+.cover-nodes li + li::before { content: ""; position: absolute; right: 13px; top: 4px; width: 10px; height: 2px; background: #ffffff3d; }
+.cover-nodes :is(.is-done, .is-now), .cover-nodes li:is(.is-done, .is-now)::before { background: var(--arm); }
+.cover-nodes .is-now::after { content: ""; position: absolute; inset: -5px; border: 2px solid var(--arm); border-radius: 50%; }
+.is-running .cover-nodes .is-now::after { animation: think 1.4s infinite ease-in-out; }
+.cover-now { font-size: clamp(17px, 1.6vw, 22px); font-weight: 600; line-height: 1.4; text-wrap: balance; }
+.cover-now.is-new { animation: cover-in .5s both cubic-bezier(.2, .7, .2, 1); }
+@keyframes think { 50% { opacity: .25; scale: 1.35; } }
 /* The bar itself is 4 px along the bottom; the control around it is taller so that it can be hit. */
 .cover-bar { grid-column: 1 / -1; width: calc(100% + 2 * var(--edge)); height: 32px; margin: 0 calc(-1 * var(--edge)); appearance: none; background: linear-gradient(90deg, #ffdc1db8 calc(var(--at, 0) * 100%), #ffffff3d 0) 0 100% / 100% 4px no-repeat; cursor: pointer; transition: background-size .2s; }
 .cover-bar:is(:hover, :focus-visible) { background-size: 100% 8px; }
@@ -41,11 +55,6 @@ main [id]:not(#intro) { scroll-margin-top: 12px; }
 .cover-bar::-moz-range-thumb { width: 20px; height: 32px; border: 0; background: none; }
 .cover-bar::-moz-range-track { background: none; }
 
-.cover-next { position: absolute; left: 50%; bottom: calc(var(--foot) + 52px); display: grid; place-items: center; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; background: var(--glass); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1.5px #ffffff59; opacity: 0; visibility: hidden; translate: 0 20px; transition: opacity .7s, translate .7s cubic-bezier(.2, .7, .2, 1), visibility .7s; }
-.cover-next:hover { background: #ffffff47; }
-.cover-next svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: nudge 1.8s infinite cubic-bezier(.5, 0, .3, 1); }
-.cover-next.is-on, .cover-next:focus-visible { opacity: 1; visibility: visible; translate: 0; }
-@keyframes nudge { 0%, 60%, 100% { translate: 0 -3px; } 30% { translate: 0 5px; } }
 
 /* On the first screen the rail is away; only the language and theme buttons stay, at the top right. */
 .rail { transition: background .4s; }
@@ -59,12 +68,10 @@ main [id]:not(#intro) { scroll-margin-top: 12px; }
   .at-cover .round:hover { background: #ffffff3d; }
   .at-cover .round:focus-visible { outline-color: #fff; }
 }
-@media (scripting: none) { .cover-next { opacity: 1; visibility: visible; translate: 0; } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes fade-in { from { opacity: 0; } }
 
 /* Second screen */
-.pages { min-height: 100vh; background: var(--bg); }
 .hero { display: grid; min-height: calc(100vh - 2 * var(--gap)); min-height: calc(100svh - 2 * var(--gap)); overflow: hidden; border-radius: var(--r-l); background: var(--s1); }
 .hero-copy { display: grid; align-content: center; gap: clamp(14px, 2.6vh, 24px); padding: clamp(20px, 5vh, 56px) var(--pad); }
 .hero h2 { font-size: var(--display); line-height: 1.08; letter-spacing: -.035em; }
@@ -145,16 +152,21 @@ figcaption { padding: 12px 4px 0; font-size: var(--label); color: var(--grey); }
   .pane:not(.two) { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
 }
 @media (min-width: 1200px) { .feed { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* An upright picture has no free space beside the arm: the box goes under the title. */
+@media (max-aspect-ratio: 1/1) {
+  .cover-think { top: calc(var(--edge) * .8 + clamp(44px, 6.6vw, 104px) + 84px); gap: 10px; padding: 14px 18px; }
+}
+@media (max-height: 479.98px) and (min-aspect-ratio: 1/1) { .cover-think { top: 34%; gap: 8px; padding: 12px 18px; } }
+@media (max-width: 1099.98px) { .cover-next { bottom: calc(var(--foot) + 92px); } }
 @media (max-width: 599.98px) {
   .dock { gap: 12px; padding: 12px 16px; }
   .dock .muted { display: none; }
   .views { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 16px 20px; }
   .cover-hint { display: none; }
-  .cover-note { max-width: 7em; font-size: var(--small); text-align: right; }
-  .cover-next { bottom: calc(var(--foot) + 92px); }
+  .cover-foot { column-gap: 12px; }
   .at-cover .rail { display: contents; }
   .at-cover .rail .dest { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cover-title, .cover-next svg, .rail-end { animation: none; }
+  .cover-title, .rail-end, .cover-now.is-new, .is-running .cover-nodes .is-now::after { animation: none; }
 }

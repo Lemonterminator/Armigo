@@ -1,4 +1,4 @@
-/* Engineering overview: panels for the opening, the six questions, the log and validation.
+/* Engineering overview: panels for the six questions (the opening is in opening.css), the log and validation.
  * The six chapters remain readable in document order without scripting. */
 .overview {
   --bar-height: 76px;
@@ -8,12 +8,7 @@
 /* Anchors clear the sticky bars through their own scroll margins. */
 html:has(.tabs) { scroll-padding-top: 0; }
 .overview .step3-part { scroll-margin-top: var(--reading-top); }
-.overview :is(#top, #architecture, #timeline, #evaluation, #falsified, [id^="tl-"]) { scroll-margin-top: var(--bar-height); }
-
-/* Opening */
-.build-intro .folio { display: none; }
-.build-intro h1 { max-width: 20em; margin-bottom: 16px; font-size: clamp(36px, 5vw, 68px); line-height: 1.1; overflow-wrap: anywhere; }
-.build-intro h1 + p { max-width: 42em; font-size: var(--lead); color: var(--grey); text-wrap: pretty; }
+.overview :is(#architecture, #timeline, #evaluation, #falsified, [id^="tl-"]) { scroll-margin-top: var(--bar-height); }
 
 /* Six questions */
 .build { padding-block: var(--gap) 0; }

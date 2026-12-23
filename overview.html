@@ -17,14 +17,16 @@
   <meta property="og:image:alt" content="A simulated SO-101 robot arm inspecting and sorting a brick">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="showcase/site.css?v=2">
-  <link rel="stylesheet" href="showcase/home-timeline.css?v=p5">
-  <link rel="stylesheet" href="showcase/overview.css?v=p5">
+  <link rel="stylesheet" href="showcase/home-timeline.css?v=p7">
+  <link rel="stylesheet" href="showcase/opening.css?v=5">
+  <link rel="stylesheet" href="showcase/overview.css?v=p6">
   <script src="showcase/home-timeline.js?v=r4" defer></script>
+  <script src="showcase/opening.js?v=1" defer></script>
   <script src="showcase/overview.js?v=6" defer></script>
-  <script src="showcase/en-overview.js?v=oss1"></script>
+  <script src="showcase/en-overview.js?v=oss4"></script>
   <script src="showcase/en-shell.js?v=2"></script>
   <script src="showcase/prefs.js?v=r6"></script>
-  <script src="showcase/shell.js?v=2" defer></script>
+  <script src="showcase/shell.js?v=3" defer></script>
 </head>
 <body class="home-page overview">
   <a class="skip-link" href="#main-content">跳至正文内容</a>
@@ -57,12 +59,22 @@
     <a href="inference.html">推理优化</a>
   </nav>
   <!-- /shell -->
-  <main id="main-content">
-    <section id="top" class="panel build-intro">
-      <p class="folio">ARMIGO / <span>工程总览</span></p>
+  <header class="cover opening" id="top">
+    <div class="cover-view">
+      <picture>
+        <source srcset="showcase/media/opening_overview_tall.jpg" media="(max-aspect-ratio: 1/1)">
+        <img class="cover-still" src="showcase/media/opening_overview.jpg" width="1920" height="1080" alt="机械臂举起积木，露出底面的黑叉" fetchpriority="high">
+      </picture>
+    </div>
+    <div class="opening-copy">
       <h1>一块积木，六个工程问题</h1>
       <p>让 SO-101 找出带黑叉的积木，放进对应的碗。我们从一段直读精确 3D 坐标的脚本开始，逐步移除特权真值信息，把观察、决策和行动交给机械臂智能体。</p>
-    </section>
+    </div>
+    <a class="cover-next is-on" href="#main-content" aria-label="下一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v14M5.5 12.5l6.5 6.5 6.5-6.5"/></svg></a>
+  </header>
+
+  <div class="pages">
+  <main id="main-content">
     <nav class="tabs" aria-label="本页章节">
       <a href="#top">总览</a>
       <a href="#architecture">六个阶段</a>
@@ -332,7 +344,7 @@
             <div class="build-links">
               <a href="showcase/overview-traces.json" target="_blank" rel="noopener">查看实验数据 <span aria-hidden="true">↗</span></a>
               <a href="agent.html#rounds">查看三轮修复记录 <span aria-hidden="true">↗</span></a>
-              <a href="learn.html#orchestration">工具和重试规则 <span aria-hidden="true">↗</span></a>
+              <a href="learn.html#harness">工具和重试规则 <span aria-hidden="true">↗</span></a>
             </div>
             <a class="build-bridge" href="#step-5"><span aria-hidden="true">↓</span><span>手写规则能修好这次抓空。能否让机械臂直接从第一阶段的示范里学动作？</span></a>
           </article>
@@ -495,8 +507,8 @@
       <div class="wrap">
         <div class="beat-header">
           <div class="beat-header-main">
-            <p class="beat-eyebrow">开发历程 · 2026-11-16 → 12-11</p>
-            <h2 id="tl-heading" class="beat-title">四周的开发记录</h2>
+            <p class="beat-eyebrow">开发历程 · 2026-11-16 → 12-23</p>
+            <h2 id="tl-heading" class="beat-title">五周的开发记录</h2>
             <p class="beat-sub">上面按问题讲解，这里按日期回看。点击圆点，查看每次实验的结果和来源。</p>
           </div>
         </div>
@@ -508,12 +520,13 @@
           <span class="tl-legend-item" data-layer="3"><i aria-hidden="true"></i>感知与决策</span>
           <span class="tl-legend-item" data-layer="4"><i aria-hidden="true"></i>连续动作策略</span>
           <span class="tl-legend-item" data-layer="5"><i aria-hidden="true"></i>推理与压缩</span>
+          <span class="tl-legend-item" data-layer="6"><i aria-hidden="true"></i>开源与网站</span>
           <span class="tl-legend-sep" aria-hidden="true"></span>
           <span class="tl-legend-item tl-priv is-truth">读仿真真值</span>
           <span class="tl-legend-item tl-priv is-sensor">只读传感器或学到的模型</span>
         </div>
         <div class="tl-scroll" tabindex="0" aria-label="开发时间线">
-          <div class="tl-grid" data-start="2026-11-16" data-end="2026-12-11">
+          <div class="tl-grid" data-start="2026-11-16" data-end="2026-12-23">
             <div class="tl-axis-row"><span class="tl-axis-corner mono">开发阶段</span><div class="tl-axis" aria-label="日期"></div></div>
             <div class="tl-row" data-layer="1" data-start="2026-11-16" data-end="2026-11-30">
               <div class="tl-label">
@@ -606,7 +619,7 @@
                 <button type="button" class="tl-ms" data-date="2026-12-01" data-target="tl-07-5" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">PPO / GRPO 再训无增益</span></button>
               </div>
             </div>
-            <div class="tl-row" data-layer="4" data-start="2026-11-24" data-end="2026-12-06">
+            <div class="tl-row" data-layer="4" data-start="2026-11-24" data-end="2026-12-16">
               <div class="tl-label">
                 <span class="tl-num mono">08</span>
                 <span class="tl-label-text"><a class="tl-title" href="policy.html#smolvla">放置换成 SmolVLA</a><span class="tl-sub">后训练 · 指令遵循</span><span class="tl-priv is-sensor">像素 + 关节 + 指令</span></span>
@@ -617,6 +630,7 @@
                 <button type="button" class="tl-ms" data-date="2026-12-05" data-target="tl-08-1" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">P1 ≈ 82%</span></button>
                 <button type="button" class="tl-ms" data-date="2026-12-05" data-target="tl-08-2" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">补示范后成功率反降</span></button>
                 <button type="button" class="tl-ms" data-date="2026-12-06" data-target="tl-08-3" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">DSRL 92.75%</span></button>
+                <button type="button" class="tl-ms" data-date="2026-12-16" data-target="tl-08-4" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">整套系统 784 / 800</span></button>
               </div>
             </div>
             <div class="tl-row" data-layer="5" data-start="2026-12-09" data-end="2026-12-11">
@@ -631,6 +645,16 @@
                 <button type="button" class="tl-ms" data-date="2026-12-10" data-target="tl-09-2" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">PTQ 摸底与算子融合</span></button>
                 <button type="button" class="tl-ms" data-date="2026-12-10" data-target="tl-09-3" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">5090 评测基线修正</span></button>
                 <button type="button" class="tl-ms" data-date="2026-12-11" data-target="tl-09-4" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">Triton 融合核与步数蒸馏</span></button>
+              </div>
+            </div>
+            <div class="tl-row" data-layer="6" data-start="2026-12-22" data-end="2026-12-23">
+              <div class="tl-label">
+                <span class="tl-num mono">10</span>
+                <span class="tl-label-text"><a class="tl-title" href="index.html#collaborate">开源与网站</a><span class="tl-sub">模型权重 · 种子列表 · 审计修复 · 前端</span><span class="tl-priv is-env">进行中</span></span>
+              </div>
+              <div class="tl-lane">
+                <span class="tl-span" aria-hidden="true"></span>
+                <button type="button" class="tl-ms" data-date="2026-12-23" data-target="tl-10-0" aria-controls="tl-detail"><span class="tl-dot" aria-hidden="true"></span><span class="tl-ms-label">代码库现状</span></button>
               </div>
             </div>
           </div>
@@ -669,11 +693,13 @@
           <article class="tl-card" id="tl-08-1" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-05</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">P1 ≈ 82%</h3><p class="tl-card-body">冻结的 P1 在 400 个预留布局、3 组噪声上，双指令成功率平均 82.2%；脚本教师 399 / 400。</p><p class="source-line">来源：<span class="mono">commit ebf19e1</span></p></article>
           <article class="tl-card" id="tl-08-2" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-05</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">补示范后成功率反降</h3><p class="tl-card-body">让教师纠正模型走偏的动作（DAgger），第二轮成功率下降 13.3 个百分点。只学自己的成功回合，两次实验分别下降 16.75 和 24 个百分点。这两类示范的动作都偏慢。</p><p class="source-line">来源：<span class="mono">commit 033213c · 1c1bc45</span></p></article>
           <article class="tl-card" id="tl-08-3" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-06</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">DSRL 92.75%</h3><p class="tl-card-body">保持 SmolVLA 权重不变，训练小网络根据场景选择生成动作的初始噪声。1,200 次配对测试中，成功率从 82.2% 升到 92.75%，提升约 10.6 个百分点（95% 置信区间为 8.25 到 13.1 个百分点）。</p><p class="source-line">来源：<span class="mono">commit 512fbbf</span></p></article>
+          <article class="tl-card" id="tl-08-4" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-16</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">整套系统 784 / 800</h3><p class="tl-card-body">把 SmolVLA 放进完整的一局：脚本抓取，SmolVLA 搬运和放置，没做完时由脚本接手。800 局仿真里严格成功 784 局（98.0%），和全部用脚本一样多。严格成功指放对碗，而且全程没有卡住、滑落或碰撞。</p><p class="tl-card-body">791 次搬运里有 63 次需要脚本接手。当天还修好了手臂碰到自己的问题，用同一批布局复查是 791 局。</p><p class="source-line">来源：<span class="mono">docs/vla/SORT_INTEGRATION_RESULT_2026-12-15.md</span></p></article>
           <article class="tl-card" id="tl-09-0" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-09</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">CUDA Graph + Compile</h3><p class="tl-card-body">静态化位置编码与常量后，CUDA Graph 将 batch-1 从 185 ms 降至 34.3 ms（400/400 全同）；Inductor 编译压至 19.7 ms（Tier B 通过）；裸减 5 步掉 5 pp 证伪。</p><p class="source-line">来源：<span class="mono">commit f4af042 · SMOLVLA_LATENCY_RESULT_2026-12-09.md</span></p></article>
           <article class="tl-card" id="tl-09-1" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-09</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">Binary 帧传输</h3><p class="tl-card-body">AVF1 零拷贝二进制协议替代 JSON+Base64 传输三路相机帧，通信开销从 14.0 ms 降至 1.7 ms，330/330 逐位一致。</p><p class="source-line">来源：<span class="mono">commit bc65695 · SMOLVLA_TRANSPORT_RESULT_2026-12-09.md</span></p></article>
           <article class="tl-card" id="tl-09-2" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-10</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">PTQ 摸底与算子融合</h3><p class="tl-card-body">测完 7 种量化格式确认 batch-1 量化不划算；跨步 K/V 缓存（hoist-kv）与 QKV/MLP 合并（fuse-proj）把端到端压到 19.8 ms，dev400c 闭环通过。</p><p class="source-line">来源：<span class="mono">commit 4b8551a · SMOLVLA_FAST_EXPERT_RESULT_2026-12-10.md</span></p></article>
           <article class="tl-card" id="tl-09-3" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-10</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">5090 评测基线修正</h3><p class="tl-card-body">手眼标定缓存与 12 并发把 400 布局评测从 1,131 s 压至 549–556 s；同时排查并锁定 iGPU→5090 渲染器漂移，补齐独占 5090 新基线。</p><p class="source-line">来源：<span class="mono">eval-defaults-2026-12-10/RESULT.md</span></p></article>
           <article class="tl-card" id="tl-09-4" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-11</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">Triton 融合核与步数蒸馏</h3><p class="tl-card-body">自定义 5-kernel Triton Expert 无需 compile 达 19.4 ms，已通过验收；直接轨迹蒸馏 S=2 未过门槛（3.14 mrad），S=5 达 1.46 mrad，配合 DSRL 通过 confirm400 验收（1,117 对 1,121 / 1,200，−0.33 pp），但不与 Triton 融合核叠加使用（369 对 373，未过 −2 pp 下界）。</p><p class="source-line">来源：<span class="mono">SMOLVLA_FUSED_EXPERT_RESULT_2026-12-10.md · SMOLVLA_STEP_DISTILL_PLAN_2026-12-10.md · SMOLVLA_LATENCY_ACCEPTANCE_2026-12-11.md</span></p></article>
+          <article class="tl-card" id="tl-10-0" data-layer="6" hidden><p class="tl-card-meta"><span class="mono">2026-12-23</span><span class="mono">10</span><span>开源与网站</span></p><h3 class="tl-card-title">代码库现状</h3><p class="tl-card-body">三个模型的权重已经公开在 Hugging Face：黑叉检测器、ACT 抓取和 SmolVLA 分拣，采用 Apache-2.0 许可。三轮迭代用的种子列表和重跑命令也已公开，原始的逐局数据不公开。</p><p class="tl-card-body">PR 1 修好了发布前审计发现的问题：读取失败记录时不再执行文件里夹带的代码，导入和校验数据时会列出损坏的文件，渲染代码改动后不再误用旧画面。PR 2 把全站换成统一的设计，首页改成整屏 3D。两个 PR 都没有改动种子和实验数字。</p><p class="tl-card-body">现在和接下来做的是前端修改：让每一页更好读、更好翻。</p><p class="source-line">来源：<a href="https://huggingface.co/LemonTerminator" target="_blank" rel="noopener">Hugging Face</a> · <a href="https://github.com/Lemonterminator/Armigo/pull/1" target="_blank" rel="noopener">PR 1</a> · <a href="https://github.com/Lemonterminator/Armigo/pull/2" target="_blank" rel="noopener">PR 2</a> · <a href="https://github.com/Lemonterminator/Armigo/tree/main/config/seeds" target="_blank" rel="noopener"><span class="mono">config/seeds</span></a></p></article>
         </div>
         </details>
         <p class="beat-takeaway tl-takeaway">这些实验共享同一套分拣任务，但测试条件各有不同。比较结果时，请以各项实验的配对测试为准。</p>
@@ -716,9 +742,10 @@
       <a href="policy.html">策略学习</a>
       <a href="inference.html">推理优化</a>
       <a href="learn.html">技术入门</a>
-      <a href="#main-content">返回顶部 ↑</a>
+      <a href="#top">返回顶部 ↑</a>
     </nav>
   </footer>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>

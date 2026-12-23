@@ -1,6 +1,7 @@
 /* Learn page (learn.html): layout on top of the style.css tokens. */
 
-/* Opening + learning map (the plain version, shown without scripting) */
+/* Learning map (the plain version, shown without scripting) */
+:where(main [id]) { scroll-margin-top: 12px; }
 .learn-hero,
 .learn-group {
   padding: var(--pad);
@@ -8,26 +9,9 @@
   border-radius: var(--r-l);
 }
 
-.learn-title {
-  margin: 0 0 14px;
-  max-width: 20em;
-  font-size: var(--headline);
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-
-.learn-sub {
-  margin: 0;
-  max-width: 44em;
-  font-size: var(--lead);
-  color: var(--grey);
-  text-wrap: pretty;
-}
-
 .learn-map {
   list-style: none;
-  margin: 32px 0 0;
+  margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -256,23 +240,33 @@
   gap: 8px;
 }
 
+/* With room, the project card lies flat under the text: two paragraphs beside each other, links below. */
 @container (min-width: 720px) {
-  .learn-topic {
-    grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr);
-    grid-template-rows: repeat(6, auto) 1fr;
+  .learn-us {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 32px;
   }
 
-  .learn-tag,
-  .learn-name,
-  .learn-one,
-  .learn-fig {
+  .learn-us h4,
+  .learn-us p:only-of-type {
     grid-column: 1 / -1;
   }
 
-  .learn-how { grid-area: 5 / 1 / span 3; }
-  .learn-us { grid-area: 5 / 2; }
-  .learn-more { grid-area: 6 / 2; }
+  .learn-us .learn-go {
+    justify-self: start;
+  }
+
+  .learn-us p + .learn-go {
+    grid-column-start: 1;
+  }
+
+  .learn-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 24px;
+  }
 }
 
 /* Deep dives on this page: a flat card, like the rest. */
@@ -284,8 +278,7 @@
   border-radius: var(--r-m);
 }
 
-.learn-group .mid-badge,
-.learn-hero .mid-badge {
+.learn-group .mid-badge {
   color: var(--ink);
   background: var(--s3);
   border: 0;
@@ -299,25 +292,6 @@
 .learn-group .mid-eq,
 .learn-group .mid-code pre {
   background: var(--s1);
-}
-
-.learn-hero .mid-toggle {
-  min-height: 48px;
-  padding-inline: 12px 20px;
-  font-weight: 600;
-  background: var(--s3);
-  border: 0;
-  border-radius: 24px;
-}
-
-.learn-hero .mid-toggle .mid-badge {
-  background: var(--s1);
-  border-radius: 12px;
-}
-
-.learn-hero .mid-toggle[aria-pressed="true"] {
-  color: var(--on-tone);
-  background: var(--tone);
 }
 
 /* Diagrams keep the two colours the text names: orange and blue. */
@@ -717,25 +691,6 @@ body:has(.learn-group) {
   border-radius: 6px;
 }
 
-.mid-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 20px;
-  padding: 8px 14px 8px 10px;
-  font: inherit;
-  font-size: 14.5px;
-  color: var(--ink);
-  background: var(--card);
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  cursor: pointer;
-}
-
-.mid-toggle:hover {
-  border-color: var(--hot);
-}
-
 .learn-mid {
   grid-column: 1 / -1;
   min-width: 0;
@@ -865,6 +820,12 @@ body:has(.learn-group) {
 .mid-defs dt {
   font-size: 15px;
   font-weight: 600;
+}
+
+.mid-defs dt small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--grey);
 }
 
 .mid-terms dd,
@@ -1386,16 +1347,13 @@ i.lat-net {
 /* Topic list beside one topic (learn.js adds is-list) */
 .learn-back { display: none; }
 .is-list .sec-head { display: none; }
-.is-list .learn-hero { padding: 24px 16px 0; }
+.is-list .learn-hero { padding: 12px 16px 0; }
 .is-list .learn-hero .wrap { padding-bottom: 8px; }
-.is-list .learn-hero .wrap > :not(.learn-map) { margin-inline: 8px; }
-.is-list .learn-title { font-size: var(--title); line-height: 1.3; }
-.is-list .learn-sub { font-size: var(--label); }
-.is-list .learn-hero .mid-toggle { margin-top: 16px; }
-.is-list .learn-map { display: block; margin-top: 8px; }
+.is-list .learn-map { display: block; }
 .is-list .learn-step { display: block; padding: 12px 0 0; }
 .is-list .learn-step-head .mono, .is-list .learn-step-head strong { display: none; }
-.is-list .learn-step-head small { display: block; padding-inline: 16px; font-size: var(--label); font-weight: 500; color: var(--grey); }
+.is-list .learn-step-head small { display: block; padding-inline: 16px; font-size: var(--label); font-weight: 600; color: var(--key); }
+[data-theme="light"] .is-list .learn-step-head small { width: fit-content; margin-left: 16px; padding-inline: 0; background: linear-gradient(var(--arm), var(--arm)) 0 88% / 100% 30% no-repeat; }
 .is-list .learn-chips { display: block; margin-top: 4px; }
 .is-list .learn-chips a { display: block; padding: 8px 16px; border-radius: 22px; background: none; font-size: var(--body); font-weight: 550; }
 .is-list .learn-chips a:hover { background: var(--s2); }

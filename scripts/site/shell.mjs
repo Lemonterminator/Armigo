@@ -50,7 +50,7 @@ const FOOTER = `<footer class="site-footer">
     <p><strong>ARMIGO</strong> · <span>开源 SO-101 数字孪生分拣工位</span></p>
     <nav aria-label="完整技术详情入口">
 ${PAGES.map(([name, label, full]) => `      <a href="${name}.html">${full || label}</a>`).join("\n")}
-      <a href="#main-content">返回顶部 ↑</a>
+      <a href="#top">返回顶部 ↑</a>
     </nav>
   </footer>`;
 

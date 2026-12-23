@@ -79,6 +79,43 @@
     return false;
   }
 
+  /* The part of the window that no fixed bar covers. clientHeight ignores a phone's address bar coming and going. */
+  function clearView() {
+    var tabs = document.querySelector(".tabs, .dg-page-bar");
+    var rail = document.querySelector(".rail");
+    var bar = rail ? rail.getBoundingClientRect() : null;
+    var height = document.documentElement.clientHeight;
+    var foot = bar && bar.width > bar.height && bar.top > height / 2 ? bar.height : 0;
+    var top = tabs && getComputedStyle(tabs).position === "sticky" ? tabs.offsetHeight + 24 : 12;
+    return { top: top, bottom: height - foot - 12, foot: foot };
+  }
+
+  /* Scroll so that the figure and its description are both in view, with as much of the heading as fits. */
+  function reveal(figure, heading) {
+    var root = figure.querySelector(".dg-root");
+    var stage = root ? root.querySelector(".dg-stage, .dg-grid-stage") : figure;
+    var view = clearView();
+    var end = (root || figure).getBoundingClientRect().bottom;
+    var starts = [heading, root, stage].filter(Boolean).map(function (el) { return el.getBoundingClientRect().top; });
+    var start = starts.find(function (y) { return end - y <= view.bottom - view.top; });
+    if (start == null) start = starts[starts.length - 1];
+    else if (start >= view.top && end <= view.bottom) return;
+    window.scrollBy({ top: start - view.top });
+  }
+
+  document.addEventListener("click", function (ev) {
+    var tab = ev.target.closest("[data-tabs] [data-tab]");
+    var summary = tab ? null : ev.target.closest("summary");
+    var box = tab ? tab.closest("[data-tabs]") : summary && summary.parentElement;
+    if (!box || !box.querySelector(".dg-host") || (summary && box.querySelector("[data-tabs]"))) return;
+    requestAnimationFrame(function () { // the panel is shown, then measured by its ResizeObserver
+      requestAnimationFrame(function () {
+        if (summary && !box.open) return;
+        reveal(box.querySelector(tab ? "[data-panel]:not([hidden])" : "figure"), tab ? tab.parentElement : summary);
+      });
+    });
+  });
+
   function mount(host) {
     if (!host || host.dataset.dgMounted === "1") return;
     var id = host.getAttribute("data-diagram");
@@ -463,12 +500,15 @@
     }
 
     var lastWidth = 0;
+    var lastHeight = 0;
     function lockInspectorHeight() {
       var w = root.clientWidth;
       if (w < 100) return;
       lastWidth = w;
+      lastHeight = document.documentElement.clientHeight;
       var savedActive = state.lockedId || state.hoveredId;
       inspector.style.height = "";
+      if (svg) svg.style.maxHeight = "";
       var maxH = 196;
       renderInspector(null);
       maxH = Math.max(maxH, Math.ceil(inspector.getBoundingClientRect().height));
@@ -477,7 +517,20 @@
         maxH = Math.max(maxH, Math.ceil(inspector.getBoundingClientRect().height));
       });
       renderInspector(savedActive);
+      /* Figure and description should fit the window together: first the figure gives a little, then the description
+       * scrolls inside. Beside a figure that is still too tall it sticks to the bottom of the window. */
+      var view = clearView();
+      var over = stage.offsetHeight + maxH - (view.bottom - view.top);
+      if (svg && over > 0 && w > 780) {
+        var full = svg.getBoundingClientRect().height;
+        var give = Math.min(over, full * 0.12);
+        svg.style.maxHeight = full - give + "px";
+        over -= give;
+      }
+      if (over > 0) maxH = Math.min(maxH, Math.max(196, maxH - over, isGrid ? (view.bottom - view.top) * 0.4 : 0));
       inspector.style.height = maxH + "px";
+      inspector.style.bottom = view.foot + "px";
+      inspector.classList.toggle("is-sticky", stage.offsetHeight + maxH > view.bottom - view.top + 1);
     }
 
     function build() {
@@ -509,6 +562,9 @@
         }
       }).observe(root);
     }
+    window.addEventListener("resize", function () {
+      if (document.documentElement.clientHeight !== lastHeight) lockInspectorHeight();
+    });
 
     build();
     updateView();

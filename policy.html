@@ -17,12 +17,14 @@
   <meta property="og:image:alt" content="A simulated SO-101 robot arm inspecting and sorting a brick">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="showcase/site.css?v=2">
-  <link rel="stylesheet" href="showcase/learn.css?v=r14">
-  <link rel="stylesheet" href="showcase/detail.css?v=r9">
-  <script src="showcase/en-policy.js?v=oss1"></script>
+  <link rel="stylesheet" href="showcase/learn.css?v=r18">
+  <link rel="stylesheet" href="showcase/detail.css?v=r10">
+  <link rel="stylesheet" href="showcase/opening.css?v=5">
+  <script src="showcase/en-policy.js?v=oss2"></script>
   <script src="showcase/en-shell.js?v=2"></script>
   <script src="showcase/prefs.js?v=r6"></script>
-  <script src="showcase/shell.js?v=2" defer></script>
+  <script src="showcase/shell.js?v=3" defer></script>
+  <script src="showcase/opening.js?v=1" defer></script>
   <script src="showcase/detail.js?v=r5" defer></script>
 </head>
 <body class="home-page learn-page detail-page">
@@ -57,8 +59,22 @@
   </nav>
   <!-- /shell -->
 
+  <header class="cover opening is-long" id="top">
+    <div class="cover-view">
+      <picture>
+        <source srcset="showcase/media/opening_policy_tall.jpg" media="(max-aspect-ratio: 1/1)">
+        <img class="cover-still" src="showcase/media/opening_policy.jpg" width="1920" height="1080" alt="夹爪把积木送到粉碗上方" fetchpriority="high">
+      </picture>
+    </div>
+    <div class="opening-copy">
+      <h1>两个只看像素的策略，接手抓取和分拣</h1>
+      <p>脚本教师按写好的步骤走，画面变了也不会临场调整。ACT 和 SmolVLA 只看相机画面和关节状态，从教师的示范学起，再在仿真里边做边改进。</p>
+    </div>
+    <a class="cover-next is-on" href="#main-content" aria-label="下一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v14M5.5 12.5l6.5 6.5 6.5-6.5"/></svg></a>
+  </header>
+
+  <div class="pages">
   <main id="main-content">
-<section id="top" class="dt-hero"><div class="wrap"><p class="dt-page">策略学习</p><h1 class="dt-title">两个只看像素的策略，接手抓取和分拣</h1><p class="dt-sub">脚本教师按写好的步骤走，画面变了也不会临场调整。ACT 和 SmolVLA 只看相机画面和关节状态，从教师的示范学起，再在仿真里边做边改进。</p><dl class="dt-nums"><div><dt>SmolVLA 分拣，两条指令都对</dt><dd>82.2% → 92.75%</dd><p>1,200 次测试，从已经夹住积木开始，训练时没见过的布局，绿碗和粉碗</p></div><div><dt>ACT 抓起积木</dt><dd>383 / 400</dd><p>开发布局，同样靠相机定位的脚本是 395；封存布局上是 386 对 394</p></div><div><dt>整套系统的严格成功率</dt><dd>98.0%</dd><p>784 / 800 局，SmolVLA 放置，脚本兜底</p></div></dl></div></section>
     <nav class="tabs" aria-label="本页章节">
       <a href="#input">分工</a>
       <a href="#act">ACT 抓取</a>
@@ -66,6 +82,11 @@
       <a href="#system">整套系统</a>
       <a href="#limits">边界</a>
     </nav>
+    <dl class="dt-nums" aria-label="关键数字">
+      <div><dt>SmolVLA 分拣，两条指令都对</dt><dd>82.2% → 92.75%</dd><p>1,200 次测试，从已经夹住积木开始，训练时没见过的布局，绿碗和粉碗</p></div>
+      <div><dt>ACT 抓起积木</dt><dd>383 / 400</dd><p>开发布局，同样靠相机定位的脚本是 395；封存布局上是 386 对 394</p></div>
+      <div><dt>整套系统的严格成功率</dt><dd>98.0%</dd><p>784 / 800 局，SmolVLA 放置，脚本兜底</p></div>
+    </dl>
 <section id="input" class="dt-sec"><div class="wrap"><div class="dt-head"><h2>一个负责抓，一个负责放</h2><p>抓起只有一两秒，要的是对准；分拣要听懂“放进绿碗”。所以分给两个不同的模型，何时用谁由上层流程决定。</p></div>
 <div class="dt-pair"><figure class="dt-media"><video controls muted loop playsinline preload="metadata" width="960" height="640" poster="showcase/media/policy_act_grasp.png" aria-label="ACT 靠近、夹住并抬起积木"><source src="showcase/media/policy_act_grasp.mp4" type="video/mp4"></video><figcaption><strong>ACT，抓取。</strong>看着画面靠近、夹住、抬起。</figcaption></figure><figure class="dt-media"><video controls muted loop playsinline preload="metadata" width="960" height="640" poster="showcase/media/policy_smolvla_sort.png" aria-label="同一个布局下，SmolVLA 按两条相反的指令放进不同的碗"><source src="showcase/media/policy_smolvla_sort.mp4" type="video/mp4"></video><figcaption><strong>SmolVLA，分拣。</strong>同一个布局，换一句指令，就放进另一只碗。</figcaption></figure></div>
 <div class="dt-scroll"><table class="dt-table"><thead><tr><th></th><th>ACT</th><th>SmolVLA</th></tr></thead><tbody><tr><td>任务</td><td>抓起积木</td><td>搬到指定的碗里放下</td></tr><tr><td>看到什么</td><td>相机画面、关节状态、积木的大致位置</td><td>相机画面、关节状态、一句英文指令</td></tr><tr><td>先学示范</td><td>模仿教师的抓取</td><td>模仿教师的搬运和放置</td></tr><tr><td>再自己练</td><td>GRPO：比较同一局的多次尝试，多学好的</td><td>DSRL：只调整动作的随机起点</td></tr><tr><td>输出</td><td>接下来一小段关节角度</td><td>接下来一小段关节角度</td></tr></tbody></table></div>
@@ -136,9 +157,10 @@
       <a href="policy.html">策略学习</a>
       <a href="inference.html">推理优化</a>
       <a href="learn.html">技术入门</a>
-      <a href="#main-content">返回顶部 ↑</a>
+      <a href="#top">返回顶部 ↑</a>
     </nav>
   </footer>
+  </div>
 
   <dialog class="dt-dialog" id="zoom-dialog" aria-label="放大图片">
     <button type="button" class="small-btn" data-close>关闭</button>

@@ -15,15 +15,17 @@ async function load(url) {
 // The camera follows the action: [frame of the run, azimuth, elevation (deg), distance (m), target (m)]; z is up.
 const SHOTS = [
   [0, -58, 26, 1.12, [0.19, 0, 0.07]],
-  [139, -40, 23, 0.94, [0.25, 0, 0.07]],
-  [314, -60, 23, 0.95, [0.2, 0, 0.08]],
-  [490, -88, 27, 0.92, [0.19, -0.02, 0.08]],
-  [670, -70, 25, 0.93, [0.2, 0, 0.08]],
-  [930, -18, 42, 0.9, [0.19, 0, 0.1]],
-  [1200, -46, 30, 0.95, [0.2, 0, 0.08]],
-  [1565, -64, 26, 0.96, [0.19, -0.02, 0.08]],
-  [1800, -72, 26, 0.92, [0.2, -0.05, 0.07]],
-  [1872, -58, 26, 1.05, [0.19, 0, 0.07]],
+  [191, -45, 23, 1.0, [0.21, 0, 0.09]],
+  [357, -62, 23, 0.95, [0.2, 0, 0.08]],
+  [553, -84, 26, 0.93, [0.19, -0.02, 0.08]],
+  [760, -64, 25, 1.02, [0.2, 0, 0.09]],
+  [1080, -42, 27, 0.96, [0.22, 0, 0.08]],
+  [1300, -22, 38, 0.9, [0.26, -0.01, 0.13]],
+  [1413, -14, 40, 0.88, [0.26, -0.01, 0.14]],
+  [1570, -28, 35, 0.96, [0.24, -0.01, 0.11]],
+  [1780, -60, 27, 0.96, [0.2, -0.02, 0.08]],
+  [1910, -70, 26, 0.92, [0.2, -0.05, 0.07]],
+  [2032, -58, 26, 1.05, [0.19, 0, 0.07]],
 ];
 const FLAT = SHOTS.map(([f, az, el, d, t]) => [f, az, el, d, ...t]);
 
@@ -113,7 +115,8 @@ export async function mount(host, { data, forceWebGL = false } = {}) {
     renderer.setSize(w, h, false); cam.aspect = w / h;
     // The title stands at the top left, so a wide picture shows the scene a little further away and to the right.
     const aside = Math.min(Math.max(cam.aspect - 1.1, 0) / 0.4, 1);
-    cam.setViewOffset(w, h, -0.11 * aside * w, -0.02 * aside * h, w, h);
+    const low = Math.min(Math.max(1 - cam.aspect, 0) / 0.4, 1); // an upright picture has the title and the step above the scene
+    cam.setViewOffset(w, h, -0.11 * aside * w, -(0.02 * aside + 0.08 * low) * h, w, h);
     wide = Math.max(1, 1.2 / cam.aspect) ** 0.92 * (1 + 0.14 * aside); ctl.maxDistance = 1.7 * wide; scene.fog.near = 1.8 * wide; scene.fog.far = 4.5 * wide;
   };
   ctl.addEventListener('start', () => { taken = true; });

@@ -1,8 +1,6 @@
-/* Learn page: the topic list, and the deep dives (open all, open by link). */
+/* Learn page: the topic list, and the deep dives (open by link). */
 (function () {
   "use strict";
-
-  const STORE = "armigo.learn.mid";
 
   /* One topic at a time beside the list of topics. Without scripting the page shows all of them in order. */
   function list() {
@@ -69,7 +67,7 @@
         labels();
       }
       if (el && el.id !== topics[current].id && el !== topics[current].group && main !== el) el.scrollIntoView();
-      else if (!first || el) scrollTo({ top: 0, behavior: "instant" });
+      else if (!first || el) scrollTo({ top: document.querySelector(".pages").offsetTop, behavior: "instant" }); // below the title screen
     }
 
     main.classList.add("is-list");
@@ -78,64 +76,18 @@
     document.addEventListener("armigo:langchange", function () { setTimeout(labels); });
   }
 
-  function intermediate() {
-    const blocks = Array.from(document.querySelectorAll(".learn-mid"));
-    const button = document.querySelector("[data-mid-toggle]");
-
-    function setAll(open) {
-      blocks.forEach(function (b) {
-        b.open = open;
-      });
+  /* A link to a deep dive opens it. */
+  function openFromHash() {
+    const b = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (b && b.classList.contains("learn-mid") && !b.open) {
+      b.open = true;
+      b.scrollIntoView();
     }
-
-    function label() {
-      const open = blocks.every(function (b) {
-        return b.open;
-      });
-      button.setAttribute("aria-pressed", String(open));
-      button.querySelector("[data-when-open]").hidden = !open;
-      button.querySelector("[data-when-closed]").hidden = open;
-      return open;
-    }
-
-    function openFromHash() {
-      const b = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (b && b.classList.contains("learn-mid") && !b.open) {
-        b.open = true;
-        b.scrollIntoView();
-      }
-    }
-
-    try {
-      if (localStorage.getItem(STORE) === "open") {
-        setAll(true);
-        /* The page just grew, so the browser's own jump to #something landed too early. */
-        const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-        if (target) target.scrollIntoView();
-      }
-    } catch (e) {
-      /* private mode */
-    }
-    label();
-    openFromHash();
-    window.addEventListener("hashchange", openFromHash);
-    blocks.forEach(function (b) {
-      b.addEventListener("toggle", label);
-    });
-    button.addEventListener("click", function () {
-      const open = !label();
-      setAll(open);
-      label();
-      try {
-        localStorage.setItem(STORE, open ? "open" : "closed");
-      } catch (e) {
-        /* private mode */
-      }
-    });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
     list();
-    intermediate();
+    openFromHash();
+    addEventListener("hashchange", openFromHash);
   });
 })();
