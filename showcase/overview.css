@@ -101,6 +101,8 @@ html:has(.tabs) { scroll-padding-top: 0; }
   text-decoration: none;
 }
 .build-links a:hover { filter: brightness(1.12); }
+.build-links a[href^="learn.html#"] { background: var(--arm); color: var(--on-arm); } /* topics on the Learn page */
+.build-links a[href^="learn.html#"]:focus-visible { outline-color: var(--ink); }
 .build-bridge {
   display: flex;
   align-items: baseline;

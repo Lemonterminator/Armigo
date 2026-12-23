@@ -196,7 +196,6 @@ window.ARMIGO_EN = {
   "量化": "Quantisation",
   "小计算变慢，误差变大": "Small computations slower, larger error",
   "不采用": "Not used",
-  "想先弄懂这些方法？技术入门里有": "New to these methods? The Learn page explains",
   "找瓶颈": "finding the bottleneck",
   "减步蒸馏": "step distillation",
   "。": "."
@@ -211,4 +210,12 @@ Object.assign(window.ARMIGO_EN, {
   "工程总览": "Engineering overview",
   "系统架构、开发历程与复现实验": "Architecture, timeline and reproducibility",
   "减步和量化的失败记录": "Failed step-reduction and quantisation tests"
+});
+
+/* Links to the Learn topics. */
+Object.assign(window.ARMIGO_EN, {
+  "先看原理": "The basics",
+  "算子融合": "Operator fusion",
+  "步数蒸馏": "Step distillation",
+  "数据传输": "Data transport"
 });

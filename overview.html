@@ -19,11 +19,11 @@
   <link rel="stylesheet" href="showcase/site.css?v=2">
   <link rel="stylesheet" href="showcase/home-timeline.css?v=p7">
   <link rel="stylesheet" href="showcase/opening.css?v=5">
-  <link rel="stylesheet" href="showcase/overview.css?v=p6">
+  <link rel="stylesheet" href="showcase/overview.css?v=p7">
   <script src="showcase/home-timeline.js?v=r4" defer></script>
   <script src="showcase/opening.js?v=1" defer></script>
   <script src="showcase/overview.js?v=6" defer></script>
-  <script src="showcase/en-overview.js?v=oss4"></script>
+  <script src="showcase/en-overview.js?v=oss6bc"></script>
   <script src="showcase/en-shell.js?v=2"></script>
   <script src="showcase/prefs.js?v=r6"></script>
   <script src="showcase/shell.js?v=3" defer></script>
@@ -123,6 +123,7 @@
             <div class="build-links">
               <a href="sim.html#teacher">查看脚本的七个步骤 <span aria-hidden="true">↗</span></a>
               <a href="learn.html#digital-twin">数字孪生原理 <span aria-hidden="true">↗</span></a>
+              <a href="learn.html#ik">逆运动学 <span aria-hidden="true">↗</span></a>
             </div>
             <a class="build-bridge" href="#step-2"><span aria-hidden="true">↓</span><span>坐标能告诉夹爪往哪走。可要是黑叉藏在底面呢？</span></a>
           </article>
@@ -188,8 +189,8 @@
               </div>
             </figure>
             <div class="build-evidence">
-              <strong>14 / 16</strong>
-              <p>独立测试中，规则和 Qwen 各分对 14 局。另两局开发测试里，Qwen 选了更早的重试点。我们把这个办法写进了规则。</p>
+              <strong>14 → 16 / 16</strong>
+              <p>最初错的两局，都是检测器误报：把正常积木当成有黑叉，一局错在侧面，一局错在底面。改成环绕扫描、给检测器补训底面后，同一组 16 局全部分对。改之前规则和 Qwen 都是 14 局，改之后的 16 局由规则选动作。</p>
             </div>
             <details class="build-more">
               <summary>看仿真回放 · 腕部绕到侧面发现黑叉</summary>
@@ -202,6 +203,7 @@
               <a href="showcase/media/langgraph-loop.mp4" download>下载同步回放 <span aria-hidden="true">↓</span></a>
               <a href="agent.html#decide">对比两条决策路径 <span aria-hidden="true">↗</span></a>
               <a href="learn.html#orchestration">智能体编排 <span aria-hidden="true">↗</span></a>
+              <a href="learn.html#langgraph">LangGraph <span aria-hidden="true">↗</span></a>
             </div>
             <a class="build-bridge" href="#step-3"><span aria-hidden="true">↓</span><span>选好了观察角度，机械臂还得知道积木在哪。谁来提供坐标？</span></a>
           </article>
@@ -285,6 +287,7 @@
             </div>
             <div class="build-links">
               <a href="agent.html#calibration">查看定位实验 <span aria-hidden="true">↗</span></a>
+              <a href="learn.html#handeye">相机外参 <span aria-hidden="true">↗</span></a>
               <a href="learn.html#crossnet">黑叉检测原理 <span aria-hidden="true">↗</span></a>
             </div>
             <a class="build-bridge" href="#step-4"><span aria-hidden="true">↓</span><span>有时挡住积木的，恰好是机械臂自己。每次抓空都要重新训练吗？</span></a>
@@ -344,7 +347,8 @@
             <div class="build-links">
               <a href="showcase/overview-traces.json" target="_blank" rel="noopener">查看实验数据 <span aria-hidden="true">↗</span></a>
               <a href="agent.html#rounds">查看三轮修复记录 <span aria-hidden="true">↗</span></a>
-              <a href="learn.html#harness">工具和重试规则 <span aria-hidden="true">↗</span></a>
+              <a href="learn.html#harness">Harness 学习 <span aria-hidden="true">↗</span></a>
+              <a href="learn.html#automation">自动化实验 <span aria-hidden="true">↗</span></a>
             </div>
             <a class="build-bridge" href="#step-5"><span aria-hidden="true">↓</span><span>手写规则能修好这次抓空。能否让机械臂直接从第一阶段的示范里学动作？</span></a>
           </article>
@@ -455,6 +459,7 @@
             <div class="build-links">
               <a href="showcase/overview-traces.json" target="_blank" rel="noopener">查看实验数据 <span aria-hidden="true">↗</span></a>
               <a href="policy.html#system">对比整局分拣结果 <span aria-hidden="true">↗</span></a>
+              <a href="learn.html#smolvla">SmolVLA <span aria-hidden="true">↗</span></a>
               <a href="learn.html#dsrl">强化学习原理 <span aria-hidden="true">↗</span></a>
             </div>
             <a class="build-bridge" href="#step-6"><span aria-hidden="true">↓</span><span>下一帧画面到了，上一帧的动作还没算完，怎么办？</span></a>
@@ -496,6 +501,7 @@
             <div class="build-links">
               <a href="inference.html#inf-overview">查看延迟与精度测试 <span aria-hidden="true">↗</span></a>
               <a href="learn.html#cuda-graph">CUDA Graph 原理 <span aria-hidden="true">↗</span></a>
+              <a href="learn.html#op-fusion">算子融合 <span aria-hidden="true">↗</span></a>
             </div>
             <a class="build-bridge" href="#evaluation"><span aria-hidden="true">↓</span><span>下一步，把同一组任务搬到真机，验证相机噪声、接触和延迟。</span></a>
           </article>
@@ -674,7 +680,7 @@
           <article class="tl-card" id="tl-03-2" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-18</span><span class="mono">03</span><span>CrossNet 缺陷检测</span></p><h3 class="tl-card-title">384 px 定版</h3><p class="tl-card-body">输入提到 384 px：可见缺陷召回 90.4%，正常视图误报 2.0%。同一闭环 24 局标签全对，PatchCore 只有 15 / 24。</p><p class="source-line">来源：<span class="mono">results/anomaly/sup-res/report-r384.json</span></p></article>
           <article class="tl-card" id="tl-04-0" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-18</span><span class="mono">04</span><span>3D 全知 agent</span></p><h3 class="tl-card-title">Qwen + LangGraph + MCP</h3><p class="tl-card-body">vLLM 部署本地 Qwen，LangGraph 编排流程，经 MCP 调用脚本技能和 CrossNet。位姿仍直接读仿真真值，缺陷判断交给 CrossNet 分数。</p><p class="source-line">来源：<span class="mono">commit f2591ab</span></p></article>
           <article class="tl-card" id="tl-04-1" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-18</span><span class="mono">04</span><span>3D 全知 agent</span></p><h3 class="tl-card-title">决策上下文压缩</h3><p class="tl-card-body">决策上下文压成结构化输入，带输出 schema、回退原因、自动修复和 token 预算，适合本地小模型。</p><p class="source-line">来源：<span class="mono">commit d495197</span></p></article>
-          <article class="tl-card" id="tl-04-2" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-19</span><span class="mono">04</span><span>3D 全知 agent</span></p><h3 class="tl-card-title">规则 14/16 · Qwen 14/16</h3><p class="tl-card-body">16 局基准上规则和 Qwen 都做对 14 局，持平，每个分叉都能追溯到具体一步。LLM 的用处是证据不够时决定下一步看哪里。</p><p class="source-line">来源：<span class="mono">results/agent-bench/summary/llm_disagreement.json</span></p></article>
+          <article class="tl-card" id="tl-04-2" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-19</span><span class="mono">04</span><span>3D 全知 agent</span></p><h3 class="tl-card-title">规则 14/16 · Qwen 14/16</h3><p class="tl-card-body">16 局基准上规则和 Qwen 都做对 14 局，持平，每个分叉都能追溯到具体一步。错的两局都是检测器误报。改成环绕扫描、补训底面后，规则 16/16。LLM 的用处是证据不够时决定下一步看哪里。</p><p class="source-line">来源：<span class="mono">results/agent-bench/summary/llm_disagreement.json</span></p></article>
           <article class="tl-card" id="tl-05-0" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-18</span><span class="mono">05</span><span>顶视相机外参标定</span></p><h3 class="tl-card-title">持卡多姿态标定</h3><p class="tl-card-body">机械臂夹着 ArUco 标定卡摆出多种姿态，顶视相机拍下后解出外参（eye-to-hand），同时估计关节零偏，像素就能还原成桌面 3D 坐标。</p><p class="source-line">来源：<span class="mono">commit be98acd · f93928a</span></p></article>
           <article class="tl-card" id="tl-05-1" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-25</span><span class="mono">05</span><span>顶视相机外参标定</span></p><h3 class="tl-card-title">标定后撤掉标记</h3><p class="tl-card-body">标定一结束，场景里印刷的 ArUco 标记就撤掉，后面的感知不能再借标记。</p><p class="source-line">来源：<span class="mono">commit a7e22e7</span></p></article>
           <article class="tl-card" id="tl-05-2" data-layer="3" hidden><p class="tl-card-meta"><span class="mono">2026-11-26</span><span class="mono">05</span><span>顶视相机外参标定</span></p><h3 class="tl-card-title">漂移报警 + 重标定</h3><p class="tl-card-body">相机被碰歪时先报警，再自动重标定。260 个布局上，重标定前总误差的 P90 是 25.5 mm；重标定后积木顶面横向误差的 P90 是 1.39 mm。两个数口径不同，不能直接对比。</p><p class="source-line">来源：<span class="mono">commit 8d62665</span></p></article>
@@ -691,7 +697,7 @@
           <article class="tl-card" id="tl-07-5" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-01</span><span class="mono">07</span><span>抓取换成 ACT</span></p><h3 class="tl-card-title">PPO / GRPO 再训无增益</h3><p class="tl-card-body">只在失败布局上做 PPO，并用 GRPO 对照：两组都和 r1 持平，策略输出只移动约 0.3°。</p><p class="source-line">来源：<span class="mono">commit 4d3acf7</span></p></article>
           <article class="tl-card" id="tl-08-0" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-11-24</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">双指令配对数据</h3><p class="tl-card-body">同一布局录两条相反指令（绿盘 / 粉盘）的示范，加入多碗配色和指令改写。</p><p class="source-line">来源：<span class="mono">commit 2e8b2c7</span></p></article>
           <article class="tl-card" id="tl-08-1" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-05</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">P1 ≈ 82%</h3><p class="tl-card-body">冻结的 P1 在 400 个预留布局、3 组噪声上，双指令成功率平均 82.2%；脚本教师 399 / 400。</p><p class="source-line">来源：<span class="mono">commit ebf19e1</span></p></article>
-          <article class="tl-card" id="tl-08-2" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-05</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">补示范后成功率反降</h3><p class="tl-card-body">让教师纠正模型走偏的动作（DAgger），第二轮成功率下降 13.3 个百分点。只学自己的成功回合，两次实验分别下降 16.75 和 24 个百分点。这两类示范的动作都偏慢。</p><p class="source-line">来源：<span class="mono">commit 033213c · 1c1bc45</span></p></article>
+          <article class="tl-card" id="tl-08-2" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-05</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">补示范后成功率反降</h3><p class="tl-card-body">让教师纠正模型走偏的动作（DAgger），第二轮成功率下降 13.3 个百分点，因为纠正片段里标着“做完了”的样本太多。只学自己的成功回合，两次实验分别下降 16.75 和 24 个百分点，因为留下的动作偏慢。</p><p class="source-line">来源：<span class="mono">commit 033213c · 1c1bc45</span></p></article>
           <article class="tl-card" id="tl-08-3" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-06</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">DSRL 92.75%</h3><p class="tl-card-body">保持 SmolVLA 权重不变，训练小网络根据场景选择生成动作的初始噪声。1,200 次配对测试中，成功率从 82.2% 升到 92.75%，提升约 10.6 个百分点（95% 置信区间为 8.25 到 13.1 个百分点）。</p><p class="source-line">来源：<span class="mono">commit 512fbbf</span></p></article>
           <article class="tl-card" id="tl-08-4" data-layer="4" hidden><p class="tl-card-meta"><span class="mono">2026-12-16</span><span class="mono">08</span><span>放置换成 SmolVLA</span></p><h3 class="tl-card-title">整套系统 784 / 800</h3><p class="tl-card-body">把 SmolVLA 放进完整的一局：脚本抓取，SmolVLA 搬运和放置，没做完时由脚本接手。800 局仿真里严格成功 784 局（98.0%），和全部用脚本一样多。严格成功指放对碗，而且全程没有卡住、滑落或碰撞。</p><p class="tl-card-body">791 次搬运里有 63 次需要脚本接手。当天还修好了手臂碰到自己的问题，用同一批布局复查是 791 局。</p><p class="source-line">来源：<span class="mono">docs/vla/SORT_INTEGRATION_RESULT_2026-12-15.md</span></p></article>
           <article class="tl-card" id="tl-09-0" data-layer="5" hidden><p class="tl-card-meta"><span class="mono">2026-12-09</span><span class="mono">09</span><span>SmolVLA 推理加速与压缩</span></p><h3 class="tl-card-title">CUDA Graph + Compile</h3><p class="tl-card-body">静态化位置编码与常量后，CUDA Graph 将 batch-1 从 185 ms 降至 34.3 ms（400/400 全同）；Inductor 编译压至 19.7 ms（Tier B 通过）；裸减 5 步掉 5 pp 证伪。</p><p class="source-line">来源：<span class="mono">commit f4af042 · SMOLVLA_LATENCY_RESULT_2026-12-09.md</span></p></article>

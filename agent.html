@@ -17,12 +17,12 @@
   <meta property="og:image:alt" content="A simulated SO-101 robot arm inspecting and sorting a brick">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="showcase/site.css?v=2">
-  <link rel="stylesheet" href="showcase/learn.css?v=r18">
-  <link rel="stylesheet" href="showcase/detail.css?v=r10">
+  <link rel="stylesheet" href="showcase/learn.css?v=r26">
+  <link rel="stylesheet" href="showcase/detail.css?v=r13">
   <link rel="stylesheet" href="showcase/agent.css?v=3">
   <link rel="stylesheet" href="showcase/diagram.css?v=9">
   <link rel="stylesheet" href="showcase/opening.css?v=5">
-  <script src="showcase/en-agent.js?v=oss6"></script>
+  <script src="showcase/en-agent.js?v=oss10c"></script>
   <script src="showcase/en-shell.js?v=2"></script>
   <script src="showcase/prefs.js?v=r6"></script>
   <script src="showcase/shell.js?v=3" defer></script>
@@ -105,6 +105,7 @@
         <div class="dt-head">
           <h2>先算准相机在哪，像素才能变成坐标</h2>
           <p>智能体读不到仿真里的真实位置，只有相机画面和关节读数。所以开工前先标定，中途相机被碰歪了要能自己发现。</p>
+          <p class="dt-learn"><span>先看原理</span><a href="learn.html#handeye">相机外参</a></p>
         </div>
         <div class="dt-split">
           <figure class="dt-media">
@@ -149,7 +150,6 @@
             </section>
           </div>
         </details>
-        <p class="dt-next">想看从坐标系闭环到 AX = XB 的图解和完整公式？技术入门里有 <a href="learn.html#handeye">相机外参标定</a> 的讲解。</p>
       </div>
     </section>
 
@@ -159,6 +159,7 @@
         <div class="dt-head">
           <h2>顶视深度先粗定位：从点云里找到积木在哪</h2>
           <p>把顶视深度图按标定外参反投影到机器人坐标系，先用最小二乘拟合桌面平面（避免相机旋转误差让桌面倾斜）。再筛选高出桌面 6–50 mm、在臂展内且在两个碗外的点云，按 1 mm 网格聚类取最大团块，提取顶面 4 mm 点带并拟最小外接矩形，得到积木的粗略中心、朝向和尺寸类别（2×2 或 2×4）。</p>
+          <p class="dt-learn"><span>先看原理</span><a href="learn.html#handeye">相机外参</a></p>
         </div>
         <div class="dt-split">
           <figure class="dt-media">
@@ -184,6 +185,7 @@
           <h2>腕部绕看一圈：从十几毫米偏差压到 1 毫米内</h2>
           <p>顶视给出的朝向已经能让夹爪对准积木较窄的一边，但相机漂移时中心仍可能偏出十几毫米。于是夹爪悬停在粗定位上方 40 mm，带动偏置约 57 mm 的腕部相机绕看最多 8 个角度（遇自碰撞则取最长无碰撞弧段）。每帧只用关节读数和设计安装位置推算相机位姿，去掉桌面阴影后把已知尺寸的 3D 长方体轮廓投回画面，搜索 (x, y, yaw) 使区域对比度最大；被截断（CLIPPED）或有歧义（AMBIGUOUS）的单帧直接拒收。</p>
           <p>腕部安装偏置会让单帧估计值随滚转角转圈——拍满一整圈取逐轴中位数即可互相抵消，只拍到弧段则用最小二乘连同偏置一起解出。在线流程用精修后的中心 (x, y) 替换顶视估计，朝向、高度和尺寸沿用顶视结果。定位结束后，再把裁剪画面交给 CrossNet 检测黑叉。</p>
+          <p class="dt-learn"><span>先看原理</span><a href="learn.html#handeye">相机外参</a> <a href="learn.html#ik">逆运动学</a></p>
         </div>
         <div class="dt-split">
           <figure class="dt-media">
@@ -208,6 +210,7 @@
         <div class="dt-head">
           <h2>五个面绕着看，底面举起来看</h2>
           <p>黑叉可能在任意一面。顶面和四个侧面，腕部相机绕一圈就能看到；底面贴着桌子，只能抓起来给外面的相机看。</p>
+          <p class="dt-learn"><span>先看原理</span><a href="learn.html#ik">逆运动学</a></p>
         </div>
         <div class="dt-pair">
           <figure class="dt-media">
@@ -228,7 +231,7 @@
               <tr><td>每局最不清楚的侧面，中位像素数</td><td>828</td><td><b>1,046</b></td></tr>
               <tr><td>中途退回重来的次数</td><td>2</td><td><b>0</b></td></tr>
               <tr><td>总仿真帧数</td><td>26,375</td><td><b>20,864</b></td></tr>
-              <tr><td>分拣正确</td><td>14 / 16</td><td>14 / 16</td></tr>
+              <tr><td>分拣正确，检测器补训底面前</td><td>14 / 16</td><td>14 / 16</td></tr>
             </tbody>
           </table>
         </div>
@@ -310,6 +313,7 @@
         <div class="dt-head">
           <h2>检测器只回答一个问题：这一面有没有黑叉</h2>
           <p>CrossNet 看一张裁剪图，给出一个分数和一张位置热图，分数超过 0 就算有缺陷。下面四组都是它的真实输出。</p>
+          <p class="dt-learn"><span>先看原理</span><a href="learn.html#crossnet">CrossNet</a> <a href="learn.html#anomalib">Anomalib</a></p>
         </div>
           <div class="crossnet-stage-card">
             <div class="crossnet-controls">
@@ -373,23 +377,6 @@
         </div>
 
         <details class="learn-mid">
-          <summary><span class="mid-badge">深度探究</span><span class="mid-title">黑叉是怎么随机生成的</span></summary>
-          <div class="mid-body">
-            <p class="mid-p">叉可以出现在任意一面。两道笔画的夹角在 65° 到 115° 之间，笔画最宽 3.2 mm，长度和交点随机。整个叉的外框至少占这一面的四分之一，并且不碰到边缘。</p>
-            <div class="dt-four">
-              <figure class="dt-media"><button type="button" class="dt-zoom" data-zoom="showcase/media/brick_normal_clean.png"><img src="showcase/media/brick_normal_clean.png" alt="正常积木" loading="lazy"></button><figcaption>正常</figcaption></figure>
-              <figure class="dt-media"><button type="button" class="dt-zoom" data-zoom="showcase/media/brick_defect_top.png"><img src="showcase/media/brick_defect_top.png" alt="顶面黑叉" loading="lazy"></button><figcaption>顶面</figcaption></figure>
-              <figure class="dt-media"><button type="button" class="dt-zoom" data-zoom="showcase/media/brick_defect_side.png"><img src="showcase/media/brick_defect_side.png" alt="侧面黑叉" loading="lazy"></button><figcaption>侧面</figcaption></figure>
-              <figure class="dt-media"><button type="button" class="dt-zoom" data-zoom="showcase/media/brick_defect_bottom.png"><img src="showcase/media/brick_defect_bottom.png" alt="底面黑叉" loading="lazy"></button><figcaption>底面</figcaption></figure>
-            </div>
-            <figure class="dt-media">
-              <button type="button" class="dt-zoom" data-zoom="showcase/media/defect_cross_var_grid.png"><img src="showcase/media/defect_cross_var_grid.png" alt="八个随机种子生成的黑叉" loading="lazy"></button>
-              <figcaption>八个随机种子，覆盖三种尺寸和不同的面。</figcaption>
-            </figure>
-          </div>
-        </details>
-
-        <details class="learn-mid">
           <summary><span class="mid-badge">深度探究</span><span class="mid-title">网络结构和全部对照结果</span></summary>
           <div class="mid-body">
             <figure class="dt-media is-dark">
@@ -412,6 +399,7 @@
             <p class="mid-p">前四行和后两行用的是不同的测试集。按整块积木算，把多张画面的最高分合起来，304 块缺陷积木全部检出，但 84 块正常积木里也有 26 块至少一张画面过线。</p>
           </div>
         </details>
+        <p class="dt-next">黑叉怎么随机生成，训练图又怎么标注？技术入门的 <a href="learn.html#crossnet-mid">CrossNet 词条</a> 里有图。</p>
         <div class="vlm-compare" aria-labelledby="vlm-compare-title">
           <div class="vlm-compare-head">
             <h3 id="vlm-compare-title" class="media-card-title">为什么不让 Qwen 直接看图？</h3>
@@ -454,6 +442,7 @@
         <div class="dt-head">
           <h2>Qwen 选下一步看哪里，不碰关节</h2>
           <p>大模型拿到的是一小段文字：看过哪些面、每面多少分、还剩几次机会。它只能从列好的选项里挑一个，动作由脚本执行。</p>
+          <p class="dt-learn"><span>先看原理</span><a href="learn.html#langgraph">LangGraph</a> <a href="learn.html#mcp">MCP</a> <a href="learn.html#vllm">vLLM</a> <a href="learn.html#orchestration">编排</a></p>
         </div>
 
         <ol class="dt-loop">
@@ -513,7 +502,7 @@
             </div>
 
             <div class="case-bench-bar">
-              <span class="case-bench-score">16 局基准：规则 14/16 · Qwen 14/16。持平，每个分叉都能追溯到具体一步。</span>
+              <span class="case-bench-score">16 局基准：规则 14/16 · Qwen 14/16。持平，每个分叉都能追溯到具体一步。错的两局都是检测器误报。改成环绕扫描、补训底面后，规则 16/16。</span>
               <a class="case-json-link" href="results/agent-bench/summary/llm_disagreement.json" target="_blank" rel="noopener">决策记录 JSON ↗</a>
             </div>
           </aside>
@@ -540,7 +529,7 @@
             <div class="dt-bars" role="img" aria-label="16 局基准分拣正确数：12，14，16">
               <div><span>起点</span><i style="--w:75%"></i><b>12 / 16</b></div>
               <div><span>退到卡住之前的存档</span><i style="--w:87.5%"></i><b>14 / 16</b></div>
-              <div class="is-ours"><span>检测器补训底面</span><i style="--w:100%"></i><b>16 / 16</b></div>
+              <div class="is-ours"><span>环绕扫描，检测器补训底面</span><i style="--w:100%"></i><b>16 / 16</b></div>
             </div>
             <p class="dt-note">规则策略的结果。前两行换成 Qwen，也是 12 和 14。</p>
           </div>
@@ -565,19 +554,14 @@
               <div class="tab-pills" role="tablist" aria-label="架构图切换">
                 <button type="button" class="tab-pill is-active" role="tab" aria-selected="true" data-tab="outer">外层：调度</button>
                 <button type="button" class="tab-pill" role="tab" aria-selected="false" data-tab="inner">内层：一局怎么跑</button>
-                <button type="button" class="tab-pill" role="tab" aria-selected="false" data-tab="full">早期总图</button>
               </div>
               <figure class="dt-media" data-panel="outer">
                 <div class="dg-host" data-diagram="agent-outer" data-standalone="diagrams/agent-outer.html"></div>
-                <figcaption>外面的程序通过 MCP 提交任务。多局并行时共用一个检测进程，约占 590 MiB 显存。</figcaption>
+                <figcaption>外层负责把很多局跑完，内层负责其中一局。外面的程序通过 MCP 提交任务。多局并行时共用一个检测进程，约占 590 MiB 显存。<a href="learn.html#automation">自动化实验是怎么做的</a></figcaption>
               </figure>
               <figure class="dt-media" data-panel="inner" hidden>
                 <div class="dg-host" data-diagram="agent-inner" data-standalone="diagrams/agent-inner.html"></div>
                 <figcaption>一局就是一张 LangGraph 状态图。出错时退回存档，另开一条分支，失败的那条也保留下来。</figcaption>
-              </figure>
-              <figure class="dt-media is-paper" data-panel="full" hidden>
-                <button type="button" class="dt-zoom" data-zoom="docs/agent_architecture.svg"><img src="docs/agent_architecture.svg" alt="早期的智能体总架构图" loading="lazy"></button>
-                <figcaption>第一版设计图，留作对照。</figcaption>
               </figure>
             </div>
           </div>
@@ -602,7 +586,6 @@
             </div>
           </div>
         </details>
-        <p class="dt-next">不熟悉这些名词？技术入门里有 <a href="learn.html#mcp">MCP</a>、<a href="learn.html#langgraph">LangGraph</a> 和 <a href="learn.html#vllm">vLLM</a> 的讲解。</p>
       </div>
     </section>
 
@@ -610,8 +593,9 @@
     <section id="rounds" class="dt-sec">
       <div class="wrap">
         <div class="dt-head">
-          <h2>三轮迭代，每轮只修最大的一类失败</h2>
-          <p>先把失败归类，找出最多的那一类，修好工具代码，再过三道事先写好的关：失败库要修好七成以上，原来成功的不能变差，新布局上不能退步。</p>
+          <h2>三轮 Harness 学习，每轮只修最大的一类失败</h2>
+          <p>Harness 是模型外面的工具、检查和重试规则。模型权重不动，从失败里学着改这层代码，就叫 Harness 学习。每轮先把失败归类，只修最多的那一类，再过三道事先写好的关：失败库要修好七成以上，原来成功的不能变差，新布局上不能退步。最后由人决定要不要合并。</p>
+          <p class="dt-learn"><span>先看原理</span><a href="learn.html#harness">Harness 学习</a> <a href="learn.html#automation">自动化实验</a></p>
         </div>
 
         <article class="dt-round">

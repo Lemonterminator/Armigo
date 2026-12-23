@@ -255,7 +255,6 @@ window.ARMIGO_EN = {
   "摩擦、重量和电机参数都是估计值，还没有用真机标定。": "Friction, weight and motor values are estimates. They are not yet calibrated on a real robot.",
   "540 局和 120 局测的是脚本教师，不是看像素的策略。": "The 540 and 120 episodes test the scripted teacher, not the policies that work from pixels.",
   "两个引擎的轨迹差 2.30 mm 是在 MuJoCo 3.12.0 上测的，其余 MuJoCo 结果用的是 4.0.1。": "The 2.30 mm gap between the two engines was measured with MuJoCo 3.12.0; all other MuJoCo results use 4.0.1.",
-  "想先弄懂这些引擎？技术入门里有": "New to these engines? The Learn page explains",
   "双引擎：": "Engines:",
   "。碗：": ". Bowl:",
   "。夹爪：": ". Gripper:",
@@ -271,4 +270,12 @@ Object.assign(window.ARMIGO_EN, {
   "系统架构、开发历程与复现实验": "Architecture, timeline and reproducibility",
   "闭环数据目前只有仿真；真机上录过数据、跑通过抓取，相机噪声、标定漂移和控制延迟还需验证。": "Closed-loop data so far comes from simulation only. On the real robot we recorded data and ran grasping; camera noise, calibration drift and control latency still need testing there.",
   "仿真与真实工位如何对齐？": "How does the simulation match the physical setup?"
+});
+
+/* Links to the Learn topics. */
+Object.assign(window.ARMIGO_EN, {
+  "先看原理": "The basics",
+  "行为克隆": "Behaviour cloning",
+  "数字孪生": "Digital twin",
+  "逆运动学": "IK"
 });

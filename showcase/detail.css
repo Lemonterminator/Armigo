@@ -82,6 +82,47 @@ main [id] { scroll-margin-top: 88px; }
   margin-top: 12px;
 }
 
+/* Topics on the Learn page that explain this section. */
+.dt-learn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dt-head .dt-learn,
+#negative-results .dt-learn {
+  margin: 16px 0 0;
+  font-size: var(--label);
+  line-height: 1.4;
+}
+
+#negative-results .dt-learn {
+  margin: 0 0 16px;
+  color: var(--grey);
+}
+
+.dt-learn span {
+  margin-right: 4px;
+}
+
+.dt-learn a {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--arm);
+  color: var(--on-arm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dt-learn a:hover {
+  filter: brightness(1.08);
+}
+
+.dt-learn a:focus-visible {
+  outline-color: var(--ink);
+}
+
 .detail-page h3 {
   margin: 0 0 12px;
   line-height: 1.35;
@@ -965,7 +1006,6 @@ main [id] { scroll-margin-top: 88px; }
 .dt-loop li.is-hot p { color: inherit; }
 .dt-sec > .wrap > .learn-mid + .learn-mid { margin-top: calc(var(--gap) - 32px); }
 .learn-mid { border: 0; border-radius: var(--r-m); background: var(--s2); }
-.mid-badge { border: 0; border-radius: 12px; background: var(--s3); color: var(--ink); }
 
 .dt-table .is-ours td { background: var(--tone); color: var(--on-tone); }
 .dt-table .is-ours td:first-child { padding-left: 12px; border-radius: var(--r-s) 0 0 var(--r-s); }

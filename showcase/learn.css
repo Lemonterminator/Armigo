@@ -9,53 +9,53 @@
   border-radius: var(--r-l);
 }
 
+/* The route: numbered stops, each with its topics. Topics on the main line in full, side topics (is-side) quieter. */
 .learn-map {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 32px 24px;
 }
 
-/* Four shared rows (number, field, title, chips), so every line starts level in all columns. */
-.learn-step {
+.stop-n {
   display: grid;
-  grid-row: span 4;
-  grid-template-rows: subgrid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--s3);
+  font-size: var(--label);
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .learn-step-head {
   display: grid;
-  grid-row: span 3;
-  grid-template-rows: subgrid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 0 12px;
   text-decoration: none;
 }
 
-.learn-step-head .mono,
 .learn-step-head strong {
-  font-size: var(--small);
-  font-weight: 400;
-  color: var(--grey);
+  font-weight: 650;
+  line-height: 28px;
 }
 
 .learn-step-head small {
-  font-size: var(--lead);
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.learn-step-head strong {
-  order: 1; /* after the field name */
-  margin-block: 8px;
+  grid-column: 2;
+  font-size: var(--small);
+  color: var(--grey);
 }
 
 .learn-chips {
   display: flex;
   flex-wrap: wrap;
-  align-content: start;
   gap: 6px;
-  margin-top: 12px;
+  margin: 12px 0 0 40px;
 }
 
 .learn-chips a {
@@ -70,25 +70,100 @@
   background: var(--s3);
 }
 
-@media (max-width: 1120px) {
-  .learn-map {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .learn-step {
-    padding-bottom: 30px;
-  }
+.learn-chips .is-side {
+  color: var(--grey);
 }
 
-@media (max-width: 960px) {
-  .learn-map {
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.sec-lead {
+  flex-basis: 100%;
+  color: var(--grey);
+}
+
+/* What a run consists of */
+.task-steps {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.task-steps li {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: start;
+  gap: 4px;
+  padding: 20px;
+  background: var(--s2);
+  border-radius: var(--r-m);
+}
+
+.task-steps b {
+  font-size: var(--lead);
+  font-weight: 650;
+}
+
+.task-steps .small-btn {
+  margin-top: 12px;
+}
+
+/* Links to another topic wear the arm's yellow. */
+:is(.task-steps, .learn-sides) .small-btn {
+  background: var(--arm);
+  color: var(--on-arm);
+}
+
+:is(.task-steps, .learn-sides) .small-btn:focus-visible {
+  outline-color: var(--ink);
+}
+
+/* Why the next topic follows from this one */
+.learn-next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 32px;
+  padding: 24px;
+  background: var(--s2);
+  border-radius: var(--r-m);
+}
+
+.learn-next h4 {
+  grid-column: 1;
+  font-size: var(--label);
+  font-weight: 600;
+  color: var(--grey);
+}
+
+.learn-next p {
+  grid-column: 1;
+  max-width: 34em;
+  font-size: var(--lead);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.learn-next .btn {
+  grid-area: 1 / 2 / span 2;
+}
+
+@container (max-width: 640px) {
+  .learn-next {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
   }
 
-  .learn-step {
-    display: block;
-    padding-bottom: 24px;
+  .learn-next .btn {
+    grid-area: auto;
+    justify-self: start;
+    margin-top: 12px;
   }
 }
 
@@ -149,12 +224,14 @@
   color: var(--grey);
 }
 
-.learn-how p {
+.learn-how p,
+.learn-why p {
   margin: 0 0 12px;
   max-width: 42em;
 }
 
-.learn-how {
+.learn-how,
+.learn-why {
   margin-bottom: 12px;
 }
 
@@ -173,6 +250,12 @@
 
 .learn-us p {
   margin: 0 0 12px;
+  max-width: 40em;
+}
+
+.learn-us .learn-go {
+  display: inline-block;
+  margin-right: 20px;
 }
 
 .learn-go {
@@ -209,6 +292,12 @@
 .learn-topic .learn-name { grid-row: 2; }
 .learn-topic .learn-one { grid-row: 3; }
 
+.learn-fig video {
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-m);
+}
+
 .learn-fig img {
   display: block;
   width: 100%;
@@ -242,25 +331,6 @@
 
 /* With room, the project card lies flat under the text: two paragraphs beside each other, links below. */
 @container (min-width: 720px) {
-  .learn-us {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 32px;
-  }
-
-  .learn-us h4,
-  .learn-us p:only-of-type {
-    grid-column: 1 / -1;
-  }
-
-  .learn-us .learn-go {
-    justify-self: start;
-  }
-
-  .learn-us p + .learn-go {
-    grid-column-start: 1;
-  }
-
   .learn-more {
     display: flex;
     flex-wrap: wrap;
@@ -278,12 +348,6 @@
   border-radius: var(--r-m);
 }
 
-.learn-group .mid-badge {
-  color: var(--ink);
-  background: var(--s3);
-  border: 0;
-}
-
 .learn-group .mid-fig {
   background: var(--s1);
   border: 0;
@@ -296,7 +360,8 @@
 
 /* Diagrams keep the two colours the text names: orange and blue. */
 .learn-group .learn-svg,
-body:has(.learn-group) .learn-defs {
+body:has(.learn-group) .learn-defs,
+.mid-peek {
   --accent: var(--dia-blue);
   --accent-soft: color-mix(in srgb, var(--dia-blue) 16%, transparent);
   --accent-line: color-mix(in srgb, var(--dia-blue) 45%, transparent);
@@ -685,10 +750,9 @@ body:has(.learn-group) {
   padding: 2px 10px;
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--hot);
-  background: var(--hot-soft);
-  border: 1px solid var(--hot-line);
-  border-radius: 6px;
+  color: var(--on-tone);
+  background: var(--tone);
+  border-radius: 12px;
 }
 
 .learn-mid {
@@ -700,43 +764,159 @@ body:has(.learn-group) {
   scroll-margin-top: 70px;
 }
 
+/* A closed block shows what is inside: its title, its parts and the top of its diagram. */
 .learn-mid > summary {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
   align-items: center;
-  gap: 12px;
-  padding: 13px 18px;
+  gap: 6px 24px;
+  padding: 20px 24px;
+  border-radius: var(--r-m);
   cursor: pointer;
   list-style: none;
+}
+
+.learn-mid > summary > * {
+  grid-column: 1;
 }
 
 .learn-mid > summary::-webkit-details-marker {
   display: none;
 }
 
+.learn-mid > summary::before,
 .learn-mid > summary::after {
   content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin: 0 4px 4px auto;
-  border-right: 2px solid var(--grey);
-  border-bottom: 2px solid var(--grey);
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  justify-self: center;
+}
+
+.learn-mid > summary::before {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--arm);
+}
+
+.learn-mid > summary::after {
+  width: 10px;
+  height: 10px;
+  margin-top: -6px;
+  border-right: 2.5px solid var(--on-arm);
+  border-bottom: 2.5px solid var(--on-arm);
   transform: rotate(45deg);
 }
 
+.learn-mid[open] > summary::before {
+  background: var(--tone);
+}
+
 .learn-mid[open] > summary::after {
-  margin-bottom: -4px;
+  margin-top: 6px;
+  border-color: var(--on-tone);
   transform: rotate(225deg);
 }
 
-.learn-mid > summary:hover .mid-title {
-  color: var(--hot);
+.learn-mid > summary:hover {
+  background: var(--s3);
+}
+
+.learn-mid .mid-badge {
+  justify-self: start;
+}
+
+.mid-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  font-size: var(--label);
+  line-height: 1.5;
+  color: var(--grey);
+}
+
+.mid-peek {
+  height: 104px;
+  margin: 10px 0 -20px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 35%, transparent);
+  mask-image: linear-gradient(#000 35%, transparent);
+}
+
+.learn-mid > summary > .mid-peek {
+  grid-column: 1 / -1;
+}
+
+.mid-peek svg {
+  display: block;
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+}
+
+.learn-mid[open] > summary :is(.mid-list, .mid-peek),
+.learn-mid[open] > summary > :is(.mid-list, .mid-peek) {
+  display: none;
 }
 
 .mid-title {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+/* On a phone the diagram alone says what is inside. */
+@media (max-width: 599.98px) {
+  .learn-mid > summary { gap: 6px 16px; padding: 16px 20px; }
+  .learn-mid > summary:has(.mid-peek) .mid-list { display: none; }
+  .mid-title { font-size: 18px; }
+  .mid-peek { margin-bottom: -16px; }
+}
+
+.mid-data {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.mid-data h4,
+.mid-data figure {
+  margin: 0;
+}
+
+.mid-data img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-s);
+}
+
+.mid-data figcaption {
+  margin-top: 8px;
+  font-size: var(--label);
+  color: var(--grey);
+}
+
+/* A render above its label; the sizes stay equal so the cross can be matched by eye. */
+.mid-samples {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 760px;
+}
+
+.mid-samples img + img {
+  margin-top: 4px;
+}
+
+.mid-data > figure {
+  max-width: 760px;
+}
+
+@media (max-width: 599px) {
+  .mid-samples {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .mid-body {
@@ -1344,31 +1524,42 @@ i.lat-net {
   background: none;
 }
 
-/* Topic list beside one topic (learn.js adds is-list) */
-.learn-back { display: none; }
-.is-list .sec-head { display: none; }
-.is-list .learn-hero { padding: 12px 16px 0; }
-.is-list .learn-hero .wrap { padding-bottom: 8px; }
+/* The route beside one topic (learn.js adds is-list). Only the current stop shows its topics, so all stops fit on one screen. */
+.learn-back, .learn-strip { display: none; }
+.is-list .sec-head { gap: 4px 12px; margin-bottom: -8px; }
+.is-list .sec-head .stop-n, .is-list .sec-head:not(.is-first) { display: none; }
+.is-list .sec-title { font-size: var(--lead); letter-spacing: 0; }
+.is-list .learn-hero { padding: 24px 12px 0; }
+.is-list .learn-hero .wrap { padding-bottom: 24px; }
 .is-list .learn-map { display: block; }
-.is-list .learn-step { display: block; padding: 12px 0 0; }
-.is-list .learn-step-head .mono, .is-list .learn-step-head strong { display: none; }
-.is-list .learn-step-head small { display: block; padding-inline: 16px; font-size: var(--label); font-weight: 600; color: var(--key); }
-[data-theme="light"] .is-list .learn-step-head small { width: fit-content; margin-left: 16px; padding-inline: 0; background: linear-gradient(var(--arm), var(--arm)) 0 88% / 100% 30% no-repeat; }
-.is-list .learn-chips { display: block; margin-top: 4px; }
-.is-list .learn-chips a { display: block; padding: 8px 16px; border-radius: 22px; background: none; font-size: var(--body); font-weight: 550; }
+.is-list .learn-step { position: relative; padding-bottom: 12px; }
+.is-list .learn-step:last-child { padding-bottom: 0; }
+.is-list .learn-step:not(:last-child)::before { content: ""; position: absolute; left: 25px; top: 36px; bottom: -4px; width: 2px; background: var(--s3); }
+.is-list .learn-step-head { padding: 4px 12px; border-radius: 18px; }
+.is-list .learn-step-head:hover { background: var(--s2); }
+.is-list .learn-step-head small { margin-top: -4px; }
+.is-list :is(.is-past .stop-n, .stop-n.is-past) { background: var(--tone); color: var(--on-tone); }
+.is-list .learn-step.is-past::before { background: var(--tone); }
+.is-list :is(.is-here .stop-n, .stop-n.is-here) { background: var(--arm); color: var(--on-arm); }
+.is-list .learn-chips { display: grid; gap: 0; margin: 4px 0 8px 36px; }
+.is-list .learn-chips a { padding: 5px 16px; border-radius: 18px; background: none; font-size: var(--body); font-weight: 550; }
+.is-list .learn-chips .is-side { padding-left: 32px; font-size: var(--label); font-weight: 400; }
 .is-list .learn-chips a:hover { background: var(--s2); }
 .is-list .learn-chips a[aria-current] { background: var(--tone); color: var(--on-tone); }
-.learn-turn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.learn-sides { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--label); color: var(--grey); }
+.learn-sides span { margin-right: 4px; }
 .is-list .dt-pager { display: none; }
-@media (min-width: 840px) {
+@media (min-width: 840px) and (min-height: 500px) {
   .is-list { grid-template-columns: 280px minmax(0, 1fr); align-items: start; row-gap: 0; }
   .is-list .learn-hero { grid-row: 1 / span 20; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-  /* Fades the last row while the list still scrolls; at the end it sits below the last topic. */
-  .is-list .learn-hero::after { content: ""; position: sticky; bottom: 0; display: block; height: 48px; margin-inline: -8px; background: linear-gradient(transparent, var(--s1)); pointer-events: none; }
+  .is-list .learn-step:not(.is-here) .learn-chips { display: none; }
   .is-list > :not(.learn-hero) { grid-column: 2; margin-bottom: var(--gap); }
 }
-@media (max-width: 839.98px) {
-  .is-list .learn-hero { padding-bottom: 24px; }
+/* On a phone the whole route is one page and a topic is another; the strip keeps the stops in reach. */
+@media (max-width: 839.98px), (max-height: 499.98px) {
   .is-list[data-open] .learn-hero, .is-list:not([data-open]) > :not(.learn-hero) { display: none; }
   .is-list[data-open] .learn-back { display: inline-flex; justify-self: start; }
+  .is-list .learn-strip { position: relative; display: flex; justify-content: space-between; max-width: 420px; }
+  .learn-strip::before { content: ""; position: absolute; inset: 13px 14px auto; height: 2px; background: var(--s3); }
+  .learn-strip a { position: relative; text-decoration: none; }
 }

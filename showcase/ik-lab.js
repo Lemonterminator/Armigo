@@ -686,7 +686,7 @@
       })
     );
     bgGroup.appendChild(
-      svgEl("text", { x: (baseLeft + baseRight) / 2, y: zToY(48), fill: "var(--grey)", "font-size": "12.5", "text-anchor": "middle" }, "SO-101 基座")
+      svgEl("text", { x: (baseLeft + baseRight) / 2, y: zToY(48), fill: "var(--grey)", class: "ik-base", "text-anchor": "middle" }, "SO-101 基座")
     );
 
     svg.appendChild(bgGroup);
@@ -725,12 +725,15 @@
       const ring = svgEl("circle", { r: "14", fill: fillColor, stroke: strokeColor, "stroke-width": "1.6" });
       const ch = svgEl("line", { x1: -18, y1: 0, x2: 18, y2: 0, stroke: strokeColor, "stroke-width": "1.4" });
       const cv = svgEl("line", { x1: 0, y1: -18, x2: 0, y2: 18, stroke: strokeColor, "stroke-width": "1.4" });
-      const lbl = svgEl("text", { x: 16, y: -12, fill: "var(--ink)", "font-size": "12.5", "font-family": "JetBrains Mono, Consolas, monospace" }, "");
       group.appendChild(ring);
       group.appendChild(ch);
       group.appendChild(cv);
-      group.appendChild(lbl);
-      return { ring: ring, ch: ch, cv: cv, lbl: lbl };
+      return {
+        /* Each point keeps its own colour; a broken ring means the arm cannot get there. */
+        setReach: function (out) {
+          ring.setAttribute("stroke-dasharray", out ? "4 4" : "none");
+        }
+      };
     }
 
     const startCross = buildCrosshair(startGroup, "var(--ok)", "color-mix(in srgb, var(--ok) 16%, transparent)");
@@ -757,8 +760,28 @@
     }
 
     /* Diagnostics DOM */
+    function pointReadout(name, dot) {
+      const el = document.createElement("div");
+      el.className = "ik-diag-pill ik-point";
+      const mark = document.createElement("i");
+      mark.className = "legend-dot " + dot;
+      const label = document.createElement("span");
+      label.textContent = name;
+      const val = document.createElement("strong");
+      el.append(mark, label, " ", val);
+      return {
+        el: el,
+        set: function (r, z, out) {
+          val.textContent = Math.round(r) + ", " + Math.round(z);
+          el.classList.toggle("is-out", out);
+        }
+      };
+    }
+    const startPoint = pointReadout("起点", "is-emerald");
+    const targetPoint = pointReadout("目标", "is-cyan");
+
     const diagIters = document.createElement("div");
-    diagIters.className = "ik-diag-pill";
+    diagIters.className = "ik-diag-pill is-count";
     const diagItersVal = document.createElement("strong");
     diagIters.appendChild(document.createTextNode("修正次数 "));
     diagIters.appendChild(diagItersVal);
@@ -771,8 +794,16 @@
 
     const diagStatus = document.createElement("span");
     diagStatus.className = "status-badge is-ok";
+    diagStatus.setAttribute("role", "status");
+    function setStatus(kind, zh) {
+      const text = tr(zh);
+      if (diagStatus.textContent === text) return;
+      diagStatus.className = "status-badge " + kind;
+      diagStatus.textContent = text;
+    }
 
     clear(diagWrap);
+    diagWrap.append(startPoint.el, targetPoint.el);
     diagWrap.appendChild(diagIters);
     diagWrap.appendChild(diagErr);
     diagWrap.appendChild(diagStatus);
@@ -783,14 +814,10 @@
     JOINTS.forEach(function (j) {
       const card = document.createElement("div");
       card.className = "ik-gauge-row";
-      const head = document.createElement("div");
-      head.className = "ik-gauge-head";
       const nameSpan = document.createElement("span");
       nameSpan.textContent = j.name;
       const valSpan = document.createElement("span");
-      valSpan.className = "mono";
-      head.appendChild(nameSpan);
-      head.appendChild(valSpan);
+      valSpan.className = "mono is-value";
 
       const barTrack = document.createElement("div");
       barTrack.className = "ik-gauge-track";
@@ -801,18 +828,14 @@
       barTrack.appendChild(zeroTick);
       barTrack.appendChild(marker);
 
-      const limRow = document.createElement("div");
-      limRow.className = "ik-gauge-limits mono";
       const loSpan = document.createElement("span");
+      loSpan.className = "mono is-limit is-low";
       loSpan.textContent = j.min.toFixed(0) + "°";
       const hiSpan = document.createElement("span");
+      hiSpan.className = "mono is-limit";
       hiSpan.textContent = "+" + j.max.toFixed(0) + "°";
-      limRow.appendChild(loSpan);
-      limRow.appendChild(hiSpan);
 
-      card.appendChild(head);
-      card.appendChild(barTrack);
-      card.appendChild(limRow);
+      card.append(nameSpan, loSpan, barTrack, hiSpan, valSpan);
       gaugesWrap.appendChild(card);
       gaugeNodes.push({ card: card, valSpan: valSpan, marker: marker, min: j.min, max: j.max });
     });
@@ -1034,24 +1057,16 @@
       /* Green Start Crosshair */
       const sx = rToX(startR);
       const sy = zToY(startZ);
-      const startColor = startOut ? "var(--bad)" : "var(--ok)";
       startGroup.setAttribute("transform", "translate(" + sx.toFixed(1) + "," + sy.toFixed(1) + ")");
-      startCross.ring.setAttribute("stroke", startColor);
-      startCross.ring.setAttribute("fill", startOut ? "color-mix(in srgb, var(--bad) 16%, transparent)" : "color-mix(in srgb, var(--ok) 16%, transparent)");
-      startCross.ch.setAttribute("stroke", startColor);
-      startCross.cv.setAttribute("stroke", startColor);
-      startCross.lbl.textContent = tr("起点") + " (" + Math.round(startR) + ", " + Math.round(startZ) + ") mm";
+      startCross.setReach(startOut);
+      startPoint.set(startR, startZ, startOut);
 
       /* Cyan Target Crosshair */
       const tx = rToX(targetR);
       const ty = zToY(targetZ);
-      const targetColor = targetOut ? "var(--bad)" : "var(--dia-cyan)";
       targetGroup.setAttribute("transform", "translate(" + tx.toFixed(1) + "," + ty.toFixed(1) + ")");
-      targetCross.ring.setAttribute("stroke", targetColor);
-      targetCross.ring.setAttribute("fill", targetOut ? "color-mix(in srgb, var(--bad) 16%, transparent)" : "color-mix(in srgb, var(--dia-cyan) 14%, transparent)");
-      targetCross.ch.setAttribute("stroke", targetColor);
-      targetCross.cv.setAttribute("stroke", targetColor);
-      targetCross.lbl.textContent = tr("目标") + " (" + Math.round(targetR) + ", " + Math.round(targetZ) + ") mm";
+      targetCross.setReach(targetOut);
+      targetPoint.set(targetR, targetZ, targetOut);
 
       if (activeOut) {
         const focusX = activeFocus === "start" ? sx : tx;
@@ -1067,7 +1082,9 @@
 
       /* Diagnostics & Joint Limit Gauges */
       diagItersVal.textContent = String(res.iters);
-      diagErrVal.textContent = res.posErr.toFixed(1) + " mm";
+      /* While the arm moves, this is how far the fingertip still has to go. */
+      const left = activeFocus === "anim" ? Math.hypot(f.r3 - targetR, f.z3 - targetZ) : res.posErr;
+      diagErrVal.textContent = left.toFixed(1) + " mm";
 
       let nearLimit = false;
       res.q.forEach(function (deg, i) {
@@ -1082,16 +1099,9 @@
         g.marker.style.left = clamp(pct, 2, 98).toFixed(1) + "%";
       });
 
-            if (activeOut) {
-        diagStatus.className = "status-badge is-bad";
-        diagStatus.textContent = tr("够不着，停在最近的姿势");
-      } else if (nearLimit) {
-        diagStatus.className = "status-badge is-warn";
-        diagStatus.textContent = tr("够得着，有关节快到极限");
-      } else {
-        diagStatus.className = "status-badge is-ok";
-        diagStatus.textContent = tr("够得着");
-      }
+      if (activeOut) setStatus("is-bad", "够不着，停在最近的姿势");
+      else if (nearLimit) setStatus("is-warn", "够得着，有关节快到极限");
+      else setStatus("is-ok", "够得着");
     }
 
     function stopTrajectoryAnim() {
@@ -1102,9 +1112,16 @@
       if (playBtn) playBtn.textContent = tr("播放动作");
     }
 
+    /* Bring the arm and its numbers on screen together before anything moves. */
+    const grid = root.querySelector(".ik-lab-grid");
+    function showStage() {
+      if (grid) grid.scrollIntoView({ block: grid.offsetHeight > window.innerHeight - 100 ? "start" : "nearest", behavior: "smooth" });
+    }
+
     function playObstacleTrajectory() {
       stopTrajectoryAnim();
       updatePlannedArc();
+      showStage();
 
       const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (reduceMotion) {
