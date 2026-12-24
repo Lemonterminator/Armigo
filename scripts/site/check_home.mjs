@@ -205,6 +205,24 @@ async function speed(query) {
   assert.deepEqual(tab.problems, []);
 }
 
+// The iPhone shows a strip below 100lvh. At rest on the first screen it must be plain and dark, and the page must come back below.
+async function strip() {
+  for (const page of ["index.html", "sim.html"]) {
+    const tab = await open("", { width: 390, height: 844, isMobile: true, hasTouch: true }, [], page);
+    await tab.addStyleTag({ content: ".cover { height: calc(100lvh - 70px) !important; }" });
+    await wait(600);
+    const seen = () => tab.$eval(".pages", (e) => getComputedStyle(e).opacity);
+    assert.equal(await seen(), "0", `${page}: nothing shows below the first screen`);
+    assert.equal(await tab.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(28, 29, 32)");
+    await tab.tap(".cover-next");
+    await wait(1400);
+    assert.equal(await seen(), "1", `${page}: the page is there after the step`);
+    await tab.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await wait(500);
+    assert.equal(await seen(), "0", `${page}: and hidden again on the way back`);
+  }
+}
+
 // Nobody can stay between the first and the second screen.
 async function step(viewport, page = "index.html") {
   const home = page === "index.html";
@@ -374,7 +392,7 @@ async function links() {
   }
 }
 
-const parts = { webgpu: () => scene("", "WebGPU"), webgl: () => scene("?webgl", "WebGL2"), film, arrow, "overview title": () => title("overview.html", ["#architecture", "#step-1", "#step-3", "#timeline", "#evaluation"]), "sim title": () => title("sim.html", ["#engines", "#teacher", "#stress"]), "agent title": () => title("agent.html", ["#calibration", "#decide", "#rounds"]), "policy title": () => title("policy.html", ["#input", "#smolvla", "#limits"]), "inference title": () => title("inference.html", ["#inf-overview", "#inf-quant"]), "learn title": () => title("learn.html", ["#digital-twin", "#ik"]), clip, calm, links };
+const parts = { webgpu: () => scene("", "WebGPU"), webgl: () => scene("?webgl", "WebGL2"), film, arrow, "overview title": () => title("overview.html", ["#architecture", "#step-1", "#step-3", "#timeline", "#evaluation"]), "sim title": () => title("sim.html", ["#engines", "#teacher", "#stress"]), "agent title": () => title("agent.html", ["#calibration", "#decide", "#rounds"]), "policy title": () => title("policy.html", ["#input", "#smolvla", "#limits"]), "inference title": () => title("inference.html", ["#inf-overview", "#inf-quant"]), "learn title": () => title("learn.html", ["#digital-twin", "#ik"]), clip, calm, links, strip };
 // These run one by one after the rest: touch only reaches the tab in front, and the videos, the 3D clock and the wheel need the processor for themselves.
 const touch = { "lost device": () => lost("lost"), "device lost at the start": () => lost("early"), "blank canvas": () => lost("blank"), "speed 3d": () => speed(""), step: () => step(WIDE), "step 1208x647": () => step({ width: 1208, height: 647 }), fullscreen, "speed film": () => speed("?no3d"), "overview step": () => step({ width: 1208, height: 647 }, "overview.html"), "learn step": () => step({ width: 1208, height: 647 }, "learn.html"), tip, "drag 390x780": () => drag({ width: 390, height: 780 }), "drag 412x915": () => drag({ width: 412, height: 915 }), "overview swipe": () => swipe({ width: 390, height: 780 }, "overview.html"), "agent swipe": () => swipe({ width: 390, height: 780 }, "agent.html"), "learn swipe": () => swipe({ width: 390, height: 780 }, "learn.html") };
 const only = process.argv[2] || "";

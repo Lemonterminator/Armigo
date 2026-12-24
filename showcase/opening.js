@@ -118,6 +118,7 @@
     const p = Math.min(scrollY / height(), 1);
     view.style.setProperty("--p", still.matches ? 0 : p);
     document.body.classList.toggle("at-cover", p < 0.5);
+    root.classList.toggle("is-resting", scrollY < 1);
   }
   addEventListener("scroll", place, { passive: true });
   addEventListener("resize", place);
