@@ -17,6 +17,7 @@ async function open(query = "", viewport = WIDE, media = [], page = "index.html"
   tab.on("console", (m) => { if (["error", "warn"].includes(m.type()) && !(m.location().url || "").endsWith("favicon.ico")) tab.problems.push(m.text()); });
   await tab.setViewport(viewport);
   await tab.emulateMediaFeatures(media);
+  if (!query.includes("tip")) await tab.evaluateOnNewDocument(() => sessionStorage.setItem("armigo.tip", "seen"));
   await tab.goto(`${base}${page}${query}`, { waitUntil: "load" });
   return tab;
 }
@@ -44,8 +45,53 @@ async function scene(query, backend) {
   await wait(300);
   assert.notEqual(await picture(tab), turned, "the arrow keys turn the scene");
   assert.deepEqual(await at(tab), [0, 900], "the arrow keys do not leave the page");
-  assert.equal(await tab.$eval(".cover-scene canvas", (e) => e.style.touchAction), "pan-y", "a vertical swipe scrolls");
+  for (const [deltaY, what] of [[-300, "in"], [300, "out"]]) {
+    const before = await picture(tab);
+    await tab.mouse.wheel({ deltaY });
+    await wait(700);
+    assert.notEqual(await picture(tab), before, `the wheel zooms ${what}`);
+  }
+  assert.deepEqual(await at(tab), [0, 900], "the wheel does not leave the scene");
   assert.deepEqual(tab.problems, []);
+}
+
+// The graphics device can go away while the page is open (driver reset, sleep, a crashed graphics process).
+// "lost" reports it, "blank" only leaves an empty canvas.
+async function lost(how) {
+  const context = await browser.createBrowserContext();
+  const tab = await context.newPage();
+  await tab.setViewport(WIDE);
+  await tab.evaluateOnNewDocument((how) => {
+    sessionStorage.setItem("armigo.tip", "seen");
+    const request = GPUAdapter.prototype.requestDevice;
+    GPUAdapter.prototype.requestDevice = async function (...a) {
+      const device = await request.apply(this, a);
+      const gone = new Promise((ok) => { window.lose = () => { device.destroy(); ok({ reason: "unknown", message: "test" }); }; });
+      Object.defineProperty(device, "lost", { value: how === "blank" ? new Promise(() => {}) : gone });
+      if (how === "blank") device.destroy();
+      if (how === "early") window.lose();
+      return device;
+    };
+  }, how);
+  const backend = (name) => tab.waitForFunction((n) => document.querySelector(".cover").dataset.backend === n, { timeout: 20000 }, name);
+  const value = () => tab.$eval(".cover-bar", (b) => Number(b.value));
+  await tab.goto(`${base}index.html`, { waitUntil: "load" });
+  if (how === "lost") {
+    await backend("WebGPU");
+    await tab.$eval(".cover-bar", (b) => { b.value = 0.4; b.dispatchEvent(new Event("input")); });
+    await tab.evaluate(() => window.lose());
+  }
+  await backend("WebGL2");
+  assert.equal((await tab.$$(".cover-scene canvas")).length, 1, "one canvas");
+  if (how === "lost") assert.ok(await value() >= 0.4, "goes on from the same place");
+  const [u, before] = [await value(), await picture(tab)];
+  await wait(1000);
+  assert.ok(await value() > u, "the run goes on");
+  assert.notEqual(await picture(tab), before, "the picture moves");
+  await tab.$eval(".cover-scene canvas", (c) => c.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
+  await backend("video");
+  await tab.waitForFunction(() => document.querySelector(".cover-film video").currentTime > 0.3, { timeout: 15000 });
+  assert.equal(await tab.$$eval(".cover-nodes li", (all) => all.length), 6, "the steps belong to the video");
 }
 
 async function film() {
@@ -55,23 +101,75 @@ async function film() {
   assert.deepEqual(tab.problems, []);
 }
 
+// The arrow is there from the start and is the only way on: no wheel, no key, no swipe.
 async function arrow() {
   const tab = await open();
   await ready(tab);
-  const shown = () => tab.$eval(".cover-next", (e) => e.classList.contains("is-on"));
-  const seek = (u) => tab.$eval(".cover-bar", (b, v) => { b.value = v; b.dispatchEvent(new Event("input")); }, u);
-  await wait(300);
-  assert.equal(await shown(), false, "no arrow while the run has just begun");
-  await seek(0.7);
-  await wait(200);
-  assert.equal(await shown(), false);
-  await seek(0.985);
-  await wait(900);
-  assert.equal(await shown(), true, "the arrow appears near the end");
-  assert.equal(await tab.$eval(".cover-play", (e) => e.dataset.state), "ended");
-  await tab.click(".cover-next");
+  const stay = async (what, act) => { await act(); await wait(1200); assert.deepEqual(await at(tab), [0, 900], what); };
+  assert.ok(await tab.$eval(".cover-next", (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })), "the arrow is there at once");
+  await tab.mouse.move(800, 450);
+  await stay("wheel over the scene", () => tab.mouse.wheel({ deltaY: 300 }));
+  assert.ok(!(await tab.$eval(".cover-next", (e) => e.classList.contains("is-called"))), "zooming does not call the arrow");
+  const [x, y] = await tab.$eval(".cover-speed", (e) => { const b = e.getBoundingClientRect(); return [b.x + 9, b.y + 9]; });
+  await tab.mouse.move(x, y);
+  await stay("wheel over a button", () => tab.mouse.wheel({ deltaY: 300 }));
+  assert.ok(await tab.$eval(".cover-next", (e) => e.classList.contains("is-called")), "the arrow answers");
+  for (const key of ["PageDown", "Space", "ArrowDown", "End"]) await stay(key, () => tab.keyboard.press(key));
+  await tab.focus(".cover-next");
+  await tab.keyboard.press("Enter");
   await wait(1300);
   assert.deepEqual(await at(tab), [900, 900], "the arrow leads to the second screen");
+  assert.deepEqual(tab.problems, []);
+}
+
+// First visit: the note about dragging, then the run. A second visit in the same tab starts at once.
+async function tip() {
+  const tab = await open("?tip");
+  await tab.waitForSelector(".cover-tip:not([hidden])", { timeout: 20000 });
+  const value = () => tab.$eval(".cover-bar", (b) => Number(b.value));
+  assert.equal(await tab.$eval(".cover-tip", (e) => e.textContent.trim()), "Drag to look around");
+  await wait(700);
+  assert.equal(await value(), 0, "the run waits");
+  await tab.waitForSelector(".cover-tip", { hidden: true, timeout: 3000 });
+  await wait(500);
+  assert.ok(await value() > 0, "then it starts");
+  await tab.reload({ waitUntil: "load" });
+  await ready(tab);
+  await wait(500);
+  assert.ok(await tab.$eval(".cover-tip", (e) => e.hidden), "not again in the same visit");
+  assert.ok(await value() > 0);
+  assert.deepEqual(tab.problems, []);
+}
+
+// Touch: dragging in any direction turns the scene and leaves the page where it is.
+async function drag(viewport) {
+  const tab = await open("", { ...viewport, hasTouch: true, isMobile: true });
+  await ready(tab);
+  await tab.bringToFront();
+  await tab.tap(".cover-play");
+  await wait(400);
+  const cdp = await tab.createCDPSession(), h = viewport.height;
+  const pull = async (x, y, deg, length) => {
+    const point = (k) => [{ x: x + Math.cos(deg * Math.PI / 180) * length * k, y: y - Math.sin(deg * Math.PI / 180) * length * k }];
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: point(0) });
+    for (let i = 1; i <= 8; i++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: point(i / 8) }); await wait(12); }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await wait(1200);
+  };
+  for (const deg of [0, 50, 90, 180, 270]) {
+    const before = await picture(tab);
+    await pull(viewport.width / 2, h * 0.55, deg, 110);
+    assert.deepEqual(await at(tab), [0, h], `dragging at ${deg} degrees leaves the page alone`);
+    assert.notEqual(await picture(tab), before, `dragging at ${deg} degrees turns the scene`);
+  }
+  await pull(viewport.width / 2, 40, 270, 240);
+  assert.deepEqual(await at(tab), [0, h], "a swipe on the title does nothing either");
+  await tab.tap(".cover-next");
+  await wait(1400);
+  assert.deepEqual(await at(tab), [h, h], "a tap on the arrow leads on");
+  await pull(viewport.width / 2, 100, 270, 240);
+  await wait(1000);
+  assert.deepEqual(await at(tab), [0, h], "a swipe leads back to the scene");
 }
 
 // The run plays at the chosen speed, 2x at first, and the box names the current step.
@@ -107,6 +205,67 @@ async function speed(query) {
   assert.deepEqual(tab.problems, []);
 }
 
+// The language and theme buttons can be used on the first screen at every width, and the light theme turns the table white.
+async function theme() {
+  for (const width of [320, 390, 768, 1440]) {
+    const tab = await open("", { width, height: 800, isMobile: width < 600, hasTouch: width < 600 });
+    await ready(tab);
+    await wait(800);
+    const problems = await tab.evaluate(() => {
+      const box = (e) => e.getBoundingClientRect(), brand = document.createRange();
+      brand.selectNodeContents(document.querySelector(".cover-brand"));
+      return [...document.querySelectorAll(".rail-end button")].flatMap((e) => {
+        const b = box(e), top = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2), t = box(brand);
+        return [!e.contains(top) && `${e.getAttribute("aria-label")} is covered`, b.left < t.right + 4 && b.top < t.bottom && "a button touches the title"].filter(Boolean);
+      });
+    });
+    assert.deepEqual(problems, [], `${width} px`);
+    // a corner of the table, drawn into a small picture
+    const table = () => tab.evaluate(async () => {
+      const c = document.createElement("canvas").getContext("2d"), scene = document.querySelector(".cover-scene canvas");
+      return new Promise((ok) => requestAnimationFrame(function look() {
+        c.drawImage(scene, scene.width * 0.04, scene.height * 0.75, 4, 4, 0, 0, 1, 1);
+        const [r, g, b, a] = c.getImageData(0, 0, 1, 1).data;
+        if (a) ok(Math.min(r, g, b)); else requestAnimationFrame(look);
+      }));
+    });
+    if (width === 1440) assert.ok(await table() < 110, "a dark table");
+    await tab.click("[data-theme-toggle]");
+    await wait(1200);
+    if (width === 1440) assert.ok(await table() > 235, "a white table");
+    assert.equal(await tab.$eval(".cover-title", (e) => getComputedStyle(e).color), "rgb(23, 24, 26)", "dark text on it");
+    await tab.click("[data-theme-toggle]");
+    await wait(1200);
+    if (width === 1440) assert.ok(await table() < 110, "and back");
+    await tab.click('.rail-end [popovertarget="lang-menu"]');
+    assert.ok(await tab.$eval("#lang-menu", (m) => m.matches(":popover-open")), "the language menu opens");
+    assert.deepEqual(tab.problems, []);
+    await tab.browserContext().close();
+  }
+  const tab = await open("?no3d");
+  await ready(tab);
+  await tab.click("[data-theme-toggle]");
+  assert.equal(await tab.$eval(".cover-title", (e) => getComputedStyle(e).color), "rgb(255, 255, 255)", "the video stays dark, with white text");
+}
+
+// The iPhone shows a strip below 100lvh. At rest on the first screen it must be plain and dark, and the page must come back below.
+async function strip() {
+  for (const page of ["index.html", "sim.html"]) {
+    const tab = await open("", { width: 390, height: 844, isMobile: true, hasTouch: true }, [], page);
+    await tab.addStyleTag({ content: ".cover { height: calc(100lvh - 70px) !important; }" });
+    await wait(600);
+    const seen = () => tab.$eval(".pages", (e) => getComputedStyle(e).opacity);
+    assert.equal(await seen(), "0", `${page}: nothing shows below the first screen`);
+    assert.equal(await tab.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(28, 29, 32)");
+    await tab.tap(".cover-next");
+    await wait(1400);
+    assert.equal(await seen(), "1", `${page}: the page is there after the step`);
+    await tab.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await wait(500);
+    assert.equal(await seen(), "0", `${page}: and hidden again on the way back`);
+  }
+}
+
 // Nobody can stay between the first and the second screen.
 async function step(viewport, page = "index.html") {
   const home = page === "index.html";
@@ -115,13 +274,15 @@ async function step(viewport, page = "index.html") {
   await tab.mouse.move(viewport.width / 2, viewport.height / 2);
   const h = viewport.height;
   const go = async (what, act, where, ms = 1300) => { await act(); await wait(ms); assert.deepEqual(await at(tab), [where, h], what); };
-  await go("one notch of the wheel moves a full page", () => tab.mouse.wheel({ deltaY: 100 }), h);
+  await go("one step moves a full page", () => home ? tab.click(".cover-next") : tab.mouse.wheel({ deltaY: 100 }), h);
+  await tab.mouse.move(viewport.width / 2, viewport.height / 2);
   const below = home && await tab.$eval("#intro", (e) => Math.round(e.getBoundingClientRect().bottom - innerHeight));
   assert.ok(below <= 0, `the second screen fits the window, ${below} px too tall`);
   await go("and back", () => tab.mouse.wheel({ deltaY: -100 }), 0);
-  await go("a trackpad flick moves one page, not more", async () => { for (let i = 0; i < 40; i++) { await tab.mouse.wheel({ deltaY: 60 - i }); await wait(30); } }, h, 600);
+  if (home) await tab.click(".cover-next").then(() => wait(1300));
+  else await go("a trackpad flick moves one page, not more", async () => { for (let i = 0; i < 40; i++) { await tab.mouse.wheel({ deltaY: 60 - i }); await wait(30); } }, h, 600);
   await go("PageUp", () => tab.keyboard.press("PageUp"), 0);
-  await go("Space", () => tab.keyboard.press("Space"), h);
+  await go("Space", () => home ? tab.click(".cover-next") : tab.keyboard.press("Space"), h);
   await go("ArrowUp", () => tab.keyboard.press("ArrowUp"), 0);
   for (const part of [0.2, 0.45, 0.6, 0.85]) {
     await tab.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), h * part);
@@ -140,9 +301,8 @@ async function step(viewport, page = "index.html") {
   assert.ok(await tab.evaluate(() => innerHeight + scrollY >= document.documentElement.scrollHeight - 2), "the footer can be reached");
 }
 
-async function swipe(viewport, page = "index.html") {
+async function swipe(viewport, page) {
   const tab = await open("", { ...viewport, hasTouch: true, isMobile: true }, [], page);
-  if (page === "index.html") await ready(tab);
   await tab.bringToFront();
   const cdp = await tab.createCDPSession(), h = viewport.height, x = viewport.width / 2;
   const drag = async (y, dy, steps) => {
@@ -253,7 +413,7 @@ async function calm() {
   assert.equal(await tab.$eval(".cover-play", (e) => e.dataset.state), "paused", "nothing starts by itself with reduced motion");
   assert.ok(await tab.$eval(".cover-next", (e) => e.classList.contains("is-on")), "the arrow is there at once");
   assert.equal(await tab.evaluate(() => [...document.querySelectorAll("*")].filter((e) => { const s = getComputedStyle(e); return parseFloat(s.transitionDuration) > 0.01 || (s.animationName !== "none" && parseFloat(s.animationDuration) > 0.01); }).length), 0, "no transitions with reduced motion");
-  await tab.keyboard.press("PageDown");
+  await tab.click(".cover-next");
   await wait(200);
   assert.deepEqual(await at(tab), [900, 900], "the step is immediate");
 }
@@ -275,9 +435,9 @@ async function links() {
   }
 }
 
-const parts = { webgpu: () => scene("", "WebGPU"), webgl: () => scene("?webgl", "WebGL2"), film, arrow, "overview title": () => title("overview.html", ["#architecture", "#step-1", "#step-3", "#timeline", "#evaluation"]), "sim title": () => title("sim.html", ["#engines", "#teacher", "#stress"]), "agent title": () => title("agent.html", ["#calibration", "#decide", "#rounds"]), "policy title": () => title("policy.html", ["#input", "#smolvla", "#limits"]), "inference title": () => title("inference.html", ["#inf-overview", "#inf-quant"]), "learn title": () => title("learn.html", ["#digital-twin", "#ik"]), clip, calm, links };
+const parts = { webgpu: () => scene("", "WebGPU"), webgl: () => scene("?webgl", "WebGL2"), film, arrow, "overview title": () => title("overview.html", ["#architecture", "#step-1", "#step-3", "#timeline", "#evaluation"]), "sim title": () => title("sim.html", ["#engines", "#teacher", "#stress"]), "agent title": () => title("agent.html", ["#calibration", "#decide", "#rounds"]), "policy title": () => title("policy.html", ["#input", "#smolvla", "#limits"]), "inference title": () => title("inference.html", ["#inf-overview", "#inf-quant"]), "learn title": () => title("learn.html", ["#digital-twin", "#ik"]), clip, calm, links, strip };
 // These run one by one after the rest: touch only reaches the tab in front, and the videos, the 3D clock and the wheel need the processor for themselves.
-const touch = { "speed 3d": () => speed(""), step: () => step(WIDE), "step 1208x647": () => step({ width: 1208, height: 647 }), fullscreen, "speed film": () => speed("?no3d"), "overview step": () => step({ width: 1208, height: 647 }, "overview.html"), "learn step": () => step({ width: 1208, height: 647 }, "learn.html"), "swipe 390x780": () => swipe({ width: 390, height: 780 }), "swipe 412x915": () => swipe({ width: 412, height: 915 }), "overview swipe": () => swipe({ width: 390, height: 780 }, "overview.html"), "agent swipe": () => swipe({ width: 390, height: 780 }, "agent.html"), "learn swipe": () => swipe({ width: 390, height: 780 }, "learn.html") };
+const touch = { theme, "lost device": () => lost("lost"), "device lost at the start": () => lost("early"), "blank canvas": () => lost("blank"), "speed 3d": () => speed(""), step: () => step(WIDE), "step 1208x647": () => step({ width: 1208, height: 647 }), fullscreen, "speed film": () => speed("?no3d"), "overview step": () => step({ width: 1208, height: 647 }, "overview.html"), "learn step": () => step({ width: 1208, height: 647 }, "learn.html"), tip, "drag 390x780": () => drag({ width: 390, height: 780 }), "drag 412x915": () => drag({ width: 412, height: 915 }), "overview swipe": () => swipe({ width: 390, height: 780 }, "overview.html"), "agent swipe": () => swipe({ width: 390, height: 780 }, "agent.html"), "learn swipe": () => swipe({ width: 390, height: 780 }, "learn.html") };
 const only = process.argv[2] || "";
 const pick = (set) => Object.entries(set).filter(([name]) => name.includes(only));
 const names = [...pick(parts), ...pick(touch)].map(([name]) => name);

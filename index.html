@@ -17,15 +17,15 @@
   <meta property="og:image:alt" content="A simulated SO-101 robot arm inspecting and sorting a brick">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="showcase/site.css?v=2">
-  <link rel="stylesheet" href="showcase/opening.css?v=5">
-  <link rel="stylesheet" href="showcase/front.css?v=6">
+  <link rel="stylesheet" href="showcase/opening.css?v=6">
+  <link rel="stylesheet" href="showcase/front.css?v=9">
   <script src="showcase/en-home.js?v=oss7bb"></script>
   <script src="showcase/en-shell.js?v=2"></script>
   <script src="showcase/prefs.js?v=r6"></script>
   <script src="showcase/shell.js?v=3" defer></script>
   <script src="showcase/front.js?v=2" defer></script>
-  <script src="showcase/opening.js?v=1" defer></script>
-  <script src="showcase/cover.js?v=5" defer></script>
+  <script src="showcase/opening.js?v=3" defer></script>
+  <script src="showcase/cover.js?v=7" defer></script>
   <script src="showcase/hero.js?v=2" defer></script>
 </head>
 <body class="at-cover">
@@ -59,7 +59,7 @@
     <a href="inference.html">推理优化</a>
   </nav>
   <!-- /shell -->
-  <header class="cover" id="top">
+  <header class="cover" id="top" data-gate>
     <div class="cover-view">
       <picture>
         <source srcset="showcase/media/cover_tall.jpg?v=2" media="(max-aspect-ratio: 4/5)">
@@ -75,7 +75,6 @@
     </div>
     <div class="cover-foot" hidden>
       <button type="button" class="cover-play" aria-label="播放"></button>
-      <p class="cover-note"><span class="cover-hint">拖动画面，换个角度看</span></p>
       <div class="cover-speed" role="group" aria-label="播放速度">
         <button type="button" data-speed="1" aria-pressed="false">1×</button>
         <button type="button" data-speed="2" aria-pressed="true">2×</button>
@@ -83,7 +82,11 @@
       </div>
       <input class="cover-bar" type="range" min="0" max="1" step="0.001" value="0" aria-label="演示进度">
     </div>
-    <a class="cover-next" href="#main-content" aria-label="下一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v14M5.5 12.5l6.5 6.5 6.5-6.5"/></svg></a>
+    <p class="cover-tip" hidden>
+      <svg viewBox="0 0 64 56" aria-hidden="true"><path class="swing" d="M8 17C18 5 46 5 56 17M8 17l1.5-8M8 17l8-1.5M56 17l-1.5-8M56 17l-8-1.5"/><path class="hand" d="M28 37V22.5a3.5 3.5 0 0 1 7 0V33l9.5 1.9a5 5 0 0 1 4 5.6L47.3 48a6 6 0 0 1-5.9 5H33a7 7 0 0 1-5.3-2.4L20 41.5a3.2 3.2 0 0 1 4.7-4.3L28 40"/></svg>
+      <span>拖动画面，换个角度看</span>
+    </p>
+    <a class="cover-next is-on" href="#main-content" aria-label="下一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v14M5.5 12.5l6.5 6.5 6.5-6.5"/></svg></a>
   </header>
 
   <div class="pages">
