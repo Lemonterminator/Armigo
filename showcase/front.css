@@ -1,5 +1,16 @@
 /* Homepage only. Shared parts are in site.css, the full-screen step in opening.css. */
-/* First screen: the 3D run fills the window. It looks the same in both themes, like a film. */
+/* First screen: the 3D run fills the window. The light theme turns the table white; the fallback video stays dark. */
+.cover[data-gate] { --on: #fff; --off: #17181b; --soft: #ffffffd9; --glass-2: #ffffff3d; --rim: #ffffff29; --dot: #ffffff52; --box: #14151873; --box-2: #14151899; --trace: var(--arm); --run: #ffdc1db8; }
+[data-theme="light"] .cover[data-gate]:not([data-backend="video"]) {
+  --on: #17181a; --off: #fff; --soft: #3b3a37; --glass: #17181a17; --glass-2: #17181a2b; --rim: #17181a1f; --dot: #17181a47; --box: #ffffffa6; --box-2: #ffffffbf; --trace: #17181a; --run: #17181a;
+  background: #f5f4f5; color: var(--on);
+}
+[data-theme="light"] .cover[data-gate]:not([data-backend="video"]) .cover-view::after { background: linear-gradient(#f4f3f0b3, #f4f3f000 34%, #f4f3f000 66%, #f4f3f0b3), rgb(233 231 224 / calc(var(--p, 0) * .7)); }
+[data-theme="light"] .cover[data-gate]:not([data-backend="video"]) .cover-next { box-shadow: inset 0 0 0 1.5px #17181a59; }
+[data-theme="light"] .cover-still { content: url("media/cover_light.jpg"); }
+@media (max-aspect-ratio: 4/5) { [data-theme="light"] .cover-still { content: url("media/cover_tall_light.jpg"); } }
+[data-theme="light"].is-resting:not(:has(.cover[data-backend="video"])), [data-theme="light"].is-resting:not(:has(.cover[data-backend="video"])) body { background: #f4f3f2; }
+[data-theme="light"].is-resting:not(:has(.cover[data-backend="video"])) .skip-link:not(:focus) { color: inherit; }
 main [id]:not(#intro) { scroll-margin-top: 12px; }
 .cover-scene, .cover-film { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cover-scene { opacity: 0; transition: opacity .6s; }
@@ -17,53 +28,53 @@ main [id]:not(#intro) { scroll-margin-top: 12px; }
 .cover-foot { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 20px; padding: 0 var(--edge) var(--foot); font-size: var(--label); font-weight: 600; pointer-events: none; }
 .cover-foot > :is(button, input, .cover-speed) { pointer-events: auto; }
 .cover-play { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--glass); backdrop-filter: blur(10px); }
-.cover-play:hover { background: #ffffff3d; }
+.cover-play:hover { background: var(--glass-2); }
 .cover-play::before { content: ""; width: 13px; height: 15px; background: currentColor; }
 .cover-play[data-state="playing"]::before { clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
 .cover-play[data-state="paused"]::before { margin-left: 3px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .cover-play[data-state="ended"]::before { width: 16px; height: 16px; border: 2.4px solid currentColor; border-right-color: transparent; border-radius: 50%; background: none; rotate: -20deg; }
 .cover-speed { grid-column: 3; display: flex; border-radius: 22px; background: var(--glass); backdrop-filter: blur(10px); }
-.cover-speed button { min-width: 44px; height: 44px; padding: 0 10px; border-radius: 22px; font-size: var(--label); font-weight: 600; font-variant-numeric: tabular-nums; color: #ffffffd9; }
-.cover-speed button:hover { background: #ffffff24; }
-.cover-speed button[aria-pressed="true"] { background: #fff; color: #17181b; }
-.cover-speed button:focus-visible { outline-color: #fff; }
+.cover-speed button { min-width: 44px; height: 44px; padding: 0 10px; border-radius: 22px; font-size: var(--label); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--soft); }
+.cover-speed button:hover { background: var(--glass); }
+.cover-speed button[aria-pressed="true"] { background: var(--on); color: var(--off); }
+.cover-speed button:focus-visible { outline-color: var(--on); }
 
 /* Swipes, the wheel and keys stay in the scene; the arrow is the way on, so it is always there. */
 .cover[data-gate] { touch-action: none; }
 .cover[data-gate] .cover-next { opacity: .6; transition: opacity .3s; }
 .cover[data-gate] .cover-next:is(:hover, :focus-visible) { opacity: 1; }
 .cover-next.is-called { animation: called .9s; }
-@keyframes called { 30% { opacity: 1; scale: 1.18; background: #ffffff59; } }
+@keyframes called { 30% { opacity: 1; scale: 1.18; background: var(--glass-2); } }
 
-.cover-tip { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; justify-items: center; gap: 14px; width: max-content; max-width: calc(100% - 40px); padding: 26px 34px; border-radius: 24px; background: #14151899; backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px #ffffff29; font-size: 20px; font-weight: 600; text-align: center; pointer-events: none; animation: tip-in .25s both; transition: opacity .6s; }
+.cover-tip { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; justify-items: center; gap: 14px; width: max-content; max-width: calc(100% - 40px); padding: 26px 34px; border-radius: 24px; background: var(--box-2); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px var(--rim); font-size: 20px; font-weight: 600; text-align: center; pointer-events: none; animation: tip-in .25s both; transition: opacity .6s; }
 .cover-tip[hidden] { display: none; }
 .cover-tip.is-gone { opacity: 0; animation: none; }
 .cover-tip svg { width: 88px; height: 77px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.cover-tip .swing { stroke: var(--arm); }
+.cover-tip .swing { stroke: var(--trace); }
 .cover-tip .hand { animation: swing 1.6s infinite ease-in-out; }
 @keyframes tip-in { from { opacity: 0; } }
 @keyframes swing { 0%, 100% { translate: 0; } 25% { translate: -7px 1px; } 75% { translate: 7px 1px; } }
 
 /* The current step, as a small state machine: one node per part of the run. */
-.cover-think { position: absolute; left: var(--edge); top: 42%; display: grid; gap: 12px; width: clamp(284px, 27vw, 400px); padding: 20px 22px; border-radius: 20px; background: #14151873; backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px #ffffff29; pointer-events: none; }
+.cover-think { position: absolute; left: var(--edge); top: 42%; display: grid; gap: 12px; width: clamp(284px, 27vw, 400px); padding: 20px 22px; border-radius: 20px; background: var(--box); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px var(--rim); pointer-events: none; }
 .cover-run { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.cover-source { font-size: var(--small); font-weight: 600; white-space: nowrap; color: #ffffffd9; }
-.cover-node { font-size: var(--small); color: #ffffffd9; }
+.cover-source { font-size: var(--small); font-weight: 600; white-space: nowrap; color: var(--soft); }
+.cover-node { font-size: var(--small); color: var(--soft); }
 .cover-node:empty { display: none; }
 .cover-nodes { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
-.cover-nodes li { position: relative; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #ffffff52; }
+.cover-nodes li { position: relative; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
 .cover-nodes li + li { margin-left: 16px; }
-.cover-nodes li + li::before { content: ""; position: absolute; right: 13px; top: 4px; width: 10px; height: 2px; background: #ffffff3d; }
-.cover-nodes :is(.is-done, .is-now), .cover-nodes li:is(.is-done, .is-now)::before { background: var(--arm); }
-.cover-nodes .is-now::after { content: ""; position: absolute; inset: -5px; border: 2px solid var(--arm); border-radius: 50%; }
+.cover-nodes li + li::before { content: ""; position: absolute; right: 13px; top: 4px; width: 10px; height: 2px; background: var(--glass-2); }
+.cover-nodes :is(.is-done, .is-now), .cover-nodes li:is(.is-done, .is-now)::before { background: var(--trace); }
+.cover-nodes .is-now::after { content: ""; position: absolute; inset: -5px; border: 2px solid var(--trace); border-radius: 50%; }
 .is-running .cover-nodes .is-now::after { animation: think 1.4s infinite ease-in-out; }
 .cover-now { font-size: clamp(17px, 1.6vw, 22px); font-weight: 600; line-height: 1.4; text-wrap: balance; }
 .cover-now.is-new { animation: cover-in .5s both cubic-bezier(.2, .7, .2, 1); }
 @keyframes think { 50% { opacity: .25; scale: 1.35; } }
 /* The bar itself is 4 px along the bottom; the control around it is taller so that it can be hit. */
-.cover-bar { grid-column: 1 / -1; width: calc(100% + 2 * var(--edge)); height: 32px; margin: 0 calc(-1 * var(--edge)); appearance: none; background: linear-gradient(90deg, #ffdc1db8 calc(var(--at, 0) * 100%), #ffffff3d 0) 0 100% / 100% 4px no-repeat; cursor: pointer; transition: background-size .2s; }
+.cover-bar { grid-column: 1 / -1; width: calc(100% + 2 * var(--edge)); height: 32px; margin: 0 calc(-1 * var(--edge)); appearance: none; background: linear-gradient(90deg, var(--run) calc(var(--at, 0) * 100%), var(--glass-2) 0) 0 100% / 100% 4px no-repeat; cursor: pointer; transition: background-size .2s; }
 .cover-bar:is(:hover, :focus-visible) { background-size: 100% 8px; }
-.cover-bar:focus-visible { outline-offset: -3px; outline-color: #fff; }
+.cover-bar:focus-visible { outline-offset: -3px; outline-color: var(--on); }
 .cover-bar::-webkit-slider-thumb { appearance: none; width: 20px; height: 32px; }
 .cover-bar::-moz-range-thumb { width: 20px; height: 32px; border: 0; background: none; }
 .cover-bar::-moz-range-track { background: none; }
@@ -76,10 +87,13 @@ main [id]:not(#intro) { scroll-margin-top: 12px; }
 @media (scripting: enabled) {
   .at-cover .rail { background: none; pointer-events: none; }
   .at-cover .rail :is(.brand, .dest) { opacity: 0; visibility: hidden; translate: -40px 0; }
-  .at-cover .rail-end { position: fixed; top: calc(clamp(20px, 3.2vw, 48px) * .8); right: clamp(20px, 3.2vw, 48px); display: flex; margin: 0; padding: 0; color: #fff; pointer-events: auto; animation-name: fade-in; }
+  .at-cover .rail-end { position: fixed; top: calc(clamp(20px, 3.2vw, 48px) * .8); right: clamp(20px, 3.2vw, 48px); display: flex; margin: 0; padding: 0; color: #fff; pointer-events: auto; animation-name: fade-in; z-index: 20; } /* on phones the rail itself has no box, so no layer either */
   .at-cover .round { background: #ffffff24; backdrop-filter: blur(10px); }
   .at-cover .round:hover { background: #ffffff3d; }
-  .at-cover .round:focus-visible { outline-color: #fff; }
+  .at-cover .round:focus-visible { outline-color: currentColor; }
+  [data-theme="light"] .at-cover:not(:has(.cover[data-backend="video"])) .rail-end { color: #17181a; }
+  [data-theme="light"] .at-cover:not(:has(.cover[data-backend="video"])) .round { background: #17181a17; }
+  [data-theme="light"] .at-cover:not(:has(.cover[data-backend="video"])) .round:hover { background: #17181a2b; }
 }
 @keyframes fade { from { opacity: 0; } }
 @keyframes fade-in { from { opacity: 0; } }
@@ -180,6 +194,7 @@ figcaption { padding: 12px 4px 0; font-size: var(--label); color: var(--grey); }
   .at-cover .rail { display: contents; }
   .at-cover .rail .dest { display: none; }
 }
+@media (max-width: 349.98px) { .cover-brand { font-size: 38px; } } /* room for the two buttons */
 @media (prefers-reduced-motion: reduce) {
   .cover-tip, .cover-tip .hand, .cover-next.is-called, .cover-title, .rail-end, .cover-now.is-new, .is-running .cover-nodes .is-now::after { animation: none; }
 }

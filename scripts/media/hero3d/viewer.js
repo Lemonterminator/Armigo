@@ -40,8 +40,11 @@ function shot(frame) { // Hermite through the shots, so the camera never stops b
   });
 }
 
+// The table and the background behind it, for the dark and the light theme. [table (linear), background]
+const TABLE = [[new Color().setRGB(0.085, 0.09, 0.1), new Color(0x55585c)], [new Color().setRGB(1.25,1.28,1.32), new Color().setRGB(1.2,1.2,1.19)]];
+
 // onLost(message) is called once when the canvas can no longer show the scene: the graphics device went away, or the picture is empty.
-export async function mount(host, { data, forceWebGL = false, onLost = () => {} } = {}) {
+export async function mount(host, { data, forceWebGL = false, light = false, onLost = () => {} } = {}) {
   const { head, buf, base } = await load(data);
   const renderer = new WebGPURenderer({ antialias: true, forceWebGL });
   let gone = false;
@@ -54,7 +57,7 @@ export async function mount(host, { data, forceWebGL = false, onLost = () => {} 
   renderer.toneMapping = NeutralToneMapping; renderer.toneMappingExposure = 1.0;
   host.append(renderer.domElement);
 
-  const scene = new Scene(), bg = new Color(0x55585c);
+  const scene = new Scene(), bg = TABLE[+light][1].clone();
   scene.background = bg; scene.fog = new Fog(bg, 1.8, 4.5);
   const cam = new PerspectiveCamera(32, 4 / 3, 0.02, 20); cam.up.set(0, 0, 1);
   const ctl = new OrbitControls(cam, renderer.domElement);
@@ -82,7 +85,7 @@ export async function mount(host, { data, forceWebGL = false, onLost = () => {} 
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 7; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.0015;
   Object.assign(sun.shadow.camera, { left: -0.5, right: 0.5, top: 0.5, bottom: -0.5, near: 0.3, far: 2.4 });
   scene.add(sun, sun.target);
-  const table = new Mesh(new PlaneGeometry(12, 12), new MeshStandardMaterial({ color: new Color().setRGB(0.085, 0.09, 0.1), roughness: 0.95 }));
+  const table = new Mesh(new PlaneGeometry(12, 12), new MeshStandardMaterial({ color: TABLE[+light][0].clone(), roughness: 0.95 }));
   table.receiveShadow = true; scene.add(table);
 
   const bodies = {};
@@ -138,9 +141,13 @@ export async function mount(host, { data, forceWebGL = false, onLost = () => {} 
   // The background is opaque, so a transparent pixel means that nothing was drawn. Reading a picture back is slow: only two are checked.
   const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   const empty = () => { probe.clearRect(0, 0, 1, 1); probe.drawImage(el, 0, 0, 1, 1); return probe.getImageData(0, 0, 1, 1).data[3] === 0; };
-  let drawn = 0;
+  let drawn = 0, shade = +light;
   renderer.setAnimationLoop(() => {
     if (!on) return;
+    if (shade !== +light) { // the change of theme takes half a second
+      shade = light ? Math.min(shade + 1 / 30, 1) : Math.max(shade - 1 / 30, 0);
+      table.material.color.lerpColors(TABLE[0][0], TABLE[1][0], shade); bg.lerpColors(TABLE[0][1], TABLE[1][1], shade); scene.fog.color.copy(bg);
+    }
     pose(now()); if (!taken) follow(); ctl.update(); renderer.render(scene, cam);
     drawn++;
     if ((drawn === 5 || drawn === 90) && empty()) lose('empty picture');
@@ -148,6 +155,7 @@ export async function mount(host, { data, forceWebGL = false, onLost = () => {} 
   return {
     canvas: el, backend: renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL2', camera: cam, seconds: (F - 1) * head.every / 30,
     // fn returns the place in the run, 0..1. The camera follows it until somebody turns the view; direct() takes it back.
+    light(v) { light = v; },
     follow(fn) { now = fn; }, active(v) { on = v; }, get taken() { return taken; },
     direct() { if (taken) { from.copy(cam.position); fromTarget.copy(ctl.target); back = 0; taken = false; zoom = 1; } },
     dispose() { gone = true; renderer.setAnimationLoop(null); ro.disconnect(); renderer.dispose(); host.replaceChildren(); },

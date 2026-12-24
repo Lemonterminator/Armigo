@@ -39,9 +39,11 @@
   const speeds = Array.from(cover.querySelectorAll(".cover-speed button"));
   const bar = cover.querySelector(".cover-bar");
   const tip = cover.querySelector(".cover-tip");
+  const isLight = function () { return document.documentElement.dataset.theme === "light"; };
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let onScreen = false;
   let speed = 2; // times real time
+  let paintTable = null; // tells the scene which theme is on
   let greeting = false; // the run waits for the note
 
   /* The run: a clock for the 3D scene, or a video where 3D does not start. Both have the same few methods. */
@@ -158,7 +160,7 @@
   /* Resolves with a scene that draws. A graphics device can also go away later: then the next way to show the run takes over. */
   async function mount(forceWebGL) {
     const base = new URL("showcase/hero3d/", document.baseURI);
-    const module = await import(new URL("hero3d.js?v=4", base));
+    const module = await import(new URL("hero3d.js?v=5", base));
     return new Promise(function (resolve, reject) {
       let viewer = null;
       const onLost = function (why) {
@@ -167,7 +169,7 @@
         try { viewer.dispose(); } catch (error) { /* nothing left to free */ }
         show(viewer.backend === "WebGPU" ? [true] : []);
       };
-      module.mount(scene, { data: new URL("hero3d.bin?v=2", base), forceWebGL: forceWebGL, onLost: onLost })
+      module.mount(scene, { data: new URL("hero3d.bin?v=2", base), forceWebGL: forceWebGL, light: isLight(), onLost: onLost })
         .then(function (v) { viewer = v; resolve(v); }, reject);
     });
   }
@@ -183,6 +185,8 @@
       name();
       document.addEventListener("armigo:langchange", function () { setTimeout(name); });
       cover.dataset.backend = viewer.backend;
+      viewer.light(isLight());
+      paintTable = viewer.light;
       clip = sceneClip(viewer);
       if (before) clip.seek(before.at);
       if (!before) greet(viewer.canvas);
@@ -191,6 +195,7 @@
       console.info("3D scene not available, playing the video:", error.message);
       scene.replaceChildren();
       cover.dataset.backend = "video";
+      paintTable = null;
       run = FILM;
       clip = videoClip();
     }
@@ -222,6 +227,8 @@
   });
   bar.addEventListener("input", function () { clip.seek(Number(bar.value)); });
   document.addEventListener("visibilitychange", visible);
+  new MutationObserver(function () { if (paintTable) paintTable(isLight()); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   document.addEventListener("armigo:langchange", function () {
     setTimeout(function () { now.dataset.part = ""; });
   });

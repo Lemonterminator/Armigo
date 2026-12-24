@@ -205,6 +205,49 @@ async function speed(query) {
   assert.deepEqual(tab.problems, []);
 }
 
+// The language and theme buttons can be used on the first screen at every width, and the light theme turns the table white.
+async function theme() {
+  for (const width of [320, 390, 768, 1440]) {
+    const tab = await open("", { width, height: 800, isMobile: width < 600, hasTouch: width < 600 });
+    await ready(tab);
+    await wait(800);
+    const problems = await tab.evaluate(() => {
+      const box = (e) => e.getBoundingClientRect(), brand = document.createRange();
+      brand.selectNodeContents(document.querySelector(".cover-brand"));
+      return [...document.querySelectorAll(".rail-end button")].flatMap((e) => {
+        const b = box(e), top = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2), t = box(brand);
+        return [!e.contains(top) && `${e.getAttribute("aria-label")} is covered`, b.left < t.right + 4 && b.top < t.bottom && "a button touches the title"].filter(Boolean);
+      });
+    });
+    assert.deepEqual(problems, [], `${width} px`);
+    // a corner of the table, drawn into a small picture
+    const table = () => tab.evaluate(async () => {
+      const c = document.createElement("canvas").getContext("2d"), scene = document.querySelector(".cover-scene canvas");
+      return new Promise((ok) => requestAnimationFrame(function look() {
+        c.drawImage(scene, scene.width * 0.04, scene.height * 0.75, 4, 4, 0, 0, 1, 1);
+        const [r, g, b, a] = c.getImageData(0, 0, 1, 1).data;
+        if (a) ok(Math.min(r, g, b)); else requestAnimationFrame(look);
+      }));
+    });
+    if (width === 1440) assert.ok(await table() < 110, "a dark table");
+    await tab.click("[data-theme-toggle]");
+    await wait(1200);
+    if (width === 1440) assert.ok(await table() > 235, "a white table");
+    assert.equal(await tab.$eval(".cover-title", (e) => getComputedStyle(e).color), "rgb(23, 24, 26)", "dark text on it");
+    await tab.click("[data-theme-toggle]");
+    await wait(1200);
+    if (width === 1440) assert.ok(await table() < 110, "and back");
+    await tab.click('.rail-end [popovertarget="lang-menu"]');
+    assert.ok(await tab.$eval("#lang-menu", (m) => m.matches(":popover-open")), "the language menu opens");
+    assert.deepEqual(tab.problems, []);
+    await tab.browserContext().close();
+  }
+  const tab = await open("?no3d");
+  await ready(tab);
+  await tab.click("[data-theme-toggle]");
+  assert.equal(await tab.$eval(".cover-title", (e) => getComputedStyle(e).color), "rgb(255, 255, 255)", "the video stays dark, with white text");
+}
+
 // The iPhone shows a strip below 100lvh. At rest on the first screen it must be plain and dark, and the page must come back below.
 async function strip() {
   for (const page of ["index.html", "sim.html"]) {
@@ -394,7 +437,7 @@ async function links() {
 
 const parts = { webgpu: () => scene("", "WebGPU"), webgl: () => scene("?webgl", "WebGL2"), film, arrow, "overview title": () => title("overview.html", ["#architecture", "#step-1", "#step-3", "#timeline", "#evaluation"]), "sim title": () => title("sim.html", ["#engines", "#teacher", "#stress"]), "agent title": () => title("agent.html", ["#calibration", "#decide", "#rounds"]), "policy title": () => title("policy.html", ["#input", "#smolvla", "#limits"]), "inference title": () => title("inference.html", ["#inf-overview", "#inf-quant"]), "learn title": () => title("learn.html", ["#digital-twin", "#ik"]), clip, calm, links, strip };
 // These run one by one after the rest: touch only reaches the tab in front, and the videos, the 3D clock and the wheel need the processor for themselves.
-const touch = { "lost device": () => lost("lost"), "device lost at the start": () => lost("early"), "blank canvas": () => lost("blank"), "speed 3d": () => speed(""), step: () => step(WIDE), "step 1208x647": () => step({ width: 1208, height: 647 }), fullscreen, "speed film": () => speed("?no3d"), "overview step": () => step({ width: 1208, height: 647 }, "overview.html"), "learn step": () => step({ width: 1208, height: 647 }, "learn.html"), tip, "drag 390x780": () => drag({ width: 390, height: 780 }), "drag 412x915": () => drag({ width: 412, height: 915 }), "overview swipe": () => swipe({ width: 390, height: 780 }, "overview.html"), "agent swipe": () => swipe({ width: 390, height: 780 }, "agent.html"), "learn swipe": () => swipe({ width: 390, height: 780 }, "learn.html") };
+const touch = { theme, "lost device": () => lost("lost"), "device lost at the start": () => lost("early"), "blank canvas": () => lost("blank"), "speed 3d": () => speed(""), step: () => step(WIDE), "step 1208x647": () => step({ width: 1208, height: 647 }), fullscreen, "speed film": () => speed("?no3d"), "overview step": () => step({ width: 1208, height: 647 }, "overview.html"), "learn step": () => step({ width: 1208, height: 647 }, "learn.html"), tip, "drag 390x780": () => drag({ width: 390, height: 780 }), "drag 412x915": () => drag({ width: 412, height: 915 }), "overview swipe": () => swipe({ width: 390, height: 780 }, "overview.html"), "agent swipe": () => swipe({ width: 390, height: 780 }, "agent.html"), "learn swipe": () => swipe({ width: 390, height: 780 }, "learn.html") };
 const only = process.argv[2] || "";
 const pick = (set) => Object.entries(set).filter(([name]) => name.includes(only));
 const names = [...pick(parts), ...pick(touch)].map(([name]) => name);
