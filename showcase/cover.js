@@ -4,7 +4,8 @@
 
   const T = window.ARMIGO_PREFS.t;
   const FILM_SPEED = 2; // the fallback video was recorded at twice real time
-  const HINT_S = 4; // the arrow appears this long before the end
+  const TIP_MS = 1000; // how long the note about dragging stays, before it fades and the run starts
+  const TIP_FADE_MS = 600; // as in front.css
   /* What is shown, and the frame at which each part starts. The 3D scene replays one recorded run of the agent
    * (scripts/media/record_agent_hero.py): the parts are the nodes it entered, with the decision that led there. */
   const AGENT = {
@@ -37,10 +38,11 @@
   let nodes = [];
   const speeds = Array.from(cover.querySelectorAll(".cover-speed button"));
   const bar = cover.querySelector(".cover-bar");
-  const next = cover.querySelector(".cover-next");
+  const tip = cover.querySelector(".cover-tip");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let onScreen = false;
   let speed = 2; // times real time
+  let greeting = false; // the run waits for the note
 
   /* The run: a clock for the 3D scene, or a video where 3D does not start. Both have the same few methods. */
   let clip = null;
@@ -114,7 +116,6 @@
     bar.setAttribute("aria-valuetext", Math.round(at * 100) + "%");
     if (play.getAttribute("aria-label") !== label) play.setAttribute("aria-label", label);
     play.dataset.state = clip.running ? "playing" : at >= 1 ? "ended" : "paused";
-    if (!clip.running || (1 - at) * clip.seconds < HINT_S) next.classList.add("is-on");
   }
 
   function tick() {
@@ -127,39 +128,85 @@
     const on = onScreen && !document.hidden;
     if (!clip) return;
     clip.show(on);
-    if (on && wanted) clip.play();
+    if (on && wanted && !greeting) clip.play();
     else if (!on) clip.pause();
   }
 
-  async function start() {
+  /* The first time in a visit, a note in the middle says that the scene can be turned. */
+  function greet(canvas) {
     try {
-      const base = new URL("showcase/hero3d/", document.baseURI);
-      const query = new URLSearchParams(location.search);
-      if (query.has("no3d")) throw new Error("switched off");
-      const module = await import(new URL("hero3d.js?v=3", base));
-      const viewer = await module.mount(scene, { data: new URL("hero3d.bin?v=2", base), forceWebGL: query.has("webgl") });
+      if (sessionStorage.getItem("armigo.tip")) return;
+      sessionStorage.setItem("armigo.tip", "seen");
+    } catch (error) { /* no storage: show it each time */ }
+    let left = false;
+    const leave = function () {
+      if (left) return;
+      left = true;
+      tip.classList.add("is-gone");
+      setTimeout(function () {
+        tip.hidden = true;
+        greeting = false;
+        visible();
+      }, still.matches ? 0 : TIP_FADE_MS);
+    };
+    greeting = true;
+    tip.hidden = false;
+    canvas.addEventListener("pointerdown", leave, { once: true });
+    setTimeout(leave, TIP_MS);
+  }
+
+  /* Resolves with a scene that draws. A graphics device can also go away later: then the next way to show the run takes over. */
+  async function mount(forceWebGL) {
+    const base = new URL("showcase/hero3d/", document.baseURI);
+    const module = await import(new URL("hero3d.js?v=4", base));
+    return new Promise(function (resolve, reject) {
+      let viewer = null;
+      const onLost = function (why) {
+        if (!viewer) return reject(new Error(why));
+        console.info("3D scene lost:", why);
+        try { viewer.dispose(); } catch (error) { /* nothing left to free */ }
+        show(viewer.backend === "WebGPU" ? [true] : []);
+      };
+      module.mount(scene, { data: new URL("hero3d.bin?v=2", base), forceWebGL: forceWebGL, onLost: onLost })
+        .then(function (v) { viewer = v; resolve(v); }, reject);
+    });
+  }
+
+  /* ways: the 3D back ends to try, each entry says whether to force WebGL. The video comes after them. */
+  async function show(ways) {
+    const before = clip;
+    try {
+      if (!ways.length) throw new Error("no back end left");
+      scene.replaceChildren();
+      const viewer = await mount(ways[0]);
       const name = function () { viewer.canvas.setAttribute("aria-label", T("可拖动的 3D 场景，方向键旋转")); };
       name();
       document.addEventListener("armigo:langchange", function () { setTimeout(name); });
       cover.dataset.backend = viewer.backend;
       clip = sceneClip(viewer);
-      ["pointerdown", "keydown"].forEach(function (e) {
-        viewer.canvas.addEventListener(e, function () { cover.classList.add("is-turned"); }, { once: true });
-      });
+      if (before) clip.seek(before.at);
+      if (!before) greet(viewer.canvas);
     } catch (error) {
+      if (ways.length > 1) return show(ways.slice(1));
       console.info("3D scene not available, playing the video:", error.message);
       scene.replaceChildren();
       cover.dataset.backend = "video";
-      cover.classList.add("is-turned");
       run = FILM;
       clip = videoClip();
     }
     nodes = run.parts.map(function () { return document.createElement("li"); });
-    think.querySelector(".cover-nodes").append(...nodes);
+    think.querySelector(".cover-nodes").replaceChildren(...nodes);
+    now.dataset.part = "";
     think.hidden = foot.hidden = false;
     scene.classList.add("is-ready");
+    if (before && run === AGENT && before.at >= 1) return clip.show(onScreen && !document.hidden); // it had ended: do not start again
     visible();
-    requestAnimationFrame(tick);
+    if (!before) requestAnimationFrame(tick);
+  }
+
+  function start() {
+    const query = new URLSearchParams(location.search);
+    return show(query.has("no3d") ? [] : query.has("webgl") ? [true] : [false, true]);
   }
 
   play.addEventListener("click", function () {

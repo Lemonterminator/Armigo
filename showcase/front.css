@@ -22,14 +22,27 @@ main [id]:not(#intro) { scroll-margin-top: 12px; }
 .cover-play[data-state="playing"]::before { clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
 .cover-play[data-state="paused"]::before { margin-left: 3px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .cover-play[data-state="ended"]::before { width: 16px; height: 16px; border: 2.4px solid currentColor; border-right-color: transparent; border-radius: 50%; background: none; rotate: -20deg; }
-.cover-note { display: flex; justify-content: flex-end; gap: 20px; font-weight: 500; color: #ffffffd9; }
-.cover-hint { transition: opacity .4s; }
-.cover.is-turned .cover-hint { opacity: 0; }
-.cover-speed { display: flex; border-radius: 22px; background: var(--glass); backdrop-filter: blur(10px); }
+.cover-speed { grid-column: 3; display: flex; border-radius: 22px; background: var(--glass); backdrop-filter: blur(10px); }
 .cover-speed button { min-width: 44px; height: 44px; padding: 0 10px; border-radius: 22px; font-size: var(--label); font-weight: 600; font-variant-numeric: tabular-nums; color: #ffffffd9; }
 .cover-speed button:hover { background: #ffffff24; }
 .cover-speed button[aria-pressed="true"] { background: #fff; color: #17181b; }
 .cover-speed button:focus-visible { outline-color: #fff; }
+
+/* Swipes, the wheel and keys stay in the scene; the arrow is the way on, so it is always there. */
+.cover[data-gate] { touch-action: none; }
+.cover[data-gate] .cover-next { opacity: .6; transition: opacity .3s; }
+.cover[data-gate] .cover-next:is(:hover, :focus-visible) { opacity: 1; }
+.cover-next.is-called { animation: called .9s; }
+@keyframes called { 30% { opacity: 1; scale: 1.18; background: #ffffff59; } }
+
+.cover-tip { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; justify-items: center; gap: 14px; width: max-content; max-width: calc(100% - 40px); padding: 26px 34px; border-radius: 24px; background: #14151899; backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px #ffffff29; font-size: 20px; font-weight: 600; text-align: center; pointer-events: none; animation: tip-in .25s both; transition: opacity .6s; }
+.cover-tip[hidden] { display: none; }
+.cover-tip.is-gone { opacity: 0; animation: none; }
+.cover-tip svg { width: 88px; height: 77px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.cover-tip .swing { stroke: var(--arm); }
+.cover-tip .hand { animation: swing 1.6s infinite ease-in-out; }
+@keyframes tip-in { from { opacity: 0; } }
+@keyframes swing { 0%, 100% { translate: 0; } 25% { translate: -7px 1px; } 75% { translate: 7px 1px; } }
 
 /* The current step, as a small state machine: one node per part of the run. */
 .cover-think { position: absolute; left: var(--edge); top: 42%; display: grid; gap: 12px; width: clamp(284px, 27vw, 400px); padding: 20px 22px; border-radius: 20px; background: #14151873; backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px #ffffff29; pointer-events: none; }
@@ -162,11 +175,10 @@ figcaption { padding: 12px 4px 0; font-size: var(--label); color: var(--grey); }
   .dock { gap: 12px; padding: 12px 16px; }
   .dock .muted { display: none; }
   .views { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 16px 20px; }
-  .cover-hint { display: none; }
   .cover-foot { column-gap: 12px; }
   .at-cover .rail { display: contents; }
   .at-cover .rail .dest { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cover-title, .rail-end, .cover-now.is-new, .is-running .cover-nodes .is-now::after { animation: none; }
+  .cover-tip, .cover-tip .hand, .cover-next.is-called, .cover-title, .rail-end, .cover-now.is-new, .is-running .cover-nodes .is-now::after { animation: none; }
 }

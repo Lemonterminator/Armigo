@@ -40,10 +40,16 @@ function shot(frame) { // Hermite through the shots, so the camera never stops b
   });
 }
 
-export async function mount(host, { data, forceWebGL = false } = {}) {
+// onLost(message) is called once when the canvas can no longer show the scene: the graphics device went away, or the picture is empty.
+export async function mount(host, { data, forceWebGL = false, onLost = () => {} } = {}) {
   const { head, buf, base } = await load(data);
   const renderer = new WebGPURenderer({ antialias: true, forceWebGL });
+  let gone = false;
+  const lose = why => { if (gone) return; gone = true; renderer.setAnimationLoop(null); onLost(why); };
+  const report = renderer.onDeviceLost;
+  renderer.onDeviceLost = info => { report.call(renderer, info); lose(info.message); };
   await renderer.init();
+  if (gone) throw new Error('graphics device lost'); // before the canvas enters the page: another scene may be there already
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
   renderer.toneMapping = NeutralToneMapping; renderer.toneMappingExposure = 1.0;
   host.append(renderer.domElement);
@@ -52,12 +58,18 @@ export async function mount(host, { data, forceWebGL = false } = {}) {
   scene.background = bg; scene.fog = new Fog(bg, 1.8, 4.5);
   const cam = new PerspectiveCamera(32, 4 / 3, 0.02, 20); cam.up.set(0, 0, 1);
   const ctl = new OrbitControls(cam, renderer.domElement);
-  Object.assign(ctl, { enableDamping: true, dampingFactor: 0.08, minDistance: 0.28, maxDistance: 1.7, maxPolarAngle: 1.5, enablePan: false, zoomSpeed: 0.6 });
+  Object.assign(ctl, { enableDamping: true, dampingFactor: 0.08, minDistance: 0.28, maxDistance: 1.7, maxPolarAngle: 1.5, enablePan: false, zoomSpeed: 1 });
 
   let taken = false; // somebody turned the view
-  // The wheel scrolls the page; ctrl + wheel (or a pinch) zooms. Arrow keys turn the view.
-  const el = renderer.domElement; el.tabIndex = 0; el.style.touchAction = 'pan-y'; // a vertical swipe scrolls the page el.setAttribute('role', 'img');
-  host.addEventListener('wheel', e => { if (!e.ctrlKey) e.stopImmediatePropagation(); }, { capture: true, passive: true });
+  let zoom = 1; // of the camera that follows the run
+  // Dragging and the arrow keys turn the view, the wheel and a pinch zoom. The page does not scroll from here.
+  const el = renderer.domElement; el.tabIndex = 0; el.style.touchAction = 'none';
+  el.setAttribute('role', 'img');
+  host.addEventListener('wheel', e => { // as long as nobody turned the view, the camera keeps following while it zooms
+    if (taken) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    zoom = Math.min(Math.max(zoom * Math.exp(e.deltaY * [1, 33, 300][e.deltaMode] * (e.ctrlKey ? 5 : 1) * 0.0005), 0.35), 1.5); // a trackpad pinch sends ctrl and small steps
+  }, { capture: true, passive: false });
   el.addEventListener('keydown', e => {
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return;
     e.preventDefault(); taken = true; const o = cam.position.clone().sub(ctl.target), r = o.length();
@@ -104,7 +116,7 @@ export async function mount(host, { data, forceWebGL = false } = {}) {
   function follow() {
     const [az, el, d, x, y, z] = shot(now() * (F - 1) * head.every), r = Math.PI / 180;
     toTarget.set(x, y, z);
-    to.set(Math.cos(el * r) * Math.cos(az * r), Math.cos(el * r) * Math.sin(az * r), Math.sin(el * r)).multiplyScalar(d * wide).add(toTarget);
+    to.set(Math.cos(el * r) * Math.cos(az * r), Math.cos(el * r) * Math.sin(az * r), Math.sin(el * r)).multiplyScalar(d * wide * zoom).add(toTarget);
     back = Math.min(back + 1 / 50, 1);
     const s = back * back * (3 - 2 * back);
     cam.position.lerpVectors(from, to, s); ctl.target.lerpVectors(fromTarget, toTarget, s);
@@ -122,12 +134,22 @@ export async function mount(host, { data, forceWebGL = false } = {}) {
   ctl.addEventListener('start', () => { taken = true; });
   const ro = new ResizeObserver(fit); ro.observe(host); fit(); back = 1; follow(); ctl.update(); pose(0);
   await renderer.compileAsync(scene, cam);
-  renderer.setAnimationLoop(() => { if (!on) return; pose(now()); if (!taken) follow(); ctl.update(); renderer.render(scene, cam); });
+  if (gone) throw new Error('graphics device lost');
+  // The background is opaque, so a transparent pixel means that nothing was drawn. Reading a picture back is slow: only two are checked.
+  const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const empty = () => { probe.clearRect(0, 0, 1, 1); probe.drawImage(el, 0, 0, 1, 1); return probe.getImageData(0, 0, 1, 1).data[3] === 0; };
+  let drawn = 0;
+  renderer.setAnimationLoop(() => {
+    if (!on) return;
+    pose(now()); if (!taken) follow(); ctl.update(); renderer.render(scene, cam);
+    drawn++;
+    if ((drawn === 5 || drawn === 90) && empty()) lose('empty picture');
+  });
   return {
     canvas: el, backend: renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL2', camera: cam, seconds: (F - 1) * head.every / 30,
     // fn returns the place in the run, 0..1. The camera follows it until somebody turns the view; direct() takes it back.
     follow(fn) { now = fn; }, active(v) { on = v; }, get taken() { return taken; },
-    direct() { if (taken) { from.copy(cam.position); fromTarget.copy(ctl.target); back = 0; taken = false; } },
-    dispose() { renderer.setAnimationLoop(null); ro.disconnect(); renderer.dispose(); host.replaceChildren(); },
+    direct() { if (taken) { from.copy(cam.position); fromTarget.copy(ctl.target); back = 0; taken = false; zoom = 1; } },
+    dispose() { gone = true; renderer.setAnimationLoop(null); ro.disconnect(); renderer.dispose(); host.replaceChildren(); },
   };
 }

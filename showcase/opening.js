@@ -11,6 +11,15 @@
 
   /* One gesture moves one full page between the first and the second screen. The scroll snapping in opening.css covers
    * touch and the scroll bar; wheel, trackpad and keys are taken over here because browsers snap them unevenly. */
+  /* data-gate: on the homepage the first screen belongs to the 3D scene, and only the arrow leads on. */
+  const gate = cover.hasAttribute("data-gate");
+  const shut = function () { return gate && scrollY < 1; };
+  function call() { // somebody tried to scroll: point at the arrow
+    next.classList.remove("is-called");
+    void next.offsetWidth; // starts the animation again
+    next.classList.add("is-called");
+  }
+
   let moving = false;
   let coasting = false; // a trackpad keeps sending wheel events after the fingers left
   let lastWheel = 0;
@@ -42,8 +51,16 @@
     const pause = time - lastWheel;
     const y = scrollY, h = height();
     lastWheel = time;
-    if (moving || (coasting && pause < 140)) return e.preventDefault();
+    if (moving || (coasting && pause < 140)) {
+      e.stopPropagation();
+      return e.preventDefault();
+    }
     coasting = false;
+    if (shut()) {
+      if (e.target.closest("canvas")) return; // zooms the scene
+      e.preventDefault();
+      return call();
+    }
     const size = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1;
     if (y < h - 1) {
       e.preventDefault();
@@ -60,6 +77,10 @@
     if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.target.closest("input, select, video, canvas, [popover]")) return;
     const press = e.key === " " && e.target.closest("button, a, summary");
     const down = ["ArrowDown", "PageDown"].includes(e.key) || (e.key === " " && !e.shiftKey);
+    if (shut() && (down || e.key === "End") && !press) {
+      e.preventDefault();
+      return call();
+    }
     const up = ["ArrowUp", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey);
     if (press || (!down && !up)) return;
     const y = scrollY, h = height();
@@ -71,6 +92,16 @@
       flip(false);
     }
   });
+
+  let touched = null;
+  if (gate) {
+    cover.addEventListener("pointerdown", function (e) { touched = e.pointerType === "touch" && e.isPrimary ? e : null; });
+    cover.addEventListener("pointerup", function (e) {
+      const up = touched && e.isPrimary ? touched.clientY - e.clientY : 0;
+      if (up > 60 && up > 2 * Math.abs(e.clientX - touched.clientX)) call();
+      touched = null;
+    });
+  }
 
   addEventListener("scrollend", function () { // should the browser's own snapping ever leave the page in between
     const y = scrollY, h = height();
